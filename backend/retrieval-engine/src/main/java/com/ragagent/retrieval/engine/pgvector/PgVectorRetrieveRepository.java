@@ -1,5 +1,6 @@
 package com.ragagent.retrieval.engine.pgvector;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.retrieval.engine.EngineTypes;
@@ -95,29 +96,32 @@ public class PgVectorRetrieveRepository {
             vars.add(tenant);
             first = false;
         }
-        if (knowledgeBaseIds != null && !knowledgeBaseIds.isEmpty()) {
+        List<Long> kbFilter = parsedIds(knowledgeBaseIds, "knowledge_base_id");
+        if (!kbFilter.isEmpty()) {
             if (!first) {
                 where.append(" AND ");
             }
-            where.append("knowledge_base_id IN (").append(placeholders(knowledgeBaseIds.size()))
+            where.append("knowledge_base_id IN (").append(placeholders(kbFilter.size()))
                     .append(')');
-            vars.addAll(knowledgeBaseIds);
+            vars.addAll(kbFilter);
             first = false;
         }
-        if (knowledgeIds != null && !knowledgeIds.isEmpty()) {
+        List<Long> knowledgeFilter = parsedIds(knowledgeIds, "knowledge_id");
+        if (!knowledgeFilter.isEmpty()) {
             if (!first) {
                 where.append(" AND ");
             }
-            where.append("knowledge_id IN (").append(placeholders(knowledgeIds.size())).append(')');
-            vars.addAll(knowledgeIds);
+            where.append("knowledge_id IN (").append(placeholders(knowledgeFilter.size())).append(')');
+            vars.addAll(knowledgeFilter);
             first = false;
         }
-        if (tagIds != null && !tagIds.isEmpty()) {
+        List<Long> tagFilter = parsedIds(tagIds, "tag_id");
+        if (!tagFilter.isEmpty()) {
             if (!first) {
                 where.append(" AND ");
             }
-            where.append("tag_id IN (").append(placeholders(tagIds.size())).append(')');
-            vars.addAll(tagIds);
+            where.append("tag_id IN (").append(placeholders(tagFilter.size())).append(')');
+            vars.addAll(tagFilter);
             first = false;
         }
         if (!first) {
@@ -145,6 +149,22 @@ public class PgVectorRetrieveRepository {
                 toUnitScore(rs.getDouble("score")),
                 MATCH_KEYWORDS), vars.toArray());
         return RetrieveResult.of(results, ENGINE_POSTGRES, EngineTypes.RETRIEVER_KEYWORDS);
+    }
+
+
+    /** 引擎载荷的字符串 ID → bigint 列参数；空白项跳过（不产生 IN (NULL)）。 */
+    private static List<Long> parsedIds(List<String> raw, String field) {
+        List<Long> out = new ArrayList<>();
+        if (raw == null) {
+            return out;
+        }
+        for (String value : raw) {
+            Long id = IdCodec.optional(value, field);
+            if (id != null) {
+                out.add(id);
+            }
+        }
+        return out;
     }
 
     private static String normalizeQuery(String query) {
@@ -176,19 +196,22 @@ public class PgVectorRetrieveRepository {
             where.append("AND tenant_id = ? ");
             vars.add(tenant);
         }
-        if (knowledgeBaseIds != null && !knowledgeBaseIds.isEmpty()) {
-            where.append("AND knowledge_base_id IN (").append(placeholders(knowledgeBaseIds.size()))
+        List<Long> kbFilter = parsedIds(knowledgeBaseIds, "knowledge_base_id");
+        if (!kbFilter.isEmpty()) {
+            where.append("AND knowledge_base_id IN (").append(placeholders(kbFilter.size()))
                     .append(") ");
-            vars.addAll(knowledgeBaseIds);
+            vars.addAll(kbFilter);
         }
-        if (knowledgeIds != null && !knowledgeIds.isEmpty()) {
-            where.append("AND knowledge_id IN (").append(placeholders(knowledgeIds.size()))
+        List<Long> knowledgeFilter = parsedIds(knowledgeIds, "knowledge_id");
+        if (!knowledgeFilter.isEmpty()) {
+            where.append("AND knowledge_id IN (").append(placeholders(knowledgeFilter.size()))
                     .append(") ");
-            vars.addAll(knowledgeIds);
+            vars.addAll(knowledgeFilter);
         }
-        if (tagIds != null && !tagIds.isEmpty()) {
-            where.append("AND tag_id IN (").append(placeholders(tagIds.size())).append(") ");
-            vars.addAll(tagIds);
+        List<Long> tagFilter = parsedIds(tagIds, "tag_id");
+        if (!tagFilter.isEmpty()) {
+            where.append("AND tag_id IN (").append(placeholders(tagFilter.size())).append(") ");
+            vars.addAll(tagFilter);
         }
         where.append("AND (is_enabled IS NULL OR is_enabled = ?) ");
         vars.add(Boolean.TRUE);

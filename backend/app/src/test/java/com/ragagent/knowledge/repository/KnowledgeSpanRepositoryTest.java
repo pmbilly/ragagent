@@ -25,7 +25,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @AutoConfigureMockMvc
 class KnowledgeSpanRepositoryTest {
 
-    private static final String KID = "kg-span-test-1";
+    private static final long KID = 9001L;
 
     @Autowired
     private JdbcTemplate jdbc;

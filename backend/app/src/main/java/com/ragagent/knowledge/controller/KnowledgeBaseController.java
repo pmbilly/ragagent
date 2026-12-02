@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.controller;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
@@ -275,7 +276,7 @@ public class KnowledgeBaseController {
             if (uid != null && !uid.startsWith("system-")) {
                 creatorId = uid;
             }
-            long newId = com.baomidou.mybatisplus.core.toolkit.IdWorker.getId();
+            long newId = IdWorker.getId();
             reservedTargetId = IdCodec.format(newId);
             kbCommandService.newTarget(newId, caller,
                     IdCodec.optional(creatorId, "creator_id"));

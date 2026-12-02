@@ -17,7 +17,6 @@ import com.ragagent.knowledge.mapper.ChunkMapper;
 import com.ragagent.knowledge.mapper.ChunkRevisionMapper;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,7 +45,11 @@ class ChunkRepositoryTest {
 
     private static final long TENANT = 10002L;
     private static final long OTHER_TENANT = 20002L;
-    private static final String KB = "kb-1";
+    private static final long KB = 90001L;
+    private static final long K1 = 1001L;
+    private static final long K2 = 1002L;
+    private static final long TAG1 = 7001L;
+    private static final long EDITOR1 = 8001L;
     /** 播种用的"过去"，用于断言 Save 把 updated_at 刷成 now。 */
     private static final OffsetDateTime PAST = OffsetDateTime.parse("2020-01-01T00:00:00Z");
 
@@ -79,20 +82,20 @@ class ChunkRepositoryTest {
 
     // ── 播种辅助（Mapper 直插）─────────────────────────────────────────────
 
-    private Chunk chunk(long tenantId, String knowledgeId, int index, String type, int status) {
+    private Chunk chunk(long tenantId, long knowledgeId, int index, String type, int status) {
         return chunk(tenantId, knowledgeId, index, type, status, "content-" + index);
     }
 
-    private Chunk chunk(long tenantId, String knowledgeId, int index, String type, int status, String content) {
+    private Chunk chunk(long tenantId, long knowledgeId, int index, String type, int status, String content) {
         Chunk c = buildChunk(tenantId, knowledgeId, index, type, status, content);
         chunkMapper.insert(c);
         return c;
     }
 
     /** 只构建不插入——播种前还要改 tag/is_enabled 等字段的用例用这个。 */
-    private Chunk buildChunk(long tenantId, String knowledgeId, int index, String type, int status, String content) {
+    private Chunk buildChunk(long tenantId, long knowledgeId, int index, String type, int status, String content) {
         Chunk c = new Chunk();
-        c.setId(UUID.randomUUID().toString());
+        c.setId(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId());
         c.setTenantId(tenantId);
         c.setKnowledgeId(knowledgeId);
         c.setKnowledgeBaseId(KB);
@@ -105,15 +108,15 @@ class ChunkRepositoryTest {
     }
 
     /** 把已播种的行软删（写 deleted_at，行仍保留）。 */
-    private void softDelete(String chunkId) {
+    private void softDelete(long chunkId) {
         jdbc.update("UPDATE chunks SET deleted_at = ? WHERE id = ?", OffsetDateTime.now(), chunkId);
     }
 
     /** 只构建不插入——saveChunkRevision 的入参 revision 由仓储负责落库。 */
-    private ChunkRevision buildRevision(long tenantId, String knowledgeId, String chunkId,
+    private ChunkRevision buildRevision(long tenantId, long knowledgeId, long chunkId,
                                         int revision, String content, boolean enabled) {
         ChunkRevision r = new ChunkRevision();
-        r.setId(UUID.randomUUID().toString());
+        r.setId(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId());
         r.setTenantId(tenantId);
         r.setKnowledgeBaseId(KB);
         r.setKnowledgeId(knowledgeId);
@@ -121,7 +124,7 @@ class ChunkRepositoryTest {
         r.setRevision(revision);
         r.setContent(content);
         r.setEnabled(enabled);
-        r.setEditorId("editor-1");
+        r.setEditorId(EDITOR1);
         r.setEditSource("user");
         r.setEditedAt(PAST);
         r.setCreatedAt(PAST);
@@ -129,7 +132,7 @@ class ChunkRepositoryTest {
     }
 
     /** 构建并直插（ListChunkRevisions/GetChunkRevision 的播种用）。 */
-    private ChunkRevision revision(long tenantId, String knowledgeId, String chunkId,
+    private ChunkRevision revision(long tenantId, long knowledgeId, long chunkId,
                                    int revision, String content, boolean enabled) {
         ChunkRevision r = buildRevision(tenantId, knowledgeId, chunkId, revision, content, enabled);
         revisionMapper.insert(r);
@@ -148,24 +151,24 @@ class ChunkRepositoryTest {
 
     @Test
     void getChunkByIdIsolatesTenantsAndThrowsOnMissing() {
-        Chunk mine = chunk(TENANT, "k1", 0, "text", 2);
-        Chunk other = chunk(OTHER_TENANT, "k1", 1, "text", 2);
+        Chunk mine = chunk(TENANT, K1, 0, "text", 2);
+        Chunk other = chunk(OTHER_TENANT, K1, 1, "text", 2);
 
         assertThat(repo.getChunkById(mine.getId()).getId()).isEqualTo(mine.getId());
         // 跨租户不可见（按 tenant_id 过滤）
         assertThatThrownBy(() -> repo.getChunkById(other.getId()))
                 .isInstanceOf(ChunkNotFoundException.class);
-        assertThatThrownBy(() -> repo.getChunkById("missing"))
+        assertThatThrownBy(() -> repo.getChunkById(999_999L))
                 .isInstanceOf(ChunkNotFoundException.class);
     }
 
     @Test
     void getChunkByIdOnlySeesAcrossTenantsButNotSoftDeleted() {
-        Chunk other = chunk(OTHER_TENANT, "k1", 0, "text", 2);
+        Chunk other = chunk(OTHER_TENANT, K1, 0, "text", 2);
         // 无租户过滤：权限解析路径能看到跨租户行
         assertThat(repo.getChunkByIdOnly(other.getId()).getTenantId()).isEqualTo(OTHER_TENANT);
 
-        Chunk gone = chunk(TENANT, "k1", 1, "text", 2);
+        Chunk gone = chunk(TENANT, K1, 1, "text", 2);
         softDelete(gone.getId());
         assertThatThrownBy(() -> repo.getChunkByIdOnly(gone.getId()))
                 .isInstanceOf(ChunkNotFoundException.class);
@@ -175,11 +178,11 @@ class ChunkRepositoryTest {
 
     @Test
     void listChunksByIdFiltersTenantAndSoftDeleteAndHandlesEmptyInput() {
-        Chunk a = chunk(TENANT, "k1", 0, "text", 2);
-        Chunk b = chunk(TENANT, "k1", 1, "text", 2);
-        Chunk gone = chunk(TENANT, "k1", 2, "text", 2);
+        Chunk a = chunk(TENANT, K1, 0, "text", 2);
+        Chunk b = chunk(TENANT, K1, 1, "text", 2);
+        Chunk gone = chunk(TENANT, K1, 2, "text", 2);
         softDelete(gone.getId());
-        Chunk other = chunk(OTHER_TENANT, "k1", 3, "text", 2);
+        Chunk other = chunk(OTHER_TENANT, K1, 3, "text", 2);
 
         List<Chunk> out = repo.listChunksById(List.of(a.getId(), b.getId(), gone.getId(), other.getId()));
         assertThat(out).extracting(Chunk::getId).containsExactlyInAnyOrder(a.getId(), b.getId());
@@ -192,14 +195,14 @@ class ChunkRepositoryTest {
 
     @Test
     void listChunkByParentIdScopesToTenantAndSoftDelete() {
-        Chunk parent = chunk(TENANT, "k1", 0, "text", 2);
-        Chunk child1 = chunk(TENANT, "k1", 1, "text", 2);
-        Chunk child2 = chunk(TENANT, "k1", 2, "image_ocr", 2);
+        Chunk parent = chunk(TENANT, K1, 0, "text", 2);
+        Chunk child1 = chunk(TENANT, K1, 1, "text", 2);
+        Chunk child2 = chunk(TENANT, K1, 2, "image_ocr", 2);
         jdbc.update("UPDATE chunks SET parent_chunk_id = ? WHERE id IN (?, ?)",
                 parent.getId(), child1.getId(), child2.getId());
-        Chunk foreignChild = chunk(OTHER_TENANT, "k1", 3, "text", 2);
+        Chunk foreignChild = chunk(OTHER_TENANT, K1, 3, "text", 2);
         jdbc.update("UPDATE chunks SET parent_chunk_id = ? WHERE id = ?", parent.getId(), foreignChild.getId());
-        Chunk goneChild = chunk(TENANT, "k1", 4, "text", 2);
+        Chunk goneChild = chunk(TENANT, K1, 4, "text", 2);
         jdbc.update("UPDATE chunks SET parent_chunk_id = ? WHERE id = ?", parent.getId(), goneChild.getId());
         softDelete(goneChild.getId());
 
@@ -207,23 +210,23 @@ class ChunkRepositoryTest {
         assertThat(out).extracting(Chunk::getId)
                 .containsExactlyInAnyOrder(child1.getId(), child2.getId());
         // Find 非 null 语义：查不到也是空列表
-        assertThat(repo.listChunkByParentId("missing-parent")).isEmpty();
+        assertThat(repo.listChunkByParentId(999_998L)).isEmpty();
     }
 
     // ── ListPagedChunksByKnowledgeID ───────────────────────────────────────
 
     @Test
     void listPagedOrdersByChunkIndexAndFiltersTypeStatusTenant() {
-        Chunk c2 = chunk(TENANT, "k1", 2, "text", 2);
-        Chunk c0 = chunk(TENANT, "k1", 0, "text", 2);
-        Chunk c1 = chunk(TENANT, "k1", 1, "text", 2);
-        chunk(TENANT, "k1", 3, "text", 1);      // Stored=1 → 不在 status IN (2,0) 里
-        chunk(TENANT, "k1", 4, "faq", 2);       // chunk_type 白名单外
-        chunk(TENANT, "k2", 5, "text", 2);      // 其他知识
-        chunk(OTHER_TENANT, "k1", 6, "text", 2); // 跨租户
+        Chunk c2 = chunk(TENANT, K1, 2, "text", 2);
+        Chunk c0 = chunk(TENANT, K1, 0, "text", 2);
+        Chunk c1 = chunk(TENANT, K1, 1, "text", 2);
+        chunk(TENANT, K1, 3, "text", 1);      // Stored=1 → 不在 status IN (2,0) 里
+        chunk(TENANT, K1, 4, "faq", 2);       // chunk_type 白名单外
+        chunk(TENANT, K2, 5, "text", 2);      // 其他知识
+        chunk(OTHER_TENANT, K1, 6, "text", 2); // 跨租户
 
         PageResult<Chunk> page = repo.listPagedChunksByKnowledgeId(
-                TENANT, "k1", 0, 10, List.of("text"), null, "", "", "", "doc", null);
+                TENANT, K1, 0, 10, List.of("text"), null, "", "", "", "doc", null);
         assertThat(page.total()).isEqualTo(3);
         assertThat(page.items()).extracting(Chunk::getId)
                 .containsExactly(c0.getId(), c1.getId(), c2.getId());
@@ -231,55 +234,55 @@ class ChunkRepositoryTest {
 
     @Test
     void listPagedAppliesOffsetLimitAndDescOrder() {
-        chunk(TENANT, "k1", 0, "text", 2);
-        chunk(TENANT, "k1", 1, "text", 2);
-        chunk(TENANT, "k1", 2, "text", 2);
+        chunk(TENANT, K1, 0, "text", 2);
+        chunk(TENANT, K1, 1, "text", 2);
+        chunk(TENANT, K1, 2, "text", 2);
 
         PageResult<Chunk> desc = repo.listPagedChunksByKnowledgeId(
-                TENANT, "k1", 0, 2, List.of("text"), null, "", "", "desc", "doc", null);
+                TENANT, K1, 0, 2, List.of("text"), null, "", "", "desc", "doc", null);
         assertThat(desc.total()).isEqualTo(3);
         assertThat(desc.items()).extracting(Chunk::getChunkIndex).containsExactly(2, 1);
 
         PageResult<Chunk> second = repo.listPagedChunksByKnowledgeId(
-                TENANT, "k1", 1, 1, List.of("text"), null, "", "", "asc", "doc", null);
+                TENANT, K1, 1, 1, List.of("text"), null, "", "", "asc", "doc", null);
         assertThat(second.total()).isEqualTo(3);
         assertThat(second.items()).extracting(Chunk::getChunkIndex).containsExactly(1);
     }
 
     @Test
     void listPagedKeywordSearchesContentForDocumentsAndTrims() {
-        chunk(TENANT, "k1", 0, "text", 2, "the needle in the haystack");
-        chunk(TENANT, "k1", 1, "text", 2, "nothing to see");
+        chunk(TENANT, K1, 0, "text", 2, "the needle in the haystack");
+        chunk(TENANT, K1, 1, "text", 2, "nothing to see");
 
         PageResult<Chunk> hit = repo.listPagedChunksByKnowledgeId(
-                TENANT, "k1", 0, 10, List.of("text"), null, "needle", "", "", "doc", null);
+                TENANT, K1, 0, 10, List.of("text"), null, "needle", "", "", "doc", null);
         assertThat(hit.total()).isEqualTo(1);
         assertThat(hit.items()).extracting(Chunk::getContent)
                 .containsExactly("the needle in the haystack");
 
         // keyword 先 trim 首尾空白再匹配
         PageResult<Chunk> trimmed = repo.listPagedChunksByKnowledgeId(
-                TENANT, "k1", 0, 10, List.of("text"), null, "  needle\t", "", "", "doc", null);
+                TENANT, K1, 0, 10, List.of("text"), null, "  needle\t", "", "", "doc", null);
         assertThat(trimmed.total()).isEqualTo(1);
     }
 
     @Test
     void listPagedAppliesTagAndEnabledFilters() {
-        Chunk tagged = buildChunk(TENANT, "k1", 0, "text", 2, "content-0");
-        tagged.setTagId("tag-1");
+        Chunk tagged = buildChunk(TENANT, K1, 0, "text", 2, "content-0");
+        tagged.setTagId(TAG1);
         chunkMapper.insert(tagged);
-        chunk(TENANT, "k1", 1, "text", 2);
-        Chunk disabled = buildChunk(TENANT, "k1", 2, "text", 2, "content-2");
+        chunk(TENANT, K1, 1, "text", 2);
+        Chunk disabled = buildChunk(TENANT, K1, 2, "text", 2, "content-2");
         disabled.setIsEnabled(false);
         chunkMapper.insert(disabled);
 
         PageResult<Chunk> byTag = repo.listPagedChunksByKnowledgeId(
-                TENANT, "k1", 0, 10, List.of("text"), List.of("tag-1"), "", "", "", "doc", null);
+                TENANT, K1, 0, 10, List.of("text"), List.of(TAG1), "", "", "", "doc", null);
         assertThat(byTag.total()).isEqualTo(1);
         assertThat(byTag.items()).extracting(Chunk::getId).containsExactly(tagged.getId());
 
         PageResult<Chunk> off = repo.listPagedChunksByKnowledgeId(
-                TENANT, "k1", 0, 10, List.of("text"), null, "", "", "", "doc", false);
+                TENANT, K1, 0, 10, List.of("text"), null, "", "", "", "doc", false);
         assertThat(off.total()).isEqualTo(1);
         assertThat(off.items()).extracting(Chunk::getId).containsExactly(disabled.getId());
     }
@@ -287,22 +290,22 @@ class ChunkRepositoryTest {
     @Test
     void listPagedFaqOrdersByUpdatedAtWithoutKeyword() {
         // FAQ 关键词搜索的 JSON 路径是 MySQL 语法、H2 跑不了（见类注释），这里只钉排序键
-        Chunk old = faq(TENANT, "k1", "2021-01-01T00:00:00Z");
-        Chunk mid = faq(TENANT, "k1", "2022-01-01T00:00:00Z");
-        Chunk newest = faq(TENANT, "k1", "2023-01-01T00:00:00Z");
+        Chunk old = faq(TENANT, K1, "2021-01-01T00:00:00Z");
+        Chunk mid = faq(TENANT, K1, "2022-01-01T00:00:00Z");
+        Chunk newest = faq(TENANT, K1, "2023-01-01T00:00:00Z");
 
         PageResult<Chunk> desc = repo.listPagedChunksByKnowledgeId(
-                TENANT, "k1", 0, 10, List.of("faq"), null, "", "", "", "faq", null);
+                TENANT, K1, 0, 10, List.of("faq"), null, "", "", "", "faq", null);
         assertThat(desc.items()).extracting(Chunk::getId)
                 .containsExactly(newest.getId(), mid.getId(), old.getId());
 
         PageResult<Chunk> asc = repo.listPagedChunksByKnowledgeId(
-                TENANT, "k1", 0, 10, List.of("faq"), null, "", "", "asc", "faq", null);
+                TENANT, K1, 0, 10, List.of("faq"), null, "", "", "asc", "faq", null);
         assertThat(asc.items()).extracting(Chunk::getId)
                 .containsExactly(old.getId(), mid.getId(), newest.getId());
     }
 
-    private Chunk faq(long tenantId, String knowledgeId, String updatedAt) {
+    private Chunk faq(long tenantId, long knowledgeId, String updatedAt) {
         Chunk c = chunk(tenantId, knowledgeId, 0, "faq", 2);
         jdbc.update("UPDATE chunks SET updated_at = ? WHERE id = ?", OffsetDateTime.parse(updatedAt), c.getId());
         return c;
@@ -312,7 +315,7 @@ class ChunkRepositoryTest {
 
     @Test
     void updateChunkRewritesAllFieldsExceptSeqIdAndBumpsUpdatedAt() {
-        Chunk c = chunk(TENANT, "k1", 0, "text", 2);
+        Chunk c = chunk(TENANT, K1, 0, "text", 2);
         jdbc.update("UPDATE chunks SET seq_id = 42 WHERE id = ?", c.getId());
 
         Chunk loaded = repo.getChunkById(c.getId());
@@ -352,7 +355,7 @@ class ChunkRepositoryTest {
 
     @Test
     void saveChunkRevisionUpdatesWithOptimisticLockCleansUtf8AndInsertsSnapshot() {
-        Chunk c = chunk(TENANT, "k1", 0, "text", 2);
+        Chunk c = chunk(TENANT, K1, 0, "text", 2);
         jdbc.update("UPDATE chunks SET content_revision = 1, content = ?, source_content = ? WHERE id = ?",
                 "old-content", "old-src", c.getId());
 
@@ -361,12 +364,12 @@ class ChunkRepositoryTest {
         loaded.setSourceContent("src\u0000");
         loaded.setContentRevision(2);
         loaded.setIndexStatus("processing");
-        loaded.setLastEditorId("user-1");
+        loaded.setLastEditorId(EDITOR1);
         loaded.setMetadata(json("{\"standardQuestion\":\"q1\"}"));
         // service 在调用前显式 chunk.updatedAt = now（map 更新里的 updated_at 键原样写）
         loaded.setUpdatedAt(OffsetDateTime.now());
         // saveChunkRevision 自己负责落库快照——这里只构建，不预插
-        ChunkRevision rev = buildRevision(TENANT, "k1", c.getId(), 1, "old-content", true);
+        ChunkRevision rev = buildRevision(TENANT, K1, c.getId(), 1, "old-content", true);
 
         repo.saveChunkRevision(loaded, rev, 1);
 
@@ -375,7 +378,7 @@ class ChunkRepositoryTest {
         assertThat(after.getSourceContent()).isEqualTo("src");
         assertThat(after.getContentRevision()).isEqualTo(2);
         assertThat(after.getIndexStatus()).isEqualTo("processing");
-        assertThat(after.getLastEditorId()).isEqualTo("user-1");
+        assertThat(after.getLastEditorId()).isEqualTo(EDITOR1);
         assertThat(after.getMetadata()).isEqualTo(json("{\"standardQuestion\":\"q1\"}"));
         assertThat(after.getUpdatedAt()).isAfter(PAST);
 
@@ -387,13 +390,13 @@ class ChunkRepositoryTest {
         // 该更新路径不跳零值：把 content 改成空串同样生效
         loaded.setContent("");
         loaded.setContentRevision(3);
-        repo.saveChunkRevision(loaded, buildRevision(TENANT, "k1", c.getId(), 2, "newtext", true), 2);
+        repo.saveChunkRevision(loaded, buildRevision(TENANT, K1, c.getId(), 2, "newtext", true), 2);
         assertThat(repo.getChunkById(c.getId()).getContent()).isEmpty();
     }
 
     @Test
     void saveChunkRevisionConflictRollsBackAndInsertsNothing() {
-        Chunk c = chunk(TENANT, "k1", 0, "text", 2);
+        Chunk c = chunk(TENANT, K1, 0, "text", 2);
         jdbc.update("UPDATE chunks SET content_revision = 2 WHERE id = ?", c.getId());
 
         Chunk loaded = repo.getChunkById(c.getId());
@@ -401,7 +404,7 @@ class ChunkRepositoryTest {
         loaded.setContentRevision(3);
         loaded.setUpdatedAt(OffsetDateTime.now());
         // 冲突时事务回滚：快照只构建、未落库，失败后不该出现在表里
-        ChunkRevision rev = buildRevision(TENANT, "k1", c.getId(), 2, "old-content", true);
+        ChunkRevision rev = buildRevision(TENANT, K1, c.getId(), 2, "old-content", true);
 
         // expectedRevision=1 与库里的 2 不符 → 影响行数 0 → ErrChunkRevisionConflict
         assertThatThrownBy(() -> repo.saveChunkRevision(loaded, rev, 1))
@@ -421,21 +424,21 @@ class ChunkRepositoryTest {
 
     @Test
     void listChunkRevisionsOrdersByRevisionDesc() {
-        Chunk c = chunk(TENANT, "k1", 0, "text", 2);
-        revision(TENANT, "k1", c.getId(), 1, "v1", true);
-        revision(TENANT, "k1", c.getId(), 3, "v3", true);
-        revision(TENANT, "k1", c.getId(), 2, "v2", false);
+        Chunk c = chunk(TENANT, K1, 0, "text", 2);
+        revision(TENANT, K1, c.getId(), 1, "v1", true);
+        revision(TENANT, K1, c.getId(), 3, "v3", true);
+        revision(TENANT, K1, c.getId(), 2, "v2", false);
 
         List<ChunkRevision> out = repo.listChunkRevisions(c.getId());
         assertThat(out).extracting(ChunkRevision::getRevision).containsExactly(3, 2, 1);
         // Find 非 null 语义：查不到也是空列表，不是 null
-        assertThat(repo.listChunkRevisions("missing")).isEmpty();
+        assertThat(repo.listChunkRevisions(999_999L)).isEmpty();
     }
 
     @Test
     void getChunkRevisionReturnsRowOrNullWhenAbsent() {
-        Chunk c = chunk(TENANT, "k1", 0, "text", 2);
-        revision(TENANT, "k1", c.getId(), 2, "v2", true);
+        Chunk c = chunk(TENANT, K1, 0, "text", 2);
+        revision(TENANT, K1, c.getId(), 2, "v2", true);
 
         ChunkRevision hit = repo.getChunkRevision(c.getId(), 2);
         assertThat(hit).isNotNull();
@@ -449,9 +452,9 @@ class ChunkRepositoryTest {
 
     @Test
     void deleteChunkSoftDeletesOnlyTargetRowOfTenantAndRepeatIsNoOp() {
-        Chunk target = chunk(TENANT, "k1", 0, "text", 2);
-        Chunk keep = chunk(TENANT, "k1", 1, "text", 2);
-        Chunk other = chunk(OTHER_TENANT, "k1", 2, "text", 2);
+        Chunk target = chunk(TENANT, K1, 0, "text", 2);
+        Chunk keep = chunk(TENANT, K1, 1, "text", 2);
+        Chunk other = chunk(OTHER_TENANT, K1, 2, "text", 2);
 
         repo.deleteChunk(target.getId());
 
@@ -475,10 +478,10 @@ class ChunkRepositoryTest {
 
     @Test
     void deleteChunksScopesToTenantAndListedIds() {
-        Chunk a1 = chunk(TENANT, "k1", 0, "text", 2);
-        Chunk a2 = chunk(TENANT, "k1", 1, "text", 2);
-        Chunk a3 = chunk(TENANT, "k1", 2, "text", 2);
-        Chunk b1 = chunk(OTHER_TENANT, "k1", 3, "text", 2);
+        Chunk a1 = chunk(TENANT, K1, 0, "text", 2);
+        Chunk a2 = chunk(TENANT, K1, 1, "text", 2);
+        Chunk a3 = chunk(TENANT, K1, 2, "text", 2);
+        Chunk b1 = chunk(OTHER_TENANT, K1, 3, "text", 2);
 
         // 同一批 id 里的跨租户行删不到（tenant_id AND id IN）
         repo.deleteChunks(List.of(a1.getId(), a2.getId(), b1.getId()));
@@ -497,16 +500,16 @@ class ChunkRepositoryTest {
 
     @Test
     void deleteChunksByKnowledgeIdScopesToTenantAndKnowledge() {
-        chunk(TENANT, "k1", 0, "text", 2);
-        chunk(TENANT, "k1", 1, "text", 2);
-        Chunk keepOtherKnowledge = chunk(TENANT, "k2", 2, "text", 2);
-        Chunk keepOtherTenant = chunk(OTHER_TENANT, "k1", 3, "text", 2);
+        chunk(TENANT, K1, 0, "text", 2);
+        chunk(TENANT, K1, 1, "text", 2);
+        Chunk keepOtherKnowledge = chunk(TENANT, K2, 2, "text", 2);
+        Chunk keepOtherTenant = chunk(OTHER_TENANT, K1, 3, "text", 2);
 
-        repo.deleteChunksByKnowledgeId("k1");
+        repo.deleteChunksByKnowledgeId(K1);
 
         Integer liveInK1 = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM chunks WHERE knowledge_id = 'k1' AND tenant_id = ? AND deleted_at IS NULL",
-                Integer.class, TENANT);
+                "SELECT COUNT(*) FROM chunks WHERE knowledge_id = ? AND tenant_id = ? AND deleted_at IS NULL",
+                Integer.class, K1, TENANT);
         assertThat(liveInK1).isZero();
         assertThat(jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, keepOtherKnowledge.getId()))
@@ -518,11 +521,11 @@ class ChunkRepositoryTest {
 
     @Test
     void deleteByKnowledgeListScopesToTenantAndIgnoresEmptyList() {
-        Chunk k1 = chunk(TENANT, "k1", 0, "text", 2);
-        Chunk k2 = chunk(TENANT, "k2", 1, "text", 2);
-        Chunk otherTenant = chunk(OTHER_TENANT, "k1", 2, "text", 2);
+        Chunk k1 = chunk(TENANT, K1, 0, "text", 2);
+        Chunk k2 = chunk(TENANT, K2, 1, "text", 2);
+        Chunk otherTenant = chunk(OTHER_TENANT, K1, 2, "text", 2);
 
-        repo.deleteByKnowledgeList(List.of("k1", "k2"));
+        repo.deleteByKnowledgeList(List.of(K1, K2));
 
         assertThat(jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, k1.getId())).isNotNull();

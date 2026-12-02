@@ -3,7 +3,6 @@ package com.ragagent.knowledge.task.ingest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -85,17 +84,17 @@ class KnowledgeProcessWorkerTenantScopeTest {
     void pipelineRunsInsideCapturedTenantScope() {
         TenantContext.clear();                       // 模拟 worker 虚拟线程：没有 Filter 链填过
         Knowledge row1 = new Knowledge();
-        row1.setId("kid-1");
+        row1.setId(1001L);
         row1.setTenantId(11L);
-        when(knowledgeRepository.findByIdAny("kid-1")).thenReturn(row1);
+        when(knowledgeRepository.findByIdAny(1001L)).thenReturn(row1);
         AtomicReference<Long> tenantSeenInPipeline = new AtomicReference<>();
-        when(ingestStateRepository.casPendingToProcessing(anyString(), anyLong(), any()))
+        when(ingestStateRepository.casPendingToProcessing(anyLong(), anyLong(), any()))
                 .thenAnswer(invocation -> {
                     tenantSeenInPipeline.set(TenantContext.currentTenantId());
                     return 0;                        // 静默退出：只需证明进管线时租户已在
                 });
 
-        worker.process("kid-1", null, 11L);
+        worker.process("1001", null, 11L);
 
         assertThat(tenantSeenInPipeline.get()).isEqualTo(11L);
         assertThat(TenantContext.currentTenantId()).isNull();   // 调用线程原会话必须被恢复
@@ -107,15 +106,15 @@ class KnowledgeProcessWorkerTenantScopeTest {
         TenantContext.clear();
         Knowledge row = new Knowledge();
         row.setTenantId(7L);
-        when(knowledgeRepository.findByIdAny("kid-2")).thenReturn(row);
+        when(knowledgeRepository.findByIdAny(1002L)).thenReturn(row);
         AtomicReference<Long> tenantSeenInPipeline = new AtomicReference<>();
-        when(ingestStateRepository.casPendingToProcessing(anyString(), anyLong(), any()))
+        when(ingestStateRepository.casPendingToProcessing(anyLong(), anyLong(), any()))
                 .thenAnswer(invocation -> {
                     tenantSeenInPipeline.set(TenantContext.currentTenantId());
                     return 0;
                 });
 
-        worker.process("kid-2", null, null);
+        worker.process("1002", null, null);
 
         assertThat(tenantSeenInPipeline.get()).isEqualTo(7L);
     }

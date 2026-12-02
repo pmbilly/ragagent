@@ -2,6 +2,7 @@ package com.ragagent.knowledge.wiki.service.ingest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -352,7 +353,7 @@ class WikiIngestTaxonomyTest {
     @Test
     @DisplayName("目录实体化：路径缓存 + 负缓存")
     void resolvePlannedFoldersCaches() {
-        when(wikiService.findOrCreateFolderPath(anyString(), org.mockito.ArgumentMatchers.any(),
+        when(wikiService.findOrCreateFolderPath(anyLong(), org.mockito.ArgumentMatchers.any(),
                 anyList()))
                 .thenAnswer(inv -> {
                     List<String> path = inv.getArgument(2);
@@ -378,7 +379,7 @@ class WikiIngestTaxonomyTest {
 
         // 负缓存：坏路径只解析一次
         org.mockito.Mockito.verify(wikiService, org.mockito.Mockito.times(2))
-                .findOrCreateFolderPath(anyString(), org.mockito.ArgumentMatchers.any(), anyList());
+                .findOrCreateFolderPath(anyLong(), org.mockito.ArgumentMatchers.any(), anyList());
     }
 
     /** resolvePlannedFolders 的短路：kb / planned / wikiService 任一缺席都返回 null */
@@ -392,7 +393,7 @@ class WikiIngestTaxonomyTest {
 
     private static KnowledgeBaseView kb(String embeddingModelId) {
         KnowledgeBaseView kb = new KnowledgeBaseView();
-        kb.setId("kb-1");
+        kb.setId("201");
         kb.setTenantId(1L);
         kb.setEmbeddingModelId(embeddingModelId);
         return kb;

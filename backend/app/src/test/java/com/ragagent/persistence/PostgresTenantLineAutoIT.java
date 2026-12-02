@@ -90,17 +90,18 @@ class PostgresTenantLineAutoIT {
     @DisplayName("auto 档：缺租户上下文的普通查询直接抛错（不放行）")
     void missingContextNormalQueryThrows() {
         tenantA = TENANT_SEQ.incrementAndGet();
-        String tenantAId = "it-auto-tag-a-" + tenantA;
+        long aTag = tagIdOf(tenantA, 1);
+        long kbA = kbIdOf(tenantA);
         var admin = adminJdbc();
         admin.update("""
                 INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')
                 """, tenantA, "it-auto-tenant");
         admin.update("""
                 INSERT INTO knowledge_tags (id, tenant_id, knowledge_base_id, name, sort_order)
-                VALUES (?, ?, 'it-auto-kb', 'auto标签', 0)
-                """, tenantAId, tenantA);
+                VALUES (?, ?, ?, 'auto标签', 0)
+                """, aTag, tenantA, kbA);
 
-        assertThatThrownBy(() -> tagMapper.selectByTenantAndId(tenantA, tenantAId))
+        assertThatThrownBy(() -> tagMapper.selectByTenantAndId(tenantA, aTag))
                 .as("无 TenantContext 时 TenantLine 拒绝注入")
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("缺少租户上下文");
@@ -111,10 +112,10 @@ class PostgresTenantLineAutoIT {
     void rewrittenStatementsStayTenantScoped() {
         tenantA = TENANT_SEQ.incrementAndGet();
         tenantB = TENANT_SEQ.incrementAndGet();
-        String aKnowledge = "it-auto-k-a-" + tenantA;
-        String aTag = "it-auto-tag-a-" + tenantA;
-        String bTag = "it-auto-tag-b-" + tenantB;
-        String kbA = "it-auto-kb-a-" + tenantA;
+        long aKnowledge = knowledgeIdOf(tenantA, 1);
+        long aTag = tagIdOf(tenantA, 1);
+        long bTag = tagIdOf(tenantB, 1);
+        long kbA = kbIdOf(tenantA);
         var admin = adminJdbc();
         admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenantA, "t-a");
         admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenantB, "t-b");
@@ -129,7 +130,7 @@ class PostgresTenantLineAutoIT {
         admin.update("""
                 INSERT INTO knowledge_tags (id, tenant_id, knowledge_base_id, name, sort_order)
                 VALUES (?, ?, ?, 'B标签', 0)
-                """, bTag, tenantB, "it-auto-kb-b");
+                """, bTag, tenantB, kbIdOf(tenantB));
         admin.update("""
                 INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id)
                 VALUES (?, ?, ?)
@@ -154,10 +155,11 @@ class PostgresTenantLineAutoIT {
     void joinOnAndUnusedParamStatementsStayTenantScoped() {
         int tenantA = TENANT_SEQ.incrementAndGet();
         int tenantB = TENANT_SEQ.incrementAndGet();
-        String kbA = "it-auto-kb-a-" + tenantA;
-        String aKnowledge = "it-auto-k-a-" + tenantA;
-        String aTag = "it-auto-tag-a-" + tenantA;
-        String bTag = "it-auto-tag-b-" + tenantB;
+        long kbA = kbIdOf(tenantA);
+        long aKnowledge = knowledgeIdOf(tenantA, 1);
+        long aTag = tagIdOf(tenantA, 1);
+        long bTag = tagIdOf(tenantB, 1);
+        long missingTag = tagIdOf(tenantA, 50);
         var admin = adminJdbc();
         admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenantA, "t-a");
         admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenantB, "t-b");
@@ -172,7 +174,7 @@ class PostgresTenantLineAutoIT {
         admin.update("""
                 INSERT INTO knowledge_tags (id, tenant_id, knowledge_base_id, name, sort_order)
                 VALUES (?, ?, ?, 'B标签', 0)
-                """, bTag, tenantB, "it-auto-kb-b");
+                """, bTag, tenantB, kbIdOf(tenantB));
         admin.update("""
                 INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id)
                 VALUES (?, ?, ?)
@@ -187,13 +189,26 @@ class PostgresTenantLineAutoIT {
             assertThat(tagMapper.countKnowledgeRefs(tenantA, kbA, aTag)).isEqualTo(1);
             assertThat(tagMapper.countKnowledgeRefs(tenantA, kbA, bTag)).isZero();
             var batch = tagMapper.batchCountKnowledgeRefs(tenantA, kbA,
-                    List.of(aTag, bTag, "it-tag-missing"));
+                    List.of(aTag, bTag, missingTag));
             assertThat(batch).hasSize(1);
             assertThat(batch.get(0).getTagId()).isEqualTo(aTag);
             assertThat(batch.get(0).getCnt()).isEqualTo(1);
         } finally {
             TenantContext.clear();
         }
+    }
+
+    /** 知识域 id 由租户确定性派生（bigint）：kb=tenant*1000+1，各类实体再取固定段偏移。 */
+    private static long kbIdOf(int tenantId) {
+        return tenantId * 1000L + 1;
+    }
+
+    private static long tagIdOf(int tenantId, int index) {
+        return tenantId * 1000L + 100 + index;
+    }
+
+    private static long knowledgeIdOf(int tenantId, int index) {
+        return tenantId * 1000L + 200 + index;
     }
 
     private JdbcTemplate adminJdbc() {

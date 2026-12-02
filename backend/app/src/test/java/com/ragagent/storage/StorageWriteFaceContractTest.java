@@ -111,7 +111,8 @@ class StorageWriteFaceContractTest {
             throws Exception {
         WritableFileContentService svc = resolver.globalFileService(tmp.toString());
         String ref = svc.saveBytes("b".getBytes(StandardCharsets.UTF_8), TENANT, "b.md", false);
-        String resourceId = catalog.resolve(ref).orElseThrow().getId();
+        String resourceId = com.ragagent.framework.persistence.IdCodec.format(
+                catalog.resolve(ref).orElseThrow().getId());
 
         catalog.bind(ref, "message", "msg-1", "web_page");
         Integer count = jdbc.queryForObject(

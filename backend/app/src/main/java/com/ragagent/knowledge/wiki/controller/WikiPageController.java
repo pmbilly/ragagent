@@ -124,7 +124,7 @@ public class WikiPageController {
     /**
      * 页面列表——读端点（Viewer+ 角色 + KB 读权限）。
      *
-     * <p>{@code folder_id} 的<b>存在性</b>有语义：显式存在但为空 = 根目录（{@code folder_id = ''}），
+     * <p>{@code folder_id} 的<b>存在性</b>有语义：显式存在但为空 = 根目录（{@code folder_id = ''}，领域侧为 0），
      * 完全缺席 = 不过滤。用 {@code request.getParameterMap().containsKey} 区分两者。</p>
      */
     @GetMapping("/pages")

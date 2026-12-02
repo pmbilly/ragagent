@@ -20,9 +20,13 @@ class KnowledgeTextExtractorParserRuleTest {
     private final KnowledgeTextExtractor extractor =
             new KnowledgeTextExtractor(null, null, null, kbRepository, null, null, null);
 
-    private static Knowledge knowledge(String kbId, String fileType) {
+    private static final long KB = 901L;
+    private static final long DOC = 1001L;
+    private static final long MISSING_KB = 9999L;
+
+    private static Knowledge knowledge(long kbId, String fileType) {
         Knowledge k = new Knowledge();
-        k.setId("k1");
+        k.setId(DOC);
         k.setKnowledgeBaseId(kbId);
         k.setFileType(fileType);
         return k;
@@ -42,24 +46,24 @@ class KnowledgeTextExtractorParserRuleTest {
 
     @Test
     void resolvesRuleByFileType() {
-        when(kbRepository.findByIdOnly("kb1")).thenReturn(kbWithRule("pdf", "mineru"));
+        when(kbRepository.findByIdOnly(KB)).thenReturn(kbWithRule("pdf", "mineru"));
 
-        assertThat(extractor.resolveParserEngine(knowledge("kb1", "pdf"))).isEqualTo("mineru");
+        assertThat(extractor.resolveParserEngine(knowledge(KB, "pdf"))).isEqualTo("mineru");
     }
 
     @Test
     void unmatchedTypeKeepsServerDefault() {
-        when(kbRepository.findByIdOnly("kb1")).thenReturn(kbWithRule("pdf", "mineru"));
+        when(kbRepository.findByIdOnly(KB)).thenReturn(kbWithRule("pdf", "mineru"));
 
-        assertThat(extractor.resolveParserEngine(knowledge("kb1", "pptx"))).isEmpty();
-        assertThat(extractor.resolveParserEngine(knowledge("kb1", "docx"))).isEmpty();
+        assertThat(extractor.resolveParserEngine(knowledge(KB, "pptx"))).isEmpty();
+        assertThat(extractor.resolveParserEngine(knowledge(KB, "docx"))).isEmpty();
     }
 
     @Test
     void missingKbOrRulesYieldsEmpty() {
-        assertThat(extractor.resolveParserEngine(knowledge("missing", "pdf"))).isEmpty();
-        when(kbRepository.findByIdOnly("kb1")).thenReturn(new KnowledgeBase());
-        assertThat(extractor.resolveParserEngine(knowledge("kb1", "pdf"))).isEmpty();
+        assertThat(extractor.resolveParserEngine(knowledge(MISSING_KB, "pdf"))).isEmpty();
+        when(kbRepository.findByIdOnly(KB)).thenReturn(new KnowledgeBase());
+        assertThat(extractor.resolveParserEngine(knowledge(KB, "pdf"))).isEmpty();
     }
 
     // ── 图片 OCR 开关：文档级覆盖优先于 KB 级 ──
@@ -76,25 +80,25 @@ class KnowledgeTextExtractorParserRuleTest {
 
     @Test
     void ocrDefaultsToOnWhenKbHasNoConfig() {
-        when(kbRepository.findByIdOnly("kb1")).thenReturn(new KnowledgeBase());
-        assertThat(extractor.resolveOcrEnabled(knowledge("kb1", "pdf"))).isTrue();
+        when(kbRepository.findByIdOnly(KB)).thenReturn(new KnowledgeBase());
+        assertThat(extractor.resolveOcrEnabled(knowledge(KB, "pdf"))).isTrue();
     }
 
     @Test
     void ocrFollowsKnowledgeBaseSwitch() {
-        when(kbRepository.findByIdOnly("kb1")).thenReturn(kbWithOcr(false));
-        assertThat(extractor.resolveOcrEnabled(knowledge("kb1", "pdf"))).isFalse();
+        when(kbRepository.findByIdOnly(KB)).thenReturn(kbWithOcr(false));
+        assertThat(extractor.resolveOcrEnabled(knowledge(KB, "pdf"))).isFalse();
     }
 
     @Test
     void documentOverrideBeatsKnowledgeBaseSwitch() throws Exception {
-        when(kbRepository.findByIdOnly("kb1")).thenReturn(kbWithOcr(false));
-        Knowledge k = knowledge("kb1", "pdf");
+        when(kbRepository.findByIdOnly(KB)).thenReturn(kbWithOcr(false));
+        Knowledge k = knowledge(KB, "pdf");
         k.setMetadata(MAPPER.readTree(
                 "{\"processOverrides\":{\"imageProcessingConfig\":{\"ocrEnabled\":true}}}"));
         assertThat(extractor.resolveOcrEnabled(k)).isTrue();
 
-        when(kbRepository.findByIdOnly("kb1")).thenReturn(kbWithOcr(true));
+        when(kbRepository.findByIdOnly(KB)).thenReturn(kbWithOcr(true));
         k.setMetadata(MAPPER.readTree(
                 "{\"processOverrides\":{\"imageProcessingConfig\":{\"ocrEnabled\":false}}}"));
         assertThat(extractor.resolveOcrEnabled(k)).isFalse();
@@ -104,8 +108,8 @@ class KnowledgeTextExtractorParserRuleTest {
 
     @Test
     void documentRulesBeatKnowledgeBaseRules() throws Exception {
-        when(kbRepository.findByIdOnly("kb1")).thenReturn(kbWithRule("pdf", "mineru"));
-        Knowledge k = knowledge("kb1", "pdf");
+        when(kbRepository.findByIdOnly(KB)).thenReturn(kbWithRule("pdf", "mineru"));
+        Knowledge k = knowledge(KB, "pdf");
         k.setMetadata(MAPPER.readTree(
                 "{\"processOverrides\":{\"parserEngineRules\":[{\"fileTypes\":[\"pdf\"],\"engine\":\"docling\"}]}}"));
 
@@ -114,8 +118,8 @@ class KnowledgeTextExtractorParserRuleTest {
 
     @Test
     void documentRulesWithoutMatchFallBackToKnowledgeBase() throws Exception {
-        when(kbRepository.findByIdOnly("kb1")).thenReturn(kbWithRule("pdf", "mineru"));
-        Knowledge k = knowledge("kb1", "pdf");
+        when(kbRepository.findByIdOnly(KB)).thenReturn(kbWithRule("pdf", "mineru"));
+        Knowledge k = knowledge(KB, "pdf");
         k.setMetadata(MAPPER.readTree(
                 "{\"processOverrides\":{\"parserEngineRules\":[{\"fileTypes\":[\"docx\"],\"engine\":\"docling\"}]}}"));
 

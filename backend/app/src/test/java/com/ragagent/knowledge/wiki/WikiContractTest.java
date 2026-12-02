@@ -78,6 +78,11 @@ class WikiContractTest {
                     + "\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
     private static final Pattern UUID_ANY_PATTERN = Pattern.compile(
             "\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b");
+    /** bigint 迁移：对象 ID 为十进制串，沿用旧金片的 <id>/<uuid> 占位符。 */
+    private static final Pattern NUMERIC_ID_KEY_PATTERN = Pattern.compile(
+            "\"(id|parent_id|parentId|folder_id|folderId|page_id|pageId)\":\"[0-9]+\"");
+    private static final Pattern NUMERIC_UUID_KEY_PATTERN = Pattern.compile(
+            "\"(knowledge_base_id|knowledgeBaseId|last_editor_id|lastEditorId)\":\"[0-9]+\"");
 
     @Autowired
     private MockMvc mockMvc;
@@ -92,7 +97,7 @@ class WikiContractTest {
     @Autowired
     private KnowledgeBaseMapper kbMapper;
 
-    private String kbId;
+    private long kbId;
 
     @BeforeEach
     void seed() {
@@ -111,14 +116,14 @@ class WikiContractTest {
         insertMember("6829721613", "viewer");
 
         // wiki_enabled 的 KB（与 golden 夹具录制时的 KB 配置一致）
-        kbId = "7207944047";
+        kbId = 7207944047L;
         KnowledgeBase kb = new KnowledgeBase();
         kb.setId(kbId);
         kb.setName("golden-wiki-kb");
         kb.setDescription("phase4 wiki golden");
         kb.setType("document");
         kb.setTenantId(10002L);
-        kb.setCreatorId("5454095938");
+        kb.setCreatorId(5454095938L);
         KnowledgeBaseIndexingStrategy idx =
                 KnowledgeBaseIndexingStrategy.defaultStrategy();
         idx.setWikiEnabled(true);
@@ -302,7 +307,7 @@ class WikiContractTest {
     @Test
     void unknownKbIsNotFound() throws Exception {
         String token = login("java-phase1@ragagent.test");
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledgebase/00000000-0000-0000-0000-000000000099/wiki/pages")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledgebase/9999999999/wiki/pages")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
                 .andReturn();
@@ -350,6 +355,8 @@ class WikiContractTest {
         // 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = UUID_KEY_PATTERN.matcher(s).replaceAll("\"$1\":\"<id>\"");
+        out = NUMERIC_ID_KEY_PATTERN.matcher(out).replaceAll("\"$1\":\"<id>\"");
+        out = NUMERIC_UUID_KEY_PATTERN.matcher(out).replaceAll("\"$1\":\"<uuid>\"");
         out = TS_PATTERN.matcher(out).replaceAll("\"<ts>\"");
         return UUID_ANY_PATTERN.matcher(out).replaceAll("<uuid>");
     }

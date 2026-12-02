@@ -97,7 +97,6 @@ public class KnowledgeFileService {
         if (!"draft".equals(normalizedStatus) && !"publish".equals(normalizedStatus)) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_STATUS_INVALID, 400);
         }
-
         long knowledgeId = IdCodec.required(id, "knowledge_id");
         Knowledge existing = folderService.loadKnowledgeWrite(IdCodec.format(knowledgeId));
         if (!"manual".equals(existing.getType())) {
@@ -265,7 +264,7 @@ public class KnowledgeFileService {
             // 父块缺失 "chunk not found"（handler 包 500）
             throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND, 500);
         }
-        if (!Objects.equals(chunk.getId(), knowledge.getId())
+        if (!Objects.equals(chunk.getId(), chunkIdValue)
                 || !Objects.equals(chunk.getKnowledgeId(), knowledge.getId())
                 || !Objects.equals(chunk.getTenantId(), knowledge.getTenantId())
                 || !Objects.equals(chunk.getKnowledgeBaseId(), knowledge.getKnowledgeBaseId())) {

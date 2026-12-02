@@ -3,6 +3,7 @@ package com.ragagent.knowledge.wiki.service.page;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.TestSchema;
 import com.ragagent.knowledge.api.wiki.WikiException;
 import com.ragagent.knowledge.wiki.WikiConstants;
@@ -32,6 +33,9 @@ class WikiLintServiceTest {
             "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor "
                     + "incididunt ut labore et dolore magna aliqua.";
 
+    private static final long KID_LIVE = 5001L;
+    private static final long KID_DEAD = 5002L;
+
     @Autowired
     private JdbcTemplate jdbc;
     @Autowired
@@ -52,16 +56,17 @@ class WikiLintServiceTest {
     /** KB 未开 wiki → {@code "KB %s is not a wiki type"} */
     @Test
     void rejectsNonWikiKb() {
-        insertKb("kb-nowiki", 1L, false);
-        assertThatThrownBy(() -> lint.runLint("kb-nowiki"))
+        final long kbId = 1001L;
+        insertKb(kbId, 1L, false);
+        assertThatThrownBy(() -> lint.runLint(kbId))
                 .isInstanceOf(WikiException.class)
-                .hasMessage("KB kb-nowiki is not a wiki type");
+                .hasMessage("KB " + kbId + " is not a wiki type");
     }
 
     /** KB 不存在 → {@code "get KB: ..."} */
     @Test
     void rejectsUnknownKb() {
-        assertThatThrownBy(() -> lint.runLint("no-such-kb"))
+        assertThatThrownBy(() -> lint.runLint(9999L))
                 .isInstanceOf(WikiException.class)
                 .hasMessageContaining("get KB");
     }
@@ -74,7 +79,7 @@ class WikiLintServiceTest {
      */
     @Test
     void healthyWikiHasNullIssuesAndFullScore() {
-        final String kbId = "kb-healthy";
+        final long kbId = 1002L;
         insertKb(kbId, 1L, true);
         seedHealthyWiki(kbId);
 
@@ -83,7 +88,7 @@ class WikiLintServiceTest {
         assertThat(report.getIssues()).as("Go 的 nil slice 序列化成 null").isNull();
         assertThat(report.getHealthScore()).isEqualTo(100);
         assertThat(report.getSummary()).isEqualTo("Wiki is healthy! No issues found.");
-        assertThat(report.getKnowledgeBaseId()).isEqualTo(kbId);
+        assertThat(report.getKnowledgeBaseId()).isEqualTo(Long.toString(kbId));
         assertThat(report.getStats().getTotalPages()).isEqualTo(3);
     }
 
@@ -92,7 +97,7 @@ class WikiLintServiceTest {
     /** 检查 1：没有入链的页面（index 页除外）→ orphan_page / warning / 不可修 */
     @Test
     void detectsOrphanPage() {
-        final String kbId = "kb-orphan";
+        final long kbId = 1003L;
         insertKb(kbId, 1L, true);
         repo.create(page(kbId, "entity/lonely", "Lonely", WikiConstants.PAGE_TYPE_ENTITY,
                 PADDING, List.of(), List.of(), List.of()));
@@ -110,7 +115,7 @@ class WikiLintServiceTest {
     /** index 页天然是根页面，永远不算孤儿 */
     @Test
     void indexPageIsNeverOrphan() {
-        final String kbId = "kb-idx-orphan";
+        final long kbId = 1004L;
         insertKb(kbId, 1L, true);
         wiki.getIndex(kbId);
         WikiLintReport report = lint.runLint(kbId);
@@ -124,7 +129,7 @@ class WikiLintServiceTest {
     /** 检查 2：出链指向不存在的 slug → broken_link / error / 可修，target 是死链目标 */
     @Test
     void detectsBrokenLink() {
-        final String kbId = "kb-broken";
+        final long kbId = 1005L;
         insertKb(kbId, 1L, true);
         repo.create(page(kbId, "synthesis/s", "Notes", WikiConstants.PAGE_TYPE_SYNTHESIS,
                 PADDING + " See [[entity/ghost]].",
@@ -143,7 +148,7 @@ class WikiLintServiceTest {
     /** 检查 3：正文过短 → empty_content / warning / 可修；阈值按 UTF-8 <b>字节</b>数 */
     @Test
     void detectsEmptyContentByUtf8ByteLength() {
-        final String kbId = "kb-empty";
+        final long kbId = 1006L;
         insertKb(kbId, 1L, true);
         repo.create(page(kbId, "entity/tiny", "Tiny", WikiConstants.PAGE_TYPE_ENTITY,
                 "短", List.of(), List.of(), List.of()));
@@ -156,7 +161,7 @@ class WikiLintServiceTest {
         assertThat(issue.isAutoFixable()).isTrue();
 
         // 边界：正好 50 个 ASCII 字节不触发（判据是 < 50）
-        final String kbId2 = "kb-empty-boundary";
+        final long kbId2 = 1007L;
         insertKb(kbId2, 1L, true);
         repo.create(page(kbId2, "entity/exact", "Exact", WikiConstants.PAGE_TYPE_ENTITY,
                 "x".repeat(50), List.of(), List.of(), List.of()));
@@ -167,28 +172,28 @@ class WikiLintServiceTest {
     /** 检查 4：source_refs 指向已软删的文档 → stale_ref / error / 可修 */
     @Test
     void detectsStaleSourceRef() {
-        final String kbId = "kb-stale";
+        final long kbId = 1008L;
         insertKb(kbId, 1L, true);
-        // kid-live 存活，kid-dead 软删
-        insertKnowledge(kbId, "kid-live", null);
-        insertKnowledge(kbId, "kid-dead", OffsetDateTime.now());
+        // KID_LIVE 存活，KID_DEAD 软删
+        insertKnowledge(kbId, KID_LIVE, null);
+        insertKnowledge(kbId, KID_DEAD, OffsetDateTime.now());
         repo.create(page(kbId, "summary/a", "A Summary", WikiConstants.PAGE_TYPE_SUMMARY,
                 PADDING, List.of(), List.of(),
-                List.of("kid-live|Live", "kid-dead|Dead")));
+                List.of(KID_LIVE + "|Live", KID_DEAD + "|Dead")));
 
         WikiLintReport report = lint.runLint(kbId);
         List<WikiLintIssue> stale = issuesOfType(report, WikiLintIssue.STALE_REF);
         assertThat(stale).hasSize(1);
-        assertThat(stale.get(0).getTargetSlug()).isEqualTo("kid-dead");
+        assertThat(stale.get(0).getTargetSlug()).isEqualTo(Long.toString(KID_DEAD));
         assertThat(stale.get(0).getDescription())
-                .isEqualTo("Page 'A Summary' references deleted knowledge kid-dead");
+                .isEqualTo("Page 'A Summary' references deleted knowledge " + KID_DEAD);
         assertThat(stale.get(0).isAutoFixable()).isTrue();
     }
 
     /** 检查 5：正文提到实体标题却没链过去 → missing_cross_ref / info / 不可修 */
     @Test
     void detectsMissingCrossReference() {
-        final String kbId = "kb-cross";
+        final long kbId = 1009L;
         insertKb(kbId, 1L, true);
         // 实体页本身有入链（避免孤儿噪声），正文里提到 "MongoDB" 但没链
         repo.create(page(kbId, "synthesis/s", "Notes", WikiConstants.PAGE_TYPE_SYNTHESIS,
@@ -212,7 +217,7 @@ class WikiLintServiceTest {
     /** 已经链过去的就不再报 missing_cross_ref */
     @Test
     void linkedMentionIsNotReported() {
-        final String kbId = "kb-cross-linked";
+        final long kbId = 1010L;
         insertKb(kbId, 1L, true);
         repo.create(page(kbId, "synthesis/s", "Notes", WikiConstants.PAGE_TYPE_SYNTHESIS,
                 PADDING + " We use [[entity/mongodb]] heavily.",
@@ -227,7 +232,7 @@ class WikiLintServiceTest {
     /** 摘要与计数：{@code "Found N issues: E errors, W warnings, S suggestions."} */
     @Test
     void summaryCountsBySeverity() {
-        final String kbId = "kb-summary";
+        final long kbId = 1011L;
         insertKb(kbId, 1L, true);
         repo.create(page(kbId, "synthesis/s", "Notes", WikiConstants.PAGE_TYPE_SYNTHESIS,
                 PADDING + " See [[entity/ghost]].",
@@ -257,7 +262,7 @@ class WikiLintServiceTest {
     /** 健康分不为负；页数为 0 时不扣分 */
     @Test
     void healthScoreFloorAndEmptyKb() {
-        final String kbId = "kb-zero";
+        final long kbId = 1012L;
         insertKb(kbId, 1L, true);
         WikiLintReport report = lint.runLint(kbId);
         assertThat(report.getHealthScore()).isEqualTo(100);
@@ -269,7 +274,7 @@ class WikiLintServiceTest {
     /** AutoFix 死链：{@code [[broken-slug]]} 换成纯文本，引用文字保住 */
     @Test
     void autoFixRewritesBrokenLinkToPlainText() {
-        final String kbId = "kb-fix-broken";
+        final long kbId = 1013L;
         insertKb(kbId, 1L, true);
         repo.create(page(kbId, "synthesis/s", "Notes", WikiConstants.PAGE_TYPE_SYNTHESIS,
                 PADDING + " See [[entity/ghost]] here.",
@@ -288,7 +293,7 @@ class WikiLintServiceTest {
     /** AutoFix 空内容：归档而不是删除，且不碰索引页 */
     @Test
     void autoFixArchivesEmptyPageButNotIndex() {
-        final String kbId = "kb-fix-empty";
+        final long kbId = 1014L;
         insertKb(kbId, 1L, true);
         repo.create(page(kbId, "entity/tiny", "Tiny", WikiConstants.PAGE_TYPE_ENTITY,
                 "短", List.of(), List.of(), List.of()));
@@ -308,10 +313,10 @@ class WikiLintServiceTest {
     /** AutoFix 陈引：页面没有别的存活来源 → 直接删掉（留孤儿摘要页更糟） */
     @Test
     void autoFixStaleRefDeletesPageWithNoLiveSources() {
-        final String kbId = "kb-fix-stale-del";
+        final long kbId = 1015L;
         insertKb(kbId, 1L, true);
         repo.create(page(kbId, "summary/a", "A Summary", WikiConstants.PAGE_TYPE_SUMMARY,
-                PADDING, List.of(), List.of(), List.of("kid-dead|Dead")));
+                PADDING, List.of(), List.of(), List.of(KID_DEAD + "|Dead")));
 
         int fixed = lint.autoFix(kbId);
         assertThat(fixed).isEqualTo(1);
@@ -322,24 +327,25 @@ class WikiLintServiceTest {
     /** AutoFix 陈引：还有别的存活来源 → 只摘掉死引用，页面留下（不动版本号） */
     @Test
     void autoFixStaleRefStripsRefAndKeepsPage() {
-        final String kbId = "kb-fix-stale-strip";
+        final long kbId = 1016L;
         insertKb(kbId, 1L, true);
-        insertKnowledge(kbId, "kid-live", null);
+        insertKnowledge(kbId, KID_LIVE, null);
         repo.create(page(kbId, "summary/a", "A Summary", WikiConstants.PAGE_TYPE_SUMMARY,
-                PADDING, List.of(), List.of(), List.of("kid-dead|Dead", "kid-live|Live")));
+                PADDING, List.of(), List.of(),
+                List.of(KID_DEAD + "|Dead", KID_LIVE + "|Live")));
 
         int fixed = lint.autoFix(kbId);
         assertThat(fixed).isEqualTo(1);
 
         WikiPage after = repo.getBySlug(kbId, "summary/a");
-        assertThat(after.getSourceRefs()).containsExactly("kid-live|Live");
+        assertThat(after.getSourceRefs()).containsExactly(KID_LIVE + "|Live");
         assertThat(after.getVersion()).as("UpdatePageMeta 不动版本号").isEqualTo(1);
     }
 
     /** 没有可修问题时不调用任何写路径（返回 0） */
     @Test
     void autoFixOnHealthyWikiIsNoop() {
-        final String kbId = "kb-fix-healthy";
+        final long kbId = 1017L;
         insertKb(kbId, 1L, true);
         seedHealthyWiki(kbId);
         assertThat(lint.autoFix(kbId)).isZero();
@@ -355,7 +361,7 @@ class WikiLintServiceTest {
      *   entity/beta     -> （无出链，但被 notes 链到）
      * </pre>
      */
-    private void seedHealthyWiki(String kbId) {
+    private void seedHealthyWiki(long kbId) {
         repo.create(page(kbId, "synthesis/notes", "Notes", WikiConstants.PAGE_TYPE_SYNTHESIS,
                 PADDING + " See [[entity/alpha]] and [[entity/beta]].",
                 List.of("entity/alpha", "entity/beta"), List.of("entity/alpha"), List.of()));
@@ -403,11 +409,11 @@ class WikiLintServiceTest {
         return n;
     }
 
-    private static WikiPage page(String kbId, String slug, String title, String pageType,
+    private static WikiPage page(long kbId, String slug, String title, String pageType,
                                  String content, List<String> outLinks, List<String> inLinks,
                                  List<String> sourceRefs) {
         WikiPage p = new WikiPage();
-        p.setId(java.util.UUID.randomUUID().toString());
+        p.setId(IdWorker.getId());
         p.setTenantId(1L);
         p.setKnowledgeBaseId(kbId);
         p.setSlug(slug);
@@ -425,18 +431,18 @@ class WikiLintServiceTest {
         return p;
     }
 
-    private void insertKb(String kbId, long tenantId, boolean wikiEnabled) {
+    private void insertKb(long kbId, long tenantId, boolean wikiEnabled) {
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, indexing_strategy) "
                         + "VALUES (?, ?, ?, 'document', ?)",
-                kbId, kbId, tenantId,
+                kbId, "kb-" + kbId, tenantId,
                 "{\"vectorEnabled\":false,\"keywordEnabled\":false,\"wikiEnabled\":"
                         + wikiEnabled + ",\"graphEnabled\":false}");
     }
 
     /** {@code deletedAt} 非空表示软删——陈旧引用检测的目标 */
-    private void insertKnowledge(String kbId, String kid, OffsetDateTime deletedAt) {
+    private void insertKnowledge(long kbId, long kid, OffsetDateTime deletedAt) {
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, "
                         + "source, deleted_at) VALUES (?, 1, ?, 'file', ?, 'file', ?)",
-                kid, kbId, kid, deletedAt);
+                kid, kbId, "knowledge-" + kid, deletedAt);
     }
 }

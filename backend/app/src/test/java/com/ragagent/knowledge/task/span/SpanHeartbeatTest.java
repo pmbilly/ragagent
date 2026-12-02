@@ -2,6 +2,7 @@ package com.ragagent.knowledge.task.span;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -30,18 +31,18 @@ class SpanHeartbeatTest {
     @Test
     @DisplayName("root/stage 推进 updated_at")
     void rootAndStageTouchKnowledgeRow() {
-        heartbeat.touch("kid-1", KnowledgeProcessingSpan.KIND_ROOT);
-        heartbeat.touch("kid-1", KnowledgeProcessingSpan.KIND_STAGE);
+        heartbeat.touch(1001L, KnowledgeProcessingSpan.KIND_ROOT);
+        heartbeat.touch(1001L, KnowledgeProcessingSpan.KIND_STAGE);
 
         verify(knowledgeRepository, org.mockito.Mockito.times(2))
-                .touchUpdatedAt(eq("kid-1"), any(OffsetDateTime.class));
+                .touchUpdatedAt(eq(1001L), any(OffsetDateTime.class));
     }
 
     @Test
     @DisplayName("subspan/generation 不推进（fan-out 子 span 靠 spans 表自身观察）")
     void subSpansDoNotTouchKnowledgeRow() {
-        heartbeat.touch("kid-1", KnowledgeProcessingSpan.KIND_SUB_SPAN);
-        heartbeat.touch("kid-1", KnowledgeProcessingSpan.KIND_GENERATION);
+        heartbeat.touch(1001L, KnowledgeProcessingSpan.KIND_SUB_SPAN);
+        heartbeat.touch(1001L, KnowledgeProcessingSpan.KIND_GENERATION);
 
         verifyNoInteractions(knowledgeRepository);
     }
@@ -49,10 +50,10 @@ class SpanHeartbeatTest {
     @Test
     @DisplayName("心跳更新失败只告警，不向处理链抛错")
     void heartbeatFailureIsSwallowed() {
-        when(knowledgeRepository.touchUpdatedAt(any(), any()))
+        when(knowledgeRepository.touchUpdatedAt(anyLong(), any()))
                 .thenThrow(new RuntimeException("db down"));
 
-        assertThatCode(() -> heartbeat.touch("kid-1", KnowledgeProcessingSpan.KIND_ROOT))
+        assertThatCode(() -> heartbeat.touch(1001L, KnowledgeProcessingSpan.KIND_ROOT))
                 .doesNotThrowAnyException();
     }
 }

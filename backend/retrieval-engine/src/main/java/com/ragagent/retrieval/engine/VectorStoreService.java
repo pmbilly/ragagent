@@ -1,11 +1,16 @@
 package com.ragagent.retrieval.engine;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.framework.persistence.DatabaseDialects;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.retrieval.api.IndexRow;
 import com.ragagent.retrieval.api.VectorIndexStore;
 import com.ragagent.retrieval.engine.pgvector.PgVectorRetrieveRepository;
 import java.nio.charset.StandardCharsets;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -58,13 +63,13 @@ public class VectorStoreService implements VectorIndexStore {
         String sql = postgres
                 ? "INSERT INTO embeddings (created_at, updated_at, source_id, source_type, chunk_id, "
                   + "knowledge_id, knowledge_base_id, tenant_id, tag_id, content, is_enabled, dimension, "
-                  + "embedding) "
-                  + "VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?::halfvec) "
+                  + "embedding, id) "
+                  + "VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?::halfvec, ?) "
                   + "ON CONFLICT (source_id, source_type) DO NOTHING"
                 : "MERGE INTO embeddings (created_at, updated_at, source_id, source_type, chunk_id, "
                   + "knowledge_id, knowledge_base_id, tenant_id, tag_id, content, is_enabled, dimension, "
-                  + "embedding) "
-                  + "KEY(source_id, source_type) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                  + "embedding, id) "
+                  + "KEY(source_id, source_type) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Timestamp now = Timestamp.from(Instant.now());
         List<Integer> indexes = new ArrayList<>(rows.size());
         for (int i = 0; i < rows.size(); i++) {
@@ -76,17 +81,18 @@ public class VectorStoreService implements VectorIndexStore {
             ps.setTimestamp(1, now);
             ps.setTimestamp(2, now);
             ps.setString(3, r.sourceId());
-            ps.setString(4, r.chunkId());
-            ps.setString(5, r.knowledgeId());
-            ps.setString(6, r.knowledgeBaseId());
+            ps.setLong(4, IdCodec.required(r.chunkId(), "chunk_id"));
+            ps.setLong(5, IdCodec.required(r.knowledgeId(), "knowledge_id"));
+            ps.setLong(6, IdCodec.required(r.knowledgeBaseId(), "knowledge_base_id"));
             ps.setLong(7, tenantId);
-            ps.setString(8, r.tagId() == null ? "" : r.tagId());
+            setNullableLong(ps, 8, IdCodec.optional(r.tagId(), "tag_id"));
             ps.setString(9, r.content());
             ps.setBoolean(10, r.isEnabled());
             ps.setInt(11, vector.length);
             // PG 侧 SQL 带 ?::halfvec 强转（pgvector 提供 text→halfvec cast），
             // String 参数经服务端 cast 入库；H2 走 MERGE 直接存字符串
             ps.setString(12, toHalfvecLiteral(vector));
+            ps.setLong(13, IdWorker.getId());
         });
     }
 
@@ -113,13 +119,17 @@ public class VectorStoreService implements VectorIndexStore {
     }
 
     private long requireTenantForKnowledgeBases(List<String> kbIds) {
-        String placeholders = String.join(",", Collections.nCopies(kbIds.size(), "?"));
-        Map<String, Long> found = new LinkedHashMap<>();
-        jdbc.query("SELECT id, tenant_id FROM knowledge_bases WHERE id IN (" + placeholders + ")",
-                (RowCallbackHandler) rs -> found.put(rs.getString("id"), rs.getLong("tenant_id")),
-                kbIds.toArray());
+        List<Long> parsed = new ArrayList<>(kbIds.size());
         for (String kbId : kbIds) {
-            if (!found.containsKey(kbId)) {
+            parsed.add(IdCodec.required(kbId, "knowledge_base_id"));
+        }
+        String placeholders = String.join(",", Collections.nCopies(parsed.size(), "?"));
+        Map<Long, Long> found = new LinkedHashMap<>();
+        jdbc.query("SELECT id, tenant_id FROM knowledge_bases WHERE id IN (" + placeholders + ")",
+                (RowCallbackHandler) rs -> found.put(rs.getLong("id"), rs.getLong("tenant_id")),
+                parsed.toArray());
+        for (String kbId : kbIds) {
+            if (!found.containsKey(IdCodec.optional(kbId, "knowledge_base_id"))) {
                 throw new IllegalStateException("知识库不存在，无法确定 embeddings 租户归属: " + kbId);
             }
         }
@@ -135,9 +145,10 @@ public class VectorStoreService implements VectorIndexStore {
         if (chunkIds == null || chunkIds.isEmpty()) {
             return;
         }
-        String placeholders = String.join(",", Collections.nCopies(chunkIds.size(), "?"));
-        jdbc.update("DELETE FROM embeddings WHERE chunk_id IN (" + placeholders + ")",
-                chunkIds.toArray());
+        Object[] ids = chunkIds.stream()
+                .map(id -> (Object) IdCodec.required(id, "chunk_id")).toArray();
+        String placeholders = String.join(",", Collections.nCopies(ids.length, "?"));
+        jdbc.update("DELETE FROM embeddings WHERE chunk_id IN (" + placeholders + ")", ids);
     }
 
     /** {@code DELETE WHERE source_id IN (...)}（删除问题行）。 */
@@ -155,9 +166,10 @@ public class VectorStoreService implements VectorIndexStore {
         if (knowledgeIds == null || knowledgeIds.isEmpty()) {
             return;
         }
-        String placeholders = String.join(",", Collections.nCopies(knowledgeIds.size(), "?"));
-        jdbc.update("DELETE FROM embeddings WHERE knowledge_id IN (" + placeholders + ")",
-                knowledgeIds.toArray());
+        Object[] ids = knowledgeIds.stream()
+                .map(id -> (Object) IdCodec.required(id, "knowledge_id")).toArray();
+        String placeholders = String.join(",", Collections.nCopies(ids.length, "?"));
+        jdbc.update("DELETE FROM embeddings WHERE knowledge_id IN (" + placeholders + ")", ids);
     }
 
     /**
@@ -186,12 +198,12 @@ public class VectorStoreService implements VectorIndexStore {
     }
 
     private void updateEnabledStatus(List<String> chunkIds, boolean enabled) {
-        String placeholders = String.join(",", Collections.nCopies(chunkIds.size(), "?"));
         Object[] args = new Object[chunkIds.size() + 1];
         args[0] = enabled;
         for (int i = 0; i < chunkIds.size(); i++) {
-            args[i + 1] = chunkIds.get(i);
+            args[i + 1] = IdCodec.required(chunkIds.get(i), "chunk_id");
         }
+        String placeholders = String.join(",", Collections.nCopies(chunkIds.size(), "?"));
         jdbc.update("UPDATE embeddings SET is_enabled = ? WHERE chunk_id IN (" + placeholders + ")", args);
     }
 
@@ -203,16 +215,18 @@ public class VectorStoreService implements VectorIndexStore {
         if (chunkTagMap == null || chunkTagMap.isEmpty()) {
             return;
         }
-        Map<String, List<String>> groups = new LinkedHashMap<>();
+        Map<Long, List<Long>> groups = new LinkedHashMap<>();
         for (Map.Entry<String, String> e : chunkTagMap.entrySet()) {
-            groups.computeIfAbsent(e.getValue() == null ? "" : e.getValue(),
-                    k -> new ArrayList<>()).add(e.getKey());
+            Long tagId = IdCodec.optional(e.getValue(), "tag_id");
+            List<Long> ids = groups.computeIfAbsent(tagId == null ? 0L : tagId,
+                    k -> new ArrayList<>());
+            ids.add(IdCodec.required(e.getKey(), "chunk_id"));
         }
-        for (Map.Entry<String, List<String>> e : groups.entrySet()) {
-            List<String> chunkIds = e.getValue();
+        for (Map.Entry<Long, List<Long>> e : groups.entrySet()) {
+            List<Long> chunkIds = e.getValue();
             String placeholders = String.join(",", Collections.nCopies(chunkIds.size(), "?"));
             Object[] args = new Object[chunkIds.size() + 1];
-            args[0] = e.getKey();
+            args[0] = e.getKey() == 0L ? null : e.getKey();
             for (int i = 0; i < chunkIds.size(); i++) {
                 args[i + 1] = chunkIds.get(i);
             }
@@ -238,6 +252,15 @@ public class VectorStoreService implements VectorIndexStore {
             total += contentSize + vectorSize + 200 + vectorSize * 2;
         }
         return total;
+    }
+
+    private static void setNullableLong(PreparedStatement ps, int index, Long value)
+            throws SQLException {
+        if (value == null) {
+            ps.setNull(index, Types.BIGINT);
+        } else {
+            ps.setLong(index, value);
+        }
     }
 
     /** halfvec 文本形态：[0.1,0.2,...] */

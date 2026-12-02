@@ -35,19 +35,19 @@ class ChunkRepositorySoftDeleteTest {
 
     @Test
     void countByKnowledgeIdAndChunkTypeExcludesSoftDeletedRows() {
-        repo.insert(chunk("live"));
-        repo.insert(chunk("deleted"));
-        jdbc.update("UPDATE chunks SET deleted_at = now() WHERE id = ?", "deleted");
+        repo.insert(chunk(1001L));
+        repo.insert(chunk(1002L));
+        jdbc.update("UPDATE chunks SET deleted_at = now() WHERE id = ?", 1002L);
 
-        assertThat(repo.countByKnowledgeIdAndChunkType("k1", "text")).isEqualTo(1);
+        assertThat(repo.countByKnowledgeIdAndChunkType(2001L, "text")).isEqualTo(1);
     }
 
-    private Chunk chunk(String id) {
+    private Chunk chunk(long id) {
         Chunk c = new Chunk();
         c.setId(id);
         c.setTenantId(10002L);
-        c.setKnowledgeId("k1");
-        c.setKnowledgeBaseId("kb1");
+        c.setKnowledgeId(2001L);
+        c.setKnowledgeBaseId(3001L);
         c.setContent("x");
         c.setChunkType("text");
         return c;

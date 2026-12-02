@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
@@ -15,6 +16,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -37,7 +39,10 @@ import org.junit.jupiter.api.Test;
 class KnowledgeRecycleServiceTest {
 
     private static final long TENANT = 10002L;
-    private static final String KB = "kb-1";
+    private static final long KB = 901L;
+    private static final long DOC = 1001L;
+    private static final long DOC2 = 1002L;
+    private static final long MISSING = 999_999L;
 
     private KnowledgeRepository knowledgeRepository;
     private ChunkRepository chunkRepository;
@@ -67,29 +72,29 @@ class KnowledgeRecycleServiceTest {
 
     @Test
     void recycleOne_softDeletesRowsThenCleansEveryResource() {
-        Knowledge k = knowledge("k-1");
-        when(access.getKnowledge("k-1")).thenReturn(k);
+        Knowledge k = knowledge(DOC);
+        when(access.getKnowledge(DOC)).thenReturn(k);
         when(access.findKb(KB)).thenReturn(kb());
 
-        String taskId = service.recycleOne("k-1");
+        String taskId = service.recycleOne(IdCodec.format(DOC));
 
         assertThat(taskId).isNotBlank();
-        verify(knowledgeRepository).softDelete(eq("k-1"), any(OffsetDateTime.class));
-        verify(chunkRepository).softDeleteByKnowledgeId(eq("k-1"), any(OffsetDateTime.class));
-        verify(fileStorage).delete(TENANT, "k-1", k.getFilePath());
-        verify(extractedImageStore).releaseFor(TENANT, "k-1");
+        verify(knowledgeRepository).softDelete(eq(DOC), any(OffsetDateTime.class));
+        verify(chunkRepository).softDeleteByKnowledgeId(eq(DOC), any(OffsetDateTime.class));
+        verify(fileStorage).delete(TENANT, IdCodec.format(DOC), k.getFilePath());
+        verify(extractedImageStore).releaseFor(TENANT, DOC);
         verify(indexCleaner).cleanup(eq(k), any(KnowledgeBase.class));
     }
 
     @Test
     void recycleOne_whenSecondDbWriteFails_neverTouchesPhysicalResources() {
-        Knowledge k = knowledge("k-1");
-        when(access.getKnowledge("k-1")).thenReturn(k);
+        Knowledge k = knowledge(DOC);
+        when(access.getKnowledge(DOC)).thenReturn(k);
         when(access.findKb(KB)).thenReturn(kb());
         doThrow(new IllegalStateException("db write failed"))
-                .when(chunkRepository).softDeleteByKnowledgeId(eq("k-1"), any(OffsetDateTime.class));
+                .when(chunkRepository).softDeleteByKnowledgeId(eq(DOC), any(OffsetDateTime.class));
 
-        assertThatThrownBy(() -> service.recycleOne("k-1"))
+        assertThatThrownBy(() -> service.recycleOne(IdCodec.format(DOC)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("db write failed");
 
@@ -98,18 +103,18 @@ class KnowledgeRecycleServiceTest {
 
     @Test
     void recycleBatch_recyclesOnlyLiveRows() {
-        Knowledge live = knowledge("k-live");
-        Knowledge alreadyDeleted = knowledge("k-gone");
+        Knowledge live = knowledge(DOC);
+        Knowledge alreadyDeleted = knowledge(DOC2);
         when(access.findKb(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById("k-live")).thenReturn(live);
-        when(knowledgeRepository.findById("k-gone")).thenReturn(alreadyDeleted);
-        when(knowledgeRepository.softDeleteIfActive(eq("k-live"), any(OffsetDateTime.class))).thenReturn(1);
-        when(knowledgeRepository.softDeleteIfActive(eq("k-gone"), any(OffsetDateTime.class))).thenReturn(0);
+        when(knowledgeRepository.findById(DOC)).thenReturn(live);
+        when(knowledgeRepository.findById(DOC2)).thenReturn(alreadyDeleted);
+        when(knowledgeRepository.softDeleteIfActive(eq(DOC), any(OffsetDateTime.class))).thenReturn(1);
+        when(knowledgeRepository.softDeleteIfActive(eq(DOC2), any(OffsetDateTime.class))).thenReturn(0);
 
-        service.recycleBatch(KB, List.of("k-live", "k-gone"));
+        service.recycleBatch(IdCodec.format(KB), List.of(IdCodec.format(DOC), IdCodec.format(DOC2)));
 
-        verify(fileStorage).delete(TENANT, "k-live", live.getFilePath());
-        verify(fileStorage, never()).delete(eq(TENANT), eq("k-gone"), anyString());
+        verify(fileStorage).delete(TENANT, IdCodec.format(DOC), live.getFilePath());
+        verify(fileStorage, never()).delete(eq(TENANT), eq(IdCodec.format(DOC2)), anyString());
         verify(indexCleaner).cleanup(eq(live), any(KnowledgeBase.class));
         verify(indexCleaner, never()).cleanup(eq(alreadyDeleted), any(KnowledgeBase.class));
     }
@@ -117,95 +122,95 @@ class KnowledgeRecycleServiceTest {
     @Test
     void recycleBatch_skipsUnknownIds() {
         when(access.findKb(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById("missing")).thenReturn(null);
+        when(knowledgeRepository.findById(MISSING)).thenReturn(null);
 
-        service.recycleBatch(KB, List.of("missing"));
+        service.recycleBatch(IdCodec.format(KB), List.of(IdCodec.format(MISSING)));
 
-        verify(knowledgeRepository, never()).softDeleteIfActive(anyString(), any(OffsetDateTime.class));
+        verify(knowledgeRepository, never()).softDeleteIfActive(anyLong(), any(OffsetDateTime.class));
         verifyNoInteractions(fileStorage, extractedImageStore, indexCleaner);
     }
 
     @Test
     void cleanup_keepsGoingWhenOneResourceFails() {
-        Knowledge k = knowledge("k-1");
-        when(access.getKnowledge("k-1")).thenReturn(k);
+        Knowledge k = knowledge(DOC);
+        when(access.getKnowledge(DOC)).thenReturn(k);
         when(access.findKb(KB)).thenReturn(kb());
         doThrow(new IllegalStateException("disk full"))
-                .when(fileStorage).delete(TENANT, "k-1", k.getFilePath());
+                .when(fileStorage).delete(TENANT, IdCodec.format(DOC), k.getFilePath());
 
-        assertThatCode(() -> service.recycleOne("k-1")).doesNotThrowAnyException();
+        assertThatCode(() -> service.recycleOne(IdCodec.format(DOC))).doesNotThrowAnyException();
 
-        verify(extractedImageStore).releaseFor(TENANT, "k-1");
+        verify(extractedImageStore).releaseFor(TENANT, DOC);
         verify(indexCleaner).cleanup(eq(k), any(KnowledgeBase.class));
     }
 
     @Test
     void recycleOne_marksDeleteFailedWhenCleanupFails() {
-        Knowledge k = knowledge("k-1");
-        when(access.getKnowledge("k-1")).thenReturn(k);
+        Knowledge k = knowledge(DOC);
+        when(access.getKnowledge(DOC)).thenReturn(k);
         when(access.findKb(KB)).thenReturn(kb());
         doThrow(new IllegalStateException("disk full"))
-                .when(fileStorage).delete(TENANT, "k-1", k.getFilePath());
+                .when(fileStorage).delete(TENANT, IdCodec.format(DOC), k.getFilePath());
 
-        service.recycleOne("k-1");
+        service.recycleOne(IdCodec.format(DOC));
 
-        verify(knowledgeRepository).updateStatusColumns(eq("k-1"), eq(Knowledge.PARSE_DELETE_FAILED),
+        verify(knowledgeRepository).updateStatusColumns(eq(DOC), eq(Knowledge.PARSE_DELETE_FAILED),
                 contains("file"), isNull(), any(OffsetDateTime.class));
     }
 
     @Test
     void retryFailedCleanups_retriesEachAndMarksDeleted() {
-        Knowledge k1 = knowledge("k-1");
-        Knowledge k2 = knowledge("k-2");
-        when(knowledgeRepository.listCleanupFailedIds(10)).thenReturn(List.of("k-1", "k-2"));
-        when(knowledgeRepository.findByIdAny("k-1")).thenReturn(k1);
-        when(knowledgeRepository.findByIdAny("k-2")).thenReturn(k2);
+        Knowledge k1 = knowledge(DOC);
+        Knowledge k2 = knowledge(DOC2);
+        when(knowledgeRepository.listCleanupFailedIds(10)).thenReturn(List.of(DOC, DOC2));
+        when(knowledgeRepository.findByIdAny(DOC)).thenReturn(k1);
+        when(knowledgeRepository.findByIdAny(DOC2)).thenReturn(k2);
         when(access.findKb(KB)).thenReturn(kb());
 
         int done = service.retryFailedCleanups(10);
 
         assertThat(done).isEqualTo(2);
-        verify(fileStorage).delete(TENANT, "k-1", k1.getFilePath());
-        verify(fileStorage).delete(TENANT, "k-2", k2.getFilePath());
-        verify(knowledgeRepository).updateStatusColumns(eq("k-1"), eq(Knowledge.PARSE_DELETED),
+        verify(fileStorage).delete(TENANT, IdCodec.format(DOC), k1.getFilePath());
+        verify(fileStorage).delete(TENANT, IdCodec.format(DOC2), k2.getFilePath());
+        verify(knowledgeRepository).updateStatusColumns(eq(DOC), eq(Knowledge.PARSE_DELETED),
                 eq(""), isNull(), any(OffsetDateTime.class));
-        verify(knowledgeRepository).updateStatusColumns(eq("k-2"), eq(Knowledge.PARSE_DELETED),
+        verify(knowledgeRepository).updateStatusColumns(eq(DOC2), eq(Knowledge.PARSE_DELETED),
                 eq(""), isNull(), any(OffsetDateTime.class));
     }
 
     @Test
     void retryCleanup_keepsDeleteFailedWhenStillFailing() {
-        Knowledge k = knowledge("k-1");
-        when(knowledgeRepository.findByIdAny("k-1")).thenReturn(k);
+        Knowledge k = knowledge(DOC);
+        when(knowledgeRepository.findByIdAny(DOC)).thenReturn(k);
         when(access.findKb(KB)).thenReturn(kb());
         when(indexCleaner.cleanup(any(Knowledge.class), any(KnowledgeBase.class)))
                 .thenThrow(new IllegalStateException("engine down"));
 
-        assertThat(service.retryCleanup("k-1")).isFalse();
+        assertThat(service.retryCleanup(IdCodec.format(DOC))).isFalse();
 
-        verify(knowledgeRepository).updateStatusColumns(eq("k-1"), eq(Knowledge.PARSE_DELETE_FAILED),
+        verify(knowledgeRepository).updateStatusColumns(eq(DOC), eq(Knowledge.PARSE_DELETE_FAILED),
                 contains("index"), isNull(), any(OffsetDateTime.class));
-        verify(knowledgeRepository, never()).updateStatusColumns(eq("k-1"), eq(Knowledge.PARSE_DELETED),
+        verify(knowledgeRepository, never()).updateStatusColumns(eq(DOC), eq(Knowledge.PARSE_DELETED),
                 anyString(), any(), any(OffsetDateTime.class));
     }
 
     @Test
     void clearKnowledgeBase_softDeletesEveryRowAndCleansEach() {
-        Knowledge a = knowledge("k-1");
-        Knowledge b = knowledge("k-2");
+        Knowledge a = knowledge(DOC);
+        Knowledge b = knowledge(DOC2);
         when(access.findKb(KB)).thenReturn(kb());
         when(knowledgeRepository.listByTenantAndKb(TENANT, KB)).thenReturn(List.of(a, b));
 
-        int count = service.clearKnowledgeBase(KB);
+        int count = service.clearKnowledgeBase(IdCodec.format(KB));
 
         assertThat(count).isEqualTo(2);
-        verify(knowledgeRepository).setParseStatusDeleting(eq(List.of("k-1", "k-2")), any(OffsetDateTime.class));
-        verify(knowledgeRepository).softDelete(eq("k-1"), any(OffsetDateTime.class));
-        verify(knowledgeRepository).softDelete(eq("k-2"), any(OffsetDateTime.class));
-        verify(chunkRepository).softDeleteByKnowledgeId(eq("k-1"), any(OffsetDateTime.class));
-        verify(chunkRepository).softDeleteByKnowledgeId(eq("k-2"), any(OffsetDateTime.class));
-        verify(fileStorage).delete(TENANT, "k-1", a.getFilePath());
-        verify(fileStorage).delete(TENANT, "k-2", b.getFilePath());
+        verify(knowledgeRepository).setParseStatusDeleting(eq(List.of(DOC, DOC2)), any(OffsetDateTime.class));
+        verify(knowledgeRepository).softDelete(eq(DOC), any(OffsetDateTime.class));
+        verify(knowledgeRepository).softDelete(eq(DOC2), any(OffsetDateTime.class));
+        verify(chunkRepository).softDeleteByKnowledgeId(eq(DOC), any(OffsetDateTime.class));
+        verify(chunkRepository).softDeleteByKnowledgeId(eq(DOC2), any(OffsetDateTime.class));
+        verify(fileStorage).delete(TENANT, IdCodec.format(DOC), a.getFilePath());
+        verify(fileStorage).delete(TENANT, IdCodec.format(DOC2), b.getFilePath());
         verify(indexCleaner).cleanup(eq(a), any(KnowledgeBase.class));
         verify(indexCleaner).cleanup(eq(b), any(KnowledgeBase.class));
     }
@@ -215,12 +220,12 @@ class KnowledgeRecycleServiceTest {
         when(access.findKb(KB)).thenReturn(kb());
         when(knowledgeRepository.listByTenantAndKb(TENANT, KB)).thenReturn(List.of());
 
-        assertThat(service.clearKnowledgeBase(KB)).isZero();
+        assertThat(service.clearKnowledgeBase(IdCodec.format(KB))).isZero();
 
         verifyNoInteractions(fileStorage, extractedImageStore, indexCleaner);
     }
 
-    private static Knowledge knowledge(String id) {
+    private static Knowledge knowledge(long id) {
         Knowledge k = new Knowledge();
         k.setId(id);
         k.setTenantId(TENANT);

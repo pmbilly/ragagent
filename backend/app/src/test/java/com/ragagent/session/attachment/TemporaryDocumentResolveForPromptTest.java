@@ -36,6 +36,7 @@ class TemporaryDocumentResolveForPromptTest {
 
     private static final long TENANT = 1L;
     private static final String SESSION = "s1";
+    private static final long SESSION_ID = 101L;
 
     @TempDir
     Path tempDir;
@@ -69,12 +70,12 @@ class TemporaryDocumentResolveForPromptTest {
 
     // ── fixtures ─────────────────────────────────────────────────────────
 
-    private static TemporaryDocument document(String id, String name, String type, String status,
+    private static TemporaryDocument document(long id, String name, String type, String status,
             String content, String chunks, int tokenCount, String imageRefs) {
         TemporaryDocument d = new TemporaryDocument();
         d.setId(id);
         d.setTenantId(TENANT);
-        d.setSessionId(SESSION);
+        d.setSessionId(SESSION_ID);
         d.setResourceRef("local://1/exports/" + id);
         d.setFileName(name);
         d.setFileType(type);
@@ -111,10 +112,10 @@ class TemporaryDocumentResolveForPromptTest {
 
     @Test
     void smallDocumentReturnsFullContent() {
-        TemporaryDocument doc = document("d1", "notes.txt", ".txt", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "notes.txt", ".txt", TemporaryDocument.STATUS_READY,
                 "hello world", chunksJson(chunk(0, "hello", null, 3), chunk(1, "world", null, 3)),
                 6, "[]");
-        when(repo.getScoped(TENANT, SESSION, "d1")).thenReturn(doc);
+        when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         TemporaryDocumentService.PromptResult result =
                 service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "hello");
@@ -132,9 +133,9 @@ class TemporaryDocumentResolveForPromptTest {
 
     @Test
     void chunksWithEmptyListReturnFullContent() {
-        TemporaryDocument doc = document("d1", "a.txt", ".txt", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "a.txt", ".txt", TemporaryDocument.STATUS_READY,
                 "body", "[]", 99, "[]");
-        when(repo.getScoped(TENANT, SESSION, "d1")).thenReturn(doc);
+        when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         MessageAttachment att = service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "q")
                 .attachments().get(0);
@@ -146,13 +147,13 @@ class TemporaryDocumentResolveForPromptTest {
     void oversizedDocumentSelectsChunksByQueryTerms() {
         // tokenCount > 阈值 → 走选块：命中查询词的块先入选（6000+6000 总重超预算 12000，
         // 未命中的尾块被预算挤掉），装填后按 seq 升序用 \n\n---\n\n 拼接
-        TemporaryDocument doc = document("d1", "big.md", ".md", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "big.md", ".md", TemporaryDocument.STATUS_READY,
                 "FULL-CONTENT", chunksJson(
                         chunk(0, "filler one", null, 6000),
                         chunk(1, "deployment guide", "Chapter A", 40),
                         chunk(2, "filler two", null, 6000)),
                 20_000, "[]");
-        when(repo.getScoped(TENANT, SESSION, "d1")).thenReturn(doc);
+        when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         TemporaryDocumentService.PromptResult result =
                 service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "deployment guide");
@@ -168,14 +169,14 @@ class TemporaryDocumentResolveForPromptTest {
     @Test
     void perDocumentBudgetSplitsAcrossAttachments() {
         // 两个附件 → 每份预算 6000；命中词的首块（4000 token）入选，第二块（4000）超预算被跳过
-        TemporaryDocument d1 = document("d1", "a.md", ".md", TemporaryDocument.STATUS_READY,
+        TemporaryDocument d1 = document(1L, "a.md", ".md", TemporaryDocument.STATUS_READY,
                 "A", chunksJson(chunk(0, "target alpha", null, 4000), chunk(1, "target beta", null, 4000)),
                 20_000, "[]");
-        TemporaryDocument d2 = document("d2", "b.md", ".md", TemporaryDocument.STATUS_READY,
+        TemporaryDocument d2 = document(2L, "b.md", ".md", TemporaryDocument.STATUS_READY,
                 "B", chunksJson(chunk(0, "target gamma", null, 4000), chunk(1, "target delta", null, 4000)),
                 20_000, "[]");
-        when(repo.getScoped(TENANT, SESSION, "d1")).thenReturn(d1);
-        when(repo.getScoped(TENANT, SESSION, "d2")).thenReturn(d2);
+        when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(d1);
+        when(repo.getScoped(TENANT, SESSION_ID, 2L)).thenReturn(d2);
 
         TemporaryDocumentService.PromptResult result =
                 service().resolveForPrompt(TENANT, SESSION, List.of("d1", "d2"), "target");
@@ -187,9 +188,9 @@ class TemporaryDocumentResolveForPromptTest {
 
     @Test
     void duplicateIdsResolveOnce() {
-        TemporaryDocument doc = document("d1", "a.txt", ".txt", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "a.txt", ".txt", TemporaryDocument.STATUS_READY,
                 "body", "[]", 1, "[]");
-        when(repo.getScoped(TENANT, SESSION, "d1")).thenReturn(doc);
+        when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         TemporaryDocumentService.PromptResult result =
                 service().resolveForPrompt(TENANT, SESSION, List.of("d1", "d1"), "q");
@@ -200,11 +201,11 @@ class TemporaryDocumentResolveForPromptTest {
 
     @Test
     void imageAttachmentExposesImageUrls() {
-        TemporaryDocument doc = document("d1", "gac.png", ".png", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "gac.png", ".png", TemporaryDocument.STATUS_READY,
                 "![gac.png](local://1/exports/gac.png)", "[]", 7,
                 "[{\"originalRef\":\"images/gac.png\",\"url\":\"local://1/exports/gac.png\","
                         + "\"mimeType\":\"image/png\"}]");
-        when(repo.getScoped(TENANT, SESSION, "d1")).thenReturn(doc);
+        when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         TemporaryDocumentService.PromptResult result =
                 service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "这是什么");
@@ -214,10 +215,10 @@ class TemporaryDocumentResolveForPromptTest {
 
     @Test
     void visualQueryPullsImageUrlsFromTextDocument() {
-        TemporaryDocument doc = document("d1", "report.pdf", ".pdf", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "report.pdf", ".pdf", TemporaryDocument.STATUS_READY,
                 "text", "[]", 3,
                 "[{\"url\":\"local://1/exports/a.png\"},{\"url\":\"\"},{\"url\":\"local://1/exports/b.png\"}]");
-        when(repo.getScoped(TENANT, SESSION, "d1")).thenReturn(doc);
+        when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         // 非图片格式 + 视觉意图关键词（"表格"）→ 带上抽取图
         TemporaryDocumentService.PromptResult visual =
@@ -233,10 +234,10 @@ class TemporaryDocumentResolveForPromptTest {
 
     @Test
     void imageUrlsAreCappedAtFour() {
-        TemporaryDocument doc = document("d1", "gac.png", ".png", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "gac.png", ".png", TemporaryDocument.STATUS_READY,
                 "x", "[]", 1,
                 "[{\"url\":\"u1\"},{\"url\":\"u2\"},{\"url\":\"u3\"},{\"url\":\"u4\"},{\"url\":\"u5\"},{\"url\":\"u6\"}]");
-        when(repo.getScoped(TENANT, SESSION, "d1")).thenReturn(doc);
+        when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         assertThat(service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "看图").imageUrls())
                 .containsExactly("u1", "u2", "u3", "u4");
@@ -246,7 +247,7 @@ class TemporaryDocumentResolveForPromptTest {
 
     @Test
     void missingDocumentFails() {
-        when(repo.getScoped(TENANT, SESSION, "d9")).thenReturn(null);
+        when(repo.getScoped(TENANT, SESSION_ID, 9L)).thenReturn(null);
 
         assertThatThrownBy(() ->
                 service().resolveForPrompt(TENANT, SESSION, List.of("d9"), "q"))
@@ -256,10 +257,10 @@ class TemporaryDocumentResolveForPromptTest {
 
     @Test
     void failedDocumentReportsParseError() {
-        TemporaryDocument doc = document("d1", "bad.pdf", ".pdf", TemporaryDocument.STATUS_FAILED,
+        TemporaryDocument doc = document(1L, "bad.pdf", ".pdf", TemporaryDocument.STATUS_FAILED,
                 "", "[]", 0, "[]");
         doc.setErrorMessage("parse document: boom");
-        when(repo.getScoped(TENANT, SESSION, "d1")).thenReturn(doc);
+        when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         assertThatThrownBy(() ->
                 service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "q"))
@@ -269,9 +270,9 @@ class TemporaryDocumentResolveForPromptTest {
 
     @Test
     void processingDocumentIsRejected() {
-        TemporaryDocument doc = document("d1", "slow.pdf", ".pdf", TemporaryDocument.STATUS_PROCESSING,
+        TemporaryDocument doc = document(1L, "slow.pdf", ".pdf", TemporaryDocument.STATUS_PROCESSING,
                 "", "[]", 0, "[]");
-        when(repo.getScoped(TENANT, SESSION, "d1")).thenReturn(doc);
+        when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         assertThatThrownBy(() ->
                 service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "q"))
@@ -293,7 +294,7 @@ class TemporaryDocumentResolveForPromptTest {
     @Test
     void storesInlineImageAndRewritesMarkdown() {
         byte[] png = pngBytes(200, 150);
-        TemporaryDocument doc = document("d1", "gac.png", ".png", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "gac.png", ".png", TemporaryDocument.STATUS_READY,
                 "", "[]", 0, "[]");
         DocReaderParsePort.ImageRefView ref = new DocReaderParsePort.ImageRefView(
                 "gac.png", "images/gac.png", "image/png", png);
@@ -316,7 +317,7 @@ class TemporaryDocumentResolveForPromptTest {
     void tileImageIsFilteredForNonImageDocument() {
         // 非图片来源文档 + 48x48 小图 → 图标过滤
         byte[] icon = pngBytes(48, 48);
-        TemporaryDocument doc = document("d1", "report.pdf", ".pdf", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "report.pdf", ".pdf", TemporaryDocument.STATUS_READY,
                 "", "[]", 0, "[]");
         DocReaderParsePort.ImageRefView ref = new DocReaderParsePort.ImageRefView(
                 "icon.png", "images/icon.png", "image/png", icon);
@@ -332,7 +333,7 @@ class TemporaryDocumentResolveForPromptTest {
     void smallImageOfImageDocumentIsKept() {
         // 图片型附件不过滤（保留原图）
         byte[] small = pngBytes(32, 32);
-        TemporaryDocument doc = document("d1", "tiny.png", ".png", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "tiny.png", ".png", TemporaryDocument.STATUS_READY,
                 "", "[]", 0, "[]");
         DocReaderParsePort.ImageRefView ref = new DocReaderParsePort.ImageRefView(
                 "tiny.png", "images/tiny.png", "image/png", small);
@@ -361,7 +362,7 @@ class TemporaryDocumentResolveForPromptTest {
 
     @Test
     void referenceWithoutInlineBytesIsKeptAsIs() {
-        TemporaryDocument doc = document("d1", "a.pdf", ".pdf", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "a.pdf", ".pdf", TemporaryDocument.STATUS_READY,
                 "", "[]", 0, "[]");
         DocReaderParsePort.ImageRefView ref =
                 new DocReaderParsePort.ImageRefView("a.png", "images/a.png", "image/png", new byte[0]);
@@ -376,7 +377,7 @@ class TemporaryDocumentResolveForPromptTest {
     @Test
     void titledImageTargetIsRewritten() {
         byte[] png = pngBytes(120, 120);
-        TemporaryDocument doc = document("d1", "chart.png", ".png", TemporaryDocument.STATUS_READY,
+        TemporaryDocument doc = document(1L, "chart.png", ".png", TemporaryDocument.STATUS_READY,
                 "", "[]", 0, "[]");
         DocReaderParsePort.ImageRefView ref =
                 new DocReaderParsePort.ImageRefView("chart.png", "images/chart.png", "image/png", png);

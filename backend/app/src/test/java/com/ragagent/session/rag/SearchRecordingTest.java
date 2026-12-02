@@ -595,19 +595,19 @@ class SearchRecordingTest {
 
     private static Knowledge knowledge(String id) {
         var k = new Knowledge();
-        k.setId(id);
+        k.setId(Rec46cSupport.idOf(id));
         k.setTitle("文档一");
         k.setFileName("doc1.pdf");
         k.setSource("manual");
         k.setChannel("web");
-        k.setKnowledgeBaseId("kb-1");
+        k.setKnowledgeBaseId(Rec46cSupport.idOf("kb-1"));
         return k;
     }
 
     private static Chunk chunk(String id, String content, int index) {
         var c = new Chunk();
-        c.setId(id);
-        c.setKnowledgeId("k1");
+        c.setId(Rec46cSupport.idOf(id));
+        c.setKnowledgeId(Rec46cSupport.idOf("k1"));
         c.setChunkType("text");
         c.setContent(content);
         c.setChunkIndex(index);

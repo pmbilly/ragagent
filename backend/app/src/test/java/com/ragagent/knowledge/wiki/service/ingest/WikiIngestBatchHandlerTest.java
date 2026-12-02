@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -88,7 +89,7 @@ class WikiIngestBatchHandlerTest {
 
     private static KnowledgeBaseView wikiKb() {
         KnowledgeBaseView kb = new KnowledgeBaseView();
-        kb.setId("kb-1");
+        kb.setId("201");
         kb.setTenantId(1L);
         kb.setWikiEnabled(true);
         return kb;
@@ -99,7 +100,7 @@ class WikiIngestBatchHandlerTest {
         r.setId(id);
         r.setTaskType(WikiIngestConstants.FINALIZE_TASK_TYPE);
         r.setScope(WikiIngestConstants.TASK_SCOPE);
-        r.setScopeId("kb-1");
+        r.setScopeId("201");
         r.setOp(op);
         r.setDedupKey("");
         r.setPayload(MAPPER.valueToTree(row));
@@ -115,7 +116,7 @@ class WikiIngestBatchHandlerTest {
     class FolderPrune {
 
         private WikiIngestPayload payload() {
-            return new WikiIngestPayload(1L, "kb-1", null);
+            return new WikiIngestPayload(1L, "201", null);
         }
 
         private void stubKb(KnowledgeBaseView kb) {
@@ -132,16 +133,16 @@ class WikiIngestBatchHandlerTest {
             TaskPendingOp row = finalizeRow(11, WikiIngestConstants.FINALIZE_OP_FOLDER_PRUNE,
                     WikiFinalizeRow.folderIds(List.of("folder-a")));
             when(pendingRepo.peekBatch(eq(WikiIngestConstants.FINALIZE_TASK_TYPE), anyString(),
-                    eq("kb-1"), anyInt())).thenReturn(List.of(row));
-            when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("kb-1")))
+                    eq("201"), anyInt())).thenReturn(List.of(row));
+            when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("201")))
                     .thenReturn(1L);
-            when(pendingRepo.pendingCount(eq(WikiIngestConstants.FINALIZE_TASK_TYPE), anyString(), eq("kb-1")))
+            when(pendingRepo.pendingCount(eq(WikiIngestConstants.FINALIZE_TASK_TYPE), anyString(), eq("201")))
                     .thenReturn(1L);
             stubKb(wikiKb());
 
             handler().processWikiFinalize(payload());
 
-            verify(wikiService, never()).pruneEmptyFolderChains(anyString(), anyList());
+            verify(wikiService, never()).pruneEmptyFolderChains(anyLong(), anyList());
             // 剪枝行必须留在通道里：trim 集合不含被延迟的那一行
             ArgumentCaptor<List<Long>> trimmed = ArgumentCaptor.captor();
             verify(ingestService).trimPendingListDetached(trimmed.capture());
@@ -160,19 +161,19 @@ class WikiIngestBatchHandlerTest {
             TaskPendingOp row = finalizeRow(11, WikiIngestConstants.FINALIZE_OP_FOLDER_PRUNE,
                     WikiFinalizeRow.folderIds(List.of("folder-a")));
             when(pendingRepo.peekBatch(eq(WikiIngestConstants.FINALIZE_TASK_TYPE), anyString(),
-                    eq("kb-1"), anyInt())).thenReturn(List.of(row));
-            when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("kb-1")))
+                    eq("201"), anyInt())).thenReturn(List.of(row));
+            when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("201")))
                     .thenReturn(0L);
-            when(pendingRepo.pendingCount(eq(WikiIngestConstants.FINALIZE_TASK_TYPE), anyString(), eq("kb-1")))
+            when(pendingRepo.pendingCount(eq(WikiIngestConstants.FINALIZE_TASK_TYPE), anyString(), eq("201")))
                     .thenReturn(0L);
-            when(wikiService.pruneEmptyFolderChains(eq("kb-1"), anyList()))
+            when(wikiService.pruneEmptyFolderChains(eq(201L), anyList()))
                     .thenReturn(List.of("folder-a"));
             stubKb(wikiKb());
 
             handler().processWikiFinalize(payload());
 
             ArgumentCaptor<List<String>> ids = ArgumentCaptor.captor();
-            verify(wikiService).pruneEmptyFolderChains(eq("kb-1"), ids.capture());
+            verify(wikiService).pruneEmptyFolderChains(eq(201L), ids.capture());
             assertThat(ids.getValue()).containsExactly("folder-a");
             verify(ingestService).trimPendingListDetached(List.of(11L));
             verify(ingestService, never()).scheduleFinalizeRetry(any());
@@ -188,14 +189,14 @@ class WikiIngestBatchHandlerTest {
             TaskPendingOp row = finalizeRow(11, WikiIngestConstants.FINALIZE_OP_FOLDER_PRUNE,
                     WikiFinalizeRow.folderIds(List.of("folder-a")));
             when(pendingRepo.peekBatch(eq(WikiIngestConstants.FINALIZE_TASK_TYPE), anyString(),
-                    eq("kb-1"), anyInt())).thenReturn(List.of(row));
-            when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("kb-1")))
+                    eq("201"), anyInt())).thenReturn(List.of(row));
+            when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("201")))
                     .thenThrow(new IllegalStateException("db down"));
             stubKb(wikiKb());
 
             handler().processWikiFinalize(payload());
 
-            verify(wikiService, never()).pruneEmptyFolderChains(anyString(), anyList());
+            verify(wikiService, never()).pruneEmptyFolderChains(anyLong(), anyList());
             ArgumentCaptor<List<Long>> trimmed = ArgumentCaptor.captor();
             verify(ingestService).trimPendingListDetached(trimmed.capture());
             assertThat(trimmed.getValue()).isEmpty();
@@ -207,7 +208,7 @@ class WikiIngestBatchHandlerTest {
         @DisplayName("finalize 空通道是 no-op")
         void emptyLaneIsNoop() {
             when(pendingRepo.peekBatch(eq(WikiIngestConstants.FINALIZE_TASK_TYPE), anyString(),
-                    eq("kb-1"), anyInt())).thenReturn(List.of());
+                    eq("201"), anyInt())).thenReturn(List.of());
 
             handler().processWikiFinalize(payload());
 
@@ -224,7 +225,7 @@ class WikiIngestBatchHandlerTest {
             TaskPendingOp row = finalizeRow(11, WikiIngestConstants.FINALIZE_OP_SLUG,
                     WikiFinalizeRow.slug("entity/a", "A"));
             when(pendingRepo.peekBatch(eq(WikiIngestConstants.FINALIZE_TASK_TYPE), anyString(),
-                    eq("kb-1"), anyInt())).thenReturn(List.of(row));
+                    eq("201"), anyInt())).thenReturn(List.of(row));
             KnowledgeBaseView kb = wikiKb();
             kb.setWikiEnabled(false);
             stubKb(kb);
@@ -241,13 +242,13 @@ class WikiIngestBatchHandlerTest {
         @Test
         @DisplayName("finalize 锁被占用时 no-op")
         void busyLockIsNoop() {
-            assertThat(finalizeLock.tryAcquire("kb-1"))
+            assertThat(finalizeLock.tryAcquire("201"))
                     .isEqualTo(WikiFinalizeLock.AcquireResult.ACQUIRED);
             try {
                 handler().processWikiFinalize(payload());
                 verify(pendingRepo, never()).peekBatch(anyString(), anyString(), anyString(), anyInt());
             } finally {
-                finalizeLock.release("kb-1");
+                finalizeLock.release("201");
             }
         }
 
@@ -256,12 +257,12 @@ class WikiIngestBatchHandlerTest {
         @DisplayName("finalize 锁可重入获取")
         void lockReleasedAfterRun() {
             when(pendingRepo.peekBatch(eq(WikiIngestConstants.FINALIZE_TASK_TYPE), anyString(),
-                    eq("kb-1"), anyInt())).thenReturn(List.of());
+                    eq("201"), anyInt())).thenReturn(List.of());
             handler().processWikiFinalize(payload());
             assertThat(finalizeLock.heldCount()).isZero();
-            assertThat(finalizeLock.tryAcquire("kb-1"))
+            assertThat(finalizeLock.tryAcquire("201"))
                     .isEqualTo(WikiFinalizeLock.AcquireResult.ACQUIRED);
-            finalizeLock.release("kb-1");
+            finalizeLock.release("201");
         }
     }
 
@@ -324,7 +325,7 @@ class WikiIngestBatchHandlerTest {
             when(kbLookup.knowledgeBaseById(any())).thenReturn(kb);
 
             assertThatThrownBy(() -> handler().processWikiIngest(
-                    new WikiIngestPayload(7L, "kb-1", null)))
+                    new WikiIngestPayload(7L, "201", null)))
                     .hasMessageContaining("is not wiki type");
         }
 
@@ -335,7 +336,7 @@ class WikiIngestBatchHandlerTest {
             when(kbLookup.knowledgeBaseById(any())).thenReturn(wikiKb());
 
             assertThatThrownBy(() -> handler().processWikiIngest(
-                    new WikiIngestPayload(7L, "kb-1", null)))
+                    new WikiIngestPayload(7L, "201", null)))
                     .hasMessageContaining("no synthesis model configured");
         }
     }
@@ -351,16 +352,16 @@ class WikiIngestBatchHandlerTest {
     @Test
     @DisplayName("mergeChunkRefs 求并集且去重保序")
     void mergeChunkRefsUnions() {
-        List<String> current = new ArrayList<>(List.of("c1", "c2", "", "c1"));
+        List<String> current = new ArrayList<>(List.of("6", "7", "", "6"));
         SlugUpdate add1 = new SlugUpdate("entity/a", SlugUpdate.TYPE_ENTITY);
-        add1.setSourceChunks(new ArrayList<>(List.of("c2", "c3", "")));
+        add1.setSourceChunks(new ArrayList<>(List.of("7", "8", "")));
         SlugUpdate add2 = new SlugUpdate("entity/a", SlugUpdate.TYPE_ENTITY);
-        add2.setSourceChunks(new ArrayList<>(List.of("c4")));
+        add2.setSourceChunks(new ArrayList<>(List.of("9")));
 
         assertThat(WikiIngestBatchHandler.mergeChunkRefs(current, List.of(add1, add2)))
-                .containsExactly("c1", "c2", "c3", "c4");
+                .containsExactly("6", "7", "8", "9");
         assertThat(WikiIngestBatchHandler.mergeChunkRefs(current, List.of()))
-                .containsExactly("c1", "c2");
+                .containsExactly("6", "7");
         assertThat(WikiIngestBatchHandler.mergeChunkRefs(null, null)).isEmpty();
     }
 
@@ -450,10 +451,10 @@ class WikiIngestBatchHandlerTest {
             index.setPageType(WikiConstants.PAGE_TYPE_INDEX);
             index.setStatus(WikiConstants.STATUS_PUBLISHED);
 
-            when(wikiService.listBySlugs(eq("kb-1"), anyList())).thenReturn(Map.of(
+            when(wikiService.listBySlugs(eq(201L), anyList())).thenReturn(Map.of(
                     "entity/a", live, "entity/old", archived, "index", index));
 
-            WikiBatchContext ctx = h.newWikiBatchContext("kb-1", null);
+            WikiBatchContext ctx = h.newWikiBatchContext("201", null);
             assertThat(ctx.getExtractionGranularity())
                     .isEqualTo(WikiExtractionGranularity.STANDARD);
 
@@ -468,22 +469,22 @@ class WikiIngestBatchHandlerTest {
             assertThat(ctx.slugTitle("index")).as("系统页视为查无").isEmpty();
             assertThat(ctx.slugTitle("entity/missing")).isEmpty();
             assertThat(ctx.slugTitleMany(List.of("entity/a"))).containsOnlyKeys("entity/a");
-            verify(wikiService, times(1)).listBySlugs(eq("kb-1"), anyList());
+            verify(wikiService, times(1)).listBySlugs(eq(201L), anyList());
         }
 
         /** 摘要正文按 knowledge id 懒加载并缓存 */
         @Test
         @DisplayName("摘要正文懒加载 + 缓存")
         void summaryLazyAndCached() {
-            when(wikiService.listSummariesByKnowledgeIDs(eq("kb-1"), anyList()))
-                    .thenReturn(Map.of("kid-1", "body"));
+            when(wikiService.listSummariesByKnowledgeIDs(eq(201L), anyList()))
+                    .thenReturn(Map.of("101", "body"));
 
-            WikiBatchContext ctx = handler().newWikiBatchContext("kb-1", null);
-            assertThat(ctx.summaryContentByKnowledgeId("kid-1")).isEqualTo("body");
-            assertThat(ctx.summaryContentByKnowledgeId("kid-1")).isEqualTo("body");
-            assertThat(ctx.summaryContentByKnowledgeId("kid-missing")).isEmpty();
+            WikiBatchContext ctx = handler().newWikiBatchContext("201", null);
+            assertThat(ctx.summaryContentByKnowledgeId("101")).isEqualTo("body");
+            assertThat(ctx.summaryContentByKnowledgeId("101")).isEqualTo("body");
+            assertThat(ctx.summaryContentByKnowledgeId("999999")).isEmpty();
             // 两次真实打库：kid-1 一次，kid-missing（负缓存）一次；第二次 kid-1 走缓存
-            verify(wikiService, times(2)).listSummariesByKnowledgeIDs(eq("kb-1"), anyList());
+            verify(wikiService, times(2)).listSummariesByKnowledgeIDs(eq(201L), anyList());
         }
 
         /** WikiConfig 缺席时用默认值；存在时解析出粒度与指令 */
@@ -495,7 +496,7 @@ class WikiIngestBatchHandlerTest {
             cfg.setContentInstructions("content-instr");
             cfg.setExtractionInstructions("extract-instr");
 
-            WikiBatchContext ctx = handler().newWikiBatchContext("kb-1", cfg);
+            WikiBatchContext ctx = handler().newWikiBatchContext("201", cfg);
             assertThat(ctx.getExtractionGranularity())
                     .isEqualTo(WikiExtractionGranularity.EXHAUSTIVE);
             assertThat(ctx.getContentInstructions()).isEqualTo("content-instr");
@@ -504,7 +505,7 @@ class WikiIngestBatchHandlerTest {
             // 历史行里的非法值 → standard
             WikiConfig bad = new WikiConfig();
             bad.setExtractionGranularity("bogus");
-            assertThat(handler().newWikiBatchContext("kb-1", bad).getExtractionGranularity())
+            assertThat(handler().newWikiBatchContext("201", bad).getExtractionGranularity())
                     .isEqualTo(WikiExtractionGranularity.STANDARD);
         }
     }
@@ -521,17 +522,17 @@ class WikiIngestBatchHandlerTest {
     @DisplayName("scheduleFollowUp 的条件与参数")
     void scheduleFollowUp() {
         WikiIngestBatchHandler h = handler();
-        WikiIngestPayload payload = new WikiIngestPayload(1L, "kb-1", "zh");
+        WikiIngestPayload payload = new WikiIngestPayload(1L, "201", "zh");
 
-        when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("kb-1")))
+        when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("201")))
                 .thenReturn(0L);
         assertThat(h.scheduleFollowUp(payload, WikiIngestConstants.FOLLOW_UP_DELAY)).isFalse();
 
-        when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("kb-1")))
+        when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("201")))
                 .thenThrow(new IllegalStateException("db down"));
         assertThat(h.scheduleFollowUp(payload, WikiIngestConstants.FOLLOW_UP_DELAY)).isFalse();
 
-        when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("kb-1")))
+        when(pendingRepo.pendingCount(eq(WikiIngestConstants.TASK_TYPE), anyString(), eq("201")))
                 .thenReturn(3L);
         // 队列未接线 → 记 warn 并返回 false
         assertThat(h.scheduleFollowUp(payload, WikiIngestConstants.RATE_LIMIT_BACKOFF)).isFalse();
@@ -570,7 +571,7 @@ class WikiIngestBatchHandlerTest {
         private final WikiBatchContext batchCtx = new WikiBatchContext();
 
         private WikiIngestBatchHandler h() {
-            when(ingestService.filterLiveUpdates(eq("kb-1"), anyList()))
+            when(ingestService.filterLiveUpdates(eq("201"), anyList()))
                     .thenAnswer(inv -> inv.getArgument(1));
             return handler();
         }
@@ -586,8 +587,8 @@ class WikiIngestBatchHandlerTest {
             it.setAliases(new ArrayList<>(List.of("alias-1")));
             u.setItem(it);
             u.setDocTitle("Doc");
-            u.setKnowledgeId("kid-1");
-            u.setSourceRef("kid-1");
+            u.setKnowledgeId("101");
+            u.setSourceRef("101");
             u.setLanguage("zh-CN");
             u.setSourceChunks(new ArrayList<>(List.of(chunks)));
             u.setDocSummary(docSummary);
@@ -602,18 +603,18 @@ class WikiIngestBatchHandlerTest {
         @Test
         @DisplayName("summary 更新整体覆盖并清空 chunk refs")
         void summaryBranchOverwrites() {
-            when(wikiService.findPageBySlug("kb-1", "summary/kid-1")).thenReturn(null);
+            when(wikiService.findPageBySlug(201L, "summary/kid-1")).thenReturn(null);
 
             SlugUpdate u = new SlugUpdate("summary/kid-1", SlugUpdate.TYPE_SUMMARY);
             u.setDocTitle("Doc");
-            u.setKnowledgeId("kid-1");
-            u.setSourceRef("kid-1");
+            u.setKnowledgeId("101");
+            u.setSourceRef("101");
             u.setLanguage("zh-CN");
             u.setSummaryLine("line");
             u.setSummaryBody("body");
 
             WikiIngestBatchHandler.ReduceOutcome got = h().reduceSlugUpdates(
-                    chatModel, "kb-1", "summary/kid-1", new ArrayList<>(List.of(u)), 7L, batchCtx, Map.of());
+                    chatModel, "201", "summary/kid-1", new ArrayList<>(List.of(u)), 7L, batchCtx, Map.of());
 
             assertThat(got.changed()).isTrue();
             assertThat(got.affectedType()).isEqualTo("ingest");
@@ -637,18 +638,18 @@ class WikiIngestBatchHandlerTest {
         @Test
         @DisplayName("新增分支写入正文、别名、引用与目录")
         void additionBranchWritesPage() {
-            when(wikiService.findPageBySlug("kb-1", "entity/acme")).thenReturn(null);
+            when(wikiService.findPageBySlug(201L, "entity/acme")).thenReturn(null);
             when(ingestService.generateWithTemplate(eq(chatModel), anyString(),
                     org.mockito.ArgumentMatchers.<String, String>anyMap()))
                     .thenReturn("SUMMARY: 一句话\n\n改写后的正文 [ref-1]");
             // 引用正文解析（resolveCitedChunks 走 citePipeline）
-            when(citePipeline.resolveCitedChunks(eq(7L), anyList())).thenReturn(Map.of("c1", "chunk body"));
+            when(citePipeline.resolveCitedChunks(eq(7L), anyList())).thenReturn(Map.of("6", "chunk body"));
 
-            batchCtx.setPlannedFolderId(Map.of("entity/acme", "folder-1"));
+            batchCtx.setPlannedFolderId(Map.of("entity/acme", "501"));
 
             WikiIngestBatchHandler.ReduceOutcome got = h().reduceSlugUpdates(
-                    chatModel, "kb-1", "entity/acme",
-                    new ArrayList<>(List.of(entityAdd("entity/acme", "Acme", "doc summary", "c1"))),
+                    chatModel, "201", "entity/acme",
+                    new ArrayList<>(List.of(entityAdd("entity/acme", "Acme", "doc summary", "6"))),
                     7L, batchCtx, Map.of());
 
             assertThat(got.changed()).isTrue();
@@ -661,9 +662,9 @@ class WikiIngestBatchHandlerTest {
             assertThat(page.getContent()).isEqualTo("改写后的正文 [ref-1]");
             assertThat(page.getSummary()).isEqualTo("一句话");
             assertThat(page.getAliases()).contains("alias-1");
-            assertThat(page.getSourceRefs()).contains("kid-1");
-            assertThat(page.getChunkRefs()).contains("c1");
-            assertThat(page.getFolderId()).isEqualTo("folder-1");
+            assertThat(page.getSourceRefs()).contains("101");
+            assertThat(page.getChunkRefs()).contains("6");
+            assertThat(page.getFolderId()).isEqualTo(501L);
         }
 
         /**
@@ -673,12 +674,12 @@ class WikiIngestBatchHandlerTest {
         @Test
         @DisplayName("仓储报错时返回 error")
         void repositoryFailureSurfaces() {
-            when(wikiService.findPageBySlug("kb-1", "entity/acme"))
+            when(wikiService.findPageBySlug(201L, "entity/acme"))
                     .thenThrow(new IllegalStateException("db down"));
 
             WikiIngestBatchHandler.ReduceOutcome got = h().reduceSlugUpdates(
-                    chatModel, "kb-1", "entity/acme",
-                    new ArrayList<>(List.of(entityAdd("entity/acme", "Acme", "", "c1"))),
+                    chatModel, "201", "entity/acme",
+                    new ArrayList<>(List.of(entityAdd("entity/acme", "Acme", "", "6"))),
                     7L, batchCtx, Map.of());
 
             assertThat(got.error()).isNotNull();
@@ -692,15 +693,15 @@ class WikiIngestBatchHandlerTest {
         @Test
         @DisplayName("生成失败标记 additionFailed 且不再抛错")
         void generationFailureFlagsAddition() {
-            when(wikiService.findPageBySlug("kb-1", "entity/acme")).thenReturn(null);
+            when(wikiService.findPageBySlug(201L, "entity/acme")).thenReturn(null);
             when(citePipeline.resolveCitedChunks(eq(7L), anyList())).thenReturn(null);
             when(ingestService.generateWithTemplate(eq(chatModel), anyString(),
                     org.mockito.ArgumentMatchers.<String, String>anyMap()))
                     .thenThrow(new IllegalStateException("LLM down"));
 
             WikiIngestBatchHandler.ReduceOutcome got = h().reduceSlugUpdates(
-                    chatModel, "kb-1", "entity/acme",
-                    new ArrayList<>(List.of(entityAdd("entity/acme", "Acme", "", "c1"))),
+                    chatModel, "201", "entity/acme",
+                    new ArrayList<>(List.of(entityAdd("entity/acme", "Acme", "", "6"))),
                     7L, batchCtx, Map.of());
 
             assertThat(got.additionFailed()).isTrue();
@@ -716,13 +717,13 @@ class WikiIngestBatchHandlerTest {
         @Test
         @DisplayName("纯 retract 且页面不存在时 no-op")
         void retractWithoutPageIsNoop() {
-            when(wikiService.findPageBySlug("kb-1", "entity/gone")).thenReturn(null);
+            when(wikiService.findPageBySlug(201L, "entity/gone")).thenReturn(null);
 
             SlugUpdate u = new SlugUpdate("entity/gone", SlugUpdate.TYPE_RETRACT_STALE);
-            u.setKnowledgeId("kid-1");
+            u.setKnowledgeId("101");
 
             WikiIngestBatchHandler.ReduceOutcome got = h().reduceSlugUpdates(
-                    chatModel, "kb-1", "entity/gone", new ArrayList<>(List.of(u)), 7L, batchCtx, Map.of());
+                    chatModel, "201", "entity/gone", new ArrayList<>(List.of(u)), 7L, batchCtx, Map.of());
 
             assertThat(got.changed()).isFalse();
             assertThat(got.error()).isNull();
@@ -734,15 +735,15 @@ class WikiIngestBatchHandlerTest {
         @Test
         @DisplayName("全部更新被过滤时 no-op")
         void allUpdatesFilteredIsNoop() {
-            when(ingestService.filterLiveUpdates(eq("kb-1"), anyList())).thenReturn(List.of());
+            when(ingestService.filterLiveUpdates(eq("201"), anyList())).thenReturn(List.of());
 
             WikiIngestBatchHandler.ReduceOutcome got = handler().reduceSlugUpdates(
-                    chatModel, "kb-1", "entity/acme",
-                    new ArrayList<>(List.of(entityAdd("entity/acme", "Acme", "", "c1"))),
+                    chatModel, "201", "entity/acme",
+                    new ArrayList<>(List.of(entityAdd("entity/acme", "Acme", "", "6"))),
                     7L, batchCtx, Map.of());
 
             assertThat(got.changed()).isFalse();
-            verify(wikiService, never()).findPageBySlug(anyString(), anyString());
+            verify(wikiService, never()).findPageBySlug(anyLong(), anyString());
         }
     }
 

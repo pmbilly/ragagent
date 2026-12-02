@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.repository;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
@@ -107,7 +108,7 @@ public class KnowledgeSpanRepository {
                 @Override
                 public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
                     PreparedStatement ps = con.prepareStatement(sql.toString());
-                    bindRow(ps, row, true);
+                    bindRow(ps, row, true, 1);
                     return ps;
                 }
             });
@@ -149,22 +150,24 @@ public class KnowledgeSpanRepository {
             @Override
             public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
                 PreparedStatement ps = con.prepareStatement(
-                        "INSERT INTO knowledge_processing_spans (knowledge_id, tenant_id, attempt, span_id,"
-                                + " parent_span_id, name, kind, status, input, output, metadata,"
+                        "INSERT INTO knowledge_processing_spans (id, knowledge_id, tenant_id, attempt,"
+                                + " span_id, parent_span_id, name, kind, status, input, output, metadata,"
                                 + " error_code, error_message, error_detail, started_at, finished_at,"
                                 + " duration_ms, created_at, updated_at)"
-                                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+                                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
                                 + " CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
-                bindRow(ps, row, false);
+                row.setId(IdWorker.getId());
+                ps.setLong(1, row.getId());
+                bindRow(ps, row, false, 2);
                 return ps;
             }
         });
     }
 
     /** INSERT 的完整绑定（postgres=true 时 jsonb 用 Types.OTHER）。 */
-    private void bindRow(PreparedStatement ps, KnowledgeProcessingSpan row, boolean postgresJson)
-            throws SQLException {
-        int i = 1;
+    private void bindRow(PreparedStatement ps, KnowledgeProcessingSpan row, boolean postgresJson,
+            int startIndex) throws SQLException {
+        int i = startIndex;
         ps.setLong(i++, row.getKnowledgeId());
         if (row.getTenantId() > 0) {
             ps.setLong(i++, row.getTenantId());

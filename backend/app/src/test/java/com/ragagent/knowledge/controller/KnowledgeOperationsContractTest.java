@@ -108,6 +108,12 @@ class KnowledgeOperationsContractTest {
     /** 错误 message 文案里内嵌的 uuid（如 "Knowledge X does not belong to knowledge base Y"） */
     private static final Pattern UUID_BARE = Pattern.compile(
             "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+    /** bigint 迁移后错误 message 里的数字 ID 仍沿用旧金片的 <uuid> 占位符。 */
+    private static final Pattern MESSAGE_VALUE = Pattern.compile("\"message\":\"[^\"]*\"");
+    private static final Pattern LONG_DIGITS = Pattern.compile("\\d{7,}");
+    /** bigint 迁移：对象 ID 为十进制串，沿用旧金片的 <uuid> 占位符。 */
+    private static final Pattern NUMERIC_ID_VALUE = Pattern.compile(
+            "\"(id|knowledgeId|knowledgeBaseId)\":\"[0-9]+\"");
     private static final Pattern TS_VALUE = Pattern.compile(
             "\"([A-Za-z_]+)\":\"[2-9]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
 
@@ -190,7 +196,7 @@ class KnowledgeOperationsContractTest {
     private void seedKb(String id, String name, String strategy) {
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, description, "
                 + "creator_id, summary_model_id, embedding_model_id, indexing_strategy) "
-                + "VALUES (?, ?, ?, 'document', 'kg golden 专用', ?, '', '', ?)",
+                + "VALUES (?, ?, ?, 'document', 'kg golden 专用', ?, NULL, NULL, ?)",
                 id, name, TENANT, OWNER, strategy);
     }
 
@@ -282,7 +288,7 @@ class KnowledgeOperationsContractTest {
                 + "content, chunk_index, start_at, end_at, chunk_type, parent_chunk_id, metadata, "
                 + "is_enabled, flags, status, content_revision, index_status, last_editor_id, "
                 + "source_content, image_info) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, TRUE, 1, 0, 0, 'ready', '', '', ?)",
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, TRUE, 1, 0, 0, 'ready', NULL, '', ?)",
                 id, 970000 + chunkIndex, TENANT, kgId, KB1, content, chunkIndex, startAt, endAt,
                 type, parent, imageInfo);
     }
@@ -470,7 +476,7 @@ class KnowledgeOperationsContractTest {
         assertPut("/api/admin/v1/knowledge/tags", "{\"updates\":{}}", "kg-tags-empty-updates.json");
         assertPutNoBody("/api/admin/v1/knowledge/tags", "kg-tags-missing.json");
         assertPut("/api/admin/v1/knowledge/tags",
-                "{\"updates\":{\"" + KG2 + "\":[\"nope\"]},\"kbId\":\"" + KB1 + "\"}",
+                "{\"updates\":{\"" + KG2 + "\":[\"9999999999\"]},\"kbId\":\"" + KB1 + "\"}",
                 "kg-tags-unknown-tag.json");
         assertPut("/api/admin/v1/knowledge/tags",
                 "{\"updates\":{\"" + KG2 + "\":[\"" + T2 + "\"]},\"kbId\":\"" + KB1 + "\"}",
@@ -797,7 +803,10 @@ class KnowledgeOperationsContractTest {
     /** 两侧同掩码：UUID 值 + 文案内嵌 UUID + 真实时间戳。 */
     private static String mask(String s) {
         String out = UUID_VALUE.matcher(s).replaceAll("\"$1\":\"<uuid>\"");
+        out = NUMERIC_ID_VALUE.matcher(out).replaceAll("\"$1\":\"<uuid>\"");
         out = UUID_BARE.matcher(out).replaceAll("<uuid>");
+        out = MESSAGE_VALUE.matcher(out)
+                .replaceAll(m -> LONG_DIGITS.matcher(m.group()).replaceAll("<uuid>"));
         return TS_VALUE.matcher(out).replaceAll("\"$1\":\"<ts>\"");
     }
 }

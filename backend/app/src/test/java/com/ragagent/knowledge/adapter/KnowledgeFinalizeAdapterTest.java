@@ -71,7 +71,7 @@ class KnowledgeFinalizeAdapterTest {
     void decrementThenPromote() {
         when(knowledgeMapper.update(isNull(), any())).thenReturn(1);
 
-        FinalizeResult result = adapter.finalizeSubtask("kid-1", NOW);
+        FinalizeResult result = adapter.finalizeSubtask("101", NOW);
 
         assertThat(result.decremented()).isTrue();
         assertThat(result.promoted()).isTrue();
@@ -107,7 +107,7 @@ class KnowledgeFinalizeAdapterTest {
                 .thenReturn(1)   // 递减命中
                 .thenReturn(0);  // 晋升未命中
 
-        FinalizeResult result = adapter.finalizeSubtask("kid-1", NOW);
+        FinalizeResult result = adapter.finalizeSubtask("101", NOW);
 
         assertThat(result.decremented()).isTrue();
         assertThat(result.promoted()).isFalse();
@@ -123,7 +123,7 @@ class KnowledgeFinalizeAdapterTest {
                 .thenReturn(0)   // 递减未命中
                 .thenReturn(0);
 
-        FinalizeResult result = adapter.finalizeSubtask("kid-1", NOW);
+        FinalizeResult result = adapter.finalizeSubtask("101", NOW);
 
         assertThat(result.decremented()).isFalse();
         assertThat(result.promoted()).isFalse();
@@ -137,7 +137,7 @@ class KnowledgeFinalizeAdapterTest {
         when(knowledgeMapper.update(isNull(), any()))
                 .thenThrow(new IllegalStateException("db down"));
 
-        FinalizeResult result = adapter.finalizeSubtask("kid-1", NOW);
+        FinalizeResult result = adapter.finalizeSubtask("101", NOW);
 
         assertThat(result.decremented()).isFalse();
         assertThat(result.promoted()).isFalse();
@@ -152,7 +152,7 @@ class KnowledgeFinalizeAdapterTest {
                 .thenReturn(1)
                 .thenThrow(new IllegalStateException("db down"));
 
-        FinalizeResult result = adapter.finalizeSubtask("kid-1", NOW);
+        FinalizeResult result = adapter.finalizeSubtask("101", NOW);
 
         assertThat(result.decremented()).isTrue();
         assertThat(result.promoted()).isFalse();
@@ -172,7 +172,7 @@ class KnowledgeFinalizeAdapterTest {
     @DisplayName("晋升条件使用领域常量")
     void promoteUsesDomainConstants() {
         when(knowledgeMapper.update(isNull(), any())).thenReturn(1);
-        adapter.finalizeSubtask("kid-1", NOW);
+        adapter.finalizeSubtask("101", NOW);
 
         ArgumentCaptor<Wrapper<Knowledge>> captor = ArgumentCaptor.captor();
         verify(knowledgeMapper, times(2)).update(isNull(), captor.capture());

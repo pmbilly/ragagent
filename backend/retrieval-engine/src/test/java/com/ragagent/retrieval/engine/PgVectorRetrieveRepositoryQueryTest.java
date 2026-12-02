@@ -39,7 +39,7 @@ class PgVectorRetrieveRepositoryQueryTest {
                 .thenReturn(List.of());
         PgVectorRetrieveRepository repo = new PgVectorRetrieveRepository(jdbc, null);
 
-        repo.keywordsRetrieve(new SearchParams(), List.of("kb-a"), List.of(), List.of(), 10,
+        repo.keywordsRetrieve(new SearchParams(), List.of("201"), List.of(), List.of(), 10,
                 "  ＡＢＣ\u3000(refund  ");
 
         ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
@@ -48,7 +48,7 @@ class PgVectorRetrieveRepositoryQueryTest {
         assertThat(sql.getValue()).contains("content &@~", "pgroonga_query_escape(term)",
                 "pgroonga_score(tableoid, ctid)", "string_agg", "' OR '")
                 .doesNotContain("paradedb", "|||");
-        assertThat(args.getValue()).containsExactly("kb-a", "ABC (refund", true);
+        assertThat(args.getValue()).containsExactly(201L, "ABC (refund", true);
     }
 
     @Test
@@ -57,7 +57,7 @@ class PgVectorRetrieveRepositoryQueryTest {
         PgVectorRetrieveRepository repo = new PgVectorRetrieveRepository(jdbc, null);
 
         PgVectorRetrieveRepository.RetrieveResult result = repo.keywordsRetrieve(new SearchParams(),
-                List.of("kb-a"), List.of(), List.of(), 10, " \u3000\t");
+                List.of("201"), List.of(), List.of(), 10, " \u3000\t");
 
         assertThat(result.results()).isEmpty();
         verifyNoInteractions(jdbc);

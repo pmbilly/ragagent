@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.faq;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.dto.faq.FaqEntryPayload;
@@ -92,7 +93,7 @@ final class FaqImportMergeValidator {
             FaqEntryPayload entry = entries.get(i);
             String standardQ = FaqChunkMetadata.trimSpace(entry.standardQuestion());
             Set<String> ownChunkQuestions = mergeChunkMap.containsKey(i)
-                    ? index.chunkQuestions().get(mergeChunkMap.get(i).getId()) : null;
+                    ? index.chunkQuestions().get(IdCodec.format(mergeChunkMap.get(i).getId())) : null;
 
             List<String> validSimilar = new ArrayList<>();
             List<String> removed = new ArrayList<>();

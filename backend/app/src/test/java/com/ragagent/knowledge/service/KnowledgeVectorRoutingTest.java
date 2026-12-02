@@ -12,7 +12,6 @@ import com.ragagent.knowledge.service.management.KnowledgeCloneService;
 import com.ragagent.knowledge.service.management.KnowledgeMoveService;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +30,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class KnowledgeVectorRoutingTest {
 
     private static final long TENANT = 10002L;
+    private static final long SRC_KB = 201L;
+    private static final long DST_KB = 202L;
+    private static final long KID = 1001L;
+    private static final long CHUNK_ID = 3001L;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -50,7 +53,7 @@ class KnowledgeVectorRoutingTest {
         TenantContext.set(TENANT, TenantContext.webUserPrincipal("user-1"), "owner", false, "user-1", false);
     }
 
-    private KnowledgeBase kb(String id, String name) {
+    private KnowledgeBase kb(long id, String name) {
         KnowledgeBase k = new KnowledgeBase();
         k.setId(id);
         k.setName(name);
@@ -60,7 +63,7 @@ class KnowledgeVectorRoutingTest {
         return k;
     }
 
-    private String knowledge(String id, String kbId, String embeddingModelId) {
+    private long knowledge(long id, long kbId, Long embeddingModelId) {
         Knowledge k = new Knowledge();
         k.setId(id);
         k.setTenantId(TENANT);
@@ -72,8 +75,8 @@ class KnowledgeVectorRoutingTest {
         return id;
     }
 
-    private void insertEmbedding(String sourceId, String chunkId, String knowledgeId, String kbId,
-                                 String tagId) {
+    private void insertEmbedding(String sourceId, Long chunkId, Long knowledgeId, Long kbId,
+                                 Long tagId) {
         jdbc.update("INSERT INTO embeddings (created_at, updated_at, source_id, source_type, "
                 + "chunk_id, knowledge_id, knowledge_base_id, tag_id, content, is_enabled, "
                 + "dimension, embedding) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, "
@@ -83,18 +86,19 @@ class KnowledgeVectorRoutingTest {
 
     @Test
     void moveWithReuseVectorsRelocatesEmbeddingRows() {
-        String srcKb = UUID.randomUUID().toString();
-        String dstKb = UUID.randomUUID().toString();
+        long srcKb = SRC_KB;
+        long dstKb = DST_KB;
         kb(srcKb, "src");
         kb(dstKb, "dst");
         // move 校验：knowledge 的嵌入模型必须与源 KB 一致
-        jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 'emb-1' WHERE id = ?", srcKb);
-        String kId = UUID.randomUUID().toString();
-        knowledge(kId, srcKb, "emb-1");
-        insertEmbedding(kId, "c1", kId, srcKb, "old-tag");
-        insertEmbedding(kId + "-q1", "c1", kId, srcKb, "");
+        jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 1 WHERE id = ?", srcKb);
+        long kId = KID;
+        knowledge(kId, srcKb, 1L);
+        insertEmbedding(Long.toString(kId), CHUNK_ID, kId, srcKb, 9L);
+        insertEmbedding(kId + "-q1", CHUNK_ID, kId, srcKb, null);
 
-        moveService.startKnowledgeMove(TENANT, "mv-1", List.of(kId), srcKb, dstKb,
+        moveService.startKnowledgeMove(TENANT, "mv-1", List.of(Long.toString(kId)),
+                Long.toString(srcKb), Long.toString(dstKb),
                 "reuse_vectors");
         awaitProgress("mv-1", () -> {
             Integer count = jdbc.queryForObject(
@@ -107,8 +111,9 @@ class KnowledgeVectorRoutingTest {
                         + "ORDER BY source_id", kId);
         assertThat(rows).hasSize(2);
         assertThat(rows).allSatisfy(r -> {
-            assertThat(r.get("KNOWLEDGE_BASE_ID")).isEqualTo(dstKb).as("move.go：knowledge_base_id 改写");
-            assertThat(r.get("TAG_ID")).isEqualTo("").as("move.go：tag_id 清空");
+            assertThat(r.get("KNOWLEDGE_BASE_ID")).as("move.go：knowledge_base_id 改写")
+                    .isEqualTo(dstKb);
+            assertThat(r.get("TAG_ID")).as("move.go：tag_id 清空").isNull();
         });
         Integer leftovers = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM embeddings WHERE knowledge_base_id = ?", Integer.class, srcKb);
@@ -117,25 +122,26 @@ class KnowledgeVectorRoutingTest {
 
     @Test
     void cloneCopiesEmbeddingRowsWithRewrittenIds() {
-        String srcKb = UUID.randomUUID().toString();
-        String dstKb = UUID.randomUUID().toString();
+        long srcKb = SRC_KB;
+        long dstKb = DST_KB;
         KnowledgeBase source = kb(srcKb, "src");
         KnowledgeBase dst = kb(dstKb, "dst");
-        dst.setEmbeddingModelId("emb-1");
-        jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 'emb-1' WHERE id = ?", dstKb);
-        String kId = UUID.randomUUID().toString();
-        knowledge(kId, srcKb, "emb-1");
+        dst.setEmbeddingModelId(1L);
+        jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 1 WHERE id = ?", dstKb);
+        long kId = KID;
+        knowledge(kId, srcKb, 1L);
         // clone preflight：源知识必须 completed
         jdbc.update("UPDATE knowledges SET parse_status = 'completed' WHERE id = ?", kId);
         jdbc.update("INSERT INTO chunks (id, tenant_id, knowledge_id, knowledge_base_id, "
                 + "content, chunk_index, is_enabled, chunk_type, start_at, end_at, "
                 + "created_at, updated_at) "
-                + "VALUES ('c1', ?, ?, ?, 'body', 0, TRUE, 'text', 0, 0, CURRENT_TIMESTAMP, "
-                + "CURRENT_TIMESTAMP)", TENANT, kId, srcKb);
+                + "VALUES (?, ?, ?, ?, 'body', 0, TRUE, 'text', 0, 0, CURRENT_TIMESTAMP, "
+                + "CURRENT_TIMESTAMP)", CHUNK_ID, TENANT, kId, srcKb);
         // 常规 chunk 的 source_id == chunk_id（copyIndices 三态改写的"本块"分支）
-        insertEmbedding("c1", "c1", kId, srcKb, "");
+        insertEmbedding(Long.toString(CHUNK_ID), CHUNK_ID, kId, srcKb, null);
 
-        cloneService.startKBClone(TENANT, "clone-1", srcKb, dstKb, false, "user-1");
+        cloneService.startKBClone(TENANT, "clone-1", Long.toString(srcKb),
+                Long.toString(dstKb), false, "5001");
         awaitProgress("clone-1", () -> {
             Integer count = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM embeddings WHERE knowledge_base_id = ?", Integer.class, dstKb);
@@ -147,15 +153,16 @@ class KnowledgeVectorRoutingTest {
                         + "FROM embeddings WHERE knowledge_base_id = ?", dstKb);
         // 目标行：knowledge_id 改写为克隆出的新知识 id；source_id/chunk_id 改写为目标
         // chunkID；tag_id 不复制（不在克隆列集内）；is_enabled 省略（H2 列无默认值为 NULL）
-        List<String> dstKnowledgeIds = jdbc.queryForList(
-                "SELECT id FROM knowledges WHERE knowledge_base_id = ?", String.class, dstKb);
+        List<Long> dstKnowledgeIds = jdbc.queryForList(
+                "SELECT id FROM knowledges WHERE knowledge_base_id = ?", Long.class, dstKb);
         System.out.printf("[diag] embeddings row=%s dstKnowledgeIds=%s sourceKbId=%s dstKbId=%s%n",
                 row, dstKnowledgeIds, srcKb, dstKb);
         assertThat(dstKnowledgeIds).as("dst 知识行数").hasSize(1);
         assertThat(row.get("KNOWLEDGE_ID")).isEqualTo(dstKnowledgeIds.get(0));
-        assertThat(row.get("SOURCE_ID")).isEqualTo(row.get("CHUNK_ID")).as("本块 → 目标 chunkID");
+        assertThat(row.get("SOURCE_ID")).isEqualTo(String.valueOf(row.get("CHUNK_ID")))
+                .as("本块 → 目标 chunkID");
         assertThat(row.get("KNOWLEDGE_BASE_ID")).isEqualTo(dstKb);
-        assertThat(row.get("TAG_ID")).isEqualTo("");
+        assertThat(row.get("TAG_ID")).isNull();
         // 源行不动
         Integer srcRows = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM embeddings WHERE knowledge_base_id = ?", Integer.class, srcKb);

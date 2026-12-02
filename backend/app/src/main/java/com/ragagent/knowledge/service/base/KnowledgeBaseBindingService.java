@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>默认值链保持原顺序：
  * {@code ensureDefaults → applyTenantDefaultStorageProvider → applyAndValidateStorageBackend →
- * normalizeVectorStoreId → validateVectorStoreBinding}。</p>
+ * validateVectorStoreBinding}。</p>
  */
 @Component
 public class KnowledgeBaseBindingService {

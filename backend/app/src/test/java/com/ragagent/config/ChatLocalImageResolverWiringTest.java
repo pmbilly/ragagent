@@ -79,7 +79,7 @@ class ChatLocalImageResolverWiringTest {
         StoredResource resource = new StoredResource();
         resource.setPhysicalPath("local://kb-assets/img.png");
         resource.setTenantId(42L);
-        resource.setStorageBackendId("");
+        resource.setStorageBackendId(null);
         when(catalog.resolvePath(url)).thenReturn(
                 new ResourceCatalogService.ResolvedPath("local://kb-assets/img.png", resource, false));
 
@@ -114,7 +114,7 @@ class ChatLocalImageResolverWiringTest {
         StoredResource resource = new StoredResource();
         resource.setPhysicalPath("local://kb-assets/img.png");
         resource.setTenantId(42L);
-        resource.setStorageBackendId("");
+        resource.setStorageBackendId(null);
         when(catalog.resolvePath(url)).thenReturn(
                 new ResourceCatalogService.ResolvedPath("local://kb-assets/img.png", resource, false));
         when(tenantService.storageView(42L)).thenReturn(null);
@@ -141,7 +141,7 @@ class ChatLocalImageResolverWiringTest {
         StoredResource resource = new StoredResource();
         resource.setPhysicalPath("local://kb-assets/img.png");
         resource.setTenantId(42L);
-        resource.setStorageBackendId("");
+        resource.setStorageBackendId(null);
         when(catalog.resolvePath(url)).thenReturn(
                 new ResourceCatalogService.ResolvedPath("local://kb-assets/img.png", resource, false));
         TenantStorageView tenant = new TenantStorageView(42L, null, null);
@@ -177,7 +177,7 @@ class ChatLocalImageResolverWiringTest {
         StoredResource resource = new StoredResource();
         resource.setPhysicalPath(url);
         resource.setTenantId(7L);
-        resource.setStorageBackendId("bk2");
+        resource.setStorageBackendId(902L);
         when(catalog.resolvePath(url)).thenReturn(new ResourceCatalogService.ResolvedPath(url, resource, false));
         TenantStorageView tenant = new TenantStorageView(7L, null, null);
         when(tenantService.storageView(7L)).thenReturn(tenant);
@@ -185,11 +185,11 @@ class ChatLocalImageResolverWiringTest {
         FileContentService fileSvc = mock(FileContentService.class);
         when(fileSvc.getFile(url)).thenReturn(OpenedFile.ofBytes(PNG_BYTES));
         // scoped=true → providerPath 剥包装后仍是 local 前缀；backendID 被覆盖成 bk2
-        when(storageResolver.resolveFileService(eq(tenant), eq("bk2"), eq("local"), anyString()))
+        when(storageResolver.resolveFileService(eq(tenant), eq("902"), eq("local"), anyString()))
                 .thenReturn(new StorageFileResolver.Resolution(fileSvc, "local", null));
 
         assertThat(wiring.resolve(url)).isEqualTo(PNG_BYTES);
-        verify(storageResolver).resolveFileService(eq(tenant), eq("bk2"), eq("local"), anyString());
+        verify(storageResolver).resolveFileService(eq(tenant), eq("902"), eq("local"), anyString());
     }
 
     // ── 集成式断言（真实解析链 + 临时目录）──────────────────────────────────
@@ -234,7 +234,7 @@ class ChatLocalImageResolverWiringTest {
         resource.setHandle(HANDLE);
         resource.setPhysicalPath("local://7/abc/img.png");
         resource.setTenantId(7L);
-        resource.setStorageBackendId("");
+        resource.setStorageBackendId(null);
         ResourceRepository resourceRepo = mock(ResourceRepository.class);
         when(resourceRepo.getByHandle(HANDLE)).thenReturn(Optional.of(resource));
 

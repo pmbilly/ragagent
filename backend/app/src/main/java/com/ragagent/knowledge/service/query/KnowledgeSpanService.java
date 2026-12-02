@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.projection.KnowledgeProjectionAdapter;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeProcessingSpan;
@@ -54,7 +55,7 @@ public class KnowledgeSpanService {
         resp.put("attempt", currentAttempt);
         resp.put("currentAttempt", currentAttempt);
         resp.put("currentStage", tree.currentStage());
-        resp.put("knowledgeId", knowledge.getId());
+        resp.put("knowledgeId", IdCodec.format(knowledge.getId()));
         JsonNode lastError = knowledgeSpansLastError(currentAttempt, latestAttempt,
                 knowledge, tree.lastFailure());
         if (lastError != null) {
@@ -158,7 +159,7 @@ public class KnowledgeSpanService {
     private static ObjectNode spanNodeFromRow(
             KnowledgeProcessingSpan r) {
         ObjectNode n = MAPPER.createObjectNode();
-        n.put("knowledgeId", r.getKnowledgeId());
+        n.put("knowledgeId", IdCodec.format(r.getKnowledgeId()));
         n.put("attempt", r.getAttempt());
         n.put("spanId", r.getSpanId());
         if (!r.getParentSpanId().isEmpty()) {
@@ -201,7 +202,7 @@ public class KnowledgeSpanService {
                                        String name, String kind, String status,
                                        String parentSpanId, OffsetDateTime now) {
         ObjectNode n = MAPPER.createObjectNode();
-        n.put("knowledgeId", knowledgeId);
+        n.put("knowledgeId", IdCodec.format(knowledgeId));
         n.put("attempt", attempt);
         n.put("spanId", spanId);
         if (parentSpanId != null && !parentSpanId.isEmpty()) {

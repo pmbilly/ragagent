@@ -63,7 +63,7 @@ public final class WikiConstants {
     public static final List<String> PRUNABLE_EDIT_SOURCES = List.of("", EDIT_SOURCE_PIPELINE);
 
     // ── 文件夹根哨兵 ──
-    /** 表示"wiki 根"的 parent/folder id（顶层页面/文件夹，没有父目录） */
+    /** 表示"wiki 根"的 parent/folder id（顶层页面/文件夹，没有父目录）；DB/领域用 0，JSON 出口仍为空串。 */
     public static final long FOLDER_ROOT_ID = 0L;
 
     // ── 图谱模式 ──

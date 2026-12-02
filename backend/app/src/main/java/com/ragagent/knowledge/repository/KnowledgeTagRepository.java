@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.repository;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.persistence.DatabaseDialects;
 import com.ragagent.knowledge.domain.KnowledgeTag;
@@ -38,7 +39,7 @@ public class KnowledgeTagRepository {
      */
     public KnowledgeTag createTag(long tenantId, long kbId, String name, String color, int sortOrder) {
         KnowledgeTag tag = new KnowledgeTag();
-
+        tag.setId(IdWorker.getId());
         tag.setTenantId(tenantId);
         tag.setKnowledgeBaseId(kbId);
         tag.setName(name);

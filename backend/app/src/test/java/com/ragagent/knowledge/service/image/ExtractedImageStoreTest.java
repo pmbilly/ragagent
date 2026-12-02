@@ -73,7 +73,7 @@ class ExtractedImageStoreTest {
 
     @Test
     void storesImagesBindsToKnowledgeAndRewritesMarkdown() {
-        Knowledge k = knowledge("k1", "pdf");
+        Knowledge k = knowledge(1L, "pdf");
         ImageRefRewriter.RefRow image = new ImageRefRewriter.RefRow(
                 "images/p3_img1.jpg", "p3_img1.jpg", "image/jpeg", pngBytes(200, 150));
         ImageRefRewriter.RefRow icon = new ImageRefRewriter.RefRow(
@@ -85,12 +85,12 @@ class ExtractedImageStoreTest {
         // 命中图改写为 exports 区引用；小图标（两轴 < 64）过滤并保留原引用
         assertThat(markdown).isEqualTo("![a](local://1/exports/img1.jpg)\n![icon](images/icon.png)");
         assertThat(registered).anyMatch(v -> v.startsWith("1|local://1/exports/img1.jpg|image|image/jpeg"));
-        assertThat(bound).containsExactly("knowledge:k1:attachment:resource://h1");
+        assertThat(bound).containsExactly("knowledge:1:attachment:resource://h1");
     }
 
     @Test
     void storageNameUsesImageRoleAndNeverKnowledgeId() {
-        Knowledge k = knowledge("k1", "pdf");
+        Knowledge k = knowledge(1L, "pdf");
         ImageRefRewriter.RefRow image = new ImageRefRewriter.RefRow(
                 "images/p3_img1.jpg", "p3_img1.jpg", "image/jpeg", pngBytes(200, 150));
 
@@ -104,24 +104,24 @@ class ExtractedImageStoreTest {
 
     @Test
     void imageSourceDocumentKeepsSmallImages() {
-        Knowledge k = knowledge("k2", "png");
+        Knowledge k = knowledge(2L, "png");
         ImageRefRewriter.RefRow small = new ImageRefRewriter.RefRow(
                 "images/tiny.png", "tiny.png", "image/png", pngBytes(32, 32));
 
         String markdown = store.storeAndRewrite(k, List.of(small), "![tiny](images/tiny.png)");
 
         assertThat(markdown).isEqualTo("![tiny](local://1/exports/img1.jpg)");
-        assertThat(bound).containsExactly("knowledge:k2:attachment:resource://h1");
+        assertThat(bound).containsExactly("knowledge:2:attachment:resource://h1");
     }
 
     @Test
     void noImageRefsOrTenantLeaveMarkdownUntouched() {
-        assertThat(store.storeAndRewrite(knowledge("k3", "pdf"), List.of(), "# 标题"))
+        assertThat(store.storeAndRewrite(knowledge(3L, "pdf"), List.of(), "# 标题"))
                 .isEqualTo("# 标题");
-        assertThat(store.storeAndRewrite(knowledge("k3", "pdf"), null, "# 标题"))
+        assertThat(store.storeAndRewrite(knowledge(3L, "pdf"), null, "# 标题"))
                 .isEqualTo("# 标题");
 
-        Knowledge noTenant = knowledge("k4", "pdf");
+        Knowledge noTenant = knowledge(4L, "pdf");
         noTenant.setTenantId(null);
         ImageRefRewriter.RefRow image = new ImageRefRewriter.RefRow(
                 "images/a.png", "a.png", "image/png", pngBytes(200, 150));
@@ -136,18 +136,18 @@ class ExtractedImageStoreTest {
 
         String content = store.copyImagesTo(1L,
                 "![a](local://1/exports/src.jpg) ![ext](https://example.com/x.png)",
-                2L, "k9");
+                2L, 9L);
 
         // 抽取图片搬到目标租户新文档；外链不动
         assertThat(content).contains("local://1/exports/img1.jpg").contains("https://example.com/x.png");
-        assertThat(bound).containsExactly("knowledge:k9:attachment:resource://h1");
+        assertThat(bound).containsExactly("knowledge:9:attachment:resource://h1");
     }
 
     @Test
     void copyFailureKeepsOriginalReference() {
         when(fileStorage.read(eq(1L), anyString())).thenThrow(new IllegalStateException("gone"));
 
-        String content = store.copyImagesTo(1L, "![a](local://1/exports/src.jpg)", 2L, "k9");
+        String content = store.copyImagesTo(1L, "![a](local://1/exports/src.jpg)", 2L, 9L);
 
         assertThat(content).isEqualTo("![a](local://1/exports/src.jpg)");
         assertThat(bound).isEmpty();
@@ -170,14 +170,14 @@ class ExtractedImageStoreTest {
     void releaseForScansKnowledgeChunks() {
         Chunk c = new Chunk();
         c.setContent("![a](local://1/exports/a.jpg)");
-        when(chunkRepository.listActiveByKnowledgeId("k1")).thenReturn(List.of(c));
+        when(chunkRepository.listActiveByKnowledgeId(1L)).thenReturn(List.of(c));
 
-        store.releaseFor(1L, "k1");
+        store.releaseFor(1L, 1L);
 
         verify(fileStorage).deleteExportBytes(1L, "local://1/exports/a.jpg");
     }
 
-    private static Knowledge knowledge(String id, String fileType) {
+    private static Knowledge knowledge(long id, String fileType) {
         Knowledge k = new Knowledge();
         k.setId(id);
         k.setTenantId(1L);
@@ -188,7 +188,7 @@ class ExtractedImageStoreTest {
 
     @Test
     void imageSourceWithoutRefsRewritesRelativeLinkWithSourceBytes() {
-        Knowledge k = knowledge("k5", "jpg");
+        Knowledge k = knowledge(5L, "jpg");
         k.setFileName("埃安(AION)i60图片卖点08.jpg");
         k.setFilePath("1/k5/埃安(AION)i60图片卖点08.jpg");
         when(fileStorage.read(1L, k.getFilePath())).thenReturn(pngBytes(200, 150));
@@ -198,12 +198,12 @@ class ExtractedImageStoreTest {
 
         // 解析器没给 imageRefs，也要把相对引用换成可服务的 exports 引用
         assertThat(markdown).isEqualTo("![埃安(AION)i60图片卖点08.jpg](local://1/exports/img1.jpg)");
-        assertThat(bound).containsExactly("knowledge:k5:attachment:resource://h1");
+        assertThat(bound).containsExactly("knowledge:5:attachment:resource://h1");
     }
 
     @Test
     void servedRefsAreNotRewrittenTwice() {
-        Knowledge k = knowledge("k6", "jpg");
+        Knowledge k = knowledge(6L, "jpg");
         k.setFilePath("1/k6/a.jpg");
 
         String markdown = store.storeAndRewrite(k, List.of(), "![a](local://1/exports/a.jpg)");
@@ -214,7 +214,7 @@ class ExtractedImageStoreTest {
 
     @Test
     void unreadableSourceKeepsRelativeLink() {
-        Knowledge k = knowledge("k7", "jpg");
+        Knowledge k = knowledge(7L, "jpg");
         k.setFilePath("1/k7/a.jpg");
         when(fileStorage.read(1L, k.getFilePath())).thenThrow(new IllegalStateException("missing"));
 

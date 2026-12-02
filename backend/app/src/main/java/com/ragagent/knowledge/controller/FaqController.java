@@ -114,8 +114,9 @@ public class FaqController {
 
         return ResponseEntity.ok(FaqEntryAssembler.toVoPage(
                 faqEntryQuery.listEntries(IdCodec.required(kbId, "knowledge_base_id"),
-                        pageValue, sizeValue, tagUuids.stream()
-                                .map(tag -> IdCodec.required(tag, "tag_id")).toList(),
+                        pageValue, sizeValue, tagUuids == null ? List.of()
+                                : tagUuids.stream()
+                                        .map(tag -> IdCodec.required(tag, "tag_id")).toList(),
                         legacyTagSeqId, LogSanitizer.sanitize(keyword),
                         LogSanitizer.sanitize(searchField), LogSanitizer.sanitize(sortOrder),
                         isEnabledFilter)));

@@ -34,6 +34,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class HousekeepingServiceTest {
 
     private static final Duration TEST_DOCUMENT_PROCESS_TIMEOUT = Duration.ofHours(1);
+    private static final java.util.concurrent.atomic.AtomicLong IDS =
+            new java.util.concurrent.atomic.AtomicLong(900_000);
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -70,20 +72,20 @@ class HousekeepingServiceTest {
 
     private String knowledge(String parseStatus, String summaryStatus, int staleMinutes,
                              int pendingSubtasks) {
-        String id = UUID.randomUUID().toString();
+        String id = Long.toString(IDS.incrementAndGet());
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, "
                         + "source, channel, parse_status, pending_subtasks_count, summary_status, "
                         + "created_at, updated_at) "
-                        + "VALUES (?, 10002, 'kb-1', 'file', 't', 'file', '', ?, ?, ?, "
+                        + "VALUES (?, 10002, 901, 'file', 't', 'file', '', ?, ?, ?, "
                         + "CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
-                id, parseStatus, pendingSubtasks, summaryStatus);
+                Long.parseLong(id), parseStatus, pendingSubtasks, summaryStatus);
         ageRow(id, staleMinutes);
         return id;
     }
 
     private void ageRow(String id, int minutes) {
         jdbc.update("UPDATE knowledges SET updated_at = DATEADD('MINUTE', -" + minutes
-                + ", CURRENT_TIMESTAMP) WHERE id = ?", id);
+                + ", CURRENT_TIMESTAMP) WHERE id = ?", Long.parseLong(id));
     }
 
     private void insertSpan(String knowledgeId, int staleMinutes) {
@@ -92,7 +94,7 @@ class HousekeepingServiceTest {
                         + "VALUES (?, 1, ?, 'docreader', 'stage', 'running', "
                         + "DATEADD('MINUTE', -" + staleMinutes + ", CURRENT_TIMESTAMP), "
                         + "DATEADD('MINUTE', -" + staleMinutes + ", CURRENT_TIMESTAMP))",
-                knowledgeId, UUID.randomUUID().toString());
+                Long.parseLong(knowledgeId), UUID.randomUUID().toString());
     }
 
     private void insertDurableWikiOp(String knowledgeId) {

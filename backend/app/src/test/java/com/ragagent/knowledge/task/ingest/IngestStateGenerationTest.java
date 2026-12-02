@@ -3,8 +3,8 @@ package com.ragagent.knowledge.task.ingest;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.TestSchema;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.Knowledge;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,28 +31,28 @@ class IngestStateGenerationTest {
         TestSchema.resetData(jdbc);
     }
 
-    private String knowledge(String parseStatus, long parseAttempt) {
-        String id = UUID.randomUUID().toString();
+    private long knowledge(String parseStatus, long parseAttempt) {
+        long id = com.baomidou.mybatisplus.core.toolkit.IdWorker.getId();
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, "
                 + "source, channel, parse_status, parse_attempt, enable_status, pending_subtasks_count, "
                 + "summary_status, created_at, updated_at) "
-                + "VALUES (?, 10002, 'kb-1', 'file', 't', 'file', '', ?, ?, 'disabled', 0, 'none', "
+                + "VALUES (?, 10002, 901, 'file', 't', 'file', '', ?, ?, 'disabled', 0, 'none', "
                 + "CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)", id, parseStatus, parseAttempt);
         return id;
     }
 
-    private String status(String id) {
+    private String status(long id) {
         return jdbc.queryForObject("SELECT parse_status FROM knowledges WHERE id = ?", String.class, id);
     }
 
-    private String enableStatus(String id) {
+    private String enableStatus(long id) {
         return jdbc.queryForObject("SELECT enable_status FROM knowledges WHERE id = ?", String.class, id);
     }
 
     @Test
     @DisplayName("旧代次抢不到 pending：CAS 返回 0，行仍是 pending")
     void staleAttemptCannotClaimPending() {
-        String id = knowledge(Knowledge.PARSE_PENDING, 2L);
+        long id = knowledge(Knowledge.PARSE_PENDING, 2L);
 
         assertThat(states.claimPending(id, 1L)).isFalse();
         assertThat(status(id)).isEqualTo(Knowledge.PARSE_PENDING);
@@ -64,32 +64,32 @@ class IngestStateGenerationTest {
     @Test
     @DisplayName("旧代次改不了终态：completed/failed 都只认当前代次")
     void staleAttemptCannotWriteTerminalState() {
-        String id = knowledge(Knowledge.PARSE_PROCESSING, 2L);
+        long id = knowledge(Knowledge.PARSE_PROCESSING, 2L);
 
-        assertThat(states.completeIfOwned(id, 1L, false)).isFalse();
-        assertThat(states.failIfProcessing(id, 1L, "stale")).isFalse();
+        assertThat(states.completeIfOwned(IdCodec.format(id), 1L, false)).isFalse();
+        assertThat(states.failIfProcessing(IdCodec.format(id), 1L, "stale")).isFalse();
         assertThat(status(id)).isEqualTo(Knowledge.PARSE_PROCESSING);
 
-        assertThat(states.failIfProcessing(id, 2L, "boom")).isTrue();
+        assertThat(states.failIfProcessing(IdCodec.format(id), 2L, "boom")).isTrue();
         assertThat(status(id)).isEqualTo(Knowledge.PARSE_FAILED);
     }
 
     @Test
     @DisplayName("cancel 抢走行后不再推进 enabled（cancelled 不会变成 cancelled+enabled）")
     void cancelledRowIsNotMarkedEnabled() {
-        String id = knowledge(Knowledge.PARSE_CANCELLED, 2L);
+        long id = knowledge(Knowledge.PARSE_CANCELLED, 2L);
 
-        assertThat(states.markIndexedIfOwned(id, 2L)).isFalse();
+        assertThat(states.markIndexedIfOwned(IdCodec.format(id), 2L)).isFalse();
         assertThat(enableStatus(id)).isNotEqualTo("enabled");
     }
 
     @Test
     @DisplayName("finalizing 行仍可推进 enabled；旧代次不行")
     void finalizingOwnedRowCanBeMarkedEnabled() {
-        String id = knowledge(Knowledge.PARSE_FINALIZING, 2L);
+        long id = knowledge(Knowledge.PARSE_FINALIZING, 2L);
 
-        assertThat(states.markIndexedIfOwned(id, 1L)).isFalse();
-        assertThat(states.markIndexedIfOwned(id, 2L)).isTrue();
+        assertThat(states.markIndexedIfOwned(IdCodec.format(id), 1L)).isFalse();
+        assertThat(states.markIndexedIfOwned(IdCodec.format(id), 2L)).isTrue();
         assertThat(enableStatus(id)).isEqualTo("enabled");
     }
 }

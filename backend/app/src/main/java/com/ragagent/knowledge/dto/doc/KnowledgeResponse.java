@@ -70,7 +70,7 @@ public record KnowledgeResponse(
                 k.getPendingSubtasksCount(),
                 SummaryStatus.from(k.getSummaryStatus()),
                 EnableStatus.from(k.getEnableStatus()),
-                IdCodec.format(k.getEmbeddingModelId()),
+                emptyToNull(IdCodec.format(k.getEmbeddingModelId())),
                 k.getFileName(),
                 k.getFolderPath(),
                 k.getFileType(),

@@ -12,6 +12,7 @@ import com.ragagent.knowledge.support.KnowledgeRowViews;
 import com.ragagent.retrieval.api.KnowledgeDocumentFacts;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 
 /**
@@ -81,7 +82,7 @@ public class DocumentQueryService implements KnowledgeReadPort {
     public List<KnowledgeDocumentFacts> findAccessibleDocuments(long tenantId, List<String> knowledgeIds) {
         List<Long> ids = knowledgeIds == null ? List.of() : knowledgeIds.stream()
                 .map(raw -> IdCodec.optional(raw, "knowledge_id"))
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .toList();
         List<KnowledgeDocumentFacts> out = new ArrayList<>();
         for (Knowledge k : getKnowledgeBatchWithSharedAccess(tenantId, ids)) {

@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -139,7 +140,7 @@ final class FaqBatchFieldUpdater {
                     Long newTagId = update.tagId() > 0
                             ? plan.tags.get(update.tagId()).getId() : 0L;
                     Long effective = newTagId == 0 ? null : newTagId;
-                    if (!java.util.Objects.equals(chunk.getTagId(), effective)) {
+                    if (!Objects.equals(chunk.getTagId(), effective)) {
                         chunk.setTagId(effective);
                         tagUpdates.put(chunk.getId(), newTagId);
                         needUpdate = true;
@@ -204,7 +205,8 @@ final class FaqBatchFieldUpdater {
 
     private static Map<String, String> formatTags(Map<Long, Long> source) {
         Map<String, String> out = new LinkedHashMap<>();
-        source.forEach((id, tagId) -> out.put(IdCodec.format(id), IdCodec.format(tagId)));
+        source.forEach((id, tagId) -> out.put(IdCodec.format(id),
+                tagId == null || tagId == 0L ? "" : IdCodec.format(tagId)));
         return out;
     }
 }

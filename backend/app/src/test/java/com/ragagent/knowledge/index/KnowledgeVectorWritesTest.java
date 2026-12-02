@@ -25,7 +25,7 @@ class KnowledgeVectorWritesTest {
     @DisplayName("未绑定 store：返回 null，不触解析端口（保持 pg 直连路径）")
     void unboundKbSkipsResolver() {
         KnowledgeBase kb = new KnowledgeBase();
-        kb.setId("kb-1");
+        kb.setId(90001L);
 
         assertThat(new KnowledgeVectorWrites(resolver).boundEngine(kb, 42L)).isNull();
         verifyNoInteractions(resolver);
@@ -42,23 +42,23 @@ class KnowledgeVectorWritesTest {
     @DisplayName("绑定 store：按（租户, storeId）转交解析端口")
     void boundKbDelegatesWithTenantAndStore() {
         IndexEngine engine = mock(IndexEngine.class);
-        when(resolver.resolveFor(42L, "store-1")).thenReturn(engine);
+        when(resolver.resolveFor(42L, "7001")).thenReturn(engine);
         KnowledgeBase kb = new KnowledgeBase();
         kb.setTenantId(42L);
-        kb.setVectorStoreId("store-1");
+        kb.setVectorStoreId(7001L);
 
         assertThat(new KnowledgeVectorWrites(resolver).boundEngine(kb, 42L)).isSameAs(engine);
-        verify(resolver).resolveFor(42L, "store-1");
+        verify(resolver).resolveFor(42L, "7001");
     }
 
     @Test
     @DisplayName("租户为 null：按 0 转交（无上下文调用的旧语义）")
     void nullTenantFallsBackToZero() {
         KnowledgeBase kb = new KnowledgeBase();
-        kb.setVectorStoreId("store-1");
+        kb.setVectorStoreId(7001L);
 
         new KnowledgeVectorWrites(resolver).boundEngine(kb, null);
 
-        verify(resolver).resolveFor(0L, "store-1");
+        verify(resolver).resolveFor(0L, "7001");
     }
 }

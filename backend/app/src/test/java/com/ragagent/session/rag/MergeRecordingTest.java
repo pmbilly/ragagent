@@ -181,7 +181,7 @@ class MergeRecordingTest {
     @Test
     void mergeParent() {
         Chunk parent = new Chunk();
-        parent.setId("parent");
+        parent.setId(Rec46cSupport.idOf("parent"));
         parent.setChunkType("parent_text");
         parent.setChunkIndex(7);
         parent.setContent("手工插入的前缀\n\n![one](u1)\n\n父块正文\n\n![two](u2)");
@@ -205,15 +205,15 @@ class MergeRecordingTest {
 
         String ii = jsonOf(List.of(Map.of("url", "u1", "ocrText", "matched image")));
         Chunk text = new Chunk();
-        text.setId("text");
-        text.setParentChunkId("parent");
+        text.setId(Rec46cSupport.idOf("text"));
+        text.setParentChunkId(Rec46cSupport.idOf("parent"));
         text.setChunkType("text");
         text.setChunkIndex(4);
         text.setContent("当前编辑过的文本子块\n\n![matched](u1)");
         text.setStartAt(900);
         text.setEndAt(910);
         Chunk grandparent = new Chunk();
-        grandparent.setId("parent");
+        grandparent.setId(Rec46cSupport.idOf("parent"));
         grandparent.setChunkType("parent_text");
         grandparent.setContent("祖父上文\n\n![matched](u1)\n\n祖父下文\n\n![sibling](u2)");
         grandparent.setStartAt(0);
@@ -297,13 +297,13 @@ class MergeRecordingTest {
     private static Chunk chunk(String id, String knowledgeId, String type, String content,
                                int index, String pre, String next) {
         Chunk c = new Chunk();
-        c.setId(id);
-        c.setKnowledgeId(knowledgeId);
+        c.setId(Rec46cSupport.idOf(id));
+        c.setKnowledgeId(Rec46cSupport.idOf(knowledgeId));
         c.setChunkType(type);
         c.setContent(content);
         c.setChunkIndex(index);
-        c.setPreChunkId(pre);
-        c.setNextChunkId(next);
+        c.setPreChunkId(pre == null ? null : Rec46cSupport.idOf(pre));
+        c.setNextChunkId(next == null ? null : Rec46cSupport.idOf(next));
         return c;
     }
 
@@ -316,18 +316,18 @@ class MergeRecordingTest {
                 "answers", List.of("七天内可退货", "需保留包装")));
         Rec46cSupport.StubChunkRepo repo = new Rec46cSupport.StubChunkRepo();
         Chunk faq1 = new Chunk();
-        faq1.setId("faq1");
-        faq1.setKnowledgeId("doc");
+        faq1.setId(Rec46cSupport.idOf("faq1"));
+        faq1.setKnowledgeId(Rec46cSupport.idOf("doc"));
         faq1.setChunkType("faq");
         faq1.setMetadata(JSON.readTree(meta));
         Chunk faq2 = new Chunk();
-        faq2.setId("faq2");
-        faq2.setKnowledgeId("doc");
+        faq2.setId(Rec46cSupport.idOf("faq2"));
+        faq2.setKnowledgeId(Rec46cSupport.idOf("doc"));
         faq2.setChunkType("faq");
         faq2.setMetadata(JSON.readTree("\"not json\""));
         Chunk plain = new Chunk();
-        plain.setId("plain");
-        plain.setKnowledgeId("doc");
+        plain.setId(Rec46cSupport.idOf("plain"));
+        plain.setKnowledgeId(Rec46cSupport.idOf("doc"));
         plain.setChunkType("text");
         plain.setContent("普通块");
         repo.chunks.put("faq1", faq1);

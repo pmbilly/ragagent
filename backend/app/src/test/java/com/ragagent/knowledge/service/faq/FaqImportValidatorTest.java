@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.dto.faq.FaqEntryPayload;
@@ -22,7 +23,7 @@ import org.mockito.ArgumentCaptor;
  */
 class FaqImportValidatorTest {
 
-    private static final String KB = "kb-1";
+    private static final long KB = 901L;
 
     private FaqChunkCodec codec;
     private FaqChunkRepository chunkRepository;
@@ -46,7 +47,7 @@ class FaqImportValidatorTest {
     @Test
     @DisplayName("append：批内标准问重复 → 后出现行失败")
     void appendBatchDuplicateStandardQuestionFails() {
-        List<Integer> valid = validator.validateAppendMode(TENANT, KB,
+        List<Integer> valid = validator.validateAppendMode(TENANT, IdCodec.format(KB),
                 List.of(entry("q1", List.of(), List.of()), entry("q1", List.of(), List.of())),
                 progress(2));
 
@@ -64,8 +65,8 @@ class FaqImportValidatorTest {
     @Test
     @DisplayName("append：标准问命中既有库标准问 → merge 候选，自身相似问获豁免")
     void appendExistingStandardQuestionBecomesMergeCandidate() {
-        existingChunk("c1", "q1", List.of("s1"), List.of());
-        List<Integer> valid = validator.validateAppendMode(TENANT, KB,
+        existingChunk(1L, "q1", List.of("s1"), List.of());
+        List<Integer> valid = validator.validateAppendMode(TENANT, IdCodec.format(KB),
                 List.of(entry("q1", List.of("s1"), List.of())), progress(1));
 
         assertThat(valid).containsExactly(0);
@@ -78,8 +79,8 @@ class FaqImportValidatorTest {
     @Test
     @DisplayName("append：标准问与既有库相似问冲突 → 失败")
     void appendStandardQuestionConflictsWithExistingSimilar() {
-        existingChunk("c1", "q1", List.of("s9"), List.of());
-        List<Integer> valid = validator.validateAppendMode(TENANT, KB,
+        existingChunk(1L, "q1", List.of("s9"), List.of());
+        List<Integer> valid = validator.validateAppendMode(TENANT, IdCodec.format(KB),
                 List.of(entry("s9", List.of(), List.of())), progress(1));
 
         assertThat(valid).isEmpty();
@@ -92,8 +93,8 @@ class FaqImportValidatorTest {
     @Test
     @DisplayName("append：相似问与既有库冲突 → 移除并记 partial failure")
     void appendSimilarConflictWithExistingRemovedAsPartialFailure() {
-        existingChunk("c1", "q1", List.of("s1"), List.of());
-        List<Integer> valid = validator.validateAppendMode(TENANT, KB,
+        existingChunk(1L, "q1", List.of("s1"), List.of());
+        List<Integer> valid = validator.validateAppendMode(TENANT, IdCodec.format(KB),
                 List.of(entry("q2", List.of("s1", "ok"), List.of())), progress(1));
 
         assertThat(valid).containsExactly(0);
@@ -110,7 +111,7 @@ class FaqImportValidatorTest {
     @Test
     @DisplayName("append：相似问与批内其他行冲突 → 移除并记 partial failure")
     void appendSimilarConflictWithinBatchRemoved() {
-        List<Integer> valid = validator.validateAppendMode(TENANT, KB,
+        List<Integer> valid = validator.validateAppendMode(TENANT, IdCodec.format(KB),
                 List.of(entry("q1", List.of(), List.of()),
                         entry("q2", List.of("q1"), List.of())), progress(2));
 
@@ -126,7 +127,7 @@ class FaqImportValidatorTest {
     @Test
     @DisplayName("append：反例与本条标准问/相似问冲突 → 移除并记 partial failure")
     void appendNegativeConflictRemovedAsPartialFailure() {
-        List<Integer> valid = validator.validateAppendMode(TENANT, KB,
+        List<Integer> valid = validator.validateAppendMode(TENANT, IdCodec.format(KB),
                 List.of(entry("q1", List.of("s1"), List.of("q1", "s1", "n1"))), progress(1));
 
         assertThat(valid).containsExactly(0);
@@ -142,9 +143,9 @@ class FaqImportValidatorTest {
     @Test
     @DisplayName("append：合并后反例与相似问冲突 → 后校验失败且移出合并集")
     void appendMergePostValidationFailureRemovesMergeCandidate() {
-        existingChunk("c1", "q1", List.of(), List.of("n1"));
+        existingChunk(1L, "q1", List.of(), List.of("n1"));
         // 条目相似问 n1 与既有反例 n1 合并后冲突 → 后校验失败
-        List<Integer> valid = validator.validateAppendMode(TENANT, KB,
+        List<Integer> valid = validator.validateAppendMode(TENANT, IdCodec.format(KB),
                 List.of(entry("q1", List.of("n1"), List.of())), progress(1));
 
         assertThat(valid).isEmpty();
@@ -162,7 +163,7 @@ class FaqImportValidatorTest {
     @Test
     @DisplayName("replace 全流程：批内冲突移除相似问/反例，不查既有库")
     void replaceFullFlowIgnoresExistingLibrary() {
-        existingChunk("c1", "q1", List.of("s1"), List.of());
+        existingChunk(1L, "q1", List.of("s1"), List.of());
         List<Integer> valid = validator.validateReplaceMode(
                 List.of(entry("q1", List.of("s1"), List.of()),
                         entry("q2", List.of("q1"), List.of("q2"))),
@@ -203,7 +204,7 @@ class FaqImportValidatorTest {
         FaqEntryPayload emptyAnswer = new FaqEntryPayload(1L, "q2", new ArrayList<>(),
                 new ArrayList<>(), new ArrayList<>(List.of(" ")), null, 0, "", true, false);
 
-        List<Integer> valid = validator.validateAppendMode(TENANT, KB,
+        List<Integer> valid = validator.validateAppendMode(TENANT, IdCodec.format(KB),
                 List.of(emptyStandard, emptyAnswer), progress(2));
 
         assertThat(valid).isEmpty();
@@ -223,7 +224,7 @@ class FaqImportValidatorTest {
                 new ArrayList<>(negative), new ArrayList<>(List.of("a")), null, 0, "", true, false);
     }
 
-    private void existingChunk(String id, String standardQ, List<String> similar,
+    private void existingChunk(long id, String standardQ, List<String> similar,
                                List<String> negative) {
         Chunk chunk = new Chunk();
         chunk.setId(id);
@@ -238,7 +239,7 @@ class FaqImportValidatorTest {
     }
 
     private static FaqImportProgress progress(int total) {
-        return new FaqImportProgress("task-1", KB, "k-faq", "processing", 0, total, 0, 0, 0, 0, 0,
+        return new FaqImportProgress("task-1", IdCodec.format(KB), "k-faq", "processing", 0, total, 0, 0, 0, 0, 0,
                 new ArrayList<>(), null, null, null, null, 0, 0, null, "", "", 1L, 1L,
                 false, null, null, null, 0);
     }

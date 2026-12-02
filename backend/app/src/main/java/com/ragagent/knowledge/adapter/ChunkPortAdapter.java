@@ -11,6 +11,7 @@ import com.ragagent.modelruntime.api.ChunkView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.springframework.stereotype.Component;
 
 /**
@@ -82,7 +83,7 @@ public class ChunkPortAdapter implements ChunkPort {
     private static List<Long> parseIds(List<String> raw) {
         return raw == null ? List.of() : raw.stream()
                 .map(id -> IdCodec.optional(id, "chunk_id"))
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .toList();
     }
 }

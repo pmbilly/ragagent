@@ -140,22 +140,39 @@ class PostgresTenantIsolationIT {
                 "it-tenant-" + tenantId);
     }
 
-    private void seedTag(int tenantId, String tagId, String kbId, String name) {
+    /** 知识域 id 由租户确定性派生（bigint）：kb=tenant*1000+1，各类实体再取固定段偏移。 */
+    private static long kbIdOf(int tenantId) {
+        return tenantId * 1000L + 1;
+    }
+
+    private static long tagIdOf(int tenantId, int index) {
+        return tenantId * 1000L + 100 + index;
+    }
+
+    private static long knowledgeIdOf(int tenantId, int index) {
+        return tenantId * 1000L + 200 + index;
+    }
+
+    private static long chunkIdOf(int tenantId, int index) {
+        return tenantId * 1000L + 300 + index;
+    }
+
+    private void seedTag(int tenantId, long tagId, long kbId, String name) {
         adminJdbc.update("""
                 INSERT INTO knowledge_tags (id, tenant_id, knowledge_base_id, name, sort_order)
                 VALUES (?, ?, ?, ?, 0)
                 """, tagId, tenantId, kbId, name);
     }
 
-    private void seedKnowledge(int tenantId, String knowledgeId, String kbId, String title) {
+    private void seedKnowledge(int tenantId, long knowledgeId, long kbId, String title) {
         adminJdbc.update("""
                 INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, source)
                 VALUES (?, ?, ?, 'text', ?, 'it://seed')
                 """, knowledgeId, tenantId, kbId, title);
     }
 
-    private void seedChunkWithTag(int tenantId, String chunkId, String kbId, String knowledgeId,
-                                  String tagId) {
+    private void seedChunkWithTag(int tenantId, long chunkId, long kbId, long knowledgeId,
+                                  long tagId) {
         adminJdbc.update("""
                 INSERT INTO chunks (id, tenant_id, knowledge_base_id, knowledge_id, content,
                                     chunk_index, start_at, end_at, tag_id)
@@ -241,8 +258,8 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("同租户 CRUD 经 mapper 正常工作（insert→read→update→delete）")
     void sameTenantCrudViaMapperWorks() {
-        String tagId = "it-tag-a-" + tenantA;
-        String kbId = "it-kb-a-" + tenantA;
+        long tagId = tagIdOf(tenantA, 1);
+        long kbId = kbIdOf(tenantA);
         asTenant((long) tenantA, () -> {
             KnowledgeTag tag = newTag(tagId, (long) tenantA, kbId, "A标签");
             assertThat(tagMapper.insertTagPg(tag)).isEqualTo(1);
@@ -265,10 +282,10 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("跨租户 SELECT 不可见（按 id/名称/列表均过滤）")
     void crossTenantReadIsInvisible() {
-        String aTag = "it-tag-a-" + tenantA;
-        String bTag = "it-tag-b-" + tenantB;
-        String kbA = "it-kb-a-" + tenantA;
-        String kbB = "it-kb-b-" + tenantB;
+        long aTag = tagIdOf(tenantA, 1);
+        long bTag = tagIdOf(tenantB, 1);
+        long kbA = kbIdOf(tenantA);
+        long kbB = kbIdOf(tenantB);
         seedTag(tenantA, aTag, kbA, "A的标签");
         seedTag(tenantB, bTag, kbB, "B的标签");
 
@@ -283,10 +300,10 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("跨租户 UPDATE/DELETE 无效果（RLS USING 过滤，0 行受影响）")
     void crossTenantWriteHasNoEffect() {
-        String aTag = "it-tag-a-" + tenantA;
-        String bTag = "it-tag-b-" + tenantB;
-        String kbA = "it-kb-a-" + tenantA;
-        String kbB = "it-kb-b-" + tenantB;
+        long aTag = tagIdOf(tenantA, 1);
+        long bTag = tagIdOf(tenantB, 1);
+        long kbA = kbIdOf(tenantA);
+        long kbB = kbIdOf(tenantB);
         seedTag(tenantA, aTag, kbA, "A的标签");
         seedTag(tenantB, bTag, kbB, "B的标签");
 
@@ -305,14 +322,15 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("跨租户 INSERT 与关系行属主不匹配被 WITH CHECK 拒绝")
     void crossTenantInsertAndRelationOwnershipRejected() {
-        String aKnowledge = "it-k-a-" + tenantA;
-        String aTag = "it-tag-a-" + tenantA;
-        String kbA = "it-kb-a-" + tenantA;
+        long aKnowledge = knowledgeIdOf(tenantA, 1);
+        long aTag = tagIdOf(tenantA, 1);
+        long kbA = kbIdOf(tenantA);
+        long foreignTagId = tagIdOf(tenantB, 1);
         seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
         seedTag(tenantA, aTag, kbA, "A的标签");
 
         asTenant((long) tenantA, () -> {
-            KnowledgeTag foreign = newTag("it-tag-x-" + tenantA, (long) tenantB, kbA, "伪属主");
+            KnowledgeTag foreign = newTag(foreignTagId, (long) tenantB, kbA, "伪属主");
             assertThatThrownBy(() -> tagMapper.insertTagPg(foreign))
                     .as("tenant_id=B 而上下文=A 的 INSERT")
                     .hasMessageContaining("row-level security");
@@ -322,7 +340,7 @@ class PostgresTenantIsolationIT {
             assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1);
         });
         assertThat(adminJdbc.queryForObject(
-                "SELECT count(*) FROM knowledge_tags WHERE id LIKE 'it-tag-x-%'", Long.class))
+                "SELECT count(*) FROM knowledge_tags WHERE id = ?", Long.class, foreignTagId))
                 .as("伪属主行未落库").isZero();
         assertThat(adminJdbc.queryForObject(
                 "SELECT tenant_id FROM knowledge_tag_relations WHERE knowledge_id = ?",
@@ -334,9 +352,9 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("Guard enforce：无 tenant_id 谓词的 SELECT 直接拒绝（宁可红不放行）")
     void missingTenantPredicateSelectRejectedByGuard() {
-        String aKnowledge = "it-k-a-" + tenantA;
-        String aTag = "it-tag-a-" + tenantA;
-        String kbA = "it-kb-a-" + tenantA;
+        long aKnowledge = knowledgeIdOf(tenantA, 1);
+        long aTag = tagIdOf(tenantA, 1);
+        long kbA = kbIdOf(tenantA);
         seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
         seedTag(tenantA, aTag, kbA, "A的标签");
 
@@ -367,8 +385,8 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("缺少租户上下文：带谓词与不带谓词的读取均为空（不暴露租户数据）")
     void missingContextReadsExposeNothing() {
-        String aTag = "it-tag-a-" + tenantA;
-        String kbA = "it-kb-a-" + tenantA;
+        long aTag = tagIdOf(tenantA, 1);
+        long kbA = kbIdOf(tenantA);
         seedTag(tenantA, aTag, kbA, "A的标签");
 
         // 无 TenantContext（NORMAL 空串 → ragagent_tenant_id() NULL → RLS 全过滤）
@@ -386,20 +404,21 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("引用统计按租户隔离：A/B 同形数据互不可见，批量含缺失与跨租户 id")
     void referenceCountsIsolatedPerTenant() {
-        String kbA = "it-kb-a-" + tenantA;
-        String kbB = "it-kb-b-" + tenantB;
-        String aKnowledge = "it-k-a-" + tenantA;
-        String bKnowledge = "it-k-b-" + tenantB;
-        String aTag = "it-tag-a-" + tenantA;
-        String bTag = "it-tag-b-" + tenantB;
+        long kbA = kbIdOf(tenantA);
+        long kbB = kbIdOf(tenantB);
+        long aKnowledge = knowledgeIdOf(tenantA, 1);
+        long bKnowledge = knowledgeIdOf(tenantB, 1);
+        long aTag = tagIdOf(tenantA, 1);
+        long bTag = tagIdOf(tenantB, 1);
+        long missingTag = tagIdOf(tenantA, 50);
         seedTag(tenantA, aTag, kbA, "A的标签");
         seedTag(tenantB, bTag, kbB, "B的标签");
         seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
         seedKnowledge(tenantB, bKnowledge, kbB, "B的知识");
         asTenant((long) tenantA, () -> assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1));
         asTenant((long) tenantB, () -> assertThat(tagMapper.insertRelation(bKnowledge, bTag, tenantB)).isEqualTo(1));
-        seedChunkWithTag(tenantA, "it-c-a-" + tenantA, kbA, aKnowledge, aTag);
-        seedChunkWithTag(tenantB, "it-c-b-" + tenantB, kbB, bKnowledge, bTag);
+        seedChunkWithTag(tenantA, chunkIdOf(tenantA, 1), kbA, aKnowledge, aTag);
+        seedChunkWithTag(tenantB, chunkIdOf(tenantB, 1), kbB, bKnowledge, bTag);
 
         asTenant((long) tenantA, () -> {
             assertThat(tagMapper.countKnowledgeRefs(tenantA, kbA, aTag)).isEqualTo(1);
@@ -409,7 +428,7 @@ class PostgresTenantIsolationIT {
             assertThat(tagMapper.countChunkRefs(tenantA, kbA, bTag)).isZero();
             // 批量：含无引用、缺失、跨租户 id —— 只返回 A 自己有引用的行
             List<KnowledgeTagMapper.TagCountRow> knowledgeBatch =
-                    tagMapper.batchCountKnowledgeRefs(tenantA, kbA, List.of(aTag, bTag, "it-tag-missing"));
+                    tagMapper.batchCountKnowledgeRefs(tenantA, kbA, List.of(aTag, bTag, missingTag));
             assertThat(knowledgeBatch).hasSize(1);
             assertThat(knowledgeBatch.get(0).getTagId()).isEqualTo(aTag);
             assertThat(knowledgeBatch.get(0).getCnt()).isEqualTo(1);
@@ -425,21 +444,23 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("软删过滤：软删的知识/Chunk 不计入引用计数（真实 PostgreSQL 断言）")
     void softDeletedRowsAreExcludedFromReferenceCounts() {
-        String kbA = "it-kb-a-" + tenantA;
-        String aKnowledge = "it-k-a-" + tenantA;
-        String aKnowledgeSoftDeleted = "it-k-sd-" + tenantA;
-        String aTag = "it-tag-a-" + tenantA;
+        long kbA = kbIdOf(tenantA);
+        long aKnowledge = knowledgeIdOf(tenantA, 1);
+        long aKnowledgeSoftDeleted = knowledgeIdOf(tenantA, 2);
+        long aTag = tagIdOf(tenantA, 1);
+        long chunkLive = chunkIdOf(tenantA, 1);
+        long chunkSoftDeleted = chunkIdOf(tenantA, 2);
         seedTag(tenantA, aTag, kbA, "A的标签");
         seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
         seedKnowledge(tenantA, aKnowledgeSoftDeleted, kbA, "A的软删知识");
-        seedChunkWithTag(tenantA, "it-c-a-" + tenantA, kbA, aKnowledge, aTag);
-        seedChunkWithTag(tenantA, "it-c-sd-" + tenantA, kbA, aKnowledge, aTag);
+        seedChunkWithTag(tenantA, chunkLive, kbA, aKnowledge, aTag);
+        seedChunkWithTag(tenantA, chunkSoftDeleted, kbA, aKnowledge, aTag);
         asTenant((long) tenantA, () -> assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1));
         // 一条关系挂在软删知识上；一个 chunk 打软删标记
         asTenant((long) tenantA, () -> assertThat(
                 tagMapper.insertRelation(aKnowledgeSoftDeleted, aTag, tenantA)).isEqualTo(1));
         adminJdbc.update("UPDATE knowledges SET deleted_at = now() WHERE id = ?", aKnowledgeSoftDeleted);
-        adminJdbc.update("UPDATE chunks SET deleted_at = now() WHERE id = ?", "it-c-sd-" + tenantA);
+        adminJdbc.update("UPDATE chunks SET deleted_at = now() WHERE id = ?", chunkSoftDeleted);
 
         asTenant((long) tenantA, () -> {
             assertThat(tagMapper.countKnowledgeRefs(tenantA, kbA, aTag))
@@ -456,25 +477,28 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("Repository 直测 countReferences：零引用/仅知识/仅 Chunk/双类同时存在四种形态")
     void repositoryCountReferencesCoversAllReferenceShapes() {
-        String kbA = "it-kb-a-" + tenantA;
-        String tagZero = "it-tag-zero-" + tenantA;
-        String tagKnowledgeOnly = "it-tag-konly-" + tenantA;
-        String tagChunkOnly = "it-tag-conly-" + tenantA;
-        String tagBoth = "it-tag-both-" + tenantA;
+        long kbA = kbIdOf(tenantA);
+        long tagZero = tagIdOf(tenantA, 1);
+        long tagKnowledgeOnly = tagIdOf(tenantA, 2);
+        long tagChunkOnly = tagIdOf(tenantA, 3);
+        long tagBoth = tagIdOf(tenantA, 4);
+        long knowledgeKo = knowledgeIdOf(tenantA, 1);
+        long knowledgeB1 = knowledgeIdOf(tenantA, 2);
+        long knowledgeB2 = knowledgeIdOf(tenantA, 3);
         seedTag(tenantA, tagZero, kbA, "零引用标签");
         seedTag(tenantA, tagKnowledgeOnly, kbA, "仅知识标签");
         seedTag(tenantA, tagChunkOnly, kbA, "仅Chunk标签");
         seedTag(tenantA, tagBoth, kbA, "双类标签");
-        seedKnowledge(tenantA, "it-k-ko-" + tenantA, kbA, "知识-only 的知识");
-        seedKnowledge(tenantA, "it-k-b1-" + tenantA, kbA, "双类知识1");
-        seedKnowledge(tenantA, "it-k-b2-" + tenantA, kbA, "双类知识2");
+        seedKnowledge(tenantA, knowledgeKo, kbA, "知识-only 的知识");
+        seedKnowledge(tenantA, knowledgeB1, kbA, "双类知识1");
+        seedKnowledge(tenantA, knowledgeB2, kbA, "双类知识2");
         asTenant((long) tenantA, () -> {
-            assertThat(tagMapper.insertRelation("it-k-ko-" + tenantA, tagKnowledgeOnly, tenantA)).isEqualTo(1);
-            assertThat(tagMapper.insertRelation("it-k-b1-" + tenantA, tagBoth, tenantA)).isEqualTo(1);
-            assertThat(tagMapper.insertRelation("it-k-b2-" + tenantA, tagBoth, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.insertRelation(knowledgeKo, tagKnowledgeOnly, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.insertRelation(knowledgeB1, tagBoth, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.insertRelation(knowledgeB2, tagBoth, tenantA)).isEqualTo(1);
         });
-        seedChunkWithTag(tenantA, "it-c-conly-" + tenantA, kbA, "it-k-ko-" + tenantA, tagChunkOnly);
-        seedChunkWithTag(tenantA, "it-c-both-" + tenantA, kbA, "it-k-b1-" + tenantA, tagBoth);
+        seedChunkWithTag(tenantA, chunkIdOf(tenantA, 1), kbA, knowledgeKo, tagChunkOnly);
+        seedChunkWithTag(tenantA, chunkIdOf(tenantA, 2), kbA, knowledgeB1, tagBoth);
 
         asTenant((long) tenantA, () -> {
             KnowledgeTagReferenceCount zero =
@@ -505,47 +529,51 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("Repository 直测 batchCountReferences：知识+Chunk 合并进同一值对象，缺失/跨租户/无引用补零值")
     void repositoryBatchCountReferencesMergesAndZeroFills() {
-        String kbA = "it-kb-a-" + tenantA;
-        String kbB = "it-kb-b-" + tenantB;
-        String tagBoth = "it-tag-both-" + tenantA;
-        String tagKnowledgeOnly = "it-tag-konly-" + tenantA;
-        String tagZero = "it-tag-zero-" + tenantA;
-        String bTag = "it-tag-b-" + tenantB;
+        long kbA = kbIdOf(tenantA);
+        long kbB = kbIdOf(tenantB);
+        long tagBoth = tagIdOf(tenantA, 1);
+        long tagKnowledgeOnly = tagIdOf(tenantA, 2);
+        long tagZero = tagIdOf(tenantA, 3);
+        long bTag = tagIdOf(tenantB, 1);
+        long missingTag = tagIdOf(tenantA, 50);
+        long knowledgeBoth = knowledgeIdOf(tenantA, 1);
+        long knowledgeKo = knowledgeIdOf(tenantA, 2);
+        long bKnowledge = knowledgeIdOf(tenantB, 1);
         seedTag(tenantA, tagBoth, kbA, "双类标签");
         seedTag(tenantA, tagKnowledgeOnly, kbA, "仅知识标签");
         seedTag(tenantA, tagZero, kbA, "已存在但零引用标签");
         seedTag(tenantB, bTag, kbB, "B的标签");
-        seedKnowledge(tenantA, "it-k-b-" + tenantA, kbA, "双类知识");
-        seedKnowledge(tenantA, "it-k-ko-" + tenantA, kbA, "知识-only 的知识");
-        seedKnowledge(tenantB, "it-k-b-" + tenantB, kbB, "B的知识");
+        seedKnowledge(tenantA, knowledgeBoth, kbA, "双类知识");
+        seedKnowledge(tenantA, knowledgeKo, kbA, "知识-only 的知识");
+        seedKnowledge(tenantB, bKnowledge, kbB, "B的知识");
         asTenant((long) tenantA, () -> {
-            assertThat(tagMapper.insertRelation("it-k-b-" + tenantA, tagBoth, tenantA)).isEqualTo(1);
-            assertThat(tagMapper.insertRelation("it-k-ko-" + tenantA, tagKnowledgeOnly, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.insertRelation(knowledgeBoth, tagBoth, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.insertRelation(knowledgeKo, tagKnowledgeOnly, tenantA)).isEqualTo(1);
         });
         asTenant((long) tenantB, () ->
-                assertThat(tagMapper.insertRelation("it-k-b-" + tenantB, bTag, tenantB)).isEqualTo(1));
-        seedChunkWithTag(tenantA, "it-c-both-" + tenantA, kbA, "it-k-b-" + tenantA, tagBoth);
-        seedChunkWithTag(tenantB, "it-c-b-" + tenantB, kbB, "it-k-b-" + tenantB, bTag);
+                assertThat(tagMapper.insertRelation(bKnowledge, bTag, tenantB)).isEqualTo(1));
+        seedChunkWithTag(tenantA, chunkIdOf(tenantA, 1), kbA, knowledgeBoth, tagBoth);
+        seedChunkWithTag(tenantB, chunkIdOf(tenantB, 1), kbB, bKnowledge, bTag);
 
         asTenant((long) tenantA, () -> {
-            Map<String, KnowledgeTagReferenceCount> batch = tagRepository.batchCountReferences(
-                    tenantA, kbA, List.of(tagBoth, tagKnowledgeOnly, tagZero, "it-tag-missing", bTag));
+            Map<Long, KnowledgeTagReferenceCount> batch = tagRepository.batchCountReferences(
+                    tenantA, kbA, List.of(tagBoth, tagKnowledgeOnly, tagZero, missingTag, bTag));
             assertThat(batch.keySet()).as("入参每个 id 都有键")
                     .containsExactlyInAnyOrder(tagBoth, tagKnowledgeOnly, tagZero,
-                            "it-tag-missing", bTag);
+                            missingTag, bTag);
             assertThat(batch.get(tagBoth).knowledgeCount()).as("知识侧计数").isEqualTo(1);
             assertThat(batch.get(tagBoth).chunkCount()).as("Chunk 侧计数").isEqualTo(1);
             assertThat(batch.get(tagKnowledgeOnly)).isEqualTo(
                     new KnowledgeTagReferenceCount(1, 0));
             assertThat(batch.get(tagZero)).as("库中已存在但零引用的标签补零值而非 null")
                     .isNotNull().isEqualTo(KnowledgeTagReferenceCount.ZERO);
-            assertThat(batch.get("it-tag-missing")).as("缺失 id 补零值而非 null")
+            assertThat(batch.get(missingTag)).as("缺失 id 补零值而非 null")
                     .isEqualTo(KnowledgeTagReferenceCount.ZERO);
             assertThat(batch.get(bTag)).as("跨租户 id 补零值而非 null")
                     .isEqualTo(KnowledgeTagReferenceCount.ZERO);
 
             // 重复 id 的 Map 键行为：去重为单键，计数不受重复入参影响
-            Map<String, KnowledgeTagReferenceCount> duplicated = tagRepository.batchCountReferences(
+            Map<Long, KnowledgeTagReferenceCount> duplicated = tagRepository.batchCountReferences(
                     tenantA, kbA, List.of(tagBoth, tagBoth));
             assertThat(duplicated).as("重复入参收敛为单键").hasSize(1);
             assertThat(duplicated.get(tagBoth).knowledgeCount()).isEqualTo(1);
@@ -556,11 +584,11 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("Repository 直测引用统计隔离：A/B 共用同一 kbId，跨租户 tag 计数仍为零（防假阳性）")
     void repositoryReferenceCountsSameKbCrossTenantIsolated() {
-        String sharedKb = "it-kb-shared-" + tenantA;
-        String aTag = "it-tag-a-" + tenantA;
-        String bTag = "it-tag-b-" + tenantB;
-        String aKnowledge = "it-k-a-" + tenantA;
-        String bKnowledge = "it-k-b-" + tenantB;
+        long sharedKb = tenantA * 1000L + 7;
+        long aTag = tagIdOf(tenantA, 1);
+        long bTag = tagIdOf(tenantB, 1);
+        long aKnowledge = knowledgeIdOf(tenantA, 1);
+        long bKnowledge = knowledgeIdOf(tenantB, 1);
         seedTag(tenantA, aTag, sharedKb, "A的标签");
         seedTag(tenantB, bTag, sharedKb, "B的标签");
         seedKnowledge(tenantA, aKnowledge, sharedKb, "A的知识");
@@ -569,15 +597,15 @@ class PostgresTenantIsolationIT {
                 assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1));
         asTenant((long) tenantB, () ->
                 assertThat(tagMapper.insertRelation(bKnowledge, bTag, tenantB)).isEqualTo(1));
-        seedChunkWithTag(tenantA, "it-c-a-" + tenantA, sharedKb, aKnowledge, aTag);
-        seedChunkWithTag(tenantB, "it-c-b-" + tenantB, sharedKb, bKnowledge, bTag);
+        seedChunkWithTag(tenantA, chunkIdOf(tenantA, 1), sharedKb, aKnowledge, aTag);
+        seedChunkWithTag(tenantB, chunkIdOf(tenantB, 1), sharedKb, bKnowledge, bTag);
 
         asTenant((long) tenantA, () -> {
             assertThat(tagRepository.countReferences(tenantA, sharedKb, aTag))
                     .isEqualTo(new KnowledgeTagReferenceCount(1, 1));
             assertThat(tagRepository.countReferences(tenantA, sharedKb, bTag))
                     .as("同 kbId 下 B 的 tag 对 A 不可见").isEqualTo(KnowledgeTagReferenceCount.ZERO);
-            Map<String, KnowledgeTagReferenceCount> batch = tagRepository.batchCountReferences(
+            Map<Long, KnowledgeTagReferenceCount> batch = tagRepository.batchCountReferences(
                     tenantA, sharedKb, List.of(aTag, bTag));
             assertThat(batch.get(aTag)).isEqualTo(new KnowledgeTagReferenceCount(1, 1));
             assertThat(batch.get(bTag)).isEqualTo(KnowledgeTagReferenceCount.ZERO);
@@ -593,12 +621,15 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("Repository 直测软删排除：软删知识/Chunk 不计入；仅剩软删引用的标签计零（可删除形态）")
     void repositoryReferenceCountsExcludeSoftDeletedRows() {
-        String kbA = "it-kb-a-" + tenantA;
-        String aTag = "it-tag-a-" + tenantA;
-        String ghostTag = "it-tag-ghost-" + tenantA;
-        String liveKnowledge = "it-k-live-" + tenantA;
-        String softDeletedKnowledge = "it-k-sd-" + tenantA;
-        String ghostKnowledge = "it-k-ghost-" + tenantA;
+        long kbA = kbIdOf(tenantA);
+        long aTag = tagIdOf(tenantA, 1);
+        long ghostTag = tagIdOf(tenantA, 2);
+        long liveKnowledge = knowledgeIdOf(tenantA, 1);
+        long softDeletedKnowledge = knowledgeIdOf(tenantA, 2);
+        long ghostKnowledge = knowledgeIdOf(tenantA, 3);
+        long chunkLive = chunkIdOf(tenantA, 1);
+        long chunkSoftDeleted = chunkIdOf(tenantA, 2);
+        long chunkGhost = chunkIdOf(tenantA, 3);
         seedTag(tenantA, aTag, kbA, "A的标签");
         seedTag(tenantA, ghostTag, kbA, "只剩软删引用的标签");
         seedKnowledge(tenantA, liveKnowledge, kbA, "存活知识");
@@ -609,19 +640,19 @@ class PostgresTenantIsolationIT {
             assertThat(tagMapper.insertRelation(softDeletedKnowledge, aTag, tenantA)).isEqualTo(1);
             assertThat(tagMapper.insertRelation(ghostKnowledge, ghostTag, tenantA)).isEqualTo(1);
         });
-        seedChunkWithTag(tenantA, "it-c-live-" + tenantA, kbA, liveKnowledge, aTag);
-        seedChunkWithTag(tenantA, "it-c-sd-" + tenantA, kbA, liveKnowledge, aTag);
-        seedChunkWithTag(tenantA, "it-c-ghost-" + tenantA, kbA, ghostKnowledge, ghostTag);
+        seedChunkWithTag(tenantA, chunkLive, kbA, liveKnowledge, aTag);
+        seedChunkWithTag(tenantA, chunkSoftDeleted, kbA, liveKnowledge, aTag);
+        seedChunkWithTag(tenantA, chunkGhost, kbA, ghostKnowledge, ghostTag);
         adminJdbc.update("UPDATE knowledges SET deleted_at = now() WHERE id IN (?, ?)",
                 softDeletedKnowledge, ghostKnowledge);
         adminJdbc.update("UPDATE chunks SET deleted_at = now() WHERE id IN (?, ?)",
-                "it-c-sd-" + tenantA, "it-c-ghost-" + tenantA);
+                chunkSoftDeleted, chunkGhost);
 
         asTenant((long) tenantA, () -> {
             KnowledgeTagReferenceCount mixed = tagRepository.countReferences(tenantA, kbA, aTag);
             assertThat(mixed.knowledgeCount()).as("软删知识的关系不计入").isEqualTo(1);
             assertThat(mixed.chunkCount()).as("软删 Chunk 不计入").isEqualTo(1);
-            Map<String, KnowledgeTagReferenceCount> batch = tagRepository.batchCountReferences(
+            Map<Long, KnowledgeTagReferenceCount> batch = tagRepository.batchCountReferences(
                     tenantA, kbA, List.of(aTag, ghostTag));
             assertThat(batch.get(aTag)).isEqualTo(new KnowledgeTagReferenceCount(1, 1));
             assertThat(batch.get(ghostTag)).as("仅剩软删引用 → 零值（删除保护放行形态）")
@@ -633,9 +664,9 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("关系行只对属主租户可见（A 写入，B 读不到）")
     void relationRowsVisibleOnlyToOwner() {
-        String aKnowledge = "it-k-a-" + tenantA;
-        String aTag = "it-tag-a-" + tenantA;
-        String kbA = "it-kb-a-" + tenantA;
+        long aKnowledge = knowledgeIdOf(tenantA, 1);
+        long aTag = tagIdOf(tenantA, 1);
+        long kbA = kbIdOf(tenantA);
         seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
         seedTag(tenantA, aTag, kbA, "A的标签");
         asTenant((long) tenantA, () -> {
@@ -735,10 +766,10 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("工具角色：只读三表且受 RLS 限租户；无写权限；不享受系统通道")
     void toolRoleCapabilities() throws Exception {
-        String aKnowledge = "it-k-a-" + tenantA;
-        String bKnowledge = "it-k-b-" + tenantB;
-        String kbA = "it-kb-a-" + tenantA;
-        String kbB = "it-kb-b-" + tenantB;
+        long aKnowledge = knowledgeIdOf(tenantA, 1);
+        long bKnowledge = knowledgeIdOf(tenantB, 1);
+        long kbA = kbIdOf(tenantA);
+        long kbB = kbIdOf(tenantB);
         seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
         seedKnowledge(tenantB, bKnowledge, kbB, "B的知识");
 
@@ -767,10 +798,11 @@ class PostgresTenantIsolationIT {
             assertThatThrownBy(() -> {
                 try (var ps = connection.prepareStatement(
                         "INSERT INTO chunks (id, tenant_id, knowledge_base_id, knowledge_id, content, "
-                                + "chunk_index, start_at, end_at) VALUES ('it-tk', ?, ?, ?, 'x', 0, 0, 1)")) {
-                    ps.setInt(1, tenantA);
-                    ps.setString(2, kbA);
-                    ps.setString(3, aKnowledge);
+                                + "chunk_index, start_at, end_at) VALUES (?, ?, ?, ?, 'x', 0, 0, 1)")) {
+                    ps.setLong(1, chunkIdOf(tenantA, 900));
+                    ps.setInt(2, tenantA);
+                    ps.setLong(3, kbA);
+                    ps.setLong(4, aKnowledge);
                     ps.executeUpdate();
                 }
             }).as("工具角色无写权限").hasMessageContaining("permission denied");
@@ -785,7 +817,7 @@ class PostgresTenantIsolationIT {
         }
     }
 
-    private static KnowledgeTag newTag(String id, Long tenantId, String kbId, String name) {
+    private static KnowledgeTag newTag(long id, Long tenantId, long kbId, String name) {
         KnowledgeTag tag = new KnowledgeTag();
         tag.setId(id);
         tag.setTenantId(tenantId);

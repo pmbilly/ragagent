@@ -11,6 +11,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.client.DocReaderClient;
 import com.ragagent.knowledge.config.KnowledgeOcrProperties;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -49,8 +50,8 @@ import org.springframework.context.ApplicationEventPublisher;
  */
 class KnowledgeProcessWorkerDoubleReadTest {
 
-    private static final String KID = "kid-double-read";
-    private static final String KB = "kb-1";
+    private static final long KID = 900001L;
+    private static final long KB = 2001L;
     private static final long TENANT = 10002L;
 
     private KnowledgeRepository knowledgeRepository;
@@ -92,10 +93,10 @@ class KnowledgeProcessWorkerDoubleReadTest {
         when(stateRepository.casPendingToProcessing(eq(KID), eq(5L), any())).thenReturn(1);
         when(knowledgeRepository.findByIdAny(KID)).thenReturn(row(5, "pending"), null, null);
 
-        worker.process(KID, null, TENANT);
+        worker.process(IdCodec.format(KID), null, TENANT);
 
-        verify(kbRepository, never()).findByIdAny(any());
-        verify(stateRepository, never()).failIfProcessing(anyString(), anyLong(), anyString(), any());
+        verify(kbRepository, never()).findByIdAny(anyLong());
+        verify(stateRepository, never()).failIfProcessing(anyLong(), anyLong(), anyString(), any());
     }
 
     @Test
@@ -108,12 +109,12 @@ class KnowledgeProcessWorkerDoubleReadTest {
         // kb 缺失 → 进入失败收口路径（只观察 CAS 的入参代次与结果）
         when(kbRepository.findByIdAny(KB)).thenReturn(null);
 
-        worker.process(KID, null, TENANT);
+        worker.process(IdCodec.format(KID), null, TENANT);
 
         verify(kbRepository).findByIdAny(KB);
         verify(stateRepository).failIfProcessing(eq(KID), eq(5L),
                 contains("knowledge base not found"), any());
-        verify(stateRepository, never()).completeIfOwned(anyString(), anyLong(), anyBoolean(), any());
+        verify(stateRepository, never()).completeIfOwned(anyLong(), anyLong(), anyBoolean(), any());
     }
 
     @Test
@@ -124,10 +125,10 @@ class KnowledgeProcessWorkerDoubleReadTest {
         when(stateRepository.casPendingToProcessing(eq(KID), eq(5L), any())).thenReturn(1);
         when(knowledgeRepository.findByIdAny(KID)).thenReturn(stale, null, recreated);
 
-        worker.process(KID, null, TENANT);
+        worker.process(IdCodec.format(KID), null, TENANT);
 
-        verify(kbRepository, never()).findByIdAny(any());
-        verify(stateRepository, never()).failIfProcessing(anyString(), anyLong(), anyString(), any());
+        verify(kbRepository, never()).findByIdAny(anyLong());
+        verify(stateRepository, never()).failIfProcessing(anyLong(), anyLong(), anyString(), any());
     }
 
     private static Knowledge row(long parseAttempt, String parseStatus) {

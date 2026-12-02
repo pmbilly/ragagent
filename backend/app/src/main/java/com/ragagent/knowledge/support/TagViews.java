@@ -3,6 +3,7 @@ package com.ragagent.knowledge.support;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.projection.KnowledgeProjectionAdapter;
 import com.ragagent.knowledge.domain.KnowledgeTag;
 
@@ -24,9 +25,9 @@ public final class TagViews {
     /** 标签视图（时间序列化与全局 Jackson 配置同式）。 */
     public static ObjectNode tagView(KnowledgeTag t) {
         ObjectNode n = MAPPER.createObjectNode();
-        n.put("id", t.getId());
+        n.put("id", IdCodec.format(t.getId()));
         n.put("seqId", t.getSeqId() == null ? 0L : t.getSeqId());
-        n.put("knowledgeBaseId", t.getKnowledgeBaseId());
+        n.put("knowledgeBaseId", IdCodec.format(t.getKnowledgeBaseId()));
         n.put("name", t.getName());
         n.put("color", t.getColor() == null ? "" : t.getColor());
         n.put("sortOrder", t.getSortOrder() == null ? 0 : t.getSortOrder());

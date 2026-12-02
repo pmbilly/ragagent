@@ -37,6 +37,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
@@ -124,12 +125,7 @@ public class KnowledgeSummaryService {
             throw BizException.of(KnowledgeCode.SUMMARY_MODEL_NOT_CONFIGURED, 400);
         }
         List<Chunk> allChunks = chunkRepo.listChunksByKnowledgeId(knowledgeId);
-        List<Chunk> textChunks = new ArrayList<>();
-        for (Chunk chunk : allChunks) {
-            if ("text".equals(chunk.getChunkType()) && chunk.isIsEnabled()) {
-                textChunks.add(chunk);
-            }
-        }
+        List<Chunk> textChunks = enabledTextChunks(allChunks);
         if (textChunks.isEmpty()) {
             knowledge.setDescription("");
             knowledge.setSummaryStatus(SUMMARY_FAILED);
@@ -265,6 +261,16 @@ public class KnowledgeSummaryService {
         return generationErr;
     }
 
+    private static List<Chunk> enabledTextChunks(List<Chunk> chunks) {
+        List<Chunk> textChunks = new ArrayList<>();
+        for (Chunk chunk : chunks) {
+            if ("text".equals(chunk.getChunkType()) && chunk.isIsEnabled()) {
+                textChunks.add(chunk);
+            }
+        }
+        return textChunks;
+    }
+
     /**
      * willRetry → pending（description 不动）；
      * 终态 → description = 首 chunk 内容（截 500 码点）+ failed + updated_at=now。
@@ -394,7 +400,7 @@ public class KnowledgeSummaryService {
                 (tid, pids) -> ChunkProjectionAdapter.factsAll(ChunkRowViews.rowViews(
                         chunkRepo.listChunksByParentIDs(pids.stream()
                                 .map(raw -> IdCodec.optional(raw, "parent_chunk_id"))
-                                .filter(java.util.Objects::nonNull)
+                                .filter(Objects::nonNull)
                                 .toList()))),
                 knowledge.getTenantId(), chunkIds);
         String mergedImageInfo = ImageInfoEnricher.mergeImageInfoJson(imageInfoMap);

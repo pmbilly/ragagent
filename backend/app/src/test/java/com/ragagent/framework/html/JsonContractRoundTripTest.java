@@ -980,15 +980,15 @@ class JsonContractRoundTripTest {
         // chunk 模块：响应体（ListChunkRevisions 的 data 元素），字段序 = DTO 声明序。
         // is_enabled 是 false 也要恒输出——字段名刻意不取 isEnabled。
         ChunkRevision r = new ChunkRevision();
-        r.setId(java.util.UUID.randomUUID().toString());
+        r.setId(1L);
         r.setTenantId(10002L);
-        r.setKnowledgeBaseId(java.util.UUID.randomUUID().toString());
-        r.setKnowledgeId(java.util.UUID.randomUUID().toString());
-        r.setChunkId(java.util.UUID.randomUUID().toString());
+        r.setKnowledgeBaseId(2L);
+        r.setKnowledgeId(3L);
+        r.setChunkId(4L);
         r.setRevision(0);
         r.setContent("");
         r.setEnabled(false);
-        r.setEditorId("user-1");
+        r.setEditorId(5L);
         r.setEditSource("user");
         r.setEditedAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
         r.setCreatedAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
@@ -1051,26 +1051,26 @@ class JsonContractRoundTripTest {
         // source_content / context_header 不进 JSON（@JsonIgnore）；is_enabled 恒输出；
         // 三个 json 列空 → null。
         Chunk chunk = new Chunk();
-        chunk.setId(java.util.UUID.randomUUID().toString());
+        chunk.setId(1L);
         chunk.setSeqId(42L);
         chunk.setTenantId(10002L);
-        chunk.setKnowledgeId(java.util.UUID.randomUUID().toString());
-        chunk.setKnowledgeBaseId(java.util.UUID.randomUUID().toString());
-        chunk.setTagId("");
+        chunk.setKnowledgeId(2L);
+        chunk.setKnowledgeBaseId(3L);
+        chunk.setTagId(null);
         chunk.setContent("正文");
         chunk.setContentRevision(2);
         chunk.setIndexStatus("ready");
-        chunk.setLastEditorId("");
+        chunk.setLastEditorId(null);
         chunk.setChunkIndex(0);
         chunk.setIsEnabled(false);
         chunk.setFlags(1);
         chunk.setStatus(0);
         chunk.setStartAt(0);
         chunk.setEndAt(2);
-        chunk.setPreChunkId("");
-        chunk.setNextChunkId("");
+        chunk.setPreChunkId(null);
+        chunk.setNextChunkId(null);
         chunk.setChunkType("text");
-        chunk.setParentChunkId("");
+        chunk.setParentChunkId(null);
         chunk.setRelationChunks(null);
         chunk.setIndirectRelationChunks(null);
         chunk.setMetadata(null);

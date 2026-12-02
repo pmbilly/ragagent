@@ -80,6 +80,12 @@ class KnowledgeSearchMoveContractTest {
             "\"([A-Za-z_]+)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
     private static final Pattern UUID_BARE = Pattern.compile(
             "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+    /** bigint 迁移后错误 message 里的数字 ID 仍沿用旧金片的 <uuid> 占位符。 */
+    private static final Pattern MESSAGE_VALUE = Pattern.compile("\"message\":\"[^\"]*\"");
+    private static final Pattern LONG_DIGITS = Pattern.compile("\\d{7,}");
+    /** bigint 迁移：对象 ID 为十进制串，沿用旧金片的 <uuid> 占位符。 */
+    private static final Pattern NUMERIC_ID_VALUE = Pattern.compile(
+            "\"(id|knowledgeBaseId|targetId|sourceId|targetKbId|storageBackendId|sourceKbId|creatorId)\":\"[0-9]+\"");
     private static final Pattern TS_VALUE = Pattern.compile(
             "\"([A-Za-z_]+)\":\"[2-9]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
     private static final Pattern TASK_ID = Pattern.compile(
@@ -130,14 +136,14 @@ class KnowledgeSearchMoveContractTest {
         jdbc.update("INSERT INTO storage_backends (id, tenant_id, name, provider, config, source, "
                 + "status, legacy_alias) VALUES (?, ?, 'System LOCAL', 'local', '{}', 'env', "
                 + "'active', TRUE)", BACKEND, TENANT);
-        seedKb(KB1, "ks-golden-kb", "document", off, "");
-        seedKb(KB2, "ks-golden-second", "document", off, "");
-        seedKb(KB3, "ks-golden-empty", "document", off, "");
-        seedKb(KB4, "ks-golden-faq", "faq", off, "");
-        seedKb(KB5, "ks-golden-emb", "document", off, "emb-other");
-        seedKb(KB6, "ks-golden-store", "document", off, "");
-        seedKb(KB7, "ks-golden-src", "document", off, "");
-        jdbc.update("UPDATE knowledge_bases SET vector_store_id='b1c2d3d4-0000-0000-0000-000000000001' "
+        seedKb(KB1, "ks-golden-kb", "document", off, null);
+        seedKb(KB2, "ks-golden-second", "document", off, null);
+        seedKb(KB3, "ks-golden-empty", "document", off, null);
+        seedKb(KB4, "ks-golden-faq", "faq", off, null);
+        seedKb(KB5, "ks-golden-emb", "document", off, 501L);
+        seedKb(KB6, "ks-golden-store", "document", off, null);
+        seedKb(KB7, "ks-golden-src", "document", off, null);
+        jdbc.update("UPDATE knowledge_bases SET vector_store_id=601 "
                 + "WHERE id=?", KB6);
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, creator_id) "
                 + "VALUES (?, 'cross-kb', 10000, 'document', ?)", CROSS_KB, OWNER);
@@ -184,11 +190,11 @@ class KnowledgeSearchMoveContractTest {
         memberMapper.insert(member);
     }
 
-    private void seedKb(String id, String name, String type, String strategy, String embeddingModel) {
+    private void seedKb(String id, String name, String type, String strategy, Long embeddingModel) {
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, description, "
                 + "creator_id, summary_model_id, embedding_model_id, indexing_strategy, "
                 + "storage_backend_id, storage_provider_config) "
-                + "VALUES (?, ?, ?, ?, 'ks golden 专用', ?, '', ?, ?, ?, '{\"provider\":\"local\"}')",
+                + "VALUES (?, ?, ?, ?, 'ks golden 专用', ?, NULL, ?, ?, ?, '{\"provider\":\"local\"}')",
                 id, name, TENANT, type, OWNER, embeddingModel, strategy, BACKEND);
     }
 
@@ -485,7 +491,10 @@ class KnowledgeSearchMoveContractTest {
     private static String mask(String s) {
         String out = TASK_ID.matcher(s).replaceAll("\"taskId\":\"<task>\"");
         out = UUID_VALUE.matcher(out).replaceAll("\"$1\":\"<uuid>\"");
+        out = NUMERIC_ID_VALUE.matcher(out).replaceAll("\"$1\":\"<uuid>\"");
         out = UUID_BARE.matcher(out).replaceAll("<uuid>");
+        out = MESSAGE_VALUE.matcher(out)
+                .replaceAll(m -> LONG_DIGITS.matcher(m.group()).replaceAll("<uuid>"));
         out = TS_VALUE.matcher(out).replaceAll("\"$1\":\"<ts>\"");
         out = EPOCH_TS.matcher(out).replaceAll("\"$1\":\"<epoch>\"");
         return out;

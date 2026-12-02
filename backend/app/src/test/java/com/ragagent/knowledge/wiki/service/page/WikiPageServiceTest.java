@@ -3,6 +3,7 @@ package com.ragagent.knowledge.wiki.service.page;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.TestSchema;
 import com.ragagent.knowledge.api.wiki.WikiException;
 import com.ragagent.knowledge.wiki.WikiConstants;
@@ -23,7 +24,6 @@ import com.ragagent.knowledge.wiki.repository.WikiPageRepository;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,6 +46,26 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 @SpringBootTest
 class WikiPageServiceTest {
+
+    private static final long KB_PRUNE = 9101L;
+    private static final long KB_ALIAS = 9102L;
+    private static final long KB_REPAIR = 9103L;
+    private static final long KB_REPAIR_SELF = 9104L;
+    private static final long KB_TITLE = 9105L;
+    private static final long KB_MOVE = 9106L;
+    private static final long KB_FOLDER = 9107L;
+    private static final long KB_INDEX = 9108L;
+    private static final long KB_INDEX_VIEW = 9109L;
+    private static final long KB_INDEX_TYPES = 9110L;
+    private static final long KB_INDEX_BAD = 9111L;
+    private static final long KB_LINKS = 9112L;
+    private static final long KB_AUTO = 9113L;
+    private static final long KB_REBUILD = 9114L;
+    private static final long KB_STATS = 9115L;
+    private static final long KB_PASS = 9116L;
+    private static final long KB_ISSUE = 9117L;
+    private static final long UNKNOWN_KB = 999001L;
+    private static final long UNKNOWN_FOLDER = 999002L;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -190,7 +210,7 @@ class WikiPageServiceTest {
         page.setSlug("concept/plan");
         page.setTitle("将计就计");
         page.setPageType(WikiConstants.PAGE_TYPE_CONCEPT);
-        page.setFolderId("folder-concepts");
+        page.setFolderId(8001L);
         page.setCategoryPath(new ArrayList<>(List.of("概念", " 概念 ", "Concepts", "")));
 
         DefaultWikiPageService.normalizeWikiHierarchy(page);
@@ -241,36 +261,35 @@ class WikiPageServiceTest {
      */
     @Test
     void pruneEmptyFolderChainsDeletesOnlyEmptyCandidateAncestors() {
-        final String kbId = "kb-prune";
         OffsetDateTime now = OffsetDateTime.now();
-        createFolder(kbId, "topic", "", "Topic", "Topic", 1, now);
-        createFolder(kbId, "empty-leaf", "topic", "Empty", "Topic/Empty", 2, now);
-        createFolder(kbId, "occupied-leaf", "topic", "Occupied", "Topic/Occupied", 2, now);
-        createFolder(kbId, "empty-chain", "", "Empty chain", "Empty chain", 1, now);
-        createFolder(kbId, "empty-chain-leaf", "empty-chain", "Leaf", "Empty chain/Leaf", 2, now);
-        createFolder(kbId, "unrelated-empty", "", "Keep me", "Keep me", 1, now);
+        createFolder(KB_PRUNE, 8001L, WikiConstants.FOLDER_ROOT_ID, "Topic", "Topic", 1, now);
+        createFolder(KB_PRUNE, 8002L, 8001L, "Empty", "Topic/Empty", 2, now);
+        createFolder(KB_PRUNE, 8003L, 8001L, "Occupied", "Topic/Occupied", 2, now);
+        createFolder(KB_PRUNE, 8004L, WikiConstants.FOLDER_ROOT_ID, "Empty chain",
+                "Empty chain", 1, now);
+        createFolder(KB_PRUNE, 8005L, 8004L, "Leaf", "Empty chain/Leaf", 2, now);
+        createFolder(KB_PRUNE, 8006L, WikiConstants.FOLDER_ROOT_ID, "Keep me", "Keep me", 1, now);
 
-        repo.create(page(kbId, "page-1", "entity/occupied", "Occupied",
+        repo.create(page(KB_PRUNE, "entity/occupied", "Occupied",
                 WikiConstants.PAGE_TYPE_ENTITY, WikiConstants.STATUS_PUBLISHED,
-                "occupied-leaf", now));
+                8003L, now));
 
-        List<String> deleted = svc.pruneEmptyFolderChains(kbId,
-                List.of("empty-leaf", "empty-chain-leaf"));
-        assertThat(deleted).containsExactlyInAnyOrder(
-                "empty-leaf", "empty-chain-leaf", "empty-chain");
+        List<String> deleted = svc.pruneEmptyFolderChains(KB_PRUNE,
+                List.of("8002", "8005"));
+        assertThat(deleted).containsExactlyInAnyOrder("8002", "8005", "8004");
 
-        assertThat(folderRepo.getFolderById(kbId, "topic"))
+        assertThat(folderRepo.getFolderById(KB_PRUNE, 8001L))
                 .as("ancestor with another occupied child must remain").isNotNull();
-        assertThat(folderRepo.getFolderById(kbId, "occupied-leaf")).isNotNull();
-        assertThat(folderRepo.getFolderById(kbId, "unrelated-empty"))
+        assertThat(folderRepo.getFolderById(KB_PRUNE, 8003L)).isNotNull();
+        assertThat(folderRepo.getFolderById(KB_PRUNE, 8006L))
                 .as("empty folders outside the affected chains must remain").isNotNull();
     }
 
     /** 空入参 → 返回 null */
     @Test
     void pruneEmptyFolderChainsEmptyInput() {
-        assertThat(svc.pruneEmptyFolderChains("kb-prune", List.of())).isNull();
-        assertThat(svc.pruneEmptyFolderChains("kb-prune", null)).isNull();
+        assertThat(svc.pruneEmptyFolderChains(KB_PRUNE, List.of())).isNull();
+        assertThat(svc.pruneEmptyFolderChains(KB_PRUNE, null)).isNull();
     }
 
     // ──────────────────── UpdatePage 的别名持久化 ────────────────────
@@ -278,8 +297,7 @@ class WikiPageServiceTest {
     /** 别名的持久化与清空 */
     @Test
     void updateWikiPagePersistsAndClearsAliases() {
-        final String kbId = "kb-alias";
-        WikiPage page = svc.createPage(newPage(kbId, "concept/alias", "Alias",
+        WikiPage page = svc.createPage(newPage(KB_ALIAS, "concept/alias", "Alias",
                 WikiConstants.PAGE_TYPE_CONCEPT, "summary", "content", List.of("old")));
 
         page.setAliases(new ArrayList<>(List.of("new", "alternate")));
@@ -292,7 +310,7 @@ class WikiPageServiceTest {
         assertThat(cleared.getAliases()).isEmpty();
         assertThat(cleared.getVersion()).isEqualTo(3);
 
-        WikiPage stored = svc.getPageBySlug(kbId, "concept/alias");
+        WikiPage stored = svc.getPageBySlug(KB_ALIAS, "concept/alias");
         assertThat(stored.getAliases()).isEmpty();
     }
 
@@ -301,35 +319,34 @@ class WikiPageServiceTest {
     /** 内容链接修复（3 个子用例合一，避免重复建库） */
     @Test
     void repairContentLinks() {
-        final String kbId = "kb-repair";
         OffsetDateTime now = OffsetDateTime.now();
 
         // 真摘要页（干净的 UUID slug）+ 一个干扰摘要 + 一个实体
         String realSummary = "summary/07a20bb1-a662-47cf-9929-06fb5d5b5b5e";
-        seedPage(kbId, realSummary, "Weknora 试错记录.md - Summary",
+        seedPage(KB_REPAIR, realSummary, "Weknora 试错记录.md - Summary",
                 WikiConstants.PAGE_TYPE_SUMMARY, now);
-        seedPage(kbId, "summary/fcadcaab-e094-4037-b71c-9edfdcdba058", "Another Doc - Summary",
+        seedPage(KB_REPAIR, "summary/fcadcaab-e094-4037-b71c-9edfdcdba058", "Another Doc - Summary",
                 WikiConstants.PAGE_TYPE_SUMMARY, now);
-        seedPage(kbId, "entity/mongodb", "MongoDB", WikiConstants.PAGE_TYPE_ENTITY, now);
+        seedPage(KB_REPAIR, "entity/mongodb", "MongoDB", WikiConstants.PAGE_TYPE_ENTITY, now);
 
         // 子用例 1：被弄花的 UUID 摘要链接经 bigram 修复
         // 最后一组里多插了一个十六进制位——精确查找会 404
         String mangled = "See [[summary/07a20bb1-a662-47cf-9929-06fb14d5b14b14e"
                 + "|Weknora 试错记录.md - Summary]] for context.";
-        WikiPageService.RepairResult r1 = svc.repairContentLinks(kbId, "synthesis/notes", mangled);
+        WikiPageService.RepairResult r1 = svc.repairContentLinks(KB_REPAIR, "synthesis/notes", mangled);
         assertThat(r1.changed()).as("expected the mangled summary link to be rewritten").isTrue();
         assertThat(r1.content()).contains("[[" + realSummary + "|Weknora 试错记录.md - Summary]]");
         assertThat(r1.content()).doesNotContain("06fb14d5b14b14e");
 
         // 子用例 2：活跃链接原样不动
         String fine = "Fine: [[entity/mongodb]] and [[" + realSummary + "]].";
-        WikiPageService.RepairResult r2 = svc.repairContentLinks(kbId, "synthesis/notes", fine);
+        WikiPageService.RepairResult r2 = svc.repairContentLinks(KB_REPAIR, "synthesis/notes", fine);
         assertThat(r2.changed()).isFalse();
         assertThat(r2.content()).isEqualTo(fine);
 
         // 子用例 3：解析不了的死链原样保留，绝不剥离
         String pending = "Pending: [[entity/some-brand-new-topic|New Topic]].";
-        WikiPageService.RepairResult r3 = svc.repairContentLinks(kbId, "synthesis/notes", pending);
+        WikiPageService.RepairResult r3 = svc.repairContentLinks(KB_REPAIR, "synthesis/notes", pending);
         assertThat(r3.changed()).isFalse();
         assertThat(r3.content())
                 .as("unresolvable links must be preserved verbatim, not stripped")
@@ -339,18 +356,17 @@ class WikiPageServiceTest {
     /** 空正文 / 无出链时是 no-op */
     @Test
     void repairContentLinksShortCircuits() {
-        assertThat(svc.repairContentLinks("kb-repair", "x", "   ").changed()).isFalse();
-        assertThat(svc.repairContentLinks("kb-repair", "x", "no links here").changed()).isFalse();
+        assertThat(svc.repairContentLinks(KB_REPAIR, "x", "   ").changed()).isFalse();
+        assertThat(svc.repairContentLinks(KB_REPAIR, "x", "no links here").changed()).isFalse();
     }
 
     /** 指向自身的链接不被重写 */
     @Test
     void repairContentLinksSkipsSelfSlug() {
-        final String kbId = "kb-repair-self";
         OffsetDateTime now = OffsetDateTime.now();
-        seedPage(kbId, "synthesis/notes", "Notes", WikiConstants.PAGE_TYPE_SYNTHESIS, now);
+        seedPage(KB_REPAIR_SELF, "synthesis/notes", "Notes", WikiConstants.PAGE_TYPE_SYNTHESIS, now);
         String content = "Self: [[synthesis/notes]].";
-        WikiPageService.RepairResult r = svc.repairContentLinks(kbId, "synthesis/notes", content);
+        WikiPageService.RepairResult r = svc.repairContentLinks(KB_REPAIR_SELF, "synthesis/notes", content);
         assertThat(r.changed()).isFalse();
         assertThat(r.content()).isEqualTo(content);
     }
@@ -360,26 +376,25 @@ class WikiPageServiceTest {
     /** 归一化标题匹配容忍空白差异 */
     @Test
     void findPagesByNormalizedTitleMatchesWhitespace() {
-        final String kbId = "kb-id";
         OffsetDateTime now = OffsetDateTime.now();
-        repo.create(page(kbId, "page-kong", "entity/confucius", "孔 子",
+        repo.create(page(KB_TITLE, "entity/confucius", "孔 子",
                 WikiConstants.PAGE_TYPE_ENTITY, WikiConstants.STATUS_PUBLISHED, null, now));
-        repo.create(page(kbId, "page-fable", "concept/yuyan", "《寓言》",
+        repo.create(page(KB_TITLE, "concept/yuyan", "《寓言》",
                 WikiConstants.PAGE_TYPE_CONCEPT, WikiConstants.STATUS_PUBLISHED, null, now));
 
         List<WikiPageLite> pages =
-                svc.findPagesByNormalizedTitle(kbId, WikiConstants.PAGE_TYPE_ENTITY, "孔子");
+                svc.findPagesByNormalizedTitle(KB_TITLE, WikiConstants.PAGE_TYPE_ENTITY, "孔子");
         assertThat(pages).hasSize(1);
         assertThat(pages.get(0).getSlug()).isEqualTo("entity/confucius");
 
-        assertThat(svc.findPagesByNormalizedTitle(kbId, WikiConstants.PAGE_TYPE_CONCEPT, "寓言"))
+        assertThat(svc.findPagesByNormalizedTitle(KB_TITLE, WikiConstants.PAGE_TYPE_CONCEPT, "寓言"))
                 .as("punctuation-significant titles must stay distinct")
                 .isEmpty();
 
-        repo.create(page(kbId, "page-mencius", "entity/mencius", "孟子",
+        repo.create(page(KB_TITLE, "entity/mencius", "孟子",
                 WikiConstants.PAGE_TYPE_ENTITY, WikiConstants.STATUS_PUBLISHED, null, now));
         List<WikiPageLite> batched = svc.findPagesByNormalizedTitles(
-                kbId, WikiConstants.PAGE_TYPE_ENTITY, List.of("孔子", "孟子", "孔子"));
+                KB_TITLE, WikiConstants.PAGE_TYPE_ENTITY, List.of("孔子", "孟子", "孔子"));
         assertThat(batched).hasSize(2);
         assertThat(batched.stream().map(WikiPageLite::getSlug).toList())
                 .containsExactlyInAnyOrder("entity/confucius", "entity/mencius");
@@ -393,24 +408,23 @@ class WikiPageServiceTest {
      */
     @Test
     void movePageIntoTypeLabelNamedFolderKeepsHierarchy() {
-        final String kbId = "kb-move";
         OffsetDateTime now = OffsetDateTime.now();
 
-        WikiFolder folder = svc.createFolder(kbId, 1L, WikiConstants.FOLDER_ROOT_ID, "概念");
-        repo.create(page(kbId, "page-plan", "concept/plan", "将计就计",
+        WikiFolder folder = svc.createFolder(KB_MOVE, 1L, WikiConstants.FOLDER_ROOT_ID, "概念");
+        repo.create(page(KB_MOVE, "concept/plan", "将计就计",
                 WikiConstants.PAGE_TYPE_CONCEPT, WikiConstants.STATUS_PUBLISHED, null, now));
 
-        WikiPage moved = svc.movePage(kbId, "concept/plan", folder.getId());
+        WikiPage moved = svc.movePage(KB_MOVE, "concept/plan", folder.getId());
         assertThat(moved.getFolderId()).isEqualTo(folder.getId());
 
-        WikiPage stored = repo.getBySlug(kbId, "concept/plan");
+        WikiPage stored = repo.getBySlug(KB_MOVE, "concept/plan");
         assertThat(stored.getFolderId()).isEqualTo(folder.getId());
         assertThat(stored.getCategoryPath()).containsExactly("概念");
         assertThat(stored.getDepth()).isEqualTo(1);
         assertThat(stored.getWikiPath()).isEqualTo("concept/概念/将计就计");
 
         WikiPageListRequest req = new WikiPageListRequest();
-        req.setKnowledgeBaseId(kbId);
+        req.setKnowledgeBaseId(KB_MOVE);
         req.setFolderId(folder.getId());
         List<WikiPage> listed = svc.listPages(req).getPages();
         assertThat(listed).hasSize(1);
@@ -424,25 +438,25 @@ class WikiPageServiceTest {
     /** CreateFolder：同级重名 → {@code WikiFolderConflictException} */
     @Test
     void createFolderRejectsDuplicateSiblingName() {
-        svc.createFolder("kb-f", 1L, WikiConstants.FOLDER_ROOT_ID, "AI");
-        assertThatThrownBy(() -> svc.createFolder("kb-f", 1L, WikiConstants.FOLDER_ROOT_ID, "AI"))
+        svc.createFolder(KB_FOLDER, 1L, WikiConstants.FOLDER_ROOT_ID, "AI");
+        assertThatThrownBy(() -> svc.createFolder(KB_FOLDER, 1L, WikiConstants.FOLDER_ROOT_ID, "AI"))
                 .isInstanceOf(WikiFolderConflictException.class);
     }
 
     /** CreateFolder：未知父节点 → not found */
     @Test
     void createFolderRejectsUnknownParent() {
-        assertThatThrownBy(() -> svc.createFolder("kb-f", 1L, "no-such-parent", "AI"))
+        assertThatThrownBy(() -> svc.createFolder(KB_FOLDER, 1L, UNKNOWN_FOLDER, "AI"))
                 .isInstanceOf(WikiFolderNotFoundException.class);
     }
 
     /** CreateFolder：空名 / 含分隔符 → {@code WikiException} */
     @Test
     void createFolderValidatesName() {
-        assertThatThrownBy(() -> svc.createFolder("kb-f", 1L, "", "  "))
+        assertThatThrownBy(() -> svc.createFolder(KB_FOLDER, 1L, WikiConstants.FOLDER_ROOT_ID, "  "))
                 .isInstanceOf(WikiException.class)
                 .hasMessage("folder name is required");
-        assertThatThrownBy(() -> svc.createFolder("kb-f", 1L, "", "a/b"))
+        assertThatThrownBy(() -> svc.createFolder(KB_FOLDER, 1L, WikiConstants.FOLDER_ROOT_ID, "a/b"))
                 .isInstanceOf(WikiException.class)
                 .hasMessageContaining("must not contain a path separator");
     }
@@ -450,27 +464,25 @@ class WikiPageServiceTest {
     /** DeleteFolder：非空 → {@code WikiFolderNotEmptyException} */
     @Test
     void deleteFolderRejectsNonEmpty() {
-        String kbId = "kb-f2";
-        WikiFolder parent = svc.createFolder(kbId, 1L, "", "Parent");
-        svc.createFolder(kbId, 1L, parent.getId(), "Child");
-        assertThatThrownBy(() -> svc.deleteFolder(kbId, parent.getId()))
+        WikiFolder parent = svc.createFolder(KB_FOLDER, 1L, WikiConstants.FOLDER_ROOT_ID, "Parent");
+        svc.createFolder(KB_FOLDER, 1L, parent.getId(), "Child");
+        assertThatThrownBy(() -> svc.deleteFolder(KB_FOLDER, parent.getId()))
                 .isInstanceOf(WikiFolderNotEmptyException.class);
 
         // 先删子再删父才成功
-        WikiFolder child = folderRepo.getChildFolderByName(kbId, parent.getId(), "Child");
-        svc.deleteFolder(kbId, child.getId());
-        svc.deleteFolder(kbId, parent.getId());
-        assertThatThrownBy(() -> folderRepo.getFolderById(kbId, parent.getId()))
+        WikiFolder child = folderRepo.getChildFolderByName(KB_FOLDER, parent.getId(), "Child");
+        svc.deleteFolder(KB_FOLDER, child.getId());
+        svc.deleteFolder(KB_FOLDER, parent.getId());
+        assertThatThrownBy(() -> folderRepo.getFolderById(KB_FOLDER, parent.getId()))
                 .isInstanceOf(WikiFolderNotFoundException.class);
     }
 
     /** RenameOrMoveFolder：移进自己的后代 → 拒绝（防成环） */
     @Test
     void renameOrMoveFolderRejectsCycle() {
-        String kbId = "kb-f3";
-        WikiFolder parent = svc.createFolder(kbId, 1L, "", "Parent");
-        WikiFolder child = svc.createFolder(kbId, 1L, parent.getId(), "Child");
-        assertThatThrownBy(() -> svc.renameOrMoveFolder(kbId, parent.getId(), "",
+        WikiFolder parent = svc.createFolder(KB_FOLDER, 1L, WikiConstants.FOLDER_ROOT_ID, "Parent");
+        WikiFolder child = svc.createFolder(KB_FOLDER, 1L, parent.getId(), "Child");
+        assertThatThrownBy(() -> svc.renameOrMoveFolder(KB_FOLDER, parent.getId(), "",
                 child.getId(), true))
                 .isInstanceOf(WikiException.class)
                 .hasMessage("cannot move a folder into its own descendant");
@@ -479,23 +491,22 @@ class WikiPageServiceTest {
     /** RenameOrMoveFolder：改名重算整棵子树的 path/depth 与页面的缓存路径 */
     @Test
     void renameFolderRecomputesSubtreeAndPages() {
-        final String kbId = "kb-f4";
         OffsetDateTime now = OffsetDateTime.now();
-        WikiFolder parent = svc.createFolder(kbId, 1L, "", "Old");
-        WikiFolder child = svc.createFolder(kbId, 1L, parent.getId(), "Leaf");
-        repo.create(page(kbId, "p1", "entity/p1", "P1", WikiConstants.PAGE_TYPE_ENTITY,
+        WikiFolder parent = svc.createFolder(KB_FOLDER, 1L, WikiConstants.FOLDER_ROOT_ID, "Old");
+        WikiFolder child = svc.createFolder(KB_FOLDER, 1L, parent.getId(), "Leaf");
+        repo.create(page(KB_FOLDER, "entity/p1", "P1", WikiConstants.PAGE_TYPE_ENTITY,
                 WikiConstants.STATUS_PUBLISHED, null, now));
-        svc.movePage(kbId, "entity/p1", child.getId());
-        assertThat(repo.getBySlug(kbId, "entity/p1").getCategoryPath())
+        svc.movePage(KB_FOLDER, "entity/p1", child.getId());
+        assertThat(repo.getBySlug(KB_FOLDER, "entity/p1").getCategoryPath())
                 .containsExactly("Old", "Leaf");
 
-        svc.renameOrMoveFolder(kbId, parent.getId(), "New", "", false);
+        svc.renameOrMoveFolder(KB_FOLDER, parent.getId(), "New", null, false);
 
-        assertThat(folderRepo.getFolderById(kbId, parent.getId()).getPath()).isEqualTo("New");
-        assertThat(folderRepo.getFolderById(kbId, parent.getId()).getDepth()).isEqualTo(1);
-        assertThat(folderRepo.getFolderById(kbId, child.getId()).getPath()).isEqualTo("New/Leaf");
-        assertThat(folderRepo.getFolderById(kbId, child.getId()).getDepth()).isEqualTo(2);
-        WikiPage p1 = repo.getBySlug(kbId, "entity/p1");
+        assertThat(folderRepo.getFolderById(KB_FOLDER, parent.getId()).getPath()).isEqualTo("New");
+        assertThat(folderRepo.getFolderById(KB_FOLDER, parent.getId()).getDepth()).isEqualTo(1);
+        assertThat(folderRepo.getFolderById(KB_FOLDER, child.getId()).getPath()).isEqualTo("New/Leaf");
+        assertThat(folderRepo.getFolderById(KB_FOLDER, child.getId()).getDepth()).isEqualTo(2);
+        WikiPage p1 = repo.getBySlug(KB_FOLDER, "entity/p1");
         assertThat(p1.getCategoryPath()).containsExactly("New", "Leaf");
         assertThat(p1.getWikiPath()).isEqualTo("entity/New/Leaf/P1");
     }
@@ -503,44 +514,44 @@ class WikiPageServiceTest {
     /** RenameOrMoveFolder：无变化时是 no-op（原样返回同一行） */
     @Test
     void renameOrMoveFolderNoop() {
-        String kbId = "kb-f4b";
-        WikiFolder f = svc.createFolder(kbId, 1L, "", "Same");
-        WikiFolder again = svc.renameOrMoveFolder(kbId, f.getId(), "", "", false);
-        assertThat(again.getId()).isEqualTo(f.getId());
+        // 直接落库一个稳定的数值 id；服务创建会分配雪花 id，无法在断言里复用固定值
+        createFolder(KB_FOLDER, 42L, WikiConstants.FOLDER_ROOT_ID, "Same", "Same", 1,
+                OffsetDateTime.now());
+        WikiFolder again = svc.renameOrMoveFolder(KB_FOLDER, 42L, "", null, false);
+        assertThat(again.getId()).isEqualTo(42L);
         assertThat(again.getPath()).isEqualTo("Same");
     }
 
     /** FindOrCreateFolderPath：逐层建出缺失的中间文件夹，返回叶子 id 与清洗后的路径 */
     @Test
     void findOrCreateFolderPathCreatesMissingIntermediate() {
-        String kbId = "kb-f5";
         WikiPageService.FindOrCreateResult r =
-                svc.findOrCreateFolderPath(kbId, 1L, List.of("AI", "RAG"));
+                svc.findOrCreateFolderPath(KB_FOLDER, 1L, List.of("AI", "RAG"));
         assertThat(r.path()).containsExactly("AI", "RAG");
         assertThat(r.folderId()).isNotEmpty();
-        assertThat(folderRepo.getFolderById(kbId, r.folderId()).getPath()).isEqualTo("AI/RAG");
+        assertThat(folderRepo.getFolderById(KB_FOLDER, Long.parseLong(r.folderId())).getPath())
+                .isEqualTo("AI/RAG");
 
         // 二次调用必须复用，不重复创建
-        assertThat(svc.findOrCreateFolderPath(kbId, 1L, List.of("AI", "RAG")).folderId())
+        assertThat(svc.findOrCreateFolderPath(KB_FOLDER, 1L, List.of("AI", "RAG")).folderId())
                 .isEqualTo(r.folderId());
     }
 
-    /** FindOrCreateFolderPath：空路径解析到根（""），路径为 null */
+    /** FindOrCreateFolderPath：空路径解析到根（"0"），路径为 null */
     @Test
     void findOrCreateFolderPathEmptyIsRoot() {
-        WikiPageService.FindOrCreateResult r = svc.findOrCreateFolderPath("kb-f5", 1L, List.of());
-        assertThat(r.folderId()).isEmpty();
+        WikiPageService.FindOrCreateResult r = svc.findOrCreateFolderPath(KB_FOLDER, 1L, List.of());
+        assertThat(r.folderId()).isEqualTo("0");
         assertThat(r.path()).isNull();
     }
 
     /** applyFolderToPage：引用未知文件夹 → 硬错误（绝不静默放错位置） */
     @Test
     void movePageToUnknownFolderFails() {
-        final String kbId = "kb-f6";
         OffsetDateTime now = OffsetDateTime.now();
-        repo.create(page(kbId, "p1", "entity/p1", "P1", WikiConstants.PAGE_TYPE_ENTITY,
+        repo.create(page(KB_FOLDER, "entity/p1", "P1", WikiConstants.PAGE_TYPE_ENTITY,
                 WikiConstants.STATUS_PUBLISHED, null, now));
-        assertThatThrownBy(() -> svc.movePage(kbId, "entity/p1", "no-such-folder"))
+        assertThatThrownBy(() -> svc.movePage(KB_FOLDER, "entity/p1", UNKNOWN_FOLDER))
                 .isInstanceOf(WikiException.class)
                 .hasMessageContaining("wiki page references unknown folder");
     }
@@ -553,17 +564,17 @@ class WikiPageServiceTest {
      */
     @Test
     void listChildFoldersCountsRecursively() {
-        final String kbId = "kb-f7";
         OffsetDateTime now = OffsetDateTime.now();
-        WikiFolder parent = svc.createFolder(kbId, 1L, "", "Topic");
-        WikiFolder leaf = svc.createFolder(kbId, 1L, parent.getId(), "Leaf");
-        svc.createFolder(kbId, 1L, "", "Empty");
+        WikiFolder parent = svc.createFolder(KB_FOLDER, 1L, WikiConstants.FOLDER_ROOT_ID, "Topic");
+        WikiFolder leaf = svc.createFolder(KB_FOLDER, 1L, parent.getId(), "Leaf");
+        svc.createFolder(KB_FOLDER, 1L, WikiConstants.FOLDER_ROOT_ID, "Empty");
 
-        repo.create(page(kbId, "p1", "entity/x", "X", WikiConstants.PAGE_TYPE_ENTITY,
+        repo.create(page(KB_FOLDER, "entity/x", "X", WikiConstants.PAGE_TYPE_ENTITY,
                 WikiConstants.STATUS_PUBLISHED, leaf.getId(), now));
 
         List<WikiFolderNode> nodes =
-                svc.listChildFolders(kbId, "", List.of(WikiConstants.PAGE_TYPE_ENTITY));
+                svc.listChildFolders(KB_FOLDER, WikiConstants.FOLDER_ROOT_ID,
+                        List.of(WikiConstants.PAGE_TYPE_ENTITY));
         // 单类型视图：空容器不列出
         assertThat(nodes).extracting(WikiFolderNode::getFolder)
                 .extracting(WikiFolder::getName).containsExactly("Topic");
@@ -571,7 +582,7 @@ class WikiPageServiceTest {
         assertThat(nodes.get(0).isHasChildren()).isTrue();
 
         // 合并视图（多个类型）：完全空的容器也列出
-        List<WikiFolderNode> merged = svc.listChildFolders(kbId, "",
+        List<WikiFolderNode> merged = svc.listChildFolders(KB_FOLDER, WikiConstants.FOLDER_ROOT_ID,
                 List.of(WikiConstants.PAGE_TYPE_ENTITY, WikiConstants.PAGE_TYPE_CONCEPT));
         assertThat(merged).extracting(WikiFolderNode::getFolder)
                 .extracting(WikiFolder::getName).containsExactlyInAnyOrder("Topic", "Empty");
@@ -582,8 +593,8 @@ class WikiPageServiceTest {
     /** GetIndex：不存在时建默认索引页（租户 id 取自 KB 行） */
     @Test
     void getIndexCreatesDefaultPage() {
-        insertKb("kb-idx", 1L, true);
-        WikiPage index = svc.getIndex("kb-idx");
+        insertKb(KB_INDEX, 1L, true);
+        WikiPage index = svc.getIndex(KB_INDEX);
         assertThat(index.getSlug()).isEqualTo("index");
         assertThat(index.getPageType()).isEqualTo(WikiConstants.PAGE_TYPE_INDEX);
         assertThat(index.getStatus()).isEqualTo(WikiConstants.STATUS_PUBLISHED);
@@ -591,13 +602,13 @@ class WikiPageServiceTest {
         assertThat(index.getTenantId()).isEqualTo(1L);
         assertThat(index.getContent()).isEqualTo(DefaultWikiPageService.DEFAULT_INDEX_CONTENT);
         // 再取一次返回同一行，不再新建
-        assertThat(svc.getIndex("kb-idx").getId()).isEqualTo(index.getId());
+        assertThat(svc.getIndex(KB_INDEX).getId()).isEqualTo(index.getId());
     }
 
     /** GetIndex：KB 不存在 → 报错（{@code get knowledge base: ...}） */
     @Test
     void getIndexFailsForUnknownKb() {
-        assertThatThrownBy(() -> svc.getIndex("no-such-kb"))
+        assertThatThrownBy(() -> svc.getIndex(UNKNOWN_KB))
                 .isInstanceOf(WikiException.class)
                 .hasMessageContaining("get knowledge base");
     }
@@ -605,17 +616,16 @@ class WikiPageServiceTest {
     /** GetIndexView：每类型分组 + 游标只在还有余量时给出 */
     @Test
     void getIndexViewGroupsAndCursor() {
-        final String kbId = "kb-idx2";
-        insertKb(kbId, 1L, true);
-        svc.getIndex(kbId);
+        insertKb(KB_INDEX_VIEW, 1L, true);
+        svc.getIndex(KB_INDEX_VIEW);
         OffsetDateTime now = OffsetDateTime.now();
         for (int i = 0; i < 3; i++) {
-            repo.create(page(kbId, "e" + i, "entity/e" + i, "E" + i,
+            repo.create(page(KB_INDEX_VIEW, "entity/e" + i, "E" + i,
                     WikiConstants.PAGE_TYPE_ENTITY, WikiConstants.STATUS_PUBLISHED, null, now));
         }
 
         WikiIndex.Response view =
-                svc.getIndexView(kbId, List.of(WikiConstants.PAGE_TYPE_ENTITY), 2, "");
+                svc.getIndexView(KB_INDEX_VIEW, List.of(WikiConstants.PAGE_TYPE_ENTITY), 2, "");
         assertThat(view.getGroups()).hasSize(1);
         WikiIndex.Group g = view.getGroups().get(0);
         assertThat(g.getType()).isEqualTo(WikiConstants.PAGE_TYPE_ENTITY);
@@ -624,8 +634,8 @@ class WikiPageServiceTest {
         // 返回了满一页且后面还有余量 → 给出 cursor
         assertThat(g.getNextCursor()).isEqualTo("2");
 
-        WikiIndex.Group g2 = svc.getIndexView(kbId, List.of(WikiConstants.PAGE_TYPE_ENTITY), 2, "2")
-                .getGroups().get(0);
+        WikiIndex.Group g2 = svc.getIndexView(KB_INDEX_VIEW,
+                List.of(WikiConstants.PAGE_TYPE_ENTITY), 2, "2").getGroups().get(0);
         assertThat(g2.getItems()).hasSize(1);
         // 短页 → 流结束，不给 cursor
         assertThat(g2.getNextCursor()).isEmpty();
@@ -634,9 +644,8 @@ class WikiPageServiceTest {
     /** GetIndexView：不传 pageTypes 时默认覆盖全部内容类型 */
     @Test
     void getIndexViewDefaultsToAllContentTypes() {
-        final String kbId = "kb-idx4";
-        insertKb(kbId, 1L, true);
-        WikiIndex.Response view = svc.getIndexView(kbId, List.of(), 50, "");
+        insertKb(KB_INDEX_TYPES, 1L, true);
+        WikiIndex.Response view = svc.getIndexView(KB_INDEX_TYPES, List.of(), 50, "");
         assertThat(view.getGroups()).extracting(WikiIndex.Group::getType)
                 .containsExactlyElementsOf(DefaultWikiPageService.WIKI_INDEX_CONTENT_PAGE_TYPES);
         // intro 回落到索引页正文（建默认页时正文非空）
@@ -647,11 +656,11 @@ class WikiPageServiceTest {
     /** GetIndexView：非法 cursor → {@code invalid cursor} */
     @Test
     void getIndexViewRejectsBadCursor() {
-        insertKb("kb-idx3", 1L, true);
-        assertThatThrownBy(() -> svc.getIndexView("kb-idx3", List.of(), 50, "abc"))
+        insertKb(KB_INDEX_BAD, 1L, true);
+        assertThatThrownBy(() -> svc.getIndexView(KB_INDEX_BAD, List.of(), 50, "abc"))
                 .isInstanceOf(WikiException.class)
                 .hasMessageContaining("invalid cursor");
-        assertThatThrownBy(() -> svc.getIndexView("kb-idx3", List.of(), 50, "-1"))
+        assertThatThrownBy(() -> svc.getIndexView(KB_INDEX_BAD, List.of(), 50, "-1"))
                 .isInstanceOf(WikiException.class)
                 .hasMessageContaining("invalid cursor");
     }
@@ -661,46 +670,44 @@ class WikiPageServiceTest {
     /** CreatePage/UpdatePage 维护目标页入链；DeletePage 摘掉入链 */
     @Test
     void inLinksAreMaintainedBidirectionally() {
-        final String kbId = "kb-links";
         OffsetDateTime now = OffsetDateTime.now();
-        repo.create(page(kbId, "t1", "entity/t1", "T1", WikiConstants.PAGE_TYPE_ENTITY,
+        repo.create(page(KB_LINKS, "entity/t1", "T1", WikiConstants.PAGE_TYPE_ENTITY,
                 WikiConstants.STATUS_PUBLISHED, null, now));
-        repo.create(page(kbId, "t2", "entity/t2", "T2", WikiConstants.PAGE_TYPE_ENTITY,
+        repo.create(page(KB_LINKS, "entity/t2", "T2", WikiConstants.PAGE_TYPE_ENTITY,
                 WikiConstants.STATUS_PUBLISHED, null, now));
 
-        WikiPage src = newPage(kbId, "synthesis/s", "S", WikiConstants.PAGE_TYPE_SYNTHESIS,
+        WikiPage src = newPage(KB_LINKS, "synthesis/s", "S", WikiConstants.PAGE_TYPE_SYNTHESIS,
                 "", "See [[entity/t1]] and [[entity/t2]].", List.of());
         svc.createPage(src);
 
-        assertThat(repo.getBySlug(kbId, "entity/t1").getInLinks())
+        assertThat(repo.getBySlug(KB_LINKS, "entity/t1").getInLinks())
                 .containsExactly("synthesis/s");
-        assertThat(repo.getBySlug(kbId, "entity/t2").getInLinks())
+        assertThat(repo.getBySlug(KB_LINKS, "entity/t2").getInLinks())
                 .containsExactly("synthesis/s");
 
         // 改正文去掉对 t2 的引用：t2 的入链被摘掉，t1 保持
         src.setContent("Now only [[entity/t1]].");
         svc.updatePage(src);
-        assertThat(repo.getBySlug(kbId, "entity/t1").getInLinks())
+        assertThat(repo.getBySlug(KB_LINKS, "entity/t1").getInLinks())
                 .containsExactly("synthesis/s");
-        assertThat(repo.getBySlug(kbId, "entity/t2").getInLinks()).isEmpty();
+        assertThat(repo.getBySlug(KB_LINKS, "entity/t2").getInLinks()).isEmpty();
 
         // 删除源页面：t1 的入链也摘掉
-        svc.deletePage(kbId, "synthesis/s");
-        assertThat(repo.getBySlug(kbId, "entity/t1").getInLinks()).isEmpty();
+        svc.deletePage(KB_LINKS, "synthesis/s");
+        assertThat(repo.getBySlug(KB_LINKS, "entity/t1").getInLinks()).isEmpty();
     }
 
     /** UpdateAutoLinkedContent：正文与出链更新但<b>版本号不动</b> */
     @Test
     void updateAutoLinkedContentKeepsVersion() {
-        final String kbId = "kb-auto";
-        WikiPage page = svc.createPage(newPage(kbId, "concept/a", "A",
+        WikiPage page = svc.createPage(newPage(KB_AUTO, "concept/a", "A",
                 WikiConstants.PAGE_TYPE_CONCEPT, "s", "v1 body", List.of()));
         assertThat(page.getVersion()).isEqualTo(1);
 
         page.setContent("v1 body with [[entity/x]] added");
         svc.updateAutoLinkedContent(page);
 
-        WikiPage stored = repo.getBySlug(kbId, "concept/a");
+        WikiPage stored = repo.getBySlug(KB_AUTO, "concept/a");
         assertThat(stored.getVersion()).as("机器侧链接修饰不动版本号").isEqualTo(1);
         assertThat(stored.getContent()).contains("[[entity/x]]");
         assertThat(stored.getOutLinks()).containsExactly("entity/x");
@@ -709,41 +716,38 @@ class WikiPageServiceTest {
     /** RebuildLinks：全量重解析（含清掉过期的入链） */
     @Test
     void rebuildLinksRebuildsEveryInLink() {
-        final String kbId = "kb-rebuild";
         OffsetDateTime now = OffsetDateTime.now();
         // 故意写入一条过期的入链
-        WikiPage t1 = page(kbId, "t1", "entity/t1", "T1", WikiConstants.PAGE_TYPE_ENTITY,
+        WikiPage t1 = page(KB_REBUILD, "entity/t1", "T1", WikiConstants.PAGE_TYPE_ENTITY,
                 WikiConstants.STATUS_PUBLISHED, null, now);
         t1.setInLinks(new ArrayList<>(List.of("stale/slug")));
         repo.create(t1);
-        String s1id = "s1";
-        repo.create(page(kbId, s1id, "synthesis/s1", "S1", WikiConstants.PAGE_TYPE_SYNTHESIS,
+        repo.create(page(KB_REBUILD, "synthesis/s1", "S1", WikiConstants.PAGE_TYPE_SYNTHESIS,
                 WikiConstants.STATUS_PUBLISHED, null, now));
-        WikiPage s1 = repo.getBySlug(kbId, "synthesis/s1");
+        WikiPage s1 = repo.getBySlug(KB_REBUILD, "synthesis/s1");
         s1.setContent("Link: [[entity/t1]]");
         repo.update(s1);
 
-        svc.rebuildLinks(kbId);
+        svc.rebuildLinks(KB_REBUILD);
 
-        assertThat(repo.getBySlug(kbId, "entity/t1").getInLinks())
+        assertThat(repo.getBySlug(KB_REBUILD, "entity/t1").getInLinks())
                 .containsExactly("synthesis/s1");
     }
 
     /** GetStats：计数口径（排除归档）+ 总链接数 */
     @Test
     void getStatsAggregatesCounts() {
-        final String kbId = "kb-stats";
         OffsetDateTime now = OffsetDateTime.now();
-        repo.create(page(kbId, "t1", "entity/t1", "T1", WikiConstants.PAGE_TYPE_ENTITY,
+        repo.create(page(KB_STATS, "entity/t1", "T1", WikiConstants.PAGE_TYPE_ENTITY,
                 WikiConstants.STATUS_PUBLISHED, null, now));
-        repo.create(page(kbId, "t2", "entity/t2", "T2", WikiConstants.PAGE_TYPE_ENTITY,
+        repo.create(page(KB_STATS, "entity/t2", "T2", WikiConstants.PAGE_TYPE_ENTITY,
                 WikiConstants.STATUS_ARCHIVED, null, now));
-        WikiPage s = page(kbId, "s1", "synthesis/s1", "S1", WikiConstants.PAGE_TYPE_SYNTHESIS,
+        WikiPage s = page(KB_STATS, "synthesis/s1", "S1", WikiConstants.PAGE_TYPE_SYNTHESIS,
                 WikiConstants.STATUS_PUBLISHED, null, now);
         s.setOutLinks(new ArrayList<>(List.of("entity/t1")));
         repo.create(s);
 
-        WikiStats stats = svc.getStats(kbId);
+        WikiStats stats = svc.getStats(KB_STATS);
         assertThat(stats.getTotalPages()).as("归档页不计入").isEqualTo(2);
         assertThat(stats.getTotalLinks()).isEqualTo(1);
         assertThat(stats.getPagesByType()).containsEntry(WikiConstants.PAGE_TYPE_ENTITY, 1L);
@@ -757,31 +761,30 @@ class WikiPageServiceTest {
     /** 直通读取方法的语义（含 cursor / slug 集合 / 归档排除） */
     @Test
     void passThroughReads() {
-        final String kbId = "kb-pass";
         OffsetDateTime now = OffsetDateTime.now();
-        repo.create(page(kbId, "t1", "entity/t1", "Alpha", WikiConstants.PAGE_TYPE_ENTITY,
+        repo.create(page(KB_PASS, "entity/t1", "Alpha", WikiConstants.PAGE_TYPE_ENTITY,
                 WikiConstants.STATUS_PUBLISHED, null, now));
-        repo.create(page(kbId, "t2", "entity/t2", "Beta", WikiConstants.PAGE_TYPE_ENTITY,
+        repo.create(page(KB_PASS, "entity/t2", "Beta", WikiConstants.PAGE_TYPE_ENTITY,
                 WikiConstants.STATUS_ARCHIVED, null, now));
 
-        assertThat(svc.listAllPages(kbId)).hasSize(1);
-        assertThat(svc.listAllSlugs(kbId)).containsExactly("entity/t1");
-        assertThat(svc.countByType(kbId)).containsEntry(WikiConstants.PAGE_TYPE_ENTITY, 1L);
+        assertThat(svc.listAllPages(KB_PASS)).hasSize(1);
+        assertThat(svc.listAllSlugs(KB_PASS)).containsExactly("entity/t1");
+        assertThat(svc.countByType(KB_PASS)).containsEntry(WikiConstants.PAGE_TYPE_ENTITY, 1L);
         // ⚠️ listByType<b>不带</b> archived 过滤（只按
         // kb + page_type 过滤），所以归档页也在结果里
-        assertThat(svc.listByType(kbId, WikiConstants.PAGE_TYPE_ENTITY)).hasSize(2);
-        assertThat(svc.listBySlugs(kbId, List.of("entity/t1", "entity/t2")))
+        assertThat(svc.listByType(KB_PASS, WikiConstants.PAGE_TYPE_ENTITY)).hasSize(2);
+        assertThat(svc.listBySlugs(KB_PASS, List.of("entity/t1", "entity/t2")))
                 .containsKey("entity/t1");
-        assertThat(svc.existsSlugs(kbId, List.of("entity/t1", "entity/t2")))
+        assertThat(svc.existsSlugs(KB_PASS, List.of("entity/t1", "entity/t2")))
                 .containsEntry("entity/t1", true)
                 .containsEntry("entity/t2", false);
-        assertThat(svc.listPagesCursor(kbId, "", 10).pages()).hasSize(1);
-        assertThat(svc.searchPages(kbId, "Alpha", 10)).hasSize(1);
-        assertThat(svc.listDistinctCategoryPaths(kbId, 10)).isEmpty();
-        assertThat(svc.findPagesByNormalizedTitle(kbId, WikiConstants.PAGE_TYPE_ENTITY, "alpha"))
+        assertThat(svc.listPagesCursor(KB_PASS, null, 10).pages()).hasSize(1);
+        assertThat(svc.searchPages(KB_PASS, "Alpha", 10)).hasSize(1);
+        assertThat(svc.listDistinctCategoryPaths(KB_PASS, 10)).isEmpty();
+        assertThat(svc.findPagesByNormalizedTitle(KB_PASS, WikiConstants.PAGE_TYPE_ENTITY, "alpha"))
                 .hasSize(1);
         // rebuildIndexPage 故意是 no-op
-        svc.rebuildIndexPage(kbId);
+        svc.rebuildIndexPage(KB_PASS);
     }
 
     /** 页面问题的创建 / 列表 / 状态更新 */
@@ -789,24 +792,24 @@ class WikiPageServiceTest {
     void issuesCrud() {
         WikiPageIssue issue = new WikiPageIssue();
         issue.setTenantId(1L);
-        issue.setKnowledgeBaseId("kb-issue");
+        issue.setKnowledgeBaseId(KB_ISSUE);
         issue.setSlug("entity/t1");
         issue.setIssueType("contradiction");
         issue.setDescription("d");
         issue.setStatus("pending");
         issue.setReportedBy("user-1");
         WikiPageIssue saved = svc.createIssue(issue);
-        assertThat(saved.getId()).isNotEmpty();
+        assertThat(saved.getId()).isNotNull();
 
-        assertThat(svc.listIssues("kb-issue", "", "pending")).hasSize(1);
+        assertThat(svc.listIssues(KB_ISSUE, "", "pending")).hasSize(1);
         svc.updateIssueStatus(saved.getId(), "resolved");
-        assertThat(svc.listIssues("kb-issue", "", "pending")).isEmpty();
-        assertThat(svc.listIssues("kb-issue", "", "resolved")).hasSize(1);
+        assertThat(svc.listIssues(KB_ISSUE, "", "pending")).isEmpty();
+        assertThat(svc.listIssues(KB_ISSUE, "", "resolved")).hasSize(1);
     }
 
     // ──────────────────────────── 夹具 ────────────────────────────
 
-    private static WikiPage newPage(String kbId, String slug, String title, String pageType,
+    private static WikiPage newPage(long kbId, String slug, String title, String pageType,
                                     String summary, String content, List<String> aliases) {
         WikiPage p = new WikiPage();
         p.setTenantId(1L);
@@ -820,11 +823,11 @@ class WikiPageServiceTest {
         return p;
     }
 
-    private static WikiPage page(String kbId, String id, String slug, String title,
-                                 String pageType, String status, String folderId,
+    private static WikiPage page(long kbId, String slug, String title,
+                                 String pageType, String status, Long folderId,
                                  OffsetDateTime now) {
         WikiPage p = new WikiPage();
-        p.setId(id);
+        p.setId(IdWorker.getId());
         p.setTenantId(1L);
         p.setKnowledgeBaseId(kbId);
         p.setSlug(slug);
@@ -840,13 +843,13 @@ class WikiPageServiceTest {
         return p;
     }
 
-    private void seedPage(String kbId, String slug, String title, String pageType,
+    private void seedPage(long kbId, String slug, String title, String pageType,
                           OffsetDateTime now) {
-        repo.create(page(kbId, UUID.randomUUID().toString(), slug, title, pageType,
+        repo.create(page(kbId, slug, title, pageType,
                 WikiConstants.STATUS_PUBLISHED, null, now));
     }
 
-    private void createFolder(String kbId, String id, String parentId, String name, String path,
+    private void createFolder(long kbId, long id, long parentId, String name, String path,
                               int depth, OffsetDateTime now) {
         WikiFolder f = new WikiFolder();
         f.setId(id);
@@ -862,10 +865,10 @@ class WikiPageServiceTest {
     }
 
     /** 直接插一行 KB（默认索引页需要 KB 行提供 tenant id） */
-    private void insertKb(String kbId, long tenantId, boolean wikiEnabled) {
+    private void insertKb(long kbId, long tenantId, boolean wikiEnabled) {
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, indexing_strategy) "
                         + "VALUES (?, ?, ?, 'document', ?)",
-                kbId, kbId, tenantId,
+                kbId, Long.toString(kbId), tenantId,
                 "{\"vectorEnabled\":false,\"keywordEnabled\":false,\"wikiEnabled\":"
                         + wikiEnabled + ",\"graph_enabled\":false}");
     }

@@ -44,8 +44,8 @@ import org.springframework.context.ApplicationEventPublisher;
  */
 class KnowledgeProcessWorkerImageWiringTest {
 
-    private static final String KNOWLEDGE_ID = "kid-img";
-    private static final String KB_ID = "kb1";
+    private static final long KNOWLEDGE_ID = 1001L;
+    private static final long KB_ID = 901L;
     private static final String RAW_MARKDOWN = "![x](images/x.jpg)";
     private static final String REWRITTEN = "![x](local://1/exports/x.jpg)";
 
@@ -117,7 +117,7 @@ class KnowledgeProcessWorkerImageWiringTest {
             return null;
         }).when(chunkRepository).insert(any());
 
-        worker.process(KNOWLEDGE_ID, null, 1L);
+        worker.process(com.ragagent.framework.persistence.IdCodec.format(KNOWLEDGE_ID), null, 1L);
 
         verify(extractedImageStore).storeAndRewrite(eq(k), anyList(), eq(RAW_MARKDOWN));
         assertThat(inserted).isNotEmpty();

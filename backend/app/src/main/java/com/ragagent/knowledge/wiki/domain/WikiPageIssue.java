@@ -31,14 +31,14 @@ import java.util.List;
 public class WikiPageIssue {
 
     @TableId(type = IdType.ASSIGN_ID)
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long id;
 
     private Long tenantId;
 
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long knowledgeBaseId;
 
     private String slug = "";

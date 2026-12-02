@@ -105,9 +105,9 @@ class DocToolsRecordingTest {
 
     static Chunk textChunk(String id, String knowledgeId, String kb, int idx, String content) {
         Chunk c = new Chunk();
-        c.setId(id);
-        c.setKnowledgeId(knowledgeId);
-        c.setKnowledgeBaseId(kb);
+        c.setId(Long.valueOf(id));
+        c.setKnowledgeId(Long.valueOf(knowledgeId));
+        c.setKnowledgeBaseId(Long.valueOf(kb));
         c.setTenantId(10002L);
         c.setChunkIndex(idx);
         c.setChunkType("text");
@@ -120,9 +120,9 @@ class DocToolsRecordingTest {
 
     static Chunk faqChunkC1() {
         Chunk c = new Chunk();
-        c.setId("c1");
-        c.setKnowledgeId("d1");
-        c.setKnowledgeBaseId("kb1");
+        c.setId(6L);
+        c.setKnowledgeId(101L);
+        c.setKnowledgeBaseId(201L);
         c.setTenantId(10002L);
         c.setChunkIndex(0);
         c.setChunkType("faq");
@@ -145,26 +145,26 @@ class DocToolsRecordingTest {
         FakeKnowledge kn = new FakeKnowledge();
         Map<String, Object> md = new LinkedHashMap<>();
         md.put("作者", "张三");
-        kn.byId.put("d1", new KnowledgeInfoRow("d1", 10002, "kb1", "源文档一", "",
+        kn.byId.put("101", new KnowledgeInfoRow("101", 10002, "201", "源文档一", "",
                 "file", "upload", "report.pdf", "pdf", 2048, "completed", md));
-        kn.byId.put("d2", new KnowledgeInfoRow("d2", 10002, "kb1", "网页文档", "",
+        kn.byId.put("102", new KnowledgeInfoRow("102", 10002, "201", "网页文档", "",
                 "url", "https://example.com/a", "", "", 0, "processing", null));
-        kn.byId.put("ds1", new KnowledgeInfoRow("ds1", 10002, "kb1", "小文件", "",
+        kn.byId.put("103", new KnowledgeInfoRow("103", 10002, "201", "小文件", "",
                 "file", "", "a.bin", "bin", 512, "pending", null));
-        kn.byId.put("ds2", new KnowledgeInfoRow("ds2", 10002, "kb1", "无大小", "",
+        kn.byId.put("104", new KnowledgeInfoRow("104", 10002, "201", "无大小", "",
                 "file", "", "b.bin", "bin", 0, "failed", null));
-        kn.byId.put("ds3", new KnowledgeInfoRow("ds3", 10002, "kb1", "三兆文件", "",
+        kn.byId.put("105", new KnowledgeInfoRow("105", 10002, "201", "三兆文件", "",
                 "file", "", "c.bin", "bin", 3 * 1024 * 1024, "success", null));
-        kn.byIdErr.put("d9", new RuntimeException("db exploded"));
+        kn.byIdErr.put("109", new RuntimeException("db exploded"));
         return kn;
     }
 
     static SearchTarget.SearchTargets kb1Targets() {
-        return new SearchTarget.SearchTargets(List.of(SearchTarget.wholeKb("kb1", 10002)));
+        return new SearchTarget.SearchTargets(List.of(SearchTarget.wholeKb("201", 10002)));
     }
 
     static SearchTarget.SearchTargets kb2OnlyTargets() {
-        return new SearchTarget.SearchTargets(List.of(SearchTarget.wholeKb("kb2", 10002)));
+        return new SearchTarget.SearchTargets(List.of(SearchTarget.wholeKb("202", 10002)));
     }
 
     // ==================== 回放框架 ====================
@@ -209,11 +209,11 @@ class DocToolsRecordingTest {
     private static FakeRepo srcRepo() {
         FakeRepo repo = new FakeRepo();
         List<Chunk> chunks = List.of(
-                textChunk("p1", "d1", "kb1", 0, "第一段：订单介绍。\n包含多行。"),
-                textChunk("p2", "d1", "kb1", 1, "第二段：退款流程说明。"),
-                textChunk("p3", "d1", "kb1", 2, "第三段：联系方式。"));
-        repo.byKnowledge.put("d1", chunks);
-        repo.totals.put("d1", 3L);
+                textChunk("1", "101", "201", 0, "第一段：订单介绍。\n包含多行。"),
+                textChunk("2", "101", "201", 1, "第二段：退款流程说明。"),
+                textChunk("3", "101", "201", 2, "第三段：联系方式。"));
+        repo.byKnowledge.put("101", chunks);
+        repo.totals.put("101", 3L);
         return repo;
     }
 
@@ -222,28 +222,28 @@ class DocToolsRecordingTest {
         FakeKnowledge kn = docKnowledge();
         FakeRepo repo = srcRepo();
         FakeImageCollector collector = new FakeImageCollector();
-        collector.merged.put("p1", MERGED_P1);
+        collector.merged.put("1", MERGED_P1);
 
         WikiReadSourceDocTool tool = new WikiReadSourceDocTool(kn, repo, collector, null);
 
-        assertToolResult("src_preview", tool.execute(req("{\"knowledgeId\":\"d1\"}")),
+        assertToolResult("src_preview", tool.execute(req("{\"knowledgeId\":\"101\"}")),
                 rec("wiki_read_source_doc_src_preview"));
-        assertToolResult("src_query", tool.execute(req("{\"knowledgeId\":\"d1\",\"query\":\"退款\"}")),
+        assertToolResult("src_query", tool.execute(req("{\"knowledgeId\":\"101\",\"query\":\"退款\"}")),
                 rec("wiki_read_source_doc_src_query"));
         assertToolResult("src_query_nomatch",
-                tool.execute(req("{\"knowledgeId\":\"d1\",\"query\":\"不存在xyz\"}")),
+                tool.execute(req("{\"knowledgeId\":\"101\",\"query\":\"不存在xyz\"}")),
                 rec("wiki_read_source_doc_src_query_nomatch"));
         assertToolResult("src_range",
-                tool.execute(req("{\"knowledgeId\":\"d1\",\"startChunkIndex\":2,\"endChunkIndex\":3}")),
+                tool.execute(req("{\"knowledgeId\":\"101\",\"startChunkIndex\":2,\"endChunkIndex\":3}")),
                 rec("wiki_read_source_doc_src_range"));
         assertToolResult("src_range_window",
-                tool.execute(req("{\"knowledgeId\":\"d1\",\"startChunkIndex\":2}")),
+                tool.execute(req("{\"knowledgeId\":\"101\",\"startChunkIndex\":2}")),
                 rec("wiki_read_source_doc_src_range_window"));
         assertToolResult("src_range_oob",
-                tool.execute(req("{\"knowledgeId\":\"d1\",\"startChunkIndex\":10,\"endChunkIndex\":12}")),
+                tool.execute(req("{\"knowledgeId\":\"101\",\"startChunkIndex\":10,\"endChunkIndex\":12}")),
                 rec("wiki_read_source_doc_src_range_oob"));
         assertToolResult("src_range_clamp",
-                tool.execute(req("{\"knowledgeId\":\"d1\",\"startChunkIndex\":1,\"endChunkIndex\":99}")),
+                tool.execute(req("{\"knowledgeId\":\"101\",\"startChunkIndex\":1,\"endChunkIndex\":99}")),
                 rec("wiki_read_source_doc_src_range_clamp"));
     }
 
@@ -253,15 +253,15 @@ class DocToolsRecordingTest {
 
         // src_images
         FakeRepo imgRepo = new FakeRepo();
-        Chunk q1 = textChunk("q1", "d1", "kb1", 0, "带图段落。");
-        Chunk q2 = textChunk("q2", "d1", "kb1", 1, "已有图的段落。");
+        Chunk q1 = textChunk("4", "101", "201", 0, "带图段落。");
+        Chunk q2 = textChunk("5", "101", "201", 1, "已有图的段落。");
         q2.setImageInfo("[{\"url\":\"http://x/2.png\",\"caption\":\"已有图\",\"ocrText\":\"\"}]");
-        imgRepo.byKnowledge.put("d1", List.of(q1, q2));
-        imgRepo.totals.put("d1", 2L);
+        imgRepo.byKnowledge.put("101", List.of(q1, q2));
+        imgRepo.totals.put("101", 2L);
         FakeImageCollector imgCollector = new FakeImageCollector();
-        imgCollector.merged.put("q1", MERGED_P1);
+        imgCollector.merged.put("4", MERGED_P1);
         WikiReadSourceDocTool imgTool = new WikiReadSourceDocTool(kn, imgRepo, imgCollector, null);
-        assertToolResult("src_images", imgTool.execute(req("{\"knowledgeId\":\"d1\"}")),
+        assertToolResult("src_images", imgTool.execute(req("{\"knowledgeId\":\"101\"}")),
                 rec("wiki_read_source_doc_src_images"));
 
         // src_cap20
@@ -269,13 +269,13 @@ class DocToolsRecordingTest {
         List<Chunk> capChunks = new ArrayList<>();
         String alphabet = "abcdefghijklmnopqrstuvwxyz";
         for (int i = 0; i < 22; i++) {
-            capChunks.add(textChunk("z" + "a".repeat(i % 3) + alphabet.charAt(i % 26), "d1", "kb1", i,
+            capChunks.add(textChunk(String.valueOf(700 + i), "101", "201", i,
                     "目标词 第" + (char) ('0' + i / 10) + (char) ('0' + i % 10) + " 段"));
         }
-        capRepo.byKnowledge.put("d1", capChunks);
-        capRepo.totals.put("d1", 22L);
+        capRepo.byKnowledge.put("101", capChunks);
+        capRepo.totals.put("101", 22L);
         WikiReadSourceDocTool capTool = new WikiReadSourceDocTool(kn, capRepo, null, null);
-        assertToolResult("src_cap20", capTool.execute(req("{\"knowledgeId\":\"d1\",\"query\":\"目标词\"}")),
+        assertToolResult("src_cap20", capTool.execute(req("{\"knowledgeId\":\"101\",\"query\":\"目标词\"}")),
                 rec("wiki_read_source_doc_src_cap20"));
     }
 
@@ -287,23 +287,23 @@ class DocToolsRecordingTest {
         WikiReadSourceDocTool tool = new WikiReadSourceDocTool(kn, repo, null, null);
         assertToolResult("src_blank_id", tool.execute(req("{}")),
                 rec("wiki_read_source_doc_src_blank_id"));
-        assertToolResult("src_service_err", tool.execute(req("{\"knowledgeId\":\"d9\"}")),
+        assertToolResult("src_service_err", tool.execute(req("{\"knowledgeId\":\"109\"}")),
                 rec("wiki_read_source_doc_src_service_err"));
 
         FakeKnowledge missing = new FakeKnowledge();
         WikiReadSourceDocTool missingTool = new WikiReadSourceDocTool(missing, repo, null, null);
-        assertToolResult("src_not_found", missingTool.execute(req("{\"knowledgeId\":\"d1\"}")),
+        assertToolResult("src_not_found", missingTool.execute(req("{\"knowledgeId\":\"101\"}")),
                 rec("wiki_read_source_doc_src_not_found"));
 
         WikiReadSourceDocTool scoped = new WikiReadSourceDocTool(kn, repo, null, kb2OnlyTargets());
-        assertToolResult("src_scope_denied", scoped.execute(req("{\"knowledgeId\":\"d1\"}")),
+        assertToolResult("src_scope_denied", scoped.execute(req("{\"knowledgeId\":\"101\"}")),
                 rec("wiki_read_source_doc_src_scope_denied"));
 
         FakeImageCollector collector = new FakeImageCollector();
-        collector.merged.put("p1", MERGED_P1);
+        collector.merged.put("1", MERGED_P1);
         WikiReadSourceDocTool allowed = new WikiReadSourceDocTool(kn, repo, collector, kb1Targets());
         assertToolResult("src_scope_allowed",
-                allowed.execute(req("{\"knowledgeId\":\"d1\",\"query\":\"退款\"}")),
+                allowed.execute(req("{\"knowledgeId\":\"101\",\"query\":\"退款\"}")),
                 rec("wiki_read_source_doc_src_scope_allowed"));
     }
 
@@ -314,44 +314,44 @@ class DocToolsRecordingTest {
         FakeKnowledge kn = docKnowledge();
         Chunk c1 = faqChunkC1();
         Chunk c2 = new Chunk();
-        c2.setId("c2");
-        c2.setKnowledgeId("d1");
-        c2.setKnowledgeBaseId("kb1");
+        c2.setId(7L);
+        c2.setKnowledgeId(101L);
+        c2.setKnowledgeBaseId(201L);
         c2.setTenantId(10002L);
         c2.setChunkIndex(1);
         c2.setChunkType("faq");
         c2.setIsEnabled(false);
 
         FakeRepo repo = new FakeRepo();
-        repo.byKnowledge.put("d1", List.of(
-                textChunk("e1", "d1", "kb1", 0, "x"), textChunk("e2", "d1", "kb1", 1, "y")));
-        repo.totals.put("d1", 7L);
-        repo.byKnowledge.put("ds1", List.of(textChunk("f1", "ds1", "kb1", 0, "x")));
-        repo.totals.put("ds1", 1L);
-        repo.byKnowledge.put("ds2", List.of());
-        repo.totals.put("ds2", 0L);
-        repo.byKnowledge.put("ds3", List.of());
-        repo.totals.put("ds3", 3L);
+        repo.byKnowledge.put("101", List.of(
+                textChunk("8", "101", "201", 0, "x"), textChunk("9", "101", "201", 1, "y")));
+        repo.totals.put("101", 7L);
+        repo.byKnowledge.put("103", List.of(textChunk("10", "103", "201", 0, "x")));
+        repo.totals.put("103", 1L);
+        repo.byKnowledge.put("104", List.of());
+        repo.totals.put("104", 0L);
+        repo.byKnowledge.put("105", List.of());
+        repo.totals.put("105", 3L);
 
         Map<String, ChunkFacts> byId = new LinkedHashMap<>();
-        byId.put("c1", ChunkProjectionAdapter.factsOf(ChunkRowViews.rowView(c1)));
-        byId.put("c2", ChunkProjectionAdapter.factsOf(ChunkRowViews.rowView(c2)));
+        byId.put("6", ChunkProjectionAdapter.factsOf(ChunkRowViews.rowView(c1)));
+        byId.put("7", ChunkProjectionAdapter.factsOf(ChunkRowViews.rowView(c2)));
 
         GetDocumentInfoTool tool = new GetDocumentInfoTool(kn, byId::get, repo, kb1Targets());
 
-        assertToolResult("info_basic", tool.execute(req("{\"knowledgeIds\":[\"d1\",\"d2\"]}")),
+        assertToolResult("info_basic", tool.execute(req("{\"knowledgeIds\":[\"101\",\"102\"]}")),
                 rec("get_document_info_info_basic"));
-        assertToolResult("info_faq", tool.execute(req("{\"faqIds\":[\"c1\"]}")),
+        assertToolResult("info_faq", tool.execute(req("{\"faqIds\":[\"6\"]}")),
                 rec("get_document_info_info_faq"));
         assertToolResult("info_mixed",
-                tool.execute(req("{\"knowledgeIds\":[\"d1\",\"d9\"],\"faqIds\":[\"c1\",\"c2\"]}")),
+                tool.execute(req("{\"knowledgeIds\":[\"101\",\"109\"],\"faqIds\":[\"6\",\"7\"]}")),
                 rec("get_document_info_info_mixed"));
-        assertToolResult("info_all_fail", tool.execute(req("{\"knowledgeIds\":[\"d9\"]}")),
+        assertToolResult("info_all_fail", tool.execute(req("{\"knowledgeIds\":[\"109\"]}")),
                 rec("get_document_info_info_all_fail"));
         assertToolResult("info_empty", tool.execute(req("{}")),
                 rec("get_document_info_info_empty"));
         assertToolResult("info_filesize",
-                tool.execute(req("{\"knowledgeIds\":[\"ds1\",\"ds2\",\"ds3\"]}")),
+                tool.execute(req("{\"knowledgeIds\":[\"103\",\"104\",\"105\"]}")),
                 rec("get_document_info_info_filesize"));
     }
 
@@ -363,48 +363,48 @@ class DocToolsRecordingTest {
         Chunk c1 = faqChunkC1();
 
         FakeRepo repo = new FakeRepo();
-        repo.byKnowledge.put("d1", List.of(
-                textChunk("g1", "d1", "kb1", 0, "第一块内容"),
-                textChunk("g2", "d1", "kb1", 1, "第二块内容"),
-                textChunk("g3", "d1", "kb1", 2, "")));
-        repo.totals.put("d1", 3L);
-        Chunk imgListChunk = textChunk("g4", "d2", "kb1", 0, "图片块");
+        repo.byKnowledge.put("101", List.of(
+                textChunk("11", "101", "201", 0, "第一块内容"),
+                textChunk("12", "101", "201", 1, "第二块内容"),
+                textChunk("13", "101", "201", 2, "")));
+        repo.totals.put("101", 3L);
+        Chunk imgListChunk = textChunk("14", "102", "201", 0, "图片块");
         imgListChunk.setImageInfo("[{\"url\":\"http://x/3.png\",\"caption\":\"清单图\",\"ocrText\":\"清单OCR\"},"
                 + "{\"url\":\"\",\"caption\":\"仅说明\",\"ocrText\":\"\"}]");
-        repo.byKnowledge.put("d2", List.of(imgListChunk));
-        repo.totals.put("d2", 1L);
-        repo.byKnowledge.put("d0", List.of());
-        repo.totals.put("d0", 0L);
+        repo.byKnowledge.put("102", List.of(imgListChunk));
+        repo.totals.put("102", 1L);
+        repo.byKnowledge.put("100", List.of());
+        repo.totals.put("100", 0L);
 
         Map<String, ChunkFacts> byId = new LinkedHashMap<>();
-        byId.put("c1", ChunkProjectionAdapter.factsOf(ChunkRowViews.rowView(c1)));
-        byId.put("g9", ChunkProjectionAdapter.factsOf(ChunkRowViews.rowView(textChunk("g9", "d1", "kb1", 5, "单块内容"))));
+        byId.put("6", ChunkProjectionAdapter.factsOf(ChunkRowViews.rowView(c1)));
+        byId.put("15", ChunkProjectionAdapter.factsOf(ChunkRowViews.rowView(textChunk("15", "101", "201", 5, "单块内容"))));
 
         ListKnowledgeChunksTool tool = new ListKnowledgeChunksTool(kn, byId::get, repo,
                 new FakeImageCollector(), kb1Targets());
 
-        assertToolResult("list_knowledge", tool.execute(req("{\"knowledgeId\":\"d1\",\"limit\":2}")),
+        assertToolResult("list_knowledge", tool.execute(req("{\"knowledgeId\":\"101\",\"limit\":2}")),
                 rec("list_knowledge_chunks_list_knowledge"));
         assertToolResult("list_paged",
-                tool.execute(req("{\"knowledgeId\":\"d1\",\"limit\":1,\"offset\":2}")),
+                tool.execute(req("{\"knowledgeId\":\"101\",\"limit\":1,\"offset\":2}")),
                 rec("list_knowledge_chunks_list_paged"));
         assertToolResult("list_oob",
-                tool.execute(req("{\"knowledgeId\":\"d1\",\"limit\":2,\"offset\":5}")),
+                tool.execute(req("{\"knowledgeId\":\"101\",\"limit\":2,\"offset\":5}")),
                 rec("list_knowledge_chunks_list_oob"));
-        assertToolResult("list_empty", tool.execute(req("{\"knowledgeId\":\"d0\"}")),
+        assertToolResult("list_empty", tool.execute(req("{\"knowledgeId\":\"100\"}")),
                 rec("list_knowledge_chunks_list_empty"));
-        assertToolResult("list_images", tool.execute(req("{\"knowledgeId\":\"d2\"}")),
+        assertToolResult("list_images", tool.execute(req("{\"knowledgeId\":\"102\"}")),
                 rec("list_knowledge_chunks_list_images"));
-        assertToolResult("list_faq", tool.execute(req("{\"faqId\":\"c1\"}")),
+        assertToolResult("list_faq", tool.execute(req("{\"faqId\":\"6\"}")),
                 rec("list_knowledge_chunks_list_faq"));
-        assertToolResult("list_chunk", tool.execute(req("{\"chunkId\":\"g9\"}")),
+        assertToolResult("list_chunk", tool.execute(req("{\"chunkId\":\"15\"}")),
                 rec("list_knowledge_chunks_list_chunk"));
         assertToolResult("list_missing", tool.execute(req("{}")),
                 rec("list_knowledge_chunks_list_missing"));
 
         ListKnowledgeChunksTool kb2Tool = new ListKnowledgeChunksTool(kn, byId::get, repo,
                 new FakeImageCollector(), kb2OnlyTargets());
-        assertToolResult("list_unauthorized", kb2Tool.execute(req("{\"knowledgeId\":\"d1\"}")),
+        assertToolResult("list_unauthorized", kb2Tool.execute(req("{\"knowledgeId\":\"101\"}")),
                 rec("list_knowledge_chunks_list_unauthorized"));
     }
 }

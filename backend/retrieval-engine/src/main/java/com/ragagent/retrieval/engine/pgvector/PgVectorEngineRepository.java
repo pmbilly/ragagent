@@ -1,5 +1,7 @@
 package com.ragagent.retrieval.engine.pgvector;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.retrieval.api.IndexRow;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.retrieval.engine.EngineTypes;
@@ -183,7 +185,8 @@ public class PgVectorEngineRepository
                 r.dimension = rs.getInt("dimension");
                 r.embedding = rs.getString("embedding");
                 return r;
-            }, sourceKnowledgeBaseId, COPY_BATCH_SIZE, offset);
+            }, IdCodec.required(sourceKnowledgeBaseId, "knowledge_base_id"),
+                    COPY_BATCH_SIZE, offset);
             if (source.isEmpty()) {
                 if (offset == 0) {
                     log.warn("[Postgres] No source index data found");
@@ -236,24 +239,25 @@ public class PgVectorEngineRepository
         Timestamp now = Timestamp.from(Instant.now());
         String sql = postgres
                 ? "INSERT INTO embeddings (created_at, updated_at, source_id, source_type, chunk_id, "
-                  + "knowledge_id, knowledge_base_id, tenant_id, tag_id, content, dimension, embedding) "
-                  + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?::halfvec) "
+                  + "knowledge_id, knowledge_base_id, tenant_id, tag_id, content, dimension, embedding, id) "
+                  + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?::halfvec, ?) "
                   + "ON CONFLICT (source_id, source_type) DO NOTHING"
                 : "MERGE INTO embeddings (created_at, updated_at, source_id, source_type, chunk_id, "
-                  + "knowledge_id, knowledge_base_id, tenant_id, tag_id, content, dimension, embedding) "
-                  + "KEY(source_id, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?)";
+                  + "knowledge_id, knowledge_base_id, tenant_id, tag_id, content, dimension, embedding, id) "
+                  + "KEY(source_id, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)";
         int[][] counts = jdbc.batchUpdate(sql, targets, targets.size(), (ps, row) -> {
             ps.setTimestamp(1, now);
             ps.setTimestamp(2, now);
             ps.setString(3, row.targetSourceId);
             ps.setInt(4, row.sourceType);
-            ps.setString(5, row.targetChunkId);
-            ps.setString(6, row.targetKnowledgeId);
-            ps.setString(7, targetKnowledgeBaseId);
+            ps.setLong(5, IdCodec.required(row.targetChunkId, "chunk_id"));
+            ps.setLong(6, IdCodec.required(row.targetKnowledgeId, "knowledge_id"));
+            ps.setLong(7, IdCodec.required(targetKnowledgeBaseId, "knowledge_base_id"));
             ps.setLong(8, tenantId);
             ps.setString(9, row.content);
             ps.setInt(10, row.dimension);
             ps.setString(11, row.embedding);
+            ps.setLong(12, IdWorker.getId());
         });
         long inserted = 0;
         for (int[] batch : counts) {
@@ -347,9 +351,11 @@ public class PgVectorEngineRepository
             throw new IllegalStateException("跨租户移动索引被拒绝：source=" + sourceTenant
                     + " target=" + targetTenant);
         }
-        jdbc.update("UPDATE embeddings SET knowledge_base_id = ?, tag_id = '', tenant_id = ? "
+        jdbc.update("UPDATE embeddings SET knowledge_base_id = ?, tag_id = NULL, tenant_id = ? "
                         + "WHERE knowledge_base_id = ? AND knowledge_id = ?",
-                targetKb, targetTenant, sourceKb, knowledgeId);
+                IdCodec.required(targetKb, "knowledge_base_id"), targetTenant,
+                IdCodec.required(sourceKb, "knowledge_base_id"),
+                IdCodec.required(knowledgeId, "knowledge_id"));
     }
 
     // ── additionalParams 取值（embedding 按 SourceID / chunk_enabled 按 ChunkID） ──

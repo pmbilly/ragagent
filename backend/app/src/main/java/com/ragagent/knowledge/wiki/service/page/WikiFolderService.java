@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -220,7 +221,7 @@ final class WikiFolderService {
         }
         if (folderRepo.folderNameExists(kbId, targetParent, name)) {
             WikiFolder existing = folderRepo.getChildFolderByName(kbId, targetParent, name);
-            if (existing.getId() != folder.getId()) {
+            if (!Objects.equals(existing.getId(), folder.getId())) {
                 throw new WikiFolderConflictException();
             }
         }

@@ -9,6 +9,7 @@ import com.ragagent.knowledge.wiki.repository.WikiPageRepository;
 import com.ragagent.knowledge.wiki.service.ingest.support.WikiPendingOpsCounter;
 import java.util.List;
 import java.util.Map;
+import java.util.function.LongFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -23,12 +24,12 @@ final class WikiPageStatsReader {
     private static final Logger log = LoggerFactory.getLogger(WikiPageStatsReader.class);
 
     private final WikiPageRepository repo;
-    private final java.util.function.LongFunction<List<WikiPageIssue>> pendingIssuesLoader;
+    private final LongFunction<List<WikiPageIssue>> pendingIssuesLoader;
     private final ObjectProvider<WikiPendingOpsCounter> pendingOps;
     private final ObjectProvider<WikiActiveFlag> activeFlag;
 
     WikiPageStatsReader(WikiPageRepository repo,
-            java.util.function.LongFunction<List<WikiPageIssue>> pendingIssuesLoader,
+            LongFunction<List<WikiPageIssue>> pendingIssuesLoader,
             ObjectProvider<WikiPendingOpsCounter> pendingOps,
             ObjectProvider<WikiActiveFlag> activeFlag) {
         this.repo = repo;

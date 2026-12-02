@@ -36,8 +36,8 @@ class KnowledgeParseServiceReparseOverridesTest {
 
     private Knowledge existingWithOverrides() throws Exception {
         Knowledge k = new Knowledge();
-        k.setId("k1");
-        k.setKnowledgeBaseId("kb1");
+        k.setId(1001L);
+        k.setKnowledgeBaseId(901L);
         k.setParseAttempt(1L);
         k.setMetadata(MAPPER.readTree(
                 "{\"processOverrides\":{\"questionGenerationConfig\":{\"enabled\":false}}}"));
@@ -47,27 +47,27 @@ class KnowledgeParseServiceReparseOverridesTest {
     @Test
     void reparseReplacesPreviousOverrides() throws Exception {
         Knowledge existing = existingWithOverrides();
-        when(folderService.loadKnowledgeWrite("k1")).thenReturn(existing);
-        when(access.requireKb("kb1")).thenReturn(new KnowledgeBase());
+        when(folderService.loadKnowledgeWrite("1001")).thenReturn(existing);
+        when(access.requireKb(901L)).thenReturn(new KnowledgeBase());
 
         JsonNode processConfig = MAPPER.readTree("{\"questionGenerationConfig\":{\"enabled\":true}}");
-        service.reparseKnowledge("k1", processConfig);
+        service.reparseKnowledge("1001", processConfig);
 
         ArgumentCaptor<JsonNode> metadata = ArgumentCaptor.forClass(JsonNode.class);
         verify(fileService).updateKnowledgeRow(eq(existing), metadata.capture());
         assertThat(metadata.getValue()
                 .path("processOverrides").path("questionGenerationConfig").path("enabled").asBoolean())
                 .isTrue();
-        verify(knowledgeIngest).enqueueProcessing("k1");
+        verify(knowledgeIngest).enqueueProcessing("1001");
     }
 
     @Test
     void reparseWithoutConfigKeepsExistingOverrides() throws Exception {
         Knowledge existing = existingWithOverrides();
-        when(folderService.loadKnowledgeWrite("k1")).thenReturn(existing);
-        when(access.requireKb("kb1")).thenReturn(new KnowledgeBase());
+        when(folderService.loadKnowledgeWrite("1001")).thenReturn(existing);
+        when(access.requireKb(901L)).thenReturn(new KnowledgeBase());
 
-        service.reparseKnowledge("k1", null);
+        service.reparseKnowledge("1001", null);
 
         ArgumentCaptor<JsonNode> metadata = ArgumentCaptor.forClass(JsonNode.class);
         verify(fileService).updateKnowledgeRow(eq(existing), metadata.capture());
@@ -81,10 +81,10 @@ class KnowledgeParseServiceReparseOverridesTest {
         Knowledge existing = existingWithOverrides();
         existing.setParseStatus(Knowledge.PARSE_COMPLETED);
         existing.setEnableStatus("enabled");
-        when(folderService.loadKnowledgeWrite("k1")).thenReturn(existing);
-        when(access.requireKb("kb1")).thenReturn(new KnowledgeBase());
+        when(folderService.loadKnowledgeWrite("1001")).thenReturn(existing);
+        when(access.requireKb(901L)).thenReturn(new KnowledgeBase());
 
-        service.reparseKnowledge("k1", null);
+        service.reparseKnowledge("1001", null);
 
         assertThat(existing.getParseStatus()).isEqualTo(Knowledge.PARSE_PENDING);
         assertThat(existing.getParseAttempt()).isEqualTo(2L);

@@ -36,6 +36,8 @@ class TenantLinePostgresCoexistenceTest {
     private static final String DB = "ragagent_tenantline_it";
     private static final long TENANT_A = 910001L;
     private static final long TENANT_B = 910002L;
+    private static final long KB_A = 910101L;
+    private static final long KB_B = 910102L;
 
     private static String baseUrl;
     private static String adminUrl;
@@ -98,19 +100,19 @@ class TenantLinePostgresCoexistenceTest {
     void seed() {
         jdbc.update("INSERT INTO tenants (id, name, business) VALUES (?, 'A', 'b'), (?, 'B', 'b')"
                 + " ON CONFLICT (id) DO NOTHING", TENANT_A, TENANT_B);
-        insertKb("kb-a", TENANT_A);
-        insertKb("kb-b", TENANT_B);
+        insertKb(KB_A, TENANT_A);
+        insertKb(KB_B, TENANT_B);
     }
 
-    private void insertKb(String id, long tenantId) {
+    private void insertKb(long id, long tenantId) {
         jdbc.update("INSERT INTO knowledge_bases"
                 + " (id, name, tenant_id, embedding_model_id, summary_model_id)"
-                + " VALUES (?, ?, ?, 'm', 'm') ON CONFLICT (id) DO NOTHING", id, "name-" + id, tenantId);
+                + " VALUES (?, ?, ?, 1, 1) ON CONFLICT (id) DO NOTHING", id, "name-" + id, tenantId);
     }
 
     @AfterEach
     void cleanup() {
-        jdbc.update("DELETE FROM knowledge_bases WHERE id IN ('kb-a', 'kb-b')");
+        jdbc.update("DELETE FROM knowledge_bases WHERE id IN (?, ?)", KB_A, KB_B);
         TenantContext.clear();
     }
 
@@ -119,13 +121,13 @@ class TenantLinePostgresCoexistenceTest {
     void tenantLineIsolatesKnowledgeBases() {
         TenantContext.set(TENANT_A, null, null, false, null, false);
 
-        KnowledgeBase mine = knowledgeBases.findById("kb-a");
+        KnowledgeBase mine = knowledgeBases.findById(KB_A);
         assertThat(mine).isNotNull();
         assertThat(mine.getTenantId()).isEqualTo(TENANT_A);
 
-        assertThat(knowledgeBases.findById("kb-b")).isNull();
+        assertThat(knowledgeBases.findById(KB_B)).isNull();
         assertThat(knowledgeBases.listAll()).extracting(KnowledgeBase::getId)
-                .containsExactly("kb-a");
+                .containsExactly(KB_A);
     }
 
     @Test
@@ -133,7 +135,7 @@ class TenantLinePostgresCoexistenceTest {
     void switchTenantSeesOnlyOwn() {
         TenantContext.set(TENANT_B, null, null, false, null, false);
 
-        assertThat(knowledgeBases.findById("kb-b")).isNotNull();
-        assertThat(knowledgeBases.findById("kb-a")).isNull();
+        assertThat(knowledgeBases.findById(KB_B)).isNotNull();
+        assertThat(knowledgeBases.findById(KB_A)).isNull();
     }
 }

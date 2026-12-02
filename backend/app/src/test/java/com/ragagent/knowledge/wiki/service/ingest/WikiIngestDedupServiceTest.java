@@ -2,6 +2,7 @@ package com.ragagent.knowledge.wiki.service.ingest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -324,7 +325,7 @@ class WikiIngestDedupServiceTest {
                     Thread.currentThread().interrupt();
                 }
                 results[idx] = svc.claimWikiIdentitySlug(
-                        "kb-1", WikiConstants.PAGE_TYPE_ENTITY, "孔 子", proposal, false,
+                        "201", WikiConstants.PAGE_TYPE_ENTITY, "孔 子", proposal, false,
                         new WikiBatchContext());
                 done.countDown();
             });
@@ -341,10 +342,10 @@ class WikiIngestDedupServiceTest {
 
         // 已验证的既有页是权威的，会替换早先 map worker 留下的临时预留。
         String authoritative = svc.claimWikiIdentitySlug(
-                "kb-1", WikiConstants.PAGE_TYPE_ENTITY, "孔子", "entity/confucius", true,
+                "201", WikiConstants.PAGE_TYPE_ENTITY, "孔子", "entity/confucius", true,
                 new WikiBatchContext());
         String third = svc.claimWikiIdentitySlug(
-                "kb-1", WikiConstants.PAGE_TYPE_ENTITY, "孔子", "entity/kongzi", false,
+                "201", WikiConstants.PAGE_TYPE_ENTITY, "孔子", "entity/kongzi", false,
                 new WikiBatchContext());
         assertThat(authoritative).isEqualTo("entity/confucius");
         assertThat(third).as("权威身份未替换认领").isEqualTo(authoritative);
@@ -358,11 +359,11 @@ class WikiIngestDedupServiceTest {
     void wikiIdentityClaimKeepsDistinctTypesAndPunctuation() {
         WikiBatchContext batch = new WikiBatchContext();
         String concept = svc.claimWikiIdentitySlug(
-                "kb-1", WikiConstants.PAGE_TYPE_CONCEPT, "寓言", "concept/fable-zhuangzi", false, batch);
+                "201", WikiConstants.PAGE_TYPE_CONCEPT, "寓言", "concept/fable-zhuangzi", false, batch);
         String chapter = svc.claimWikiIdentitySlug(
-                "kb-1", WikiConstants.PAGE_TYPE_CONCEPT, "《寓言》", "concept/yuyan-chapter", false, batch);
+                "201", WikiConstants.PAGE_TYPE_CONCEPT, "《寓言》", "concept/yuyan-chapter", false, batch);
         String entity = svc.claimWikiIdentitySlug(
-                "kb-1", WikiConstants.PAGE_TYPE_ENTITY, "寓言", "entity/yuyan-zhuangzi", false, batch);
+                "201", WikiConstants.PAGE_TYPE_ENTITY, "寓言", "entity/yuyan-zhuangzi", false, batch);
         assertThat(concept).isEqualTo("concept/fable-zhuangzi");
         assertThat(chapter).isEqualTo("concept/yuyan-chapter");
         assertThat(entity).isEqualTo("entity/yuyan-zhuangzi");
@@ -386,7 +387,7 @@ class WikiIngestDedupServiceTest {
         b.setSourceChunks(new ArrayList<>(List.of("chunk-2")));
 
         List<ExtractedItem> got = svc.stabilizeExtractedIdentities(
-                "kb-1", WikiConstants.PAGE_TYPE_ENTITY, new ArrayList<>(List.of(a, b)), null, null, batch);
+                "201", WikiConstants.PAGE_TYPE_ENTITY, new ArrayList<>(List.of(a, b)), null, null, batch);
 
         assertThat(got).hasSize(1);
         assertThat(got.get(0).getSlug()).isEqualTo("entity/kong-zi");
@@ -411,10 +412,10 @@ class WikiIngestDedupServiceTest {
                 WikiBatchContext.identityPageCacheKey(WikiConstants.PAGE_TYPE_ENTITY, identity),
                 "entity/kong-zi");
         // 种下共享存储里的认领
-        claims.claim("kb-1", WikiConstants.PAGE_TYPE_ENTITY, identity,
+        claims.claim("201", WikiConstants.PAGE_TYPE_ENTITY, identity,
                 "entity/confucius", true, "entity/");
 
-        String got = svc.claimWikiIdentitySlug("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+        String got = svc.claimWikiIdentitySlug("201", WikiConstants.PAGE_TYPE_ENTITY,
                 "孔子", "entity/kongqiu", false, batch);
 
         assertThat(got).as("共享认领应胜过陈旧的本地 map").isEqualTo("entity/confucius");
@@ -431,14 +432,14 @@ class WikiIngestDedupServiceTest {
     @DisplayName("LLM 合并不覆盖身份认领（对照 Go TestStabilizeLLMMergeDoesNotOverrideRedisClaim）")
     void stabilizeLlmMergeDoesNotOverrideClaim() {
         WikiBatchContext batch = new WikiBatchContext();
-        String first = svc.claimWikiIdentitySlug("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+        String first = svc.claimWikiIdentitySlug("201", WikiConstants.PAGE_TYPE_ENTITY,
                 "孔子", "entity/kong-zi", false, batch);
         assertThat(first).isEqualTo("entity/kong-zi");
 
         Map<String, String> mergeTargets = new LinkedHashMap<>();
         mergeTargets.put("entity/confucius", "entity/kong-zi-institute");
         List<ExtractedItem> got = svc.stabilizeExtractedIdentities(
-                "kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+                "201", WikiConstants.PAGE_TYPE_ENTITY,
                 new ArrayList<>(List.of(item("entity/confucius", "孔子"))),
                 mergeTargets, null, batch);
 
@@ -456,13 +457,13 @@ class WikiIngestDedupServiceTest {
     @DisplayName("精确既有页目标权威（对照 Go TestStabilizeExactTargetIsAuthoritative）")
     void stabilizeExactTargetIsAuthoritative() {
         WikiBatchContext batch = new WikiBatchContext();
-        svc.claimWikiIdentitySlug("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+        svc.claimWikiIdentitySlug("201", WikiConstants.PAGE_TYPE_ENTITY,
                 "孔子", "entity/kong-zi", false, batch);
 
         Map<String, String> exactTargets = new LinkedHashMap<>();
         exactTargets.put("entity/kong-zi", "entity/confucius");
         List<ExtractedItem> got = svc.stabilizeExtractedIdentities(
-                "kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+                "201", WikiConstants.PAGE_TYPE_ENTITY,
                 new ArrayList<>(List.of(item("entity/kong-zi", "孔子"))),
                 null, exactTargets, batch);
 
@@ -471,7 +472,7 @@ class WikiIngestDedupServiceTest {
                 .as("精确既有页应替换临时认领：%s", got)
                 .isEqualTo("entity/confucius");
 
-        String follow = svc.claimWikiIdentitySlug("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+        String follow = svc.claimWikiIdentitySlug("201", WikiConstants.PAGE_TYPE_ENTITY,
                 "孔子", "entity/kongqiu", false, new WikiBatchContext());
         assertThat(follow).as("权威精确命中未能留在共享存储里").isEqualTo("entity/confucius");
     }
@@ -498,7 +499,7 @@ class WikiIngestDedupServiceTest {
                     Thread.currentThread().interrupt();
                 }
                 results[idx] = svc.claimWikiIdentitySlug(
-                        "kb-1", WikiConstants.PAGE_TYPE_ENTITY, "孔子", proposal, false, batch);
+                        "201", WikiConstants.PAGE_TYPE_ENTITY, "孔子", proposal, false, batch);
                 done.countDown();
             });
             t.start();
@@ -521,7 +522,7 @@ class WikiIngestDedupServiceTest {
     @DisplayName("remapSlugUpdatesByIdentity 收敛（对照 Go TestRemapSlugUpdatesByIdentityConverges）")
     void remapSlugUpdatesByIdentityConverges() {
         WikiBatchContext batch = new WikiBatchContext();
-        svc.claimWikiIdentitySlug("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+        svc.claimWikiIdentitySlug("201", WikiConstants.PAGE_TYPE_ENTITY,
                 "孔子", "entity/kong-zi", false, batch);
 
         Map<String, List<SlugUpdate>> in = new LinkedHashMap<>();
@@ -529,7 +530,7 @@ class WikiIngestDedupServiceTest {
         in.put("entity/confucius", List.of(entityUpdate("entity/confucius", "孔 子")));
         in.put("summary/doc", List.of(new SlugUpdate("summary/doc", SlugUpdate.TYPE_SUMMARY)));
 
-        Map<String, List<SlugUpdate>> got = svc.remapSlugUpdatesByIdentity("kb-1", in, batch);
+        Map<String, List<SlugUpdate>> got = svc.remapSlugUpdatesByIdentity("201", in, batch);
 
         assertThat(got.get("entity/kong-zi"))
                 .as("entity 更新应合并到已认领 slug 上：%s", got)
@@ -558,11 +559,11 @@ class WikiIngestDedupServiceTest {
     @Test
     @DisplayName("重认领合并引用 slug（对照 Go TestReclaimExtractedIdentitiesCoalescesCitationSlugs）")
     void reclaimExtractedIdentitiesCoalescesCitationSlugs() {
-        when(wikiService.findPagesByNormalizedTitles(anyString(), anyString(), anyList()))
+        when(wikiService.findPagesByNormalizedTitles(anyLong(), anyString(), anyList()))
                 .thenReturn(List.of());
 
         WikiBatchContext batch = new WikiBatchContext();
-        svc.claimWikiIdentitySlug("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+        svc.claimWikiIdentitySlug("201", WikiConstants.PAGE_TYPE_ENTITY,
                 "孔子", "entity/kong-zi", false, batch);
 
         ExtractedItem e1 = item("entity/kong-zi", "孔子");
@@ -571,7 +572,7 @@ class WikiIngestDedupServiceTest {
         e2.setSourceChunks(new ArrayList<>(List.of("c2")));
 
         WikiIngestDedupService.Identities got = svc.reclaimExtractedIdentities(
-                "kb-1", new ArrayList<>(List.of(e1, e2)), null, batch);
+                "201", new ArrayList<>(List.of(e1, e2)), null, batch);
 
         assertThat(got.entities()).hasSize(1);
         assertThat(got.entities().get(0).getSlug()).isEqualTo("entity/kong-zi");
@@ -589,13 +590,13 @@ class WikiIngestDedupServiceTest {
     void wikiIdentityClaimReplacesInvalidSharedValue() {
         String identity = WikiIdentityDedup.normalizeWikiIdentityTitle("孔子");
         // "garbage" 不以 "entity/" 开头 → 视为脏值
-        claims.claim("kb-1", WikiConstants.PAGE_TYPE_ENTITY, identity,
+        claims.claim("201", WikiConstants.PAGE_TYPE_ENTITY, identity,
                 "garbage", true, "entity/");
 
-        String first = svc.claimWikiIdentitySlug("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+        String first = svc.claimWikiIdentitySlug("201", WikiConstants.PAGE_TYPE_ENTITY,
                 "孔子", "entity/kong-zi", false, new WikiBatchContext());
         assertThat(first).as("非法共享值应被替换").isEqualTo("entity/kong-zi");
-        String second = svc.claimWikiIdentitySlug("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+        String second = svc.claimWikiIdentitySlug("201", WikiConstants.PAGE_TYPE_ENTITY,
                 "孔子", "entity/confucius", false, new WikiBatchContext());
         assertThat(second).as("替换后调用方未收敛").isEqualTo("entity/kong-zi");
     }
@@ -617,7 +618,7 @@ class WikiIngestDedupServiceTest {
         private final WikiPageService stub = mock(WikiPageService.class);
 
         private WikiIngestDedupService service() {
-            when(stub.findPagesByNormalizedTitles(anyString(), anyString(), anyList()))
+            when(stub.findPagesByNormalizedTitles(anyLong(), anyString(), anyList()))
                     .thenAnswer(inv -> {
                         List<String> identities = inv.getArgument(2);
                         calls++;
@@ -652,7 +653,7 @@ class WikiIngestDedupServiceTest {
 
             Map<String, WikiPageLite> candidatePages = new LinkedHashMap<>();
             Map<String, Set<String>> itemCandidates = new LinkedHashMap<>();
-            service.attachExactIdentityPages("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+            service.attachExactIdentityPages("201", WikiConstants.PAGE_TYPE_ENTITY,
                     items, candidatePages, itemCandidates, batch);
             assertThat(calls).as("期望 1 次批量查询，实际 %d identities=%s", calls, last).isEqualTo(1);
             assertThat(itemCandidates.get("entity/kong-zi")).contains("entity/confucius");
@@ -660,13 +661,13 @@ class WikiIngestDedupServiceTest {
             assertThat(itemCandidates.getOrDefault("entity/mencius", Set.of()))
                     .doesNotContain("entity/confucius");
 
-            service.attachExactIdentityPages("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+            service.attachExactIdentityPages("201", WikiConstants.PAGE_TYPE_ENTITY,
                     items, candidatePages, itemCandidates, batch);
             assertThat(calls).as("批次缓存应跳过第二次查询，实际 %d", calls).isEqualTo(1);
 
             List<ExtractedItem> grown = new ArrayList<>(items);
             grown.add(item("entity/xunzi", "荀子"));
-            service.attachExactIdentityPages("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+            service.attachExactIdentityPages("201", WikiConstants.PAGE_TYPE_ENTITY,
                     grown, candidatePages, itemCandidates, batch);
             assertThat(calls).as("缓存未命中应只查新身份，实际 %d last=%s", calls, last).isEqualTo(2);
             assertThat(last).hasSize(1);
@@ -721,8 +722,8 @@ class WikiIngestDedupServiceTest {
     @Test
     @DisplayName("空输入容忍：null slugUpdates / null items")
     void nullTolerance() {
-        assertThat(svc.remapSlugUpdatesByIdentity("kb-1", null, new WikiBatchContext())).isNull();
-        assertThat(svc.stabilizeExtractedIdentities("kb-1", WikiConstants.PAGE_TYPE_ENTITY,
+        assertThat(svc.remapSlugUpdatesByIdentity("201", null, new WikiBatchContext())).isNull();
+        assertThat(svc.stabilizeExtractedIdentities("201", WikiConstants.PAGE_TYPE_ENTITY,
                 null, null, null, null)).isEmpty();
         assertThat(WikiIdentityDedup.selectDedupCandidatePages(null, null)).isEmpty();
         assertThat(WikiIdentityDedup.mergeExtractedIdentity(

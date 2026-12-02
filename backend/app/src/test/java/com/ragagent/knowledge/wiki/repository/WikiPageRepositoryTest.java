@@ -3,6 +3,7 @@ package com.ragagent.knowledge.wiki.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.TestSchema;
 import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.api.WikiPageNotFoundException;
@@ -19,7 +20,6 @@ import com.ragagent.knowledge.wiki.domain.page.WikiRevisionPruneRequest;
 import com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +34,69 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 @SpringBootTest
 class WikiPageRepositoryTest {
+
+    private static final long TENANT = 1L;
+
+    // 知识库 ID（Long）
+    private static final long KB_A = 10001L;
+    private static final long KB_C = 10003L;
+    private static final long KB_MULTI = 10004L;
+    private static final long KB_Q = 10005L;
+    private static final long KB_DEFAULT = 10006L;
+    private static final long KB_F = 10007L;
+    private static final long KB_OTHER = 10008L;
+    private static final long KB_EMPTY = 10009L;
+    private static final long KB_CAP = 10010L;
+    private static final long KB_R = 10011L;
+    private static final long KB_LINT = 10012L;
+    private static final long KB_ORPHANS = 10013L;
+    private static final long KB_STATS = 10014L;
+    private static final long KB_SUG = 10015L;
+    private static final long KB_TX = 10016L;
+    private static final long KB_DUP = 10017L;
+    private static final long KB_X = 10018L;
+    private static final long KB_PRUNE = 10019L;
+    private static final long KB_DEL = 10020L;
+    private static final long KB_REV = 10021L;
+    private static final long KB_JSON = 10022L;
+    private static final long KB_JSON2 = 10023L;
+    private static final long KB_SRC = 10024L;
+    private static final long KB_SRC2 = 10025L;
+    private static final long KB_SUM = 10026L;
+    private static final long KB_LITE = 10027L;
+    private static final long KB_E = 10028L;
+    private static final long KB_N = 10029L;
+    private static final long KB_V = 10030L;
+    private static final long KB_CLR = 10031L;
+    private static final long KB_D = 10032L;
+    private static final long KB_S = 10033L;
+    private static final long KB_I = 10034L;
+
+    // 文件夹 ID（Long；parentId 0 = 根）
+    private static final long F_AI = 70101L;
+    private static final long F_PEOPLE = 70102L;
+    private static final long F_LLM = 70103L;
+    private static final long F_ONE = 70201L;
+    private static final long F_TWO = 70202L;
+    private static final long F_THREE = 70203L;
+    private static final long F_MISSING = 70299L;
+    private static final long F_NOPE = 70298L;
+
+    // 游标分页用的确定性页面 ID
+    private static final long PAGE_LIVE_A = 80101L;
+    private static final long PAGE_ARCHIVED = 80102L;
+    private static final long PAGE_LIVE_B = 80103L;
+    private static final long PAGE_OTHER = 80104L;
+
+    // 源文档 knowledge ID（Long）
+    private static final long DOC_ONE = 501L;
+    private static final long DOC_TWO = 502L;
+    private static final long DOC_TEN = 510L;
+    private static final long SUM_DOC_ONE = 601L;
+    private static final long SUM_DOC_TWO = 602L;
+    private static final long SUM_DOC_THREE = 603L;
+    private static final long SUM_DOC_FOUR = 604L;
+    private static final long SUM_DOC_UNKNOWN = 699L;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -54,15 +117,15 @@ class WikiPageRepositoryTest {
     // ──────────────────────────── 测试夹具 ────────────────────────────
 
     /** 夹具：title 取 slug 的最后一段，wiki_path = pageType/title */
-    private static WikiPage makeWikiPage(String kbId, String slug, String pageType, String status) {
+    private static WikiPage makeWikiPage(long kbId, String slug, String pageType, String status) {
         String title = slug;
         int idx = slug.lastIndexOf('/');
         if (idx >= 0) {
             title = slug.substring(idx + 1);
         }
         WikiPage page = new WikiPage();
-        page.setId(UUID.randomUUID().toString());
-        page.setTenantId(1L);
+        page.setId(IdWorker.getId());
+        page.setTenantId(TENANT);
         page.setKnowledgeBaseId(kbId);
         page.setSlug(slug);
         page.setTitle(title);
@@ -75,7 +138,7 @@ class WikiPageRepositoryTest {
         return page;
     }
 
-    private static WikiPage makeCategorizedWikiPage(String kbId, String slug, String pageType,
+    private static WikiPage makeCategorizedWikiPage(long kbId, String slug, String pageType,
                                                    String status, String... categoryPath) {
         WikiPage page = makeWikiPage(kbId, slug, pageType, status);
         page.setCategoryPath(List.of(categoryPath));
@@ -86,16 +149,16 @@ class WikiPageRepositoryTest {
         return page;
     }
 
-    private static WikiRevisionPruneRequest pruneRequest(String pageId, int keepFromVersion,
-                                                        int hardKeepFromVersion) {
-        return new WikiRevisionPruneRequest(pageId, keepFromVersion,
+    private static WikiRevisionPruneRequest pruneRequest(long pageId, int keepFromVersion,
+                                                         int hardKeepFromVersion) {
+        return new WikiRevisionPruneRequest(Long.toString(pageId), keepFromVersion,
                 WikiConstants.PRUNABLE_EDIT_SOURCES, hardKeepFromVersion);
     }
 
     /** 修订行夹具 */
     private static WikiPageRevision makeWikiRevision(WikiPage page, int version, String editSource) {
         WikiPageRevision rev = new WikiPageRevision();
-        rev.setId(UUID.randomUUID().toString());
+        rev.setId(IdWorker.getId());
         rev.setTenantId(page.getTenantId());
         rev.setKnowledgeBaseId(page.getKnowledgeBaseId());
         rev.setPageId(page.getId());
@@ -111,7 +174,7 @@ class WikiPageRepositoryTest {
         return rev;
     }
 
-    private long countWikiRevisions(String pageId) {
+    private long countWikiRevisions(long pageId) {
         Long n = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM wiki_page_revisions WHERE page_id = ?", Long.class, pageId);
         return n == null ? 0 : n;
@@ -126,12 +189,12 @@ class WikiPageRepositoryTest {
      */
     @Test
     void listWikiPathSortReturnsCategorizedPagesFirst() {
-        repo.create(makeWikiPage("kb-a", "entity/000-root", "entity", "published"));
-        repo.create(makeCategorizedWikiPage("kb-a", "entity/999-child", "entity", "published", "zzz-folder"));
-        repo.create(makeWikiPage("kb-a", "entity/001-root", "entity", "published"));
+        repo.create(makeWikiPage(KB_A, "entity/000-root", "entity", "published"));
+        repo.create(makeCategorizedWikiPage(KB_A, "entity/999-child", "entity", "published", "zzz-folder"));
+        repo.create(makeWikiPage(KB_A, "entity/001-root", "entity", "published"));
 
         WikiPageListRequest req = new WikiPageListRequest();
-        req.setKnowledgeBaseId("kb-a");
+        req.setKnowledgeBaseId(KB_A);
         req.setPageType("entity");
         req.setPage(1);
         req.setPageSize(10);
@@ -154,13 +217,13 @@ class WikiPageRepositoryTest {
      */
     @Test
     void listCategoryPathFilterMatches() {
-        repo.create(makeCategorizedWikiPage("kb-c", "entity/in-ai", "entity", "published", "AI"));
-        repo.create(makeCategorizedWikiPage("kb-c", "entity/in-ai-llm", "entity", "published", "AI", "LLM"));
-        repo.create(makeCategorizedWikiPage("kb-c", "entity/in-people", "entity", "published", "人物"));
-        repo.create(makeWikiPage("kb-c", "entity/root", "entity", "published"));
+        repo.create(makeCategorizedWikiPage(KB_C, "entity/in-ai", "entity", "published", "AI"));
+        repo.create(makeCategorizedWikiPage(KB_C, "entity/in-ai-llm", "entity", "published", "AI", "LLM"));
+        repo.create(makeCategorizedWikiPage(KB_C, "entity/in-people", "entity", "published", "人物"));
+        repo.create(makeWikiPage(KB_C, "entity/root", "entity", "published"));
 
         WikiPageListRequest req = new WikiPageListRequest();
-        req.setKnowledgeBaseId("kb-c");
+        req.setKnowledgeBaseId(KB_C);
         req.setPageType("entity");
         req.setCategoryPath(List.of("AI"));
         req.setCategoryDepth(1);
@@ -172,7 +235,7 @@ class WikiPageRepositoryTest {
         assertThat(got.pages()).extracting(WikiPage::getSlug).containsExactly("entity/in-ai");
 
         WikiPageListRequest req2 = new WikiPageListRequest();
-        req2.setKnowledgeBaseId("kb-c");
+        req2.setKnowledgeBaseId(KB_C);
         req2.setPageType("entity");
         req2.setCategoryPath(List.of("人物"));
         req2.setPage(1);
@@ -183,7 +246,7 @@ class WikiPageRepositoryTest {
 
         // 只按深度过滤：depth=2 只有 entity/in-ai-llm
         WikiPageListRequest req3 = new WikiPageListRequest();
-        req3.setKnowledgeBaseId("kb-c");
+        req3.setKnowledgeBaseId(KB_C);
         req3.setPageType("entity");
         req3.setCategoryDepth(2);
         req3.setPage(1);
@@ -191,11 +254,11 @@ class WikiPageRepositoryTest {
         assertThat(repo.list(req3).pages()).extracting(WikiPage::getSlug)
                 .containsExactly("entity/in-ai-llm");
 
-        // folder_id 指针语义：null = 不过滤，"" = 根
+        // folder_id 指针语义：null = 不过滤，0 = 根
         WikiPageListRequest req4 = new WikiPageListRequest();
-        req4.setKnowledgeBaseId("kb-c");
+        req4.setKnowledgeBaseId(KB_C);
         req4.setPageType("entity");
-        req4.setFolderId("");
+        req4.setFolderId(0L);
         req4.setPage(1);
         req4.setPageSize(10);
         assertThat(repo.list(req4).total()).isEqualTo(4);
@@ -204,12 +267,12 @@ class WikiPageRepositoryTest {
     /** 多类型过滤（"entity,concept"）走 SplitWikiPageTypes → IN */
     @Test
     void listSupportsCommaSeparatedPageTypes() {
-        repo.create(makeWikiPage("kb-multi", "entity/a", "entity", "published"));
-        repo.create(makeWikiPage("kb-multi", "concept/b", "concept", "published"));
-        repo.create(makeWikiPage("kb-multi", "summary/c", "summary", "published"));
+        repo.create(makeWikiPage(KB_MULTI, "entity/a", "entity", "published"));
+        repo.create(makeWikiPage(KB_MULTI, "concept/b", "concept", "published"));
+        repo.create(makeWikiPage(KB_MULTI, "summary/c", "summary", "published"));
 
         WikiPageListRequest req = new WikiPageListRequest();
-        req.setKnowledgeBaseId("kb-multi");
+        req.setKnowledgeBaseId(KB_MULTI);
         req.setPageType("entity,concept");
         req.setPageSize(10);
         assertThat(repo.list(req).total()).isEqualTo(2);
@@ -222,26 +285,26 @@ class WikiPageRepositoryTest {
      */
     @Test
     void listQueryFilterMatchesTitleContentAndAliases() {
-        WikiPage byTitle = makeWikiPage("kb-q", "entity/t", "entity", "published");
+        WikiPage byTitle = makeWikiPage(KB_Q, "entity/t", "entity", "published");
         byTitle.setTitle("RAG 入门");
         byTitle.setContent("body");
         repo.create(byTitle);
 
-        WikiPage byContent = makeWikiPage("kb-q", "entity/c", "entity", "published");
+        WikiPage byContent = makeWikiPage(KB_Q, "entity/c", "entity", "published");
         byContent.setTitle("Other");
         byContent.setContent("about RAG pipelines");
         repo.create(byContent);
 
-        WikiPage byAlias = makeWikiPage("kb-q", "entity/a", "entity", "published");
+        WikiPage byAlias = makeWikiPage(KB_Q, "entity/a", "entity", "published");
         byAlias.setTitle("Zzz");
         byAlias.setContent("nothing");
         byAlias.setAliases(List.of("RAG"));
         repo.create(byAlias);
 
-        repo.create(makeWikiPage("kb-q", "entity/none", "entity", "published"));
+        repo.create(makeWikiPage(KB_Q, "entity/none", "entity", "published"));
 
         WikiPageListRequest req = new WikiPageListRequest();
-        req.setKnowledgeBaseId("kb-q");
+        req.setKnowledgeBaseId(KB_Q);
         req.setQuery("RAG");
         req.setPageSize(10);
         assertThat(repo.list(req).total()).isEqualTo(3);
@@ -250,7 +313,7 @@ class WikiPageRepositoryTest {
 
         // status 过滤与 query 叠加
         WikiPageListRequest req2 = new WikiPageListRequest();
-        req2.setKnowledgeBaseId("kb-q");
+        req2.setKnowledgeBaseId(KB_Q);
         req2.setQuery("RAG");
         req2.setStatus("archived");
         req2.setPageSize(10);
@@ -261,10 +324,10 @@ class WikiPageRepositoryTest {
     @Test
     void listDefaultsToUpdatedAtDescAndPageSize20() {
         for (int i = 0; i < 25; i++) {
-            repo.create(makeWikiPage("kb-default", "entity/p" + i, "entity", "published"));
+            repo.create(makeWikiPage(KB_DEFAULT, "entity/p" + i, "entity", "published"));
         }
         WikiPageListRequest req = new WikiPageListRequest();
-        req.setKnowledgeBaseId("kb-default");
+        req.setKnowledgeBaseId(KB_DEFAULT);
         assertThat(repo.list(req).total()).isEqualTo(25);
         assertThat(repo.list(req).pages()).hasSize(20);
     }
@@ -277,56 +340,56 @@ class WikiPageRepositoryTest {
      */
     @Test
     void folderTreeCrudAndChildListing() {
-        folderRepo.createFolder(mkFolder("f-ai", "", "AI", "AI", 1));
-        folderRepo.createFolder(mkFolder("f-people", "", "人物", "人物", 1));
-        folderRepo.createFolder(mkFolder("f-llm", "f-ai", "LLM", "AI/LLM", 2));
+        folderRepo.createFolder(mkFolder(F_AI, 0L, "AI", "AI", 1));
+        folderRepo.createFolder(mkFolder(F_PEOPLE, 0L, "人物", "人物", 1));
+        folderRepo.createFolder(mkFolder(F_LLM, F_AI, "LLM", "AI/LLM", 2));
 
-        List<WikiFolder> roots = folderRepo.listChildFolders("kb-f", WikiConstants.FOLDER_ROOT_ID);
+        List<WikiFolder> roots = folderRepo.listChildFolders(KB_F, WikiConstants.FOLDER_ROOT_ID);
         assertThat(roots).hasSize(2);
 
-        WikiFolder child = folderRepo.getChildFolderByName("kb-f", "f-ai", "LLM");
-        assertThat(child.getId()).isEqualTo("f-llm");
+        WikiFolder child = folderRepo.getChildFolderByName(KB_F, F_AI, "LLM");
+        assertThat(child.getId()).isEqualTo(F_LLM);
 
-        assertThatThrownBy(() -> folderRepo.getChildFolderByName("kb-f", "f-ai", "Nope"))
+        assertThatThrownBy(() -> folderRepo.getChildFolderByName(KB_F, F_AI, "Nope"))
                 .isInstanceOf(WikiFolderNotFoundException.class);
 
         // 归档页不计入
-        WikiPage pAI = makeCategorizedWikiPage("kb-f", "entity/a1", "entity", "published", "AI");
-        pAI.setFolderId("f-ai");
-        WikiPage pLLM = makeCategorizedWikiPage("kb-f", "entity/a2", "entity", "published", "AI", "LLM");
-        pLLM.setFolderId("f-llm");
-        WikiPage pArch = makeCategorizedWikiPage("kb-f", "entity/a3", "entity", "archived", "AI");
-        pArch.setFolderId("f-ai");
+        WikiPage pAI = makeCategorizedWikiPage(KB_F, "entity/a1", "entity", "published", "AI");
+        pAI.setFolderId(F_AI);
+        WikiPage pLLM = makeCategorizedWikiPage(KB_F, "entity/a2", "entity", "published", "AI", "LLM");
+        pLLM.setFolderId(F_LLM);
+        WikiPage pArch = makeCategorizedWikiPage(KB_F, "entity/a3", "entity", "archived", "AI");
+        pArch.setFolderId(F_AI);
         repo.create(pAI);
         repo.create(pLLM);
         repo.create(pArch);
 
-        assertThat(folderRepo.countPagesInFolder("kb-f", "f-ai")).isEqualTo(1);
+        assertThat(folderRepo.countPagesInFolder(KB_F, F_AI)).isEqualTo(1);
 
-        Map<String, Long> byFolder = folderRepo.countPagesByFolder("kb-f", List.of());
-        assertThat(byFolder).containsEntry("f-ai", 1L).containsEntry("f-llm", 1L);
+        Map<Long, Long> byFolder = folderRepo.countPagesByFolder(KB_F, List.of());
+        assertThat(byFolder).containsEntry(F_AI, 1L).containsEntry(F_LLM, 1L);
 
-        List<List<String>> paths = folderRepo.listDistinctCategoryPaths("kb-f", 100);
+        List<List<String>> paths = folderRepo.listDistinctCategoryPaths(KB_F, 100);
         assertThat(paths).contains(List.of("AI"), List.of("AI", "LLM"), List.of("人物"));
 
-        List<WikiPage> pages = folderRepo.listPagesByFolderIDs("kb-f", List.of("f-ai", "f-llm"));
+        List<WikiPage> pages = folderRepo.listPagesByFolderIDs(KB_F, List.of(F_AI, F_LLM));
         assertThat(pages).hasSize(3);
 
         // 仓储层原子复查空判：并发移动/建子目录不能钻到 service 检查与软删之间
-        assertThatThrownBy(() -> folderRepo.deleteFolder("kb-f", "f-ai"))
+        assertThatThrownBy(() -> folderRepo.deleteFolder(KB_F, F_AI))
                 .isInstanceOf(WikiFolderNotEmptyException.class);
-        folderRepo.deleteFolder("kb-f", "f-people");
-        assertThatThrownBy(() -> folderRepo.getFolderById("kb-f", "f-people"))
+        folderRepo.deleteFolder(KB_F, F_PEOPLE);
+        assertThatThrownBy(() -> folderRepo.getFolderById(KB_F, F_PEOPLE))
                 .isInstanceOf(WikiFolderNotFoundException.class);
-        assertThatThrownBy(() -> folderRepo.deleteFolder("kb-f", "f-nope"))
+        assertThatThrownBy(() -> folderRepo.deleteFolder(KB_F, F_NOPE))
                 .isInstanceOf(WikiFolderNotFoundException.class);
     }
 
-    private static WikiFolder mkFolder(String id, String parentId, String name, String path, int depth) {
+    private static WikiFolder mkFolder(long id, long parentId, String name, String path, int depth) {
         WikiFolder f = new WikiFolder();
         f.setId(id);
-        f.setTenantId(1L);
-        f.setKnowledgeBaseId("kb-f");
+        f.setTenantId(TENANT);
+        f.setKnowledgeBaseId(KB_F);
         f.setParentId(parentId);
         f.setName(name);
         f.setPath(path);
@@ -337,20 +400,20 @@ class WikiPageRepositoryTest {
     /** 文件夹更新（重命名/搬父）与 ListAllFolders 的 depth/path 排序 */
     @Test
     void folderUpdateAndFullListOrdering() {
-        folderRepo.createFolder(mkFolder("f-1", "", "AI", "AI", 1));
-        folderRepo.createFolder(mkFolder("f-2", "f-1", "LLM", "AI/LLM", 2));
-        folderRepo.createFolder(mkFolder("f-3", "", "Ops", "Ops", 1));
+        folderRepo.createFolder(mkFolder(F_ONE, 0L, "AI", "AI", 1));
+        folderRepo.createFolder(mkFolder(F_TWO, F_ONE, "LLM", "AI/LLM", 2));
+        folderRepo.createFolder(mkFolder(F_THREE, 0L, "Ops", "Ops", 1));
 
-        List<WikiFolder> all = folderRepo.listAllFolders("kb-f");
+        List<WikiFolder> all = folderRepo.listAllFolders(KB_F);
         assertThat(all).extracting(WikiFolder::getPath).containsExactly("AI", "Ops", "AI/LLM");
 
-        WikiFolder f2 = folderRepo.getFolderById("kb-f", "f-2");
+        WikiFolder f2 = folderRepo.getFolderById(KB_F, F_TWO);
         f2.setName("LLM 应用");
         f2.setPath("AI/LLM 应用");
         folderRepo.updateFolder(f2);
-        assertThat(folderRepo.getFolderById("kb-f", "f-2").getName()).isEqualTo("LLM 应用");
+        assertThat(folderRepo.getFolderById(KB_F, F_TWO).getName()).isEqualTo("LLM 应用");
 
-        WikiFolder stale = mkFolder("f-missing", "", "x", "x", 1);
+        WikiFolder stale = mkFolder(F_MISSING, 0L, "x", "x", 1);
         assertThatThrownBy(() -> folderRepo.updateFolder(stale))
                 .isInstanceOf(WikiFolderNotFoundException.class);
     }
@@ -363,13 +426,13 @@ class WikiPageRepositoryTest {
      */
     @Test
     void listByTypeLightProjectsNarrowColumnsAndExcludesArchived() {
-        repo.create(makeWikiPage("kb-a", "entity/alpha", "entity", "published"));
-        repo.create(makeWikiPage("kb-a", "entity/beta", "entity", "draft"));
-        repo.create(makeWikiPage("kb-a", "entity/gamma", "entity", "archived"));
-        repo.create(makeWikiPage("kb-a", "concept/delta", "concept", "published"));
-        repo.create(makeWikiPage("kb-other", "entity/leaked", "entity", "published"));
+        repo.create(makeWikiPage(KB_A, "entity/alpha", "entity", "published"));
+        repo.create(makeWikiPage(KB_A, "entity/beta", "entity", "draft"));
+        repo.create(makeWikiPage(KB_A, "entity/gamma", "entity", "archived"));
+        repo.create(makeWikiPage(KB_A, "concept/delta", "concept", "published"));
+        repo.create(makeWikiPage(KB_OTHER, "entity/leaked", "entity", "published"));
 
-        WikiPageRepository.LightList got = repo.listByTypeLight("kb-a", "entity", 50, 0);
+        WikiPageRepository.LightList got = repo.listByTypeLight(KB_A, "entity", 50, 0);
         assertThat(got.total()).isEqualTo(2);
         assertThat(got.entries()).hasSize(2);
         assertThat(got.entries().get(0).getSlug()).isEqualTo("entity/alpha");
@@ -382,23 +445,23 @@ class WikiPageRepositoryTest {
     @Test
     void listByTypeLightPagination() {
         for (String s : List.of("entity/a", "entity/b", "entity/c", "entity/d", "entity/e")) {
-            repo.create(makeWikiPage("kb-a", s, "entity", "published"));
+            repo.create(makeWikiPage(KB_A, s, "entity", "published"));
         }
 
-        WikiPageRepository.LightList page1 = repo.listByTypeLight("kb-a", "entity", 2, 0);
+        WikiPageRepository.LightList page1 = repo.listByTypeLight(KB_A, "entity", 2, 0);
         assertThat(page1.total()).isEqualTo(5);
         assertThat(page1.entries()).extracting("slug").containsExactly("entity/a", "entity/b");
 
-        WikiPageRepository.LightList page2 = repo.listByTypeLight("kb-a", "entity", 2, 2);
+        WikiPageRepository.LightList page2 = repo.listByTypeLight(KB_A, "entity", 2, 2);
         assertThat(page2.total()).isEqualTo(5);
         assertThat(page2.entries()).extracting("slug").containsExactly("entity/c", "entity/d");
 
-        WikiPageRepository.LightList page3 = repo.listByTypeLight("kb-a", "entity", 2, 4);
+        WikiPageRepository.LightList page3 = repo.listByTypeLight(KB_A, "entity", 2, 4);
         assertThat(page3.total()).isEqualTo(5);
         assertThat(page3.entries()).extracting("slug").containsExactly("entity/e");
 
         // 越界 offset 返回空列表而不是错误——handler 靠这个短路分页尾部
-        WikiPageRepository.LightList page4 = repo.listByTypeLight("kb-a", "entity", 2, 10);
+        WikiPageRepository.LightList page4 = repo.listByTypeLight(KB_A, "entity", 2, 10);
         assertThat(page4.total()).isEqualTo(5);
         assertThat(page4.entries()).isEmpty();
     }
@@ -406,7 +469,7 @@ class WikiPageRepositoryTest {
     /** count 为 0 时不浪费一次 SELECT */
     @Test
     void listByTypeLightEmptyTypeReturnsZero() {
-        WikiPageRepository.LightList got = repo.listByTypeLight("kb-empty", "synthesis", 50, 0);
+        WikiPageRepository.LightList got = repo.listByTypeLight(KB_EMPTY, "synthesis", 50, 0);
         assertThat(got.total()).isZero();
         assertThat(got.entries()).isEmpty();
     }
@@ -416,49 +479,51 @@ class WikiPageRepositoryTest {
     void listByTypeLightClampsLimit() {
         for (int i = 0; i < 250; i++) {
             String slug = "entity/bulk-" + (char) ('a' + (i / 26) % 26) + (char) ('a' + i % 26);
-            repo.create(makeWikiPage("kb-cap", slug, "entity", "published"));
+            repo.create(makeWikiPage(KB_CAP, slug, "entity", "published"));
         }
-        assertThat(repo.listByTypeLight("kb-cap", "entity", 0, 0).entries()).hasSize(50);
-        assertThat(repo.listByTypeLight("kb-cap", "entity", 5000, 0).entries()).hasSizeLessThanOrEqualTo(200);
+        assertThat(repo.listByTypeLight(KB_CAP, "entity", 0, 0).entries()).hasSize(50);
+        assertThat(repo.listByTypeLight(KB_CAP, "entity", 5000, 0).entries()).hasSizeLessThanOrEqualTo(200);
     }
 
     /** 最近更新的 N 条瘦投影，排除归档 */
     @Test
     void listByTypeRecentExcludesArchived() {
-        repo.create(makeWikiPage("kb-r", "summary/a", "summary", "published"));
-        repo.create(makeWikiPage("kb-r", "summary/b", "summary", "archived"));
-        repo.create(makeWikiPage("kb-r", "entity/c", "entity", "published"));
+        repo.create(makeWikiPage(KB_R, "summary/a", "summary", "published"));
+        repo.create(makeWikiPage(KB_R, "summary/b", "summary", "archived"));
+        repo.create(makeWikiPage(KB_R, "entity/c", "entity", "published"));
 
-        assertThat(repo.listByTypeRecent("kb-r", "summary", 10))
+        assertThat(repo.listByTypeRecent(KB_R, "summary", 10))
                 .extracting("slug").containsExactly("summary/a");
     }
 
     /** 游标分页排除归档页 */
     @Test
     void listPagesCursorExcludesArchivedPages() {
-        WikiPage a = makeWikiPage("kb-lint", "concept/live-a", "concept", "published");
-        a.setId("001");
-        WikiPage archived = makeWikiPage("kb-lint", "concept/archived", "concept", "archived");
-        archived.setId("002");
-        WikiPage b = makeWikiPage("kb-lint", "concept/live-b", "concept", "draft");
-        b.setId("003");
-        WikiPage other = makeWikiPage("kb-other", "concept/other-kb", "concept", "published");
-        other.setId("004");
+        WikiPage a = makeWikiPage(KB_LINT, "concept/live-a", "concept", "published");
+        a.setId(PAGE_LIVE_A);
+        WikiPage archived = makeWikiPage(KB_LINT, "concept/archived", "concept", "archived");
+        archived.setId(PAGE_ARCHIVED);
+        WikiPage b = makeWikiPage(KB_LINT, "concept/live-b", "concept", "draft");
+        b.setId(PAGE_LIVE_B);
+        WikiPage other = makeWikiPage(KB_OTHER, "concept/other-kb", "concept", "published");
+        other.setId(PAGE_OTHER);
         for (WikiPage p : List.of(a, archived, b, other)) {
             repo.create(p);
         }
 
-        WikiPageRepository.CursorPage first = repo.listPagesCursor("kb-lint", "", 1);
+        WikiPageRepository.CursorPage first = repo.listPagesCursor(KB_LINT, null, 1);
         assertThat(first.pages()).hasSize(1);
         assertThat(first.pages().get(0).getSlug()).isEqualTo("concept/live-a");
-        assertThat(first.nextCursor()).isEqualTo("001");
+        assertThat(first.nextCursor()).isEqualTo(Long.toString(PAGE_LIVE_A));
 
-        WikiPageRepository.CursorPage second = repo.listPagesCursor("kb-lint", first.nextCursor(), 1);
+        WikiPageRepository.CursorPage second =
+                repo.listPagesCursor(KB_LINT, Long.parseLong(first.nextCursor()), 1);
         assertThat(second.pages()).hasSize(1);
         assertThat(second.pages().get(0).getSlug()).isEqualTo("concept/live-b");
-        assertThat(second.nextCursor()).isEqualTo("003");
+        assertThat(second.nextCursor()).isEqualTo(Long.toString(PAGE_LIVE_B));
 
-        WikiPageRepository.CursorPage third = repo.listPagesCursor("kb-lint", second.nextCursor(), 1);
+        WikiPageRepository.CursorPage third =
+                repo.listPagesCursor(KB_LINT, Long.parseLong(second.nextCursor()), 1);
         assertThat(third.pages()).isEmpty();
         assertThat(third.nextCursor()).isEmpty();
     }
@@ -468,62 +533,62 @@ class WikiPageRepositoryTest {
     /** in_links 为空的页面计入 orphan 数（H2 语义） */
     @Test
     void countOrphansCountsEmptyInLinks() {
-        WikiPage orphan = makeWikiPage("kb-orphans", "entity/orphan", "entity", "published");
+        WikiPage orphan = makeWikiPage(KB_ORPHANS, "entity/orphan", "entity", "published");
         orphan.setInLinks(List.of());
-        WikiPage linked = makeWikiPage("kb-orphans", "entity/linked", "entity", "published");
+        WikiPage linked = makeWikiPage(KB_ORPHANS, "entity/linked", "entity", "published");
         linked.setInLinks(List.of("entity/source"));
-        WikiPage index = makeWikiPage("kb-orphans", "index", "index", "published");
+        WikiPage index = makeWikiPage(KB_ORPHANS, "index", "index", "published");
         index.setInLinks(List.of());
-        WikiPage otherKb = makeWikiPage("kb-other", "entity/other", "entity", "published");
+        WikiPage otherKb = makeWikiPage(KB_OTHER, "entity/other", "entity", "published");
         otherKb.setInLinks(List.of());
         for (WikiPage p : List.of(orphan, linked, index, otherKb)) {
             repo.create(p);
         }
 
-        assertThat(repo.countOrphans("kb-orphans")).isEqualTo(1);
+        assertThat(repo.countOrphans(KB_ORPHANS)).isEqualTo(1);
     }
 
     /** 统计查询排除归档页 */
     @Test
     void wikiStatsQueriesExcludeArchivedPages() {
-        WikiPage live = makeWikiPage("kb-stats", "entity/live", "entity", "published");
+        WikiPage live = makeWikiPage(KB_STATS, "entity/live", "entity", "published");
         live.setInLinks(List.of("index"));
         live.setOutLinks(List.of("concept/live-target"));
-        WikiPage archived = makeWikiPage("kb-stats", "entity/archived", "entity", "archived");
+        WikiPage archived = makeWikiPage(KB_STATS, "entity/archived", "entity", "archived");
         archived.setInLinks(List.of());
         archived.setOutLinks(List.of("concept/archived-target"));
-        WikiPage index = makeWikiPage("kb-stats", "index", "index", "published");
+        WikiPage index = makeWikiPage(KB_STATS, "index", "index", "published");
         index.setInLinks(List.of());
-        WikiPage otherKb = makeWikiPage("kb-other", "entity/other", "entity", "published");
+        WikiPage otherKb = makeWikiPage(KB_OTHER, "entity/other", "entity", "published");
         for (WikiPage p : List.of(live, archived, index, otherKb)) {
             repo.create(p);
         }
 
-        Map<String, Long> counts = repo.countByType("kb-stats");
+        Map<String, Long> counts = repo.countByType(KB_STATS);
         assertThat(counts).containsEntry("entity", 1L).containsEntry("index", 1L);
-        assertThat(repo.countOrphans("kb-stats")).isZero();
+        assertThat(repo.countOrphans(KB_STATS)).isZero();
 
-        List<WikiPage> pages = repo.listAll("kb-stats");
+        List<WikiPage> pages = repo.listAll(KB_STATS);
         assertThat(pages).hasSize(2);
         for (WikiPage p : pages) {
             assertThat(p.getStatus()).isNotEqualTo("archived");
-            assertThat(p.getKnowledgeBaseId()).isEqualTo("kb-stats");
+            assertThat(p.getKnowledgeBaseId()).isEqualTo(KB_STATS);
         }
     }
 
     /** 排除 index 与归档，只取 published 且 title 非空 */
     @Test
     void listRecentForSuggestionsExcludesIndexAndArchived() {
-        repo.create(makeWikiPage("kb-sug", "entity/live", "entity", "published"));
-        repo.create(makeWikiPage("kb-sug", "index", "index", "published"));
-        repo.create(makeWikiPage("kb-sug", "entity/arch", "entity", "archived"));
-        WikiPage draft = makeWikiPage("kb-sug", "entity/draft", "entity", "draft");
+        repo.create(makeWikiPage(KB_SUG, "entity/live", "entity", "published"));
+        repo.create(makeWikiPage(KB_SUG, "index", "index", "published"));
+        repo.create(makeWikiPage(KB_SUG, "entity/arch", "entity", "archived"));
+        WikiPage draft = makeWikiPage(KB_SUG, "entity/draft", "entity", "draft");
         repo.create(draft);
 
-        assertThat(repo.listRecentForSuggestions(1L, List.of("kb-sug"), 10))
+        assertThat(repo.listRecentForSuggestions(1L, List.of(KB_SUG), 10))
                 .extracting(WikiPage::getSlug).containsExactly("entity/live");
         assertThat(repo.listRecentForSuggestions(1L, List.of(), 10)).isEmpty();
-        assertThat(repo.listRecentForSuggestions(1L, List.of("kb-sug"), 0)).isEmpty();
+        assertThat(repo.listRecentForSuggestions(1L, List.of(KB_SUG), 0)).isEmpty();
     }
 
     // ──────────────────────────── 修订历史 ────────────────────────────
@@ -534,7 +599,7 @@ class WikiPageRepositoryTest {
      */
     @Test
     void updateWithRevisionRollsBackSnapshotOnVersionConflict() {
-        WikiPage page = makeWikiPage("kb-tx", "concept/tx", "concept", "published");
+        WikiPage page = makeWikiPage(KB_TX, "concept/tx", "concept", "published");
         repo.create(page);
 
         // 模拟"从陈旧读出发的写者"：它以为还是 v1，而行已经走到 v7
@@ -557,7 +622,7 @@ class WikiPageRepositoryTest {
     /** 并发写者的同版本快照不得报错 */
     @Test
     void updateWithRevisionIgnoresDuplicateSnapshot() {
-        WikiPage page = makeWikiPage("kb-dup", "concept/dup", "concept", "published");
+        WikiPage page = makeWikiPage(KB_DUP, "concept/dup", "concept", "published");
         repo.create(page);
 
         repo.updateWithRevision(page, makeWikiRevision(page, 1, WikiConstants.EDIT_SOURCE_USER));
@@ -572,7 +637,7 @@ class WikiPageRepositoryTest {
     /** 页面不存在时是 NotFound 而不是 Conflict */
     @Test
     void updateThrowsNotFoundForMissingPage() {
-        WikiPage page = makeWikiPage("kb-x", "concept/missing", "concept", "published");
+        WikiPage page = makeWikiPage(KB_X, "concept/missing", "concept", "published");
         assertThatThrownBy(() -> repo.update(page)).isInstanceOf(WikiPageNotFoundException.class);
     }
 
@@ -582,7 +647,7 @@ class WikiPageRepositoryTest {
      */
     @Test
     void pruneRevisionsKeepsHumanEditsUntilHardCap() {
-        WikiPage page = makeWikiPage("kb-prune", "concept/prune", "concept", "published");
+        WikiPage page = makeWikiPage(KB_PRUNE, "concept/prune", "concept", "published");
         repo.create(page);
 
         revisionMapper.insert(makeWikiRevision(page, 1, WikiConstants.EDIT_SOURCE_USER));
@@ -617,8 +682,8 @@ class WikiPageRepositoryTest {
     /** 按 page 删修订只影响该页（含空 id 护栏） */
     @Test
     void deleteRevisionsByPageOnlyTouchesThatPage() {
-        WikiPage victim = makeWikiPage("kb-del", "concept/victim", "concept", "published");
-        WikiPage bystander = makeWikiPage("kb-del", "concept/bystander", "concept", "published");
+        WikiPage victim = makeWikiPage(KB_DEL, "concept/victim", "concept", "published");
+        WikiPage bystander = makeWikiPage(KB_DEL, "concept/bystander", "concept", "published");
         repo.create(victim);
         repo.create(bystander);
         revisionMapper.insert(makeWikiRevision(victim, 1, WikiConstants.EDIT_SOURCE_USER));
@@ -628,15 +693,15 @@ class WikiPageRepositoryTest {
         assertThat(countWikiRevisions(victim.getId())).isZero();
         assertThat(countWikiRevisions(bystander.getId())).isEqualTo(1);
 
-        // 空 id 绝不能变成全表删除
-        repo.deleteRevisionsByPage("");
+        // null id 绝不能变成全表删除
+        repo.deleteRevisionsByPage((Long) null);
         assertThat(countWikiRevisions(bystander.getId())).isEqualTo(1);
     }
 
     /** ListRevisions 最新在前、省略 content、附总数 */
     @Test
     void listRevisionsOmitsContentAndCountsTotal() {
-        WikiPage page = makeWikiPage("kb-rev", "concept/r", "concept", "published");
+        WikiPage page = makeWikiPage(KB_REV, "concept/r", "concept", "published");
         repo.create(page);
         for (int v = 1; v <= 3; v++) {
             WikiPageRevision rev = makeWikiRevision(page, v, WikiConstants.EDIT_SOURCE_PIPELINE);
@@ -644,13 +709,13 @@ class WikiPageRepositoryTest {
             revisionMapper.insert(rev);
         }
 
-        WikiPageRepository.RevisionList got = repo.listRevisions("kb-rev", page.getId(), 2, 0);
+        WikiPageRepository.RevisionList got = repo.listRevisions(KB_REV, page.getId(), 2, 0);
         assertThat(got.total()).isEqualTo(3);
         assertThat(got.revisions()).extracting(WikiPageRevision::getVersion).containsExactly(3, 2);
         assertThat(got.revisions()).allSatisfy(r -> assertThat(r.getContent()).isEmpty());
 
         // GetRevision 带 content
-        assertThat(repo.getRevision("kb-rev", page.getId(), 1).getContent())
+        assertThat(repo.getRevision(KB_REV, page.getId(), 1).getContent())
                 .isEqualTo("full content of v1");
     }
 
@@ -662,10 +727,10 @@ class WikiPageRepositoryTest {
      */
     @Test
     void jsonbListColumnsRoundTrip() {
-        WikiPage page = makeWikiPage("kb-json", "entity/json", "entity", "published");
+        WikiPage page = makeWikiPage(KB_JSON, "entity/json", "entity", "published");
         page.setAliases(List.of("别名A", "Alias \"B\"", "100%_raw"));
         page.setCategoryPath(List.of("AI", "LLM 应用"));
-        page.setSourceRefs(List.of("doc-1|手册", "doc-2"));
+        page.setSourceRefs(List.of(DOC_ONE + "|手册", Long.toString(DOC_TWO)));
         page.setChunkRefs(List.of("chunk-1"));
         page.setInLinks(List.of("index"));
         page.setOutLinks(List.of("concept/c", "entity/e"));
@@ -673,10 +738,11 @@ class WikiPageRepositoryTest {
         page.setPageMetadata(null);
         repo.create(page);
 
-        WikiPage got = repo.getBySlug("kb-json", "entity/json");
+        WikiPage got = repo.getBySlug(KB_JSON, "entity/json");
         assertThat(got.getAliases()).containsExactly("别名A", "Alias \"B\"", "100%_raw");
         assertThat(got.getCategoryPath()).containsExactly("AI", "LLM 应用");
-        assertThat(got.getSourceRefs()).containsExactly("doc-1|手册", "doc-2");
+        assertThat(got.getSourceRefs())
+                .containsExactly(DOC_ONE + "|手册", Long.toString(DOC_TWO));
         assertThat(got.getChunkRefs()).containsExactly("chunk-1");
         assertThat(got.getInLinks()).containsExactly("index");
         assertThat(got.getOutLinks()).containsExactly("concept/c", "entity/e");
@@ -690,15 +756,15 @@ class WikiPageRepositoryTest {
     /** 未设置的可选 jsonb 列读回空列表（不是 null） */
     @Test
     void unsetJsonbColumnsReadBackAsEmptyLists() {
-        WikiPage page = makeWikiPage("kb-json2", "entity/bare", "entity", "published");
+        WikiPage page = makeWikiPage(KB_JSON2, "entity/bare", "entity", "published");
         repo.create(page);
-        WikiPage got = repo.getBySlug("kb-json2", "entity/bare");
+        WikiPage got = repo.getBySlug(KB_JSON2, "entity/bare");
         assertThat(got.getAliases()).isEmpty();
         assertThat(got.getSourceRefs()).isEmpty();
         assertThat(got.getInLinks()).isEmpty();
         assertThat(got.getCategoryPath()).isEmpty();
         assertThat(got.getParentSlug()).isEmpty();
-        assertThat(got.getFolderId()).isEmpty();
+        assertThat(got.getFolderId()).isZero();
         assertThat(got.getLastEditSource()).isEmpty();
     }
 
@@ -708,24 +774,24 @@ class WikiPageRepositoryTest {
     @Test
     void listBySourceRefMatchesBothStorageFormsWithFallbackBranch() {
         // 非 PG 方言走 LIKE 分支（H2 测试库即如此）；这也顺带覆盖了该分支的等价性
-        WikiPage bare = makeWikiPage("kb-src", "entity/bare", "entity", "published");
-        bare.setSourceRefs(List.of("doc-1"));
-        WikiPage legacy = makeWikiPage("kb-src", "entity/legacy", "entity", "published");
-        legacy.setSourceRefs(List.of("doc-1|排班手册"));
-        WikiPage other = makeWikiPage("kb-src", "entity/other", "entity", "published");
-        other.setSourceRefs(List.of("doc-10", "doc-2"));
-        WikiPage otherKb = makeWikiPage("kb-src2", "entity/x", "entity", "published");
-        otherKb.setSourceRefs(List.of("doc-1"));
+        WikiPage bare = makeWikiPage(KB_SRC, "entity/bare", "entity", "published");
+        bare.setSourceRefs(List.of(Long.toString(DOC_ONE)));
+        WikiPage legacy = makeWikiPage(KB_SRC, "entity/legacy", "entity", "published");
+        legacy.setSourceRefs(List.of(DOC_ONE + "|排班手册"));
+        WikiPage other = makeWikiPage(KB_SRC, "entity/other", "entity", "published");
+        other.setSourceRefs(List.of(Long.toString(DOC_TEN), Long.toString(DOC_TWO)));
+        WikiPage otherKb = makeWikiPage(KB_SRC2, "entity/x", "entity", "published");
+        otherKb.setSourceRefs(List.of(Long.toString(DOC_ONE)));
         for (WikiPage p : List.of(bare, legacy, other, otherKb)) {
             repo.create(p);
         }
 
-        assertThat(repo.listBySourceRef("kb-src", "doc-1"))
+        assertThat(repo.listBySourceRef(KB_SRC, DOC_ONE))
                 .extracting(WikiPage::getSlug)
                 .containsExactlyInAnyOrder("entity/bare", "entity/legacy");
-        assertThat(repo.listSlugsBySourceRef("kb-src", "doc-1"))
+        assertThat(repo.listSlugsBySourceRef(KB_SRC, DOC_ONE))
                 .containsExactlyInAnyOrder("entity/bare", "entity/legacy");
-        assertThat(repo.listBySourceRef("kb-src", "doc-10"))
+        assertThat(repo.listBySourceRef(KB_SRC, DOC_TEN))
                 .extracting(WikiPage::getSlug).containsExactly("entity/other");
     }
 
@@ -735,84 +801,86 @@ class WikiPageRepositoryTest {
      */
     @Test
     void listSummariesByKnowledgeIDsKeysByAuthoringDoc() {
-        WikiPage s1 = makeWikiPage("kb-sum", "summary/doc1", "summary", "published");
-        s1.setSourceRefs(List.of("doc-1|手册"));
+        WikiPage s1 = makeWikiPage(KB_SUM, "summary/doc1", "summary", "published");
+        s1.setSourceRefs(List.of(SUM_DOC_ONE + "|手册"));
         s1.setContent("summary body 1");
-        WikiPage s2 = makeWikiPage("kb-sum", "summary/doc2", "summary", "published");
-        s2.setSourceRefs(List.of("doc-2"));
+        WikiPage s2 = makeWikiPage(KB_SUM, "summary/doc2", "summary", "published");
+        s2.setSourceRefs(List.of(Long.toString(SUM_DOC_TWO)));
         s2.setContent("summary body 2");
-        WikiPage archived = makeWikiPage("kb-sum", "summary/doc3", "summary", "archived");
-        archived.setSourceRefs(List.of("doc-3"));
+        WikiPage archived = makeWikiPage(KB_SUM, "summary/doc3", "summary", "archived");
+        archived.setSourceRefs(List.of(Long.toString(SUM_DOC_THREE)));
         archived.setContent("summary body 3");
-        WikiPage notSummary = makeWikiPage("kb-sum", "entity/doc4", "entity", "published");
-        notSummary.setSourceRefs(List.of("doc-4"));
+        WikiPage notSummary = makeWikiPage(KB_SUM, "entity/doc4", "entity", "published");
+        notSummary.setSourceRefs(List.of(Long.toString(SUM_DOC_FOUR)));
         notSummary.setContent("entity body");
         for (WikiPage p : List.of(s1, s2, archived, notSummary)) {
             repo.create(p);
         }
 
-        Map<String, String> got = repo.listSummariesByKnowledgeIDs("kb-sum",
-                List.of("doc-1", "doc-2", "doc-3", "doc-4", "doc-unknown", ""));
-        assertThat(got).containsEntry("doc-1", "summary body 1")
-                .containsEntry("doc-2", "summary body 2");
-        assertThat(got).doesNotContainKeys("doc-3", "doc-4", "doc-unknown");
-        assertThat(repo.listSummariesByKnowledgeIDs("kb-sum", List.of())).isEmpty();
+        Map<String, String> got = repo.listSummariesByKnowledgeIDs(KB_SUM,
+                List.of(SUM_DOC_ONE, SUM_DOC_TWO, SUM_DOC_THREE, SUM_DOC_FOUR,
+                        SUM_DOC_UNKNOWN));
+        assertThat(got).containsEntry(Long.toString(SUM_DOC_ONE), "summary body 1")
+                .containsEntry(Long.toString(SUM_DOC_TWO), "summary body 2");
+        assertThat(got).doesNotContainKeys(Long.toString(SUM_DOC_THREE),
+                Long.toString(SUM_DOC_FOUR), Long.toString(SUM_DOC_UNKNOWN));
+        assertThat(repo.listSummariesByKnowledgeIDs(KB_SUM, List.of())).isEmpty();
     }
 
     /** ListBySlugs：一次 IN 查询拿瘦投影，缺失的 slug 静默丢弃 */
     @Test
     void listBySlugsReturnsLightProjectionAndDropsMissing() {
-        WikiPage a = makeWikiPage("kb-lite", "entity/a", "entity", "published");
+        WikiPage a = makeWikiPage(KB_LITE, "entity/a", "entity", "published");
         a.setAliases(List.of("A 别名"));
         a.setOutLinks(List.of("concept/c"));
         repo.create(a);
-        repo.create(makeWikiPage("kb-lite", "entity/b", "entity", "draft"));
+        repo.create(makeWikiPage(KB_LITE, "entity/b", "entity", "draft"));
 
         Map<String, WikiPageLite> got =
-                repo.listBySlugs("kb-lite", List.of("entity/a", "entity/missing"));
+                repo.listBySlugs(KB_LITE, List.of("entity/a", "entity/missing"));
         assertThat(got).containsOnlyKeys("entity/a");
         assertThat(got.get("entity/a").getAliases()).containsExactly("A 别名");
         assertThat(got.get("entity/a").getOutLinks()).containsExactly("concept/c");
         assertThat(got.get("entity/a").getStatus()).isEqualTo("published");
 
-        assertThat(repo.listBySlugs("kb-lite", List.of())).isEmpty();
-        assertThat(repo.listBySlugs("kb-lite", null)).isEmpty();
+        assertThat(repo.listBySlugs(KB_LITE, List.of())).isEmpty();
+        assertThat(repo.listBySlugs(KB_LITE, null)).isEmpty();
     }
 
     /** ExistsSlugs / ListAllSlugs：归档视为"已消失" */
     @Test
     void existsSlugsAndListAllSlugsTreatArchivedAsGone() {
-        repo.create(makeWikiPage("kb-e", "entity/live", "entity", "published"));
-        repo.create(makeWikiPage("kb-e", "entity/draft", "entity", "draft"));
-        repo.create(makeWikiPage("kb-e", "entity/arch", "entity", "archived"));
+        repo.create(makeWikiPage(KB_E, "entity/live", "entity", "published"));
+        repo.create(makeWikiPage(KB_E, "entity/draft", "entity", "draft"));
+        repo.create(makeWikiPage(KB_E, "entity/arch", "entity", "archived"));
 
-        Map<String, Boolean> exists = repo.existsSlugs("kb-e",
+        Map<String, Boolean> exists = repo.existsSlugs(KB_E,
                 List.of("entity/live", "entity/draft", "entity/arch", "entity/nope"));
         assertThat(exists).containsEntry("entity/live", true)
                 .containsEntry("entity/draft", true)
                 .containsEntry("entity/arch", false)
                 .containsEntry("entity/nope", false);
 
-        assertThat(repo.listAllSlugs("kb-e"))
+        assertThat(repo.listAllSlugs(KB_E))
                 .containsExactlyInAnyOrder("entity/live", "entity/draft");
-        assertThat(repo.existsSlugs("kb-e", List.of())).isEmpty();
+        assertThat(repo.existsSlugs(KB_E, List.of())).isEmpty();
     }
 
     /** 规范化标题匹配：去空白 + 小写后相等才命中，且排除归档 */
     @Test
     void findPagesByNormalizedTitlesMatchesWhitespaceFoldedTitles() {
-        WikiPage a = makeWikiPage("kb-n", "entity/a", "entity", "published");
+        WikiPage a = makeWikiPage(KB_N, "entity/a", "entity", "published");
         a.setTitle("RAG  Pipeline");
         repo.create(a);
-        WikiPage archived = makeWikiPage("kb-n", "entity/b", "entity", "archived");
+        WikiPage archived = makeWikiPage(KB_N, "entity/b", "entity", "archived");
         archived.setTitle("RAG Pipeline");
         repo.create(archived);
-        repo.create(makeWikiPage("kb-n", "concept/c", "concept", "published"));
+        repo.create(makeWikiPage(KB_N, "concept/c", "concept", "published"));
 
-        assertThat(repo.findPagesByNormalizedTitles("kb-n", "entity", List.of("ragpipeline")))
+        assertThat(repo.findPagesByNormalizedTitles(KB_N, "entity", List.of("ragpipeline")))
                 .extracting("slug").containsExactly("entity/a");
-        assertThat(repo.findPagesByNormalizedTitle("kb-n", "entity", "ragpipeline")).hasSize(1);
-        assertThat(repo.findPagesByNormalizedTitles("kb-n", "entity", List.of("", "  "))).isEmpty();
+        assertThat(repo.findPagesByNormalizedTitle(KB_N, "entity", "ragpipeline")).hasSize(1);
+        assertThat(repo.findPagesByNormalizedTitles(KB_N, "entity", List.of("", "  "))).isEmpty();
     }
 
     // ──────────────────────────── 版本语义 ────────────────────────────
@@ -820,7 +888,7 @@ class WikiPageRepositoryTest {
     /** UpdateMeta / UpdateAutoLinkedContent 不递增 version */
     @Test
     void bookkeepingWritesDoNotBumpVersion() {
-        WikiPage page = makeWikiPage("kb-v", "concept/v", "concept", "published");
+        WikiPage page = makeWikiPage(KB_V, "concept/v", "concept", "published");
         repo.create(page);
         assertThat(page.getVersion()).isEqualTo(1);
 
@@ -828,7 +896,7 @@ class WikiPageRepositoryTest {
         page.setOutLinks(List.of("concept/o"));
         page.setAliases(List.of("别名"));
         repo.updateMeta(page);
-        WikiPage afterMeta = repo.getBySlug("kb-v", "concept/v");
+        WikiPage afterMeta = repo.getBySlug(KB_V, "concept/v");
         assertThat(afterMeta.getVersion()).isEqualTo(1);
         assertThat(afterMeta.getInLinks()).containsExactly("index");
         assertThat(afterMeta.getAliases()).containsExactly("别名");
@@ -836,7 +904,7 @@ class WikiPageRepositoryTest {
         afterMeta.setContent("decorated [[concept/o]]");
         afterMeta.setOutLinks(List.of("concept/o"));
         repo.updateAutoLinkedContent(afterMeta);
-        WikiPage afterAuto = repo.getBySlug("kb-v", "concept/v");
+        WikiPage afterAuto = repo.getBySlug(KB_V, "concept/v");
         assertThat(afterAuto.getVersion()).isEqualTo(1);
         assertThat(afterAuto.getContent()).isEqualTo("decorated [[concept/o]]");
 
@@ -844,21 +912,21 @@ class WikiPageRepositoryTest {
         afterAuto.setContent("real edit");
         repo.update(afterAuto);
         assertThat(afterAuto.getVersion()).isEqualTo(2);
-        assertThat(repo.getBySlug("kb-v", "concept/v").getVersion()).isEqualTo(2);
+        assertThat(repo.getBySlug(KB_V, "concept/v").getVersion()).isEqualTo(2);
     }
 
     /** Update 走显式列映射，因此"清空字段"也能落库（零值不会被跳过） */
     @Test
     void updatePersistsClearedFields() {
-        WikiPage page = makeWikiPage("kb-clr", "concept/c", "concept", "published");
+        WikiPage page = makeWikiPage(KB_CLR, "concept/c", "concept", "published");
         repo.create(page);
 
-        WikiPage loaded = repo.getBySlug("kb-clr", "concept/c");
+        WikiPage loaded = repo.getBySlug(KB_CLR, "concept/c");
         loaded.setSummary("");
         loaded.setAliases(List.of());
         repo.update(loaded);
 
-        WikiPage after = repo.getBySlug("kb-clr", "concept/c");
+        WikiPage after = repo.getBySlug(KB_CLR, "concept/c");
         assertThat(after.getSummary()).isEmpty();
         assertThat(after.getAliases()).isEmpty();
         assertThat(after.getVersion()).isEqualTo(2);
@@ -867,58 +935,58 @@ class WikiPageRepositoryTest {
     /** 软删除后，每条读路径都看不到该行 */
     @Test
     void softDeleteHidesPageFromEveryReadPath() {
-        repo.create(makeWikiPage("kb-d", "entity/gone", "entity", "published"));
-        repo.delete("kb-d", "entity/gone");
+        repo.create(makeWikiPage(KB_D, "entity/gone", "entity", "published"));
+        repo.delete(KB_D, "entity/gone");
 
-        assertThatThrownBy(() -> repo.getBySlug("kb-d", "entity/gone"))
+        assertThatThrownBy(() -> repo.getBySlug(KB_D, "entity/gone"))
                 .isInstanceOf(WikiPageNotFoundException.class);
-        assertThat(repo.listAll("kb-d")).isEmpty();
-        assertThat(repo.countByType("kb-d")).isEmpty();
-        assertThat(repo.listPagesCursor("kb-d", "", 10).pages()).isEmpty();
-        assertThatThrownBy(() -> repo.delete("kb-d", "entity/gone"))
+        assertThat(repo.listAll(KB_D)).isEmpty();
+        assertThat(repo.countByType(KB_D)).isEmpty();
+        assertThat(repo.listPagesCursor(KB_D, null, 10).pages()).isEmpty();
+        assertThatThrownBy(() -> repo.delete(KB_D, "entity/gone"))
                 .isInstanceOf(WikiPageNotFoundException.class);
     }
 
     /** Search：命中位置分档（title > slug > summary > content），limit 默认 10 / 上限 50 */
     @Test
     void searchRanksByHitLocation() {
-        WikiPage titleHit = makeWikiPage("kb-s", "entity/x1", "entity", "published");
+        WikiPage titleHit = makeWikiPage(KB_S, "entity/x1", "entity", "published");
         titleHit.setTitle("RAG");
         repo.create(titleHit);
 
-        WikiPage contentHit = makeWikiPage("kb-s", "entity/x2", "entity", "published");
+        WikiPage contentHit = makeWikiPage(KB_S, "entity/x2", "entity", "published");
         contentHit.setTitle("Other");
         contentHit.setContent("mentions RAG in body");
         repo.create(contentHit);
 
-        WikiPage archived = makeWikiPage("kb-s", "entity/x3", "entity", "archived");
+        WikiPage archived = makeWikiPage(KB_S, "entity/x3", "entity", "archived");
         archived.setTitle("RAG");
         repo.create(archived);
 
-        List<WikiPage> hits = repo.search("kb-s", "RAG", 10);
+        List<WikiPage> hits = repo.search(KB_S, "RAG", 10);
         assertThat(hits).extracting(WikiPage::getSlug).containsExactly("entity/x1", "entity/x2");
-        assertThat(repo.search("kb-s", "RAG", 0)).hasSize(2);
+        assertThat(repo.search(KB_S, "RAG", 0)).hasSize(2);
     }
 
     /** 页面问题：创建 / 按 slug+status 过滤 / 改状态 */
     @Test
     void pageIssuesCrud() {
         WikiPageIssue issue = new WikiPageIssue();
-        issue.setId(UUID.randomUUID().toString());
-        issue.setTenantId(1L);
-        issue.setKnowledgeBaseId("kb-i");
+        issue.setId(IdWorker.getId());
+        issue.setTenantId(TENANT);
+        issue.setKnowledgeBaseId(KB_I);
         issue.setSlug("entity/a");
         issue.setIssueType("broken_link");
         issue.setDescription("死链");
-        issue.setSuspectedKnowledgeIds(List.of("doc-1"));
+        issue.setSuspectedKnowledgeIds(List.of(Long.toString(SUM_DOC_ONE)));
         issue.setStatus("pending");
         issue.setReportedBy("agent");
         repo.createIssue(issue);
 
         WikiPageIssue done = new WikiPageIssue();
-        done.setId(UUID.randomUUID().toString());
-        done.setTenantId(1L);
-        done.setKnowledgeBaseId("kb-i");
+        done.setId(IdWorker.getId());
+        done.setTenantId(TENANT);
+        done.setKnowledgeBaseId(KB_I);
         done.setSlug("entity/b");
         done.setIssueType("stale");
         done.setDescription("过期");
@@ -926,13 +994,13 @@ class WikiPageRepositoryTest {
         done.setReportedBy("user");
         repo.createIssue(done);
 
-        assertThat(repo.listIssues("kb-i", "", "")).hasSize(2);
-        assertThat(repo.listIssues("kb-i", "entity/a", "")).hasSize(1);
-        assertThat(repo.listIssues("kb-i", "", "resolved")).hasSize(1);
-        assertThat(repo.listIssues("kb-i", "", "resolved").get(0).getSuspectedKnowledgeIds()).isEmpty();
+        assertThat(repo.listIssues(KB_I, "", "")).hasSize(2);
+        assertThat(repo.listIssues(KB_I, "entity/a", "")).hasSize(1);
+        assertThat(repo.listIssues(KB_I, "", "resolved")).hasSize(1);
+        assertThat(repo.listIssues(KB_I, "", "resolved").get(0).getSuspectedKnowledgeIds()).isEmpty();
 
         repo.updateIssueStatus(issue.getId(), "resolved");
-        assertThat(repo.listIssues("kb-i", "entity/a", "").get(0).getStatus()).isEqualTo("resolved");
+        assertThat(repo.listIssues(KB_I, "entity/a", "").get(0).getStatus()).isEqualTo("resolved");
     }
 
     /** 浅拷贝：构造独立的值副本（模拟一份陈旧读） */

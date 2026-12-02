@@ -466,7 +466,6 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         }
         return neighbor.getContent() == null ? "" : neighbor.getContent();
     }
-
     /**
      * * 1) prompt 取自 config.Conversation.GenerateQuestionsPrompt（空 → err 原文）；
      * 2) context 段：preceding/following 非空才拼 surrounding_context；

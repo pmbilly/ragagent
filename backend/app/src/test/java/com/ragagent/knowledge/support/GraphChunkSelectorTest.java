@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  */
 class GraphChunkSelectorTest {
 
-    private static Chunk chunk(String id, String type, String content) {
+    private static Chunk chunk(long id, String type, String content) {
         Chunk c = new Chunk();
         c.setId(id);
         c.setChunkType(type);
@@ -40,20 +40,20 @@ class GraphChunkSelectorTest {
     @Test
     @DisplayName("筛选规则：caption 全跳、OCR 有可抽取父文本则跳、纯图片文本跳、序不变")
     void selectionRules() {
-        Chunk t1 = chunk("t1", ChunkTypes.TEXT, "张三在腾讯工作");
-        Chunk t2 = chunk("t2", ChunkTypes.TEXT, "![only-image](http://x/y.png)");   // 无散文 → 跳
-        Chunk cap = chunk("c1", ChunkTypes.IMAGE_CAPTION, "一张流程图");
-        Chunk ocrOrphan = chunk("o1", ChunkTypes.IMAGE_OCR, "OCR：发票编号 123");
-        ocrOrphan.setParentChunkId("t2");   // 父块无散文 → 不拦（入选）
-        Chunk ocrCovered = chunk("o2", ChunkTypes.IMAGE_OCR, "OCR：合同编号 9");
-        ocrCovered.setParentChunkId("t1");  // 父块有散文 → 跳过
-        Chunk ocrEmpty = chunk("o3", ChunkTypes.IMAGE_OCR, "![img](x.png)");
-        Chunk faq = chunk("f1", ChunkTypes.FAQ, "问：你好 答：你好");
+        Chunk t1 = chunk(1L, ChunkTypes.TEXT, "张三在腾讯工作");
+        Chunk t2 = chunk(2L, ChunkTypes.TEXT, "![only-image](http://x/y.png)");   // 无散文 → 跳
+        Chunk cap = chunk(11L, ChunkTypes.IMAGE_CAPTION, "一张流程图");
+        Chunk ocrOrphan = chunk(21L, ChunkTypes.IMAGE_OCR, "OCR：发票编号 123");
+        ocrOrphan.setParentChunkId(2L);   // 父块无散文 → 不拦（入选）
+        Chunk ocrCovered = chunk(22L, ChunkTypes.IMAGE_OCR, "OCR：合同编号 9");
+        ocrCovered.setParentChunkId(1L);  // 父块有散文 → 跳过
+        Chunk ocrEmpty = chunk(23L, ChunkTypes.IMAGE_OCR, "![img](x.png)");
+        Chunk faq = chunk(31L, ChunkTypes.FAQ, "问：你好 答：你好");
 
         List<Chunk> out = GraphChunkSelector.selectGraphChunks(
                 List.of(t1, t2, cap, ocrOrphan, ocrCovered, ocrEmpty, faq));
 
-        assertEquals(List.of("t1", "o1"), out.stream().map(Chunk::getId).toList());
+        assertEquals(List.of(1L, 21L), out.stream().map(Chunk::getId).toList());
     }
 
     @Test
@@ -62,7 +62,7 @@ class GraphChunkSelectorTest {
         assertEquals(List.of(), GraphChunkSelector.selectGraphChunks(null));
         assertEquals(List.of(), GraphChunkSelector.selectGraphChunks(List.of()));
         assertEquals(1, GraphChunkSelector.selectGraphChunks(
-                java.util.Arrays.asList(null, chunk("t", ChunkTypes.TEXT, "有文本"))).size());
+                java.util.Arrays.asList(null, chunk(41L, ChunkTypes.TEXT, "有文本"))).size());
     }
 
     @Test

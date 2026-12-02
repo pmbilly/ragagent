@@ -55,19 +55,19 @@ class ChunkContractTest {
     private static final String CONTRA_EMAIL = "chunk-contract-contrib@ragagent.test";
     private static final String UNKNOWN = "4547542122";
 
-    private static final String KB1 = "4387830765";
-    private static final String CROSS_KB = "4730759807";
-    private static final String KG1 = "8466617702";
-    private static final String KG2 = "2625154703";
-    private static final String KG3 = "2696158647";
-    private static final String CROSS_KG = "1960504196";
-    private static final String C1 = "4166309823";
-    private static final String C2 = "7155614453";
-    private static final String C3 = "3060347539";
-    private static final String C4 = "5774428210";
-    private static final String C5 = "3499930547";
-    private static final String C6 = "3557979654";
-    private static final String Q1 = "7832038038";
+    private static final long KB1 = 4387830765L;
+    private static final long CROSS_KB = 4730759807L;
+    private static final long KG1 = 8466617702L;
+    private static final long KG2 = 2625154703L;
+    private static final long KG3 = 2696158647L;
+    private static final long CROSS_KG = 1960504196L;
+    private static final long C1 = 4166309823L;
+    private static final long C2 = 7155614453L;
+    private static final long C3 = 3060347539L;
+    private static final long C4 = 5774428210L;
+    private static final long C5 = 3499930547L;
+    private static final long C6 = 3557979654L;
+    private static final long Q1 = 7832038038L;
 
     private static final String C5_CONTENT =
             "带图 ![img](resource://a.png) 与 HTML <img src=\"resource://b.png\"> 的段落";
@@ -81,6 +81,9 @@ class ChunkContractTest {
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
     private static final Pattern UUID_VALUE = Pattern.compile(
             "\"([A-Za-z_]+)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+    /** bigint 迁移：对象 ID 为十进制串，沿用旧金片的 <uuid> 占位符。 */
+    private static final Pattern NUMERIC_ID_VALUE = Pattern.compile(
+            "\"(id|chunkId|knowledgeId|knowledgeBaseId|lastEditorId|parentChunkId|preChunkId|nextChunkId)\":\"[0-9]+\"");
     private static final Pattern TS_VALUE = Pattern.compile(
             "\"([A-Za-z_]+)\":\"[2-9]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
 
@@ -121,7 +124,7 @@ class ChunkContractTest {
 
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, description, "
                 + "creator_id, summary_model_id, embedding_model_id, indexing_strategy) "
-                + "VALUES (?, 'chunk-golden-kb', ?, 'document', 'chunk golden 专用', ?, '', '', ?)",
+                + "VALUES (?, 'chunk-golden-kb', ?, 'document', 'chunk golden 专用', ?, NULL, NULL, ?)",
                 KB1, TENANT, OWNER,
                 "{\"vectorEnabled\":false,\"keywordEnabled\":false,"
                         + "\"wikiEnabled\":false,\"graphEnabled\":false}");
@@ -165,20 +168,20 @@ class ChunkContractTest {
         memberMapper.insert(member);
     }
 
-    private void seedKnowledge(String id, String title) {
+    private void seedKnowledge(long id, String title) {
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, "
                 + "source, parse_status, summary_status) VALUES (?, ?, ?, 'document', ?, "
                 + "'manual', 'completed', 'none')", id, TENANT, KB1, title);
     }
 
-    private void seedChunk(String id, String kgId, String content, int chunkIndex,
+    private void seedChunk(long id, long kgId, String content, int chunkIndex,
                            int startAt, int endAt, long seqId, String type,
-                           String parentChunkId, String metadata, String imageInfo) {
+                           Long parentChunkId, String metadata, String imageInfo) {
         jdbc.update("INSERT INTO chunks (id, seq_id, tenant_id, knowledge_id, knowledge_base_id, "
                 + "content, chunk_index, start_at, end_at, chunk_type, parent_chunk_id, metadata, "
                 + "is_enabled, flags, status, content_revision, index_status, last_editor_id, "
                 + "source_content, image_info) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, 1, 0, 0, 'ready', '', '', ?)",
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, 1, 0, 0, 'ready', NULL, '', ?)",
                 id, seqId, TENANT, kgId, KB1, content, chunkIndex, startAt, endAt,
                 type, parentChunkId, metadata, imageInfo);
     }
@@ -638,6 +641,7 @@ class ChunkContractTest {
     /** 两侧同掩码：UUID 值 + 真实时间戳。 */
     private static String mask(String s) {
         String out = UUID_VALUE.matcher(s).replaceAll("\"$1\":\"<uuid>\"");
+        out = NUMERIC_ID_VALUE.matcher(out).replaceAll("\"$1\":\"<uuid>\"");
         return TS_VALUE.matcher(out).replaceAll("\"$1\":\"<ts>\"");
     }
 }

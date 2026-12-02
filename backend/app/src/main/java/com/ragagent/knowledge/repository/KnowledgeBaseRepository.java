@@ -72,13 +72,18 @@ public class KnowledgeBaseRepository {
 
     /** 移动目标列表：同 type + 同 embedding_model_id + 非临时 + 排除自身；created_at DESC。 */
     public List<KnowledgeBase> listMoveTargets(String type, Long embeddingModelId, long excludeId) {
-        return kbMapper.selectList(new LambdaQueryWrapper<KnowledgeBase>()
+        LambdaQueryWrapper<KnowledgeBase> qw = new LambdaQueryWrapper<KnowledgeBase>()
                 .eq(KnowledgeBase::getType, type)
-                .eq(KnowledgeBase::getEmbeddingModelId, embeddingModelId)
                 .eq(KnowledgeBase::isIsTemporary, false)
                 .ne(KnowledgeBase::getId, excludeId)
                 .isNull(KnowledgeBase::getDeletedAt)
-                .orderByDesc(KnowledgeBase::getCreatedAt));
+                .orderByDesc(KnowledgeBase::getCreatedAt);
+        if (embeddingModelId == null) {
+            qw.isNull(KnowledgeBase::getEmbeddingModelId);
+        } else {
+            qw.eq(KnowledgeBase::getEmbeddingModelId, embeddingModelId);
+        }
+        return kbMapper.selectList(qw);
     }
 
     /** 按主键整行更新。 */

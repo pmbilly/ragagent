@@ -8,6 +8,7 @@ import com.ragagent.knowledge.repository.KnowledgeTagRepository;
 import com.ragagent.knowledge.service.document.DocumentQueryService;
 import com.ragagent.knowledge.support.KnowledgeRowViews;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.stereotype.Component;
 
 /** {@link KnowledgeEntryReadPort} 的域侧实现：知识条目按 id / 租户 / 分页读。 */
@@ -68,7 +69,7 @@ public class KnowledgeEntryReadAdapter implements KnowledgeEntryReadPort {
     private static List<Long> toIds(List<String> ids) {
         return ids == null ? List.of() : ids.stream()
                 .map(raw -> IdCodec.optional(raw, "id"))
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .toList();
     }
 }

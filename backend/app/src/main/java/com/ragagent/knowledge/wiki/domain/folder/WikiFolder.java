@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer;
 import java.time.OffsetDateTime;
 
 /**
@@ -32,20 +34,20 @@ import java.time.OffsetDateTime;
 public class WikiFolder {
 
     @TableId(type = IdType.ASSIGN_ID)
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long id;
 
     private Long tenantId;
 
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long knowledgeBaseId;
 
     /** 父文件夹 id；{@link com.ragagent.knowledge.wiki.WikiConstants#FOLDER_ROOT_ID}（0）= 根 */
     @TableField(value = "parent_id")
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private long parentId;
 
     private String name = "";

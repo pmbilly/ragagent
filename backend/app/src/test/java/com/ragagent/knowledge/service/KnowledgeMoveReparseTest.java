@@ -3,11 +3,11 @@ package com.ragagent.knowledge.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.TestSchema;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.service.management.KnowledgeMoveService;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +36,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class KnowledgeMoveReparseTest {
 
     private static final long TENANT = 10002L;
+    private static final long SRC_KB = 501L;
+    private static final long DST_KB = 502L;
+    private static final long EMB = 801L;
+    private static final long DOC = 1001L;
+    private static final long C1 = 2001L;
+    private static final long C2 = 2002L;
+    private static final long TAG = 9001L;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -51,7 +58,7 @@ class KnowledgeMoveReparseTest {
                 "user-1", false);
     }
 
-    private String kb(String id, String name, String embeddingModelId) {
+    private long kb(long id, String name, Long embeddingModelId) {
         jdbc.update("INSERT INTO knowledge_bases (id, tenant_id, name, type, description, "
                         + "embedding_model_id, created_at, updated_at) "
                         + "VALUES (?, ?, ?, 'document', '', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
@@ -59,31 +66,31 @@ class KnowledgeMoveReparseTest {
         return id;
     }
 
-    private String knowledge(String kbId) {
-        String id = UUID.randomUUID().toString();
+    private long knowledge(long kbId) {
+        long id = DOC;
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, source, "
                         + "parse_status, embedding_model_id, description, storage_size, "
                         + "enable_status, summary_status, folder_path, processed_at, "
                         + "created_at, updated_at) "
-                        + "VALUES (?, ?, ?, 'file', 'doc', 'file', 'completed', 'emb-0', "
+                        + "VALUES (?, ?, ?, 'file', 'doc', 'file', 'completed', ?, "
                         + "'old description', 1000, 'enabled', 'none', '', CURRENT_TIMESTAMP, "
                         + "CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
-                id, TENANT, kbId);
+                id, TENANT, kbId, EMB);
         return id;
     }
 
-    private void insertChunk(String id, String knowledgeId, String kbId) {
+    private void insertChunk(long id, long knowledgeId, long kbId) {
         jdbc.update("INSERT INTO chunks (id, tenant_id, knowledge_id, knowledge_base_id, content, "
                         + "chunk_index, is_enabled, chunk_type, start_at, end_at, created_at, "
                         + "updated_at) VALUES (?, ?, ?, ?, 'body', 0, TRUE, 'text', 0, 0, "
                         + "CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)", id, TENANT, knowledgeId, kbId);
     }
 
-    private void insertEmbedding(String sourceId, String chunkId, String knowledgeId, String kbId) {
+    private void insertEmbedding(String sourceId, long chunkId, long knowledgeId, long kbId) {
         jdbc.update("INSERT INTO embeddings (created_at, updated_at, source_id, source_type, "
                         + "chunk_id, knowledge_id, knowledge_base_id, tag_id, content, is_enabled, "
                         + "dimension, embedding) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, "
-                        + "?, 0, ?, ?, ?, '', 'x', TRUE, 2, '[1,2]')",
+                        + "?, 0, ?, ?, ?, NULL, 'x', TRUE, 2, '[1,2]')",
                 sourceId, chunkId, knowledgeId, kbId);
     }
 
@@ -94,29 +101,26 @@ class KnowledgeMoveReparseTest {
 
     @Test
     void reparseMoveCleansSourceAndRewritesRowForTargetKb() {
-        String srcKb = UUID.randomUUID().toString();
-        String dstKb = UUID.randomUUID().toString();
-        kb(srcKb, "src", "emb-1");
-        kb(dstKb, "dst", "emb-1");
-        String kId = knowledge(srcKb);
-        String c1 = UUID.randomUUID().toString();
-        String c2 = UUID.randomUUID().toString();
-        insertChunk(c1, kId, srcKb);
-        insertChunk(c2, kId, srcKb);
-        insertEmbedding(c1, c1, kId, srcKb);
-        insertEmbedding(kId + "-q1", c1, kId, srcKb);
+        kb(SRC_KB, "src", EMB);
+        kb(DST_KB, "dst", EMB);
+        long kId = knowledge(SRC_KB);
+        insertChunk(C1, kId, SRC_KB);
+        insertChunk(C2, kId, SRC_KB);
+        insertEmbedding(IdCodec.format(C1), C1, kId, SRC_KB);
+        insertEmbedding(IdCodec.format(kId) + "-q1", C1, kId, SRC_KB);
         jdbc.update("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id) VALUES (?, ?)",
-                kId, "tag-1");
+                kId, TAG);
 
-        moveService.startKnowledgeMove(TENANT, "mv-rep", List.of(kId), srcKb, dstKb, "reparse");
-        awaitMoveSettled("mv-rep", kId, dstKb);
+        moveService.startKnowledgeMove(TENANT, "mv-rep", List.of(IdCodec.format(kId)),
+                IdCodec.format(SRC_KB), IdCodec.format(DST_KB), "reparse");
+        awaitMoveSettled("mv-rep", kId, DST_KB);
 
         Map<String, Object> row = jdbc.queryForMap(
                 "SELECT knowledge_base_id, embedding_model_id, parse_status, description, "
                         + "storage_size, processed_at FROM knowledges WHERE id = ?", kId);
         // 1) 行落在目标 KB 的待解析态（reparse 落库字段集如下）
-        assertThat(row.get("KNOWLEDGE_BASE_ID")).isEqualTo(dstKb);
-        assertThat(row.get("EMBEDDING_MODEL_ID")).isEqualTo("emb-1").as("嵌入模型随目标 KB");
+        assertThat(row.get("KNOWLEDGE_BASE_ID")).isEqualTo(DST_KB);
+        assertThat(row.get("EMBEDDING_MODEL_ID")).isEqualTo(EMB).as("嵌入模型随目标 KB");
         assertThat(row.get("DESCRIPTION")).isEqualTo("");
         assertThat(((Number) row.get("STORAGE_SIZE")).longValue()).isZero();
         assertThat(row.get("PROCESSED_AT")).isNull();
@@ -137,34 +141,33 @@ class KnowledgeMoveReparseTest {
 
     @Test
     void reparseMoveKeepsZeroStorageUntouched() {
-        String srcKb = UUID.randomUUID().toString();
-        String dstKb = UUID.randomUUID().toString();
-        kb(srcKb, "src", "emb-1");
-        kb(dstKb, "dst", "emb-1");
-        String kId = knowledge(srcKb);
+        kb(SRC_KB, "src", EMB);
+        kb(DST_KB, "dst", EMB);
+        long kId = knowledge(SRC_KB);
         jdbc.update("UPDATE knowledges SET storage_size = 0 WHERE id = ?", kId);
 
-        moveService.startKnowledgeMove(TENANT, "mv-rep2", List.of(kId), srcKb, dstKb, "reparse");
-        awaitMoveSettled("mv-rep2", kId, dstKb);
+        moveService.startKnowledgeMove(TENANT, "mv-rep2", List.of(IdCodec.format(kId)),
+                IdCodec.format(SRC_KB), IdCodec.format(DST_KB), "reparse");
+        awaitMoveSettled("mv-rep2", kId, DST_KB);
 
         assertThat(count("SELECT storage_used FROM tenants WHERE id = ?", TENANT))
                 .isEqualTo(1000).as("storage_size=0 时不动租户用量");
         assertThat(jdbc.queryForObject("SELECT knowledge_base_id FROM knowledges WHERE id = ?",
-                String.class, kId)).isEqualTo(dstKb);
+                Long.class, kId)).isEqualTo(DST_KB);
     }
 
     /**
      * 等这条搬移落地：行已挂到目标 KB（kb_id 改写与 parse_status=pending 是同一条 UPDATE，
      * 故 kb_id 到目标即证明行改写已提交）。入队后的异步解析随后自行推进 parse_status。
      */
-    private void awaitMoveSettled(String taskId, String knowledgeId, String targetKbId) {
+    private void awaitMoveSettled(String taskId, long knowledgeId, long targetKbId) {
         long deadline = System.currentTimeMillis() + 10_000;
-        String currentKb = null;
+        Long currentKb = null;
         while (System.currentTimeMillis() < deadline) {
             currentKb = jdbc.queryForObject(
-                    "SELECT knowledge_base_id FROM knowledges WHERE id = ?", String.class,
+                    "SELECT knowledge_base_id FROM knowledges WHERE id = ?", Long.class,
                     knowledgeId);
-            if (targetKbId.equals(currentKb)) {
+            if (currentKb != null && currentKb == targetKbId) {
                 return;
             }
             try {

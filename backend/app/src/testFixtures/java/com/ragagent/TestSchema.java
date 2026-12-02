@@ -74,15 +74,15 @@ public final class TestSchema {
         // knowledge_bases：usage 查询与 CRUD 共用的**全列**定义
         //（H2 共享 JVM，CREATE IF NOT EXISTS 以先建者为准——禁止在别处再建此表）
         jdbc.execute("CREATE TABLE IF NOT EXISTS knowledge_bases (" +
-                "id VARCHAR(36) PRIMARY KEY, name VARCHAR NOT NULL, tenant_id BIGINT NOT NULL," +
-                "embedding_model_id VARCHAR(64), summary_model_id VARCHAR(64)," +
+                "id BIGINT PRIMARY KEY, name VARCHAR NOT NULL, tenant_id BIGINT NOT NULL," +
+                "embedding_model_id BIGINT, summary_model_id BIGINT," +
                 "image_processing_config VARCHAR, vlm_config VARCHAR, asr_config VARCHAR, wiki_config VARCHAR," +
                 "type VARCHAR(32) NOT NULL DEFAULT 'document'," +
                 "is_temporary BOOLEAN NOT NULL DEFAULT FALSE, is_pinned BOOLEAN NOT NULL DEFAULT FALSE," +
-                "pinned_at TIMESTAMP WITH TIME ZONE, description TEXT, creator_id VARCHAR(36)," +
+                "pinned_at TIMESTAMP WITH TIME ZONE, description TEXT, creator_id BIGINT," +
                 "chunking_config VARCHAR NOT NULL DEFAULT '{}'," +
-                "storage_provider_config VARCHAR, storage_backend_id VARCHAR(36)," +
-                "storage_config VARCHAR NOT NULL DEFAULT '{}', vector_store_id VARCHAR(36)," +
+                "storage_provider_config VARCHAR, storage_backend_id BIGINT," +
+                "storage_config VARCHAR NOT NULL DEFAULT '{}', vector_store_id BIGINT," +
                 "extract_config VARCHAR, faq_config VARCHAR," +
                 "question_generation_config VARCHAR, auto_tag_config VARCHAR," +
                 "indexing_strategy VARCHAR, created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
@@ -107,13 +107,13 @@ public final class TestSchema {
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS knowledges (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL, knowledge_base_id VARCHAR NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL, knowledge_base_id BIGINT NOT NULL," +
                 "type VARCHAR(50) NOT NULL, title VARCHAR NOT NULL, description TEXT, source VARCHAR NOT NULL," +
                 "channel VARCHAR(50) NOT NULL DEFAULT 'web', parse_status VARCHAR(50) NOT NULL DEFAULT 'pending'," +
                 "parse_attempt BIGINT NOT NULL DEFAULT 0," +
                 "pending_subtasks_count INTEGER NOT NULL DEFAULT 0, summary_status VARCHAR(32) NOT NULL DEFAULT 'none'," +
                 "enable_status VARCHAR(50) NOT NULL DEFAULT 'enabled'," +
-                "embedding_model_id VARCHAR(64), file_name VARCHAR, folder_path VARCHAR NOT NULL DEFAULT ''," +
+                "embedding_model_id BIGINT, file_name VARCHAR, folder_path VARCHAR NOT NULL DEFAULT ''," +
                 "file_type VARCHAR, file_size BIGINT, file_hash VARCHAR, file_path TEXT," +
                 "storage_size BIGINT NOT NULL DEFAULT 0, metadata VARCHAR, custom_metadata VARCHAR," +
                 "last_faq_import_result VARCHAR," +
@@ -122,43 +122,43 @@ public final class TestSchema {
                 "processed_at TIMESTAMP WITH TIME ZONE, error_message TEXT," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS chunks (" +
-                "id VARCHAR(36) PRIMARY KEY, seq_id BIGINT, tenant_id BIGINT NOT NULL," +
-                "knowledge_id VARCHAR NOT NULL, knowledge_base_id VARCHAR NOT NULL, tag_id VARCHAR," +
+                "id BIGINT PRIMARY KEY, seq_id BIGINT, tenant_id BIGINT NOT NULL," +
+                "knowledge_id BIGINT NOT NULL, knowledge_base_id BIGINT NOT NULL, tag_id BIGINT," +
                 "content TEXT NOT NULL, source_content TEXT, content_revision INTEGER NOT NULL DEFAULT 0," +
-                "index_status VARCHAR(16) NOT NULL DEFAULT 'ready', last_editor_id VARCHAR(64)," +
+                "index_status VARCHAR(16) NOT NULL DEFAULT 'ready', last_editor_id BIGINT," +
                 "chunk_index INTEGER NOT NULL, is_enabled BOOLEAN NOT NULL DEFAULT TRUE," +
                 "flags INTEGER NOT NULL DEFAULT 1, status INTEGER NOT NULL DEFAULT 0," +
                 "start_at INTEGER NOT NULL, end_at INTEGER NOT NULL," +
-                "pre_chunk_id VARCHAR, next_chunk_id VARCHAR, chunk_type VARCHAR(20) NOT NULL DEFAULT 'text'," +
-                "parent_chunk_id VARCHAR, relation_chunks VARCHAR, indirect_relation_chunks VARCHAR," +
+                "pre_chunk_id BIGINT, next_chunk_id BIGINT, chunk_type VARCHAR(20) NOT NULL DEFAULT 'text'," +
+                "parent_chunk_id BIGINT, relation_chunks VARCHAR, indirect_relation_chunks VARCHAR," +
                 "metadata VARCHAR, content_hash VARCHAR, image_info TEXT, video_info TEXT, context_header TEXT," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         // 迁移 000078（chunk 编辑与修订历史）
         jdbc.execute("CREATE TABLE IF NOT EXISTS chunk_revisions (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL," +
-                "knowledge_base_id VARCHAR(36) NOT NULL, knowledge_id VARCHAR(36) NOT NULL," +
-                "chunk_id VARCHAR(36) NOT NULL, revision INTEGER NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL," +
+                "knowledge_base_id BIGINT NOT NULL, knowledge_id BIGINT NOT NULL," +
+                "chunk_id BIGINT NOT NULL, revision INTEGER NOT NULL," +
                 "content TEXT NOT NULL DEFAULT '', is_enabled BOOLEAN NOT NULL DEFAULT TRUE," +
-                "editor_id VARCHAR(64) NOT NULL DEFAULT '', edit_source VARCHAR(16) NOT NULL DEFAULT 'user'," +
+                "editor_id BIGINT, edit_source VARCHAR(16) NOT NULL DEFAULT 'user'," +
                 "edited_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP," +
                 "created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS user_kb_pins (" +
-                "user_id VARCHAR(36) NOT NULL, knowledge_base_id VARCHAR(36) NOT NULL, tenant_id BIGINT NOT NULL," +
+                "user_id VARCHAR(36) NOT NULL, knowledge_base_id BIGINT NOT NULL, tenant_id BIGINT NOT NULL," +
                 "pinned_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         // ── knowledge_tags + knowledge_tag_relations（列序/类型以迁移
         // 000063 为准；seq_id 是迁移 000010 加的 NOT NULL 序列列，
         // H2 无序列 → 播种时显式给值） ──
         jdbc.execute("CREATE TABLE IF NOT EXISTS knowledge_tags (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL," +
-                "knowledge_base_id VARCHAR(36) NOT NULL, name VARCHAR(128) NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL," +
+                "knowledge_base_id BIGINT NOT NULL, name VARCHAR(128) NOT NULL," +
                 "color VARCHAR(32), sort_order INTEGER NOT NULL DEFAULT 0," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE, seq_id BIGINT NOT NULL)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS knowledge_tag_relations (" +
-                "knowledge_id VARCHAR(36) NOT NULL, tag_id VARCHAR(36) NOT NULL," +
+                "knowledge_id BIGINT NOT NULL, tag_id BIGINT NOT NULL," +
                 "tenant_id BIGINT," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "PRIMARY KEY (knowledge_id, tag_id))");
@@ -167,9 +167,9 @@ public final class TestSchema {
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "source_id VARCHAR(64) NOT NULL, source_type INTEGER NOT NULL," +
-                "chunk_id VARCHAR(64), knowledge_id VARCHAR(64), knowledge_base_id VARCHAR(64)," +
+                "chunk_id BIGINT, knowledge_id BIGINT, knowledge_base_id BIGINT," +
                 "tenant_id BIGINT," +
-                "tag_id VARCHAR(36)," +
+                "tag_id BIGINT," +
                 "content TEXT, dimension INTEGER NOT NULL, embedding VARCHAR," +
                 "is_enabled BOOLEAN DEFAULT TRUE," +
                 "CONSTRAINT embeddings_unique_source UNIQUE (source_id, source_type))");
@@ -177,7 +177,7 @@ public final class TestSchema {
         // 唯一约束对齐 uq_kpspan_attempt_span（H2 分支的 upsert 走先查后写，不依赖它）
         jdbc.execute("CREATE TABLE IF NOT EXISTS knowledge_processing_spans (" +
                 "id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY," +
-                "knowledge_id VARCHAR(64) NOT NULL," +
+                "knowledge_id BIGINT NOT NULL," +
                 "tenant_id BIGINT," +
                 "attempt INTEGER NOT NULL DEFAULT 1," +
                 "span_id VARCHAR(64) NOT NULL," +
@@ -259,12 +259,12 @@ public final class TestSchema {
         // 唯一在 H2 下等价的（非部分、普通 B-tree）索引是 wiki_page_revisions 的
         // (page_id, version) —— 它是 MERGE/ON CONFLICT 幂等写入的依赖，予以保留。
         jdbc.execute("CREATE TABLE IF NOT EXISTS wiki_pages (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL," +
-                "knowledge_base_id VARCHAR(36) NOT NULL, slug VARCHAR(255) NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL," +
+                "knowledge_base_id BIGINT NOT NULL, slug VARCHAR(255) NOT NULL," +
                 "title VARCHAR(512) NOT NULL DEFAULT '', page_type VARCHAR(32) NOT NULL DEFAULT 'summary'," +
                 "status VARCHAR(32) NOT NULL DEFAULT 'published'," +
                 "content TEXT NOT NULL DEFAULT '', summary TEXT NOT NULL DEFAULT ''," +
-                "parent_slug VARCHAR(255) NOT NULL DEFAULT '', folder_id VARCHAR(36) NOT NULL DEFAULT ''," +
+                "parent_slug VARCHAR(255) NOT NULL DEFAULT '', folder_id BIGINT NOT NULL DEFAULT 0," +
                 "category_path VARCHAR DEFAULT '[]', wiki_path VARCHAR(1024) NOT NULL DEFAULT ''," +
                 "depth INT NOT NULL DEFAULT 0, sort_order INT NOT NULL DEFAULT 0," +
                 "source_refs VARCHAR DEFAULT '[]', chunk_refs VARCHAR DEFAULT '[]'," +
@@ -272,35 +272,35 @@ public final class TestSchema {
                 "page_metadata VARCHAR DEFAULT '{}', aliases VARCHAR DEFAULT '[]'," +
                 "version INT NOT NULL DEFAULT 1," +
                 "last_edit_source VARCHAR(16) NOT NULL DEFAULT ''," +
-                "last_editor_id VARCHAR(64) NOT NULL DEFAULT ''," +
+                "last_editor_id BIGINT," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS wiki_folders (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL DEFAULT 0," +
-                "knowledge_base_id VARCHAR(36) NOT NULL, parent_id VARCHAR(36) NOT NULL DEFAULT ''," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL DEFAULT 0," +
+                "knowledge_base_id BIGINT NOT NULL, parent_id BIGINT NOT NULL DEFAULT 0," +
                 "name VARCHAR(255) NOT NULL, path VARCHAR(1024) NOT NULL DEFAULT ''," +
                 "depth INT NOT NULL DEFAULT 0, sort_order INT NOT NULL DEFAULT 0," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS wiki_page_revisions (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL," +
-                "knowledge_base_id VARCHAR(36) NOT NULL, page_id VARCHAR(36) NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL," +
+                "knowledge_base_id BIGINT NOT NULL, page_id BIGINT NOT NULL," +
                 "slug VARCHAR(255) NOT NULL, version INT NOT NULL," +
                 "title VARCHAR(512) NOT NULL DEFAULT '', page_type VARCHAR(32) NOT NULL DEFAULT 'summary'," +
                 "status VARCHAR(32) NOT NULL DEFAULT 'published'," +
                 "content TEXT NOT NULL DEFAULT '', summary TEXT NOT NULL DEFAULT ''," +
                 "aliases VARCHAR DEFAULT '[]'," +
-                "edit_source VARCHAR(16) NOT NULL DEFAULT '', editor_id VARCHAR(64) NOT NULL DEFAULT ''," +
+                "edit_source VARCHAR(16) NOT NULL DEFAULT '', editor_id BIGINT," +
                 "edited_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP)");
         // 与迁移一致的全量唯一索引（H2 下等价）
         jdbc.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_wiki_page_revisions_page_version "
                 + "ON wiki_page_revisions (page_id, version)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS wiki_page_issues (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL," +
-                "knowledge_base_id VARCHAR(36) NOT NULL, slug VARCHAR(255) NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL," +
+                "knowledge_base_id BIGINT NOT NULL, slug VARCHAR(255) NOT NULL," +
                 "issue_type VARCHAR(50) NOT NULL, description TEXT NOT NULL," +
                 "suspected_knowledge_ids VARCHAR," +
                 "status VARCHAR(20) NOT NULL DEFAULT 'pending', reported_by VARCHAR(100) NOT NULL," +
@@ -456,9 +456,9 @@ public final class TestSchema {
         // message_suggestion_sets：**唯一索引是语义的一部分**——AcquireGeneration 的
         // "插入或什么都不做"就靠 (tenant_id, assistant_message_id, placement, config_hash, locale)。
         jdbc.execute("CREATE TABLE IF NOT EXISTS message_suggestion_sets (" +
-                "id VARCHAR(36) PRIMARY KEY," +
+                "id BIGINT PRIMARY KEY," +
                 "tenant_id BIGINT NOT NULL," +
-                "session_id VARCHAR(36) NOT NULL," +
+                "session_id BIGINT NOT NULL," +
                 "assistant_message_id VARCHAR(36) NOT NULL," +
                 "agent_id VARCHAR(36) NOT NULL DEFAULT ''," +
                 "agent_tenant_id BIGINT NOT NULL DEFAULT 0," +
@@ -494,9 +494,9 @@ public final class TestSchema {
         // temporary_documents：会话附件。jsonb 列在 H2 用 VARCHAR 承载；
         // 时间列在真库是 **TIMESTAMP WITHOUT TIME ZONE**（naive），H2 用 TIMESTAMP 对齐。
         jdbc.execute("CREATE TABLE IF NOT EXISTS temporary_documents (" +
-                "id VARCHAR(36) PRIMARY KEY," +
+                "id BIGINT PRIMARY KEY," +
                 "tenant_id BIGINT NOT NULL," +
-                "session_id VARCHAR(36) NOT NULL," +
+                "session_id BIGINT NOT NULL," +
                 "resource_ref TEXT NOT NULL," +
                 "file_name VARCHAR(1024) NOT NULL," +
                 "file_type VARCHAR(32) NOT NULL," +
@@ -575,8 +575,8 @@ public final class TestSchema {
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         // 资源注册表：按迁移 000069 补齐全投影。
         jdbc.execute("CREATE TABLE IF NOT EXISTS resources (" +
-                "id VARCHAR(36) NOT NULL PRIMARY KEY, handle VARCHAR(22) NOT NULL, " +
-                "tenant_id BIGINT NOT NULL, storage_backend_id VARCHAR(36), " +
+                "id BIGINT NOT NULL PRIMARY KEY, handle VARCHAR(22) NOT NULL, " +
+                "tenant_id BIGINT NOT NULL, storage_backend_id BIGINT, " +
                 "provider VARCHAR(32) NOT NULL, physical_path TEXT NOT NULL, " +
                 "location_hash VARCHAR(64) NOT NULL, " +
                 "kind VARCHAR(32) NOT NULL DEFAULT 'file', " +
@@ -592,13 +592,13 @@ public final class TestSchema {
         // 迁移 000069 的两张伴生表：绑定=存活声明、授权=/r/ 能力令牌行。
         // H2 不建 PG 的 UNIQUE INDEX 与 FK（同既有表纪律）。
         jdbc.execute("CREATE TABLE IF NOT EXISTS resource_bindings (" +
-                "id VARCHAR(36) NOT NULL PRIMARY KEY, resource_id VARCHAR(36) NOT NULL, " +
+                "id BIGINT NOT NULL PRIMARY KEY, resource_id BIGINT NOT NULL, " +
                 "tenant_id BIGINT NOT NULL, owner_type VARCHAR(32) NOT NULL, " +
                 "owner_id VARCHAR(64) NOT NULL, relation VARCHAR(32) NOT NULL DEFAULT 'attachment', " +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS resource_access_grants (" +
-                "id VARCHAR(36) NOT NULL PRIMARY KEY, token_hash VARCHAR(64) NOT NULL, " +
-                "resource_id VARCHAR(36) NOT NULL, tenant_id BIGINT, " +
+                "id BIGINT NOT NULL PRIMARY KEY, token_hash VARCHAR(64) NOT NULL, " +
+                "resource_id BIGINT NOT NULL, tenant_id BIGINT, " +
                 "access_scope VARCHAR(16) NOT NULL DEFAULT 'read', " +
                 "expires_at TIMESTAMP WITH TIME ZONE NOT NULL, revoked_at TIMESTAMP WITH TIME ZONE, " +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP)");

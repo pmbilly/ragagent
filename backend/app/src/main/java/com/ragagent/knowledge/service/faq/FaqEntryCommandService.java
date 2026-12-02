@@ -257,7 +257,6 @@ public class FaqEntryCommandService {
                 IdCodec.required(kbId, "knowledge_base_id"));
         faqGuard.ensureDefaults(kb);
         long tid = tenantId();
-
         Chunk chunk = faqChunkRepository.getChunkBySeqId(entrySeqId);
         if (chunk == null) {
             throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);

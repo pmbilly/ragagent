@@ -23,7 +23,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 class PgVectorRetrieveRepositoryPostgresTest {
 
     private static final String DB = "ragagent_pgroonga_it";
-    private static final String KB = "kb-i18n";
+    private static final String KB = "201";
     private static String adminUrl;
     private static String user;
     private static String password;
@@ -45,6 +45,8 @@ class PgVectorRetrieveRepositoryPostgresTest {
         adminUrl = base + "/" + DB;
         execute(base + "/postgres", "DROP DATABASE IF EXISTS " + DB);
         execute(base + "/postgres", "CREATE DATABASE " + DB);
+        // 隔离模板库残留：本测试只允许迁移自己安装的扩展。
+        execute(adminUrl, "DROP EXTENSION IF EXISTS pg_search CASCADE");
         Flyway.configure()
                 .dataSource(adminUrl, user, password)
                 .locations("filesystem:" + Path.of("migrations/versioned").toAbsolutePath())
@@ -56,18 +58,18 @@ class PgVectorRetrieveRepositoryPostgresTest {
         repo = new PgVectorRetrieveRepository(jdbc, new DataSourceTransactionManager(dataSource));
         jdbc.update("INSERT INTO tenants (id, name, business) VALUES (910003, 'i18n', 'test')");
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, embedding_model_id, "
-                + "summary_model_id) VALUES (?, ?, ?, 'm', 'm')", KB, "i18n", 910003L);
-        seed("th", "ระบบรองรับการคืนเงินให้ลูกค้า");
-        seed("fr", "Le service français traite les remboursements et les paramètres sous cinq jours.");
-        seed("pt", "O reembolso será processado nas configurações em cinco dias úteis.");
-        seed("es", "El reembolso y la contraseña se procesan en la configuración.");
-        seed("ru", "Возврат средств выполняется в течение пяти дней.");
-        seed("zh", "中文关键词召回必须保持正常。");
-        seed("width", "全角订单号 ＡＢＣ１２３ 可以检索。");
-        seed("syntax", "PGroonga (PostgreSQL+Groonga) treats punctuation literally.");
-        seed("cafe-combined", "Café précomposé");
-        seed("cafe-decomposed", "Cafe\u0301 décomposé");
-        seed("accent-negative", "bruit sans rapport");
+                + "summary_model_id) VALUES (?, ?, ?, NULL, NULL)", Long.parseLong(KB), "i18n", 910003L);
+        seed(1L, "ระบบรองรับการคืนเงินให้ลูกค้า");
+        seed(2L, "Le service français traite les remboursements et les paramètres sous cinq jours.");
+        seed(3L, "O reembolso será processado nas configurações em cinco dias úteis.");
+        seed(4L, "El reembolso y la contraseña se procesan en la configuración.");
+        seed(5L, "Возврат средств выполняется в течение пяти дней.");
+        seed(6L, "中文关键词召回必须保持正常。");
+        seed(7L, "全角订单号 ＡＢＣ１２３ 可以检索。");
+        seed(8L, "PGroonga (PostgreSQL+Groonga) treats punctuation literally.");
+        seed(9L, "Café précomposé");
+        seed(10L, "Cafe\u0301 décomposé");
+        seed(11L, "bruit sans rapport");
     }
 
     @AfterAll
@@ -89,33 +91,33 @@ class PgVectorRetrieveRepositoryPostgresTest {
 
     @Test
     void supportedLanguagesAndWidthNormalizationRecallExpectedChunk() {
-        assertRecall("คืนเงิน", "th");
-        assertRecall("FRANÇAIS", "fr");
-        assertRecall("reembolso", "pt", "es");
-        assertRecall("возврат", "ru");
-        assertRecall("关键词", "zh");
-        assertRecall("ABC123", "width");
+        assertRecall("คืนเงิน", "1");
+        assertRecall("FRANÇAIS", "2");
+        assertRecall("reembolso", "3", "4");
+        assertRecall("возврат", "5");
+        assertRecall("关键词", "6");
+        assertRecall("ABC123", "7");
     }
 
     @Test
     void latinAccentFoldingHandlesBothUnicodeFormsWithoutChangingContent() {
-        assertRecall("francais", "fr");
-        assertRecall("parametres", "fr");
-        assertRecall("configuracoes", "pt");
-        assertRecall("contrasena", "es");
-        assertRecall("configuracion", "es");
+        assertRecall("francais", "2");
+        assertRecall("parametres", "2");
+        assertRecall("configuracoes", "3");
+        assertRecall("contrasena", "4");
+        assertRecall("configuracion", "4");
         assertThat(search("cafe").results()).extracting(hit -> hit.chunkId)
-                .containsExactlyInAnyOrder("cafe-combined", "cafe-decomposed");
-        assertThat(jdbc.queryForObject("SELECT content FROM embeddings WHERE chunk_id='cafe-combined'",
+                .containsExactlyInAnyOrder("9", "10");
+        assertThat(jdbc.queryForObject("SELECT content FROM embeddings WHERE chunk_id=9",
                 String.class)).isEqualTo("Café précomposé");
-        assertThat(jdbc.queryForObject("SELECT content FROM embeddings WHERE chunk_id='cafe-decomposed'",
+        assertThat(jdbc.queryForObject("SELECT content FROM embeddings WHERE chunk_id=10",
                 String.class)).isEqualTo("Cafe\u0301 décomposé");
     }
 
     @Test
     void queryOperatorsAreEscapedAndWhitespaceTermsKeepOrSemantics() {
-        assertRecall("(PostgreSQL+Groonga)", "syntax");
-        assertRecall("mot-absent remboursements", "fr");
+        assertRecall("(PostgreSQL+Groonga)", "8");
+        assertRecall("mot-absent remboursements", "2");
     }
 
     @Test
@@ -147,11 +149,12 @@ class PgVectorRetrieveRepositoryPostgresTest {
         return repo.keywordsRetrieve(new SearchParams(), List.of(KB), List.of(), List.of(), 10, query);
     }
 
-    private static void seed(String chunkId, String content) {
-        jdbc.update("INSERT INTO embeddings (source_id, source_type, chunk_id, knowledge_id, "
+    private static void seed(long chunkId, String content) {
+        jdbc.update("INSERT INTO embeddings (id, source_id, source_type, chunk_id, knowledge_id, "
                 + "knowledge_base_id, content, dimension, is_enabled, tenant_id) "
-                + "VALUES (?, 0, ?, ?, ?, ?, 0, TRUE, ?)",
-                chunkId, chunkId, "kn-" + chunkId, KB, content, 910003L);
+                + "VALUES (?, ?, 0, ?, ?, ?, ?, 0, TRUE, ?)",
+                chunkId, Long.toString(chunkId), chunkId, chunkId + 100,
+                Long.parseLong(KB), content, 910003L);
     }
 
     private static void execute(String url, String sql) throws Exception {

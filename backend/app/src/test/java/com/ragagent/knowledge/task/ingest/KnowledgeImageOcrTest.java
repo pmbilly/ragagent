@@ -112,7 +112,7 @@ class KnowledgeImageOcrTest {
 
     private static Knowledge knowledge() {
         Knowledge k = new Knowledge();
-        k.setId("kid");
+        k.setId(9001L);
         k.setTenantId(TENANT_ID);
         return k;
     }

@@ -38,13 +38,13 @@ class PgVectorRetrieveRepositoryTenantTest {
         PgVectorRetrieveRepository repo = new PgVectorRetrieveRepository(jdbc, null);
         TenantContext.set(TENANT, null, null, false, null, false);
 
-        repo.keywordsRetrieve(new SearchParams(), List.of("kb-a"), List.of(), List.of(), 10, "q");
+        repo.keywordsRetrieve(new SearchParams(), List.of("201"), List.of(), List.of(), 10, "q");
 
         ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<Object[]> args = ArgumentCaptor.forClass(Object[].class);
         org.mockito.Mockito.verify(jdbc).query(sql.capture(), any(RowMapper.class), args.capture());
         assertThat(sql.getValue()).contains("tenant_id = ? AND knowledge_base_id IN (?)");
-        assertThat(args.getValue()).containsExactly(TENANT, "kb-a", "q", true);
+        assertThat(args.getValue()).containsExactly(TENANT, 201L, "q", true);
     }
 
     @Test
@@ -56,7 +56,7 @@ class PgVectorRetrieveRepositoryTenantTest {
         PgVectorRetrieveRepository repo = new PgVectorRetrieveRepository(jdbc, null);
         TenantContext.clear();
 
-        repo.keywordsRetrieve(new SearchParams(), List.of("kb-a"), List.of(), List.of(), 10, "q");
+        repo.keywordsRetrieve(new SearchParams(), List.of("201"), List.of(), List.of(), 10, "q");
 
         ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
         org.mockito.Mockito.verify(jdbc).query(sql.capture(), any(RowMapper.class),

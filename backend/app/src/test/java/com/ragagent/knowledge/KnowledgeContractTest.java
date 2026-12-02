@@ -49,13 +49,16 @@ class KnowledgeContractTest {
     private static final OffsetDateTime TS = OffsetDateTime.of(2026, 9, 17, 10, 0, 0, 123456000, ZoneOffset.ofHours(8));
     private static final String STORAGE_BACKEND_ID = "7220412554";
     /** 隐藏库（is_temporary=true）的行 id——模拟 __chat_history__。 */
-    private static final String TEMPORARY_KB_ID = "1701832535";
+    private static final long TEMPORARY_KB_ID = 1701832535L;
     private static final byte[] DOC_BYTES = "hello world phase3 golden document\n".getBytes(StandardCharsets.UTF_8);
 
     private static final Pattern TS_PATTERN = Pattern.compile(
             "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})");
     private static final Pattern UUID_KEY_PATTERN = Pattern.compile(
             "\"(id|knowledge_base_id|knowledgeBaseId|task_id|taskId)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+    /** bigint 迁移后主键是十进制串；与 UUID 旧金片同样的 <id> 掩码语义。 */
+    private static final Pattern NUMERIC_ID_KEY_PATTERN = Pattern.compile(
+            "\"(id|knowledge_base_id|knowledgeBaseId|task_id|taskId)\":\"[0-9]+\"");
     private static final Pattern FILE_PATH_PATTERN = Pattern.compile("\"(?:file_path|filePath)\":\"[^\"]*\"");
 
     @Autowired
@@ -155,7 +158,7 @@ class KnowledgeContractTest {
         GoldenContract.check("kb-get.json", KnowledgeContractTest::mask, got.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // 5. 404 → 静态 golden
-        MvcResult gb1 = mockMvc.perform(get("/api/admin/v1/knowledge-bases/00000000-0000-0000-0000-000000000000")
+        MvcResult gb1 = mockMvc.perform(get("/api/admin/v1/knowledge-bases/999999999")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
             .andReturn();
@@ -260,7 +263,7 @@ class KnowledgeContractTest {
         assertTrue(gotBody.contains("\"title\":\"golden-doc.txt\""), "get 应返回该文档: " + gotBody);
 
         // 3. 404 → 静态 golden
-        MvcResult gb3 = mockMvc.perform(get("/api/admin/v1/knowledge/00000000-0000-0000-0000-000000000000")
+        MvcResult gb3 = mockMvc.perform(get("/api/admin/v1/knowledge/999999999")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
             .andReturn();
@@ -337,7 +340,7 @@ class KnowledgeContractTest {
                         + " VALUES (?, ?, ?, ?, ?, ?, ?)",
                 TEMPORARY_KB_ID, "__chat_history__", 10002L, "document", true,
                 "Auto-managed knowledge base for chat history message indexing",
-                "5454095938");
+                5454095938L);
 
         MvcResult list = mockMvc.perform(get("/api/admin/v1/knowledge-bases")
                         .header("Authorization", "Bearer " + token))
@@ -345,7 +348,7 @@ class KnowledgeContractTest {
                 .andReturn();
         String body = list.getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertTrue(body.contains(visibleId), "普通库应出现在列表里: " + body);
-        assertFalse(body.contains(TEMPORARY_KB_ID),
+        assertFalse(body.contains(String.valueOf(TEMPORARY_KB_ID)),
                 "隐藏库（is_temporary=true）不得出现在列表里: " + body);
     }
 
@@ -368,8 +371,7 @@ class KnowledgeContractTest {
 
     private static String extractUuid(String body, String keyPrefix) {
         java.util.regex.Matcher m = Pattern.compile(
-                java.util.regex.Pattern.quote(keyPrefix)
-                        + "([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})").matcher(body);
+                java.util.regex.Pattern.quote(keyPrefix) + "([0-9]+)").matcher(body);
         assertTrue(m.find(), "响应应含 UUID (" + keyPrefix + "): " + body);
         return m.group(1);
     }
@@ -388,6 +390,7 @@ class KnowledgeContractTest {
         // PR4 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = UUID_KEY_PATTERN.matcher(s).replaceAll("\"$1\":\"<id>\"");
+        out = NUMERIC_ID_KEY_PATTERN.matcher(out).replaceAll("\"$1\":\"<id>\"");
         out = TS_PATTERN.matcher(out).replaceAll("<ts>");
         out = FILE_PATH_PATTERN.matcher(out).replaceAll("\"filePath\":\"<path>\"");
         return out;

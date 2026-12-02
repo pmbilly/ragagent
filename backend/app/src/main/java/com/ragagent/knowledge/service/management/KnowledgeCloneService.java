@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.management;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
@@ -153,18 +154,7 @@ public class KnowledgeCloneService {
                     toAdd.add(k);
                 }
             }
-            List<Long> toRemove = new ArrayList<>();
-            for (Knowledge o : dstRows) {
-                if (matched.contains(o.getId())) {
-                    continue;
-                }
-                if (Knowledge.PARSE_PROCESSING.equals(o.getParseStatus())
-                        || Knowledge.PARSE_PENDING.equals(o.getParseStatus())
-                        || Knowledge.PARSE_DELETING.equals(o.getParseStatus())) {
-                    throw new IllegalStateException("target knowledge " + o.getId() + " is busy");
-                }
-                toRemove.add(o.getId());
-            }
+            List<Long> toRemove = removableTargetIds(dstRows, matched);
             int total = toAdd.size() + toRemove.size();
             progress = new KBCloneProgress(taskId, sourceId, targetId, "processing", 0, total, 0,
                     progress.message(), "", 0, epochNow());
@@ -191,6 +181,22 @@ public class KnowledgeCloneService {
                     progress.processed(), "Failed to clone knowledge", String.valueOf(e.getMessage()),
                     0, epochNow()));
         }
+    }
+    /** 目标侧多余行：命中哈希的保留；忙态直接失败；其余待删。 */
+    private static List<Long> removableTargetIds(List<Knowledge> dstRows, Set<Long> matched) {
+        List<Long> toRemove = new ArrayList<>();
+        for (Knowledge o : dstRows) {
+            if (matched.contains(o.getId())) {
+                continue;
+            }
+            if (Knowledge.PARSE_PROCESSING.equals(o.getParseStatus())
+                    || Knowledge.PARSE_PENDING.equals(o.getParseStatus())
+                    || Knowledge.PARSE_DELETING.equals(o.getParseStatus())) {
+                throw new IllegalStateException("target knowledge " + o.getId() + " is busy");
+            }
+            toRemove.add(o.getId());
+        }
+        return toRemove;
     }
 
     private KnowledgeBase targetRowForClone(long tenantId, long targetId, boolean create,
@@ -233,7 +239,7 @@ public class KnowledgeCloneService {
     /** 行级克隆：新 knowledge id + 新 chunk id（向量/文件对象不复制，见 startKBClone 差异）。 */
     private void cloneKnowledgeRow(Knowledge src, KnowledgeBase dst) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        long newId = com.baomidou.mybatisplus.core.toolkit.IdWorker.getId();
+        long newId = IdWorker.getId();
         Knowledge copy = new Knowledge();
         copy.setId(newId);
         copy.setTenantId(dst.getTenantId());
@@ -351,6 +357,7 @@ public class KnowledgeCloneService {
             throw new BizException(AppError.of(KnowledgeCode.CLONE_CONFIG_FAILED, 500)
                     .withDetails(String.valueOf(e.getMessage())));
         }
+        target.setId(null);
         target.setTenantId(TenantContext.currentTenantId());
         target.setName(buildDuplicateKnowledgeBaseName(TenantContext.currentTenantId(), source.getName()));
         String uid = TenantContext.currentUserId();

@@ -32,6 +32,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -267,7 +268,7 @@ public class KnowledgeController {
     private static List<Long> parseIds(List<String> ids) {
         return ids == null ? List.of() : ids.stream()
                 .map(id -> IdCodec.optional(id, "knowledge_id"))
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .toList();
     }
 }

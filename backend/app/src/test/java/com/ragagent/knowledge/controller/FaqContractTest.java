@@ -58,20 +58,20 @@ class FaqContractTest {
     private static final String CONTRA_EMAIL = "faq-contract-contrib@ragagent.test";
     private static final String UNKNOWN = "4547542122";
 
-    private static final String FKB1 = "4409164462";
-    private static final String FKB2 = "2637121338";
-    private static final String FKB3 = "1670488898";
-    private static final String FKB4 = "3636361913";
-    private static final String FKB5 = "5151853728";
-    private static final String CROSS_KB = "6141613519";
-    private static final String FK1 = "5952292273";
-    private static final String FK3 = "3432827663";
-    private static final String FT1 = "1527213164";
-    private static final String FT2 = "3899324448";
-    private static final String FE1 = "4144944686";
-    private static final String FE2 = "1336897437";
-    private static final String FE3 = "3856645903";
-    private static final String FE4 = "7086816512";
+    private static final long FKB1 = 4409164462L;
+    private static final long FKB2 = 2637121338L;
+    private static final long FKB3 = 1670488898L;
+    private static final long FKB4 = 3636361913L;
+    private static final long FKB5 = 5151853728L;
+    private static final long CROSS_KB = 6141613519L;
+    private static final long FK1 = 5952292273L;
+    private static final long FK3 = 3432827663L;
+    private static final long FT1 = 1527213164L;
+    private static final long FT2 = 3899324448L;
+    private static final long FE1 = 4144944686L;
+    private static final long FE2 = 1336897437L;
+    private static final long FE3 = 3856645903L;
+    private static final long FE4 = 7086816512L;
 
     private static final String META1 = "{\"standardQuestion\":\"怎么 绑定 手机？\","
             + "\"similarQuestions\":[\"如何绑定手机\",\"How to bind phone\"],"
@@ -95,6 +95,9 @@ class FaqContractTest {
             "\"([A-Za-z_]+)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
     private static final Pattern UUID_BARE = Pattern.compile(
             "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+    /** bigint 迁移后对象 ID 是十进制串：按旧金片的 <uuid> 占位符保持掩码语义。 */
+    private static final Pattern ID_VALUE = Pattern.compile(
+            "\"(chunkId|knowledgeId|knowledgeBaseId|kbId)\":\"[0-9]+\"");
     private static final Pattern TS_VALUE = Pattern.compile(
             "\"[2-9]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
     private static final Pattern TASK_ID = Pattern.compile("\"taskId\":\"[^\"]*\"");
@@ -147,7 +150,7 @@ class FaqContractTest {
         seedKb(FKB5, "faq-import-kb", "faq", null, strategy);
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, creator_id, "
                 + "summary_model_id, embedding_model_id) VALUES (?, 'faq-cross-tenant', 10000, 'faq', "
-                + "'99999999-9999-9999-9999-999999999999', '', '')", CROSS_KB);
+                + "99999999, NULL, NULL)", CROSS_KB);
 
         // 容器（FK1 带导入结果；FK3 无）+ 标签 + FAQ chunk（created_at/updated_at 固定递减）
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, "
@@ -167,7 +170,7 @@ class FaqContractTest {
         // dev PG 残留位：tag seq 960002 已被别的 KB 的标签 T2 占用——
         // fields/upsert 的"外来 tag"用例据此 403；H2 播一个同位标签
         jdbc.update("INSERT INTO knowledge_tags (id, seq_id, tenant_id, knowledge_base_id, "
-                + "name, color, sort_order) VALUES ('bfb00001-0000-0000-0000-00000000e002', 960002, ?, "
+                + "name, color, sort_order) VALUES (777001, 960002, ?, "
                 + "?, '外来库标签', '', 0)", TENANT, FKB4);
         jdbc.update("INSERT INTO chunks (id, seq_id, tenant_id, knowledge_id, knowledge_base_id, "
                 + "content, chunk_type, tag_id, is_enabled, flags, status, chunk_index, start_at, "
@@ -217,10 +220,10 @@ class FaqContractTest {
         memberMapper.insert(member);
     }
 
-    private void seedKb(String id, String name, String type, String faqConfig, String strategy) {
+    private void seedKb(long id, String name, String type, String faqConfig, String strategy) {
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, description, "
                 + "creator_id, summary_model_id, embedding_model_id, indexing_strategy, faq_config) "
-                + "VALUES (?, ?, ?, ?, 'faq golden 专用', ?, '', '', ?, ?)",
+                + "VALUES (?, ?, ?, ?, 'faq golden 专用', ?, NULL, NULL, ?, ?)",
                 id, name, TENANT, type, OWNER, strategy, faqConfig);
     }
 
@@ -299,6 +302,7 @@ class FaqContractTest {
 
     private static String mask(String s) {
         s = UUID_VALUE.matcher(s).replaceAll("\"$1\":\"<uuid>\"");
+        s = ID_VALUE.matcher(s).replaceAll("\"$1\":\"<uuid>\"");
         s = TASK_ID.matcher(s).replaceAll("\"taskId\":\"<task>\"");
         s = FAILED_URL.matcher(s).replaceAll("\"failedEntriesUrl\":\"<url>\"");
         s = UUID_BARE.matcher(s).replaceAll("<uuid>");

@@ -12,6 +12,7 @@ import com.ragagent.knowledge.dto.faq.FaqEntry;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.service.faq.FaqEntryQueryService;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.stereotype.Component;
 
 /** {@link ChunkFaqReadPort} 的域侧实现：分块与 FAQ 条目读。 */
@@ -87,7 +88,7 @@ public class ChunkFaqReadAdapter implements ChunkFaqReadPort {
     private static List<Long> parseIds(List<String> raw) {
         return raw == null ? List.of() : raw.stream()
                 .map(id -> IdCodec.optional(id, "id"))
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .toList();
     }
 }

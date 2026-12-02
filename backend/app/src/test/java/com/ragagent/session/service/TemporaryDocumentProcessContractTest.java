@@ -70,9 +70,9 @@ chunkingStub());
     private static TemporaryDocument document(String fileName, String fileType,
             String optionsJson) {
         TemporaryDocument d = new TemporaryDocument();
-        d.setId("d-1");
+        d.setId(1L);
         d.setTenantId(TENANT);
-        d.setSessionId("s-1");
+        d.setSessionId(101L);
         d.setResourceRef("local://1/exports/d-1");
         d.setFileName(fileName);
         d.setFileType(fileType);
@@ -98,17 +98,17 @@ chunkingStub());
 
     @Test
     void audioIsTranscribedWhenAsrConfigured() {
-        when(repo.getById(TENANT, "d-1")).thenReturn(document("voice.mp3", ".mp3",
+        when(repo.getById(TENANT, 1L)).thenReturn(document("voice.mp3", ".mp3",
                 "{\"asrModelId\":\"asr-1\",\"resourceTenantId\":42}"));
         when(fileStore.getFile("local://1/exports/d-1")).thenReturn(new byte[] {1, 2, 3});
         when(modelRuntimeAssembler.getAsrModel("asr-1")).thenReturn(asrModel());
         when(asrTranscriber.transcribe(any(), any(), any()))
                 .thenReturn(new AsrTranscriber.TranscriptionResult("转写文本", null));
 
-        service.processNow(TENANT, "d-1");
+        service.processNow(TENANT, "1");
 
         ArgumentCaptor<String> metadata = ArgumentCaptor.forClass(String.class);
-        verify(repo).markReady(eq(TENANT), eq("d-1"), eq("转写文本"), anyString(), eq("null"),
+        verify(repo).markReady(eq(TENANT), eq(1L), eq("转写文本"), anyString(), eq("null"),
                 metadata.capture(), anyInt(), anyInt(), any());
         assertThat(metadata.getValue()).contains("\"parser\":\"asr\"");
         // withResourceTenant 在调用后恢复原租户
@@ -117,23 +117,23 @@ chunkingStub());
 
     @Test
     void audioWithoutAsrModelFails() {
-        when(repo.getById(TENANT, "d-1")).thenReturn(document("voice.mp3", ".mp3", "{}"));
+        when(repo.getById(TENANT, 1L)).thenReturn(document("voice.mp3", ".mp3", "{}"));
         when(fileStore.getFile("local://1/exports/d-1")).thenReturn(new byte[] {1});
 
-        service.processNow(TENANT, "d-1");
+        service.processNow(TENANT, "1");
 
-        verify(repo).markFailed(TENANT, "d-1", "audio transcription model is not configured");
+        verify(repo).markFailed(TENANT, 1L, "audio transcription model is not configured");
     }
 
     @Test
     void tenantRuleFillsEngineWhenOptionsLackOne() throws Exception {
-        when(repo.getById(TENANT, "d-1")).thenReturn(document("report.pdf", ".pdf", "{}"));
+        when(repo.getById(TENANT, 1L)).thenReturn(document("report.pdf", ".pdf", "{}"));
         when(fileStore.getFile("local://1/exports/d-1")).thenReturn(new byte[] {1});
         when(tenantService.parserEngineConfig(TENANT)).thenReturn(parserEngineConfigWithRule("pdf", "mineru"));
         when(docReader.parse(any(), anyString(), anyString(), anyString(), eq("mineru")))
                 .thenReturn(new DocReaderParsePort.ParsedDocumentView("# md", 0, List.of()));
 
-        service.processNow(TENANT, "d-1");
+        service.processNow(TENANT, "1");
 
         verify(docReader).parse(any(), eq("report.pdf"), eq("pdf"), eq("report.pdf"),
                 eq("mineru"));
@@ -141,7 +141,7 @@ chunkingStub());
 
     @Test
     void resourceTenantDrivesEngineFallback() throws Exception {
-        when(repo.getById(TENANT, "d-1")).thenReturn(document("report.pdf", ".pdf",
+        when(repo.getById(TENANT, 1L)).thenReturn(document("report.pdf", ".pdf",
                 "{\"resourceTenantId\":42}"));
         when(fileStore.getFile("local://1/exports/d-1")).thenReturn(new byte[] {1});
         when(tenantService.parserEngineConfig(42L))
@@ -149,7 +149,7 @@ chunkingStub());
         when(docReader.parse(any(), anyString(), anyString(), anyString(), eq("paddleocr_vl")))
                 .thenReturn(new DocReaderParsePort.ParsedDocumentView("# md", 0, List.of()));
 
-        service.processNow(TENANT, "d-1");
+        service.processNow(TENANT, "1");
 
         verify(docReader).parse(any(), eq("report.pdf"), eq("pdf"), eq("report.pdf"),
                 eq("paddleocr_vl"));
@@ -157,13 +157,13 @@ chunkingStub());
 
     @Test
     void explicitEngineSkipsTenantFallback() throws Exception {
-        when(repo.getById(TENANT, "d-1")).thenReturn(document("report.pdf", ".pdf",
+        when(repo.getById(TENANT, 1L)).thenReturn(document("report.pdf", ".pdf",
                 "{\"parserEngine\":\"simple\"}"));
         when(fileStore.getFile("local://1/exports/d-1")).thenReturn(new byte[] {1});
         when(docReader.parse(any(), anyString(), anyString(), anyString(), eq("simple")))
                 .thenReturn(new DocReaderParsePort.ParsedDocumentView("# md", 0, List.of()));
 
-        service.processNow(TENANT, "d-1");
+        service.processNow(TENANT, "1");
 
         verify(docReader).parse(any(), eq("report.pdf"), eq("pdf"), eq("report.pdf"),
                 eq("simple"));

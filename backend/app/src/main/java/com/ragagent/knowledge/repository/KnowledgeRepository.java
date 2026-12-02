@@ -14,8 +14,10 @@ import com.ragagent.knowledge.mapper.KnowledgeMapper;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
@@ -188,10 +190,24 @@ public class KnowledgeRepository {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        return knowledgeMapper.selectList(new LambdaQueryWrapper<Knowledge>()
+        List<Knowledge> rows = knowledgeMapper.selectList(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getTenantId, tenantId)
                 .in(Knowledge::getId, ids)
                 .isNull(Knowledge::getDeletedAt));
+        // 批量响应按入参 ID 顺序返回：SQL IN 的行序未定义（bigint 主键下 H2/PG 相差明显），
+        // 而契约与错误提示依赖稳定顺序。
+        Map<Long, Knowledge> byId = new HashMap<>();
+        for (Knowledge row : rows) {
+            byId.put(row.getId(), row);
+        }
+        List<Knowledge> ordered = new ArrayList<>(rows.size());
+        for (Long id : ids) {
+            Knowledge row = byId.remove(id);
+            if (row != null) {
+                ordered.add(row);
+            }
+        }
+        return ordered;
     }
 
     /**

@@ -72,7 +72,7 @@ class AgentToolBackendsWikiTest {
     void missingPageIsNullExceptionNotFailure() {
         assertThat(pages.getPageBySlug(KB, "entity/ghost")).isNull();
         // 真实 service 走的是抛异常路径——接缝必须把它转成 null
-        assertThatThrownBy(() -> wikiPageService.getPageBySlug(KB, "entity/ghost"))
+        assertThatThrownBy(() -> wikiPageService.getPageBySlug(com.ragagent.framework.persistence.IdCodec.required(KB, "knowledge_base_id"), "entity/ghost"))
                 .isInstanceOf(WikiPageNotFoundException.class);
     }
 
@@ -124,7 +124,7 @@ class AgentToolBackendsWikiTest {
         // 未带来源的写入按归一化规则落 'pipeline'，说明来源确实是逐调用传递的
         WikiPage plain = new WikiPage();
         plain.setTenantId(TENANT);
-        plain.setKnowledgeBaseId(KB);
+        plain.setKnowledgeBaseId(com.ragagent.framework.persistence.IdCodec.required(KB, "knowledge_base_id"));
         plain.setSlug("concept/pipeline");
         plain.setTitle("管道页");
         wikiPageService.createPage(plain);

@@ -71,6 +71,23 @@ import java.util.regex.Pattern;
  */
 final class Rec46cSupport {
 
+    private static final java.util.Map<String, Long> ID_BY_TOKEN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<Long, String> TOKEN_BY_ID = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 测试内实体 ID：外部 token（"parent"/"k1"）与 bigint 之间的稳定映射。 */
+    static long idOf(String token) {
+        return ID_BY_TOKEN.computeIfAbsent(token, t -> {
+            long id = 0x4000_0000L + ID_BY_TOKEN.size() + 1;
+            TOKEN_BY_ID.put(id, t);
+            return id;
+        });
+    }
+
+    /** 实体 Long ID → 外部 token（未登记的 ID 退回十进制串）。 */
+    static String tokenOf(Long id) {
+        return id == null ? null : TOKEN_BY_ID.getOrDefault(id, Long.toString(id));
+    }
+
     private Rec46cSupport() {}
 
     private static final Pattern UUID_FULL = Pattern.compile(
@@ -631,12 +648,14 @@ final class Rec46cSupport {
         @Override
         public KnowledgeDocumentFacts getKnowledgeById(String id) {
             Knowledge k = new Knowledge();
-            k.setId(id);
+            k.setId(idOf(id));
             k.setTitle("标题-" + id);
             k.setFileName(id + ".csv");
             k.setDescription("描述");
             // B114：端口载荷是 facts，实体只在替身内部（镜像生产侧 QaWiring 的投影）。
-            return KnowledgeProjectionAdapter.factsOf(KnowledgeRowViews.rowView(k));
+            var row = KnowledgeRowViews.rowView(k);
+            row.setId(id);
+            return KnowledgeProjectionAdapter.factsOf(row);
         }
 
         @Override
@@ -659,14 +678,17 @@ final class Rec46cSupport {
         @Override
         public List<KnowledgeDocumentFacts> getKnowledgeBatch(long tenantId,
                                                               List<String> ids) {
-            List<Knowledge> out = new ArrayList<>();
+            List<com.ragagent.knowledge.api.chunk.KnowledgeRowView> views = new ArrayList<>();
             for (String id : ids) {
                 var k = items.get(id);
                 if (k != null) {
-                    out.add(k);
+                    var row = KnowledgeRowViews.rowView(k);
+                    row.setId(id);
+                    row.setKnowledgeBaseId(tokenOf(k.getKnowledgeBaseId()));
+                    views.add(row);
                 }
             }
-            return KnowledgeProjectionAdapter.factsOf(KnowledgeRowViews.rowViews(out));
+            return KnowledgeProjectionAdapter.factsOf(views);
         }
     }
 
@@ -741,26 +763,39 @@ final class Rec46cSupport {
             if (listErr) {
                 throw new RuntimeException("db unavailable");
             }
-            List<Chunk> out = new ArrayList<>();
+            List<com.ragagent.knowledge.api.chunk.ChunkRowView> views = new ArrayList<>();
             for (String id : ids) {
                 var chunk = chunks.get(id);
                 if (chunk != null) {
-                    out.add(chunk);
+                    views.add(externalView(id, chunk));
                 }
             }
-            return ChunkProjectionAdapter.factsAll(ChunkRowViews.rowViews(out));
+            return ChunkProjectionAdapter.factsAll(views);
         }
 
         @Override
         public List<ChunkFacts> listChunksByParentIds(long tenantId,
                                                       List<String> parentIds) {
-            List<Chunk> out = new ArrayList<>();
-            for (var c : chunks.values()) {
-                if (c != null && parentIds.contains(c.getParentChunkId())) {
-                    out.add(c);
+            List<com.ragagent.knowledge.api.chunk.ChunkRowView> views = new ArrayList<>();
+            for (var entry : chunks.entrySet()) {
+                var c = entry.getValue();
+                if (c != null && parentIds.contains(tokenOf(c.getParentChunkId()))) {
+                    views.add(externalView(entry.getKey(), c));
                 }
             }
-            return ChunkProjectionAdapter.factsAll(ChunkRowViews.rowViews(out));
+            return ChunkProjectionAdapter.factsAll(views);
+        }
+
+        /** 实体内部 Long ID → 外部 token 视图（录制金片按 token 比对）。 */
+        private static com.ragagent.knowledge.api.chunk.ChunkRowView externalView(String id, Chunk c) {
+            var v = ChunkRowViews.rowView(c);
+            v.setId(id);
+            v.setKnowledgeId(tokenOf(c.getKnowledgeId()));
+            v.setKnowledgeBaseId(tokenOf(c.getKnowledgeBaseId()));
+            v.setParentChunkId(tokenOf(c.getParentChunkId()));
+            v.setPreChunkId(tokenOf(c.getPreChunkId()));
+            v.setNextChunkId(tokenOf(c.getNextChunkId()));
+            return v;
         }
     }
 
@@ -859,9 +894,9 @@ final class Rec46cSupport {
     static KnowledgeBase kb(String id, String type, boolean vec,
                                                           boolean kw, boolean wiki) {
         KnowledgeBase k = new KnowledgeBase();
-        k.setId(id);
+        k.setId(idOf(id));
         k.setType(type);
-        k.setEmbeddingModelId("embedding-" + id);
+        k.setEmbeddingModelId(idOf("embedding-" + id));
         var strategy = new KnowledgeBaseIndexingStrategy();
         strategy.setVectorEnabled(vec);
         strategy.setKeywordEnabled(kw);

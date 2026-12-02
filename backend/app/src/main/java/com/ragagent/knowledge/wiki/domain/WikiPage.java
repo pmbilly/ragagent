@@ -14,6 +14,7 @@ import com.ragagent.knowledge.wiki.api.WikiPageUpdateResult;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * wiki_pages 表实体。JSON 键为 snake（前端按此解析）。
@@ -51,16 +52,16 @@ public class WikiPage implements WikiPageUpdateResult {
 
     /** 唯一标识（雪花 ID） */
     @TableId(type = IdType.ASSIGN_ID)
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long id;
 
     /** 工作空间 ID（多租户隔离） */
     private Long tenantId;
 
     /** 所属知识库 */
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long knowledgeBaseId;
 
     /** URL 友好标识，如 "entity/acme-corp"、"concept/rag"；库内唯一 */
@@ -96,8 +97,8 @@ public class WikiPage implements WikiPageUpdateResult {
      * 每次写入时重算，好让 list/index/search 查询不必 join wiki_folders。
      */
     @TableField(value = "folder_id")
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private long folderId;
 
     /** 目录面包屑，如 ["AI", "LLM 应用", "RAG"]；FolderID 标识的文件夹链的派生缓存 */
@@ -166,8 +167,8 @@ public class WikiPage implements WikiPageUpdateResult {
 
     /** 产生当前版本的调用方用户 id（后台管道写入留空） */
     @TableField(value = "last_editor_id")
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long lastEditorId;
 
     /** 创建时间 */
@@ -210,7 +211,7 @@ public class WikiPage implements WikiPageUpdateResult {
      * <p>⚠️ {@code @JsonIgnore}，理由同上。</p>
      */
     @JsonIgnore
-    public boolean builtFrom(java.util.Set<String> knowledgeIds) {
+    public boolean builtFrom(Set<String> knowledgeIds) {
         if (knowledgeIds == null || knowledgeIds.isEmpty()) {
             return false;
         }

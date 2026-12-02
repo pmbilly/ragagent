@@ -102,9 +102,9 @@ class TenantAPIKeyControllerTest {
         member.setJoinedAt(TS);
         memberMapper.insert(member);
 
-        insertKb("kb-1", TENANT_ID);
-        insertKb("kb-2", TENANT_ID);
-        insertKb("kb-foreign", OTHER_TENANT_ID);
+        insertKb(90001L, TENANT_ID);
+        insertKb(90002L, TENANT_ID);
+        insertKb(90003L, OTHER_TENANT_ID);
 
         token = login(LOGIN_EMAIL);
     }
@@ -117,7 +117,7 @@ class TenantAPIKeyControllerTest {
         tenantMapper.insert(tenant);
     }
 
-    private void insertKb(String id, long tenantId) {
+    private void insertKb(long id, long tenantId) {
         KnowledgeBase kb = new KnowledgeBase();
         kb.setId(id);
         kb.setTenantId(tenantId);

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -26,7 +27,7 @@ import org.junit.jupiter.api.Test;
 /** span 记录器的敏感行为：best-effort、级联取消与 duration 缓存。 */
 class IngestSpanRecorderTest {
 
-    private static final String KID = "kid-1";
+    private static final long KID = 1001L;
     private static final int ATTEMPT = 1;
 
     private KnowledgeSpanRepository repo;
@@ -223,7 +224,7 @@ class IngestSpanRecorderTest {
     void failSpanSwallowsStorageFailures() {
         doThrow(new RuntimeException("db down")).when(repo).upsert(any());
         doThrow(new RuntimeException("db down")).when(repo)
-                .cancelDescendants(any(), anyInt(), any(), any());
+                .cancelDescendants(anyLong(), anyInt(), any(), any());
         when(repo.listByAttempt(KID, ATTEMPT)).thenReturn(List.of());
 
         org.assertj.core.api.Assertions.assertThatCode(() ->

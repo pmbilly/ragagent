@@ -25,7 +25,7 @@ class KnowledgeBaseEnsureDefaultsTest {
 
     private static KnowledgeBase kb(String type) {
         KnowledgeBase kb = new KnowledgeBase();
-        kb.setId("kb-test");
+        kb.setId(9001L);
         kb.setType(type);
         return kb;
     }

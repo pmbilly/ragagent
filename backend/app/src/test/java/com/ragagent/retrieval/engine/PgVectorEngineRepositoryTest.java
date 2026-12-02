@@ -37,14 +37,14 @@ class PgVectorEngineRepositoryTest {
     void seed() {
         TestSchema.createTables(jdbc);
         TestSchema.resetData(jdbc);
-        knowledgeBase("kb-1");
-        knowledgeBase("kb");
-        knowledgeBase("kb-src");
-        knowledgeBase("kb-dst");
+        knowledgeBase(201L);
+        knowledgeBase(202L);
+        knowledgeBase(203L);
+        knowledgeBase(204L);
     }
 
     /** embeddings 的租户归属取自权威父行，写入前必须有知识库行。 */
-    private void knowledgeBase(String id) {
+    private void knowledgeBase(long id) {
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id) VALUES (?, ?, ?)",
                 id, "name-" + id, 10002L);
     }
@@ -60,16 +60,16 @@ class PgVectorEngineRepositoryTest {
     void batchSaveMapsEmbeddingBySourceIdAndChunkEnabledOverride() throws Exception {
         IndexInfo info = new IndexInfo();
         info.sourceId = "src-1";
-        info.chunkId = "chunk-1";
-        info.knowledgeId = "doc-1";
-        info.knowledgeBaseId = "kb-1";
-        info.tagId = "tag-1";
+        info.chunkId = "101";
+        info.knowledgeId = "102";
+        info.knowledgeBaseId = "201";
+        info.tagId = "301";
         info.content = "hello";
         info.isEnabled = true;
 
         Map<String, Object> params = Map.of(
                 "embedding", Map.of("src-1", new float[] {0.5f, -1.25f, 2.0f}),
-                "chunk_enabled", Map.of("chunk-1", false));
+                "chunk_enabled", Map.of("101", false));
 
         adapter.batchSave(List.of(info), params);
 
@@ -79,8 +79,8 @@ class PgVectorEngineRepositoryTest {
         assertThat(((Number) row.get("TENANT_ID")).longValue()).isEqualTo(10002L)
                 .as("租户归属从 knowledge_bases 父行复制");
         assertThat(row.get("SOURCE_ID")).isEqualTo("src-1");
-        assertThat(row.get("CHUNK_ID")).isEqualTo("chunk-1");
-        assertThat(row.get("TAG_ID")).isEqualTo("tag-1");
+        assertThat(((Number) row.get("CHUNK_ID")).longValue()).isEqualTo(101L);
+        assertThat(((Number) row.get("TAG_ID")).longValue()).isEqualTo(301L);
         assertThat(row.get("IS_ENABLED")).isEqualTo(false).as("chunk_enabled 覆写 IndexInfo.isEnabled");
         assertThat(((Number) row.get("DIMENSION")).intValue()).isEqualTo(3);
     }
@@ -90,7 +90,7 @@ class PgVectorEngineRepositoryTest {
         jdbc.update("INSERT INTO embeddings (created_at, updated_at, source_id, source_type, "
                 + "chunk_id, knowledge_id, knowledge_base_id, tag_id, content, is_enabled, "
                 + "dimension, embedding) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, "
-                + "'s1', 0, 'c1', 'k1', 'kb1', '', 'x', TRUE, 2, '[1,2]')");
+                + "'s1', 0, 101, 102, 203, NULL, 'x', TRUE, 2, '[1,2]')");
         Integer before = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM embeddings WHERE source_id = 's1'", Integer.class);
         assertThat(before).isEqualTo(1);
@@ -106,14 +106,14 @@ class PgVectorEngineRepositoryTest {
         jdbc.update("INSERT INTO embeddings (created_at, updated_at, source_id, source_type, "
                 + "chunk_id, knowledge_id, knowledge_base_id, tag_id, content, is_enabled, "
                 + "dimension, embedding) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, "
-                + "'s1', 0, 'c1', 'k1', 'kb-src', 't1', 'x', TRUE, 2, '[1,2]')");
+                + "'s1', 0, 101, 102, 203, 301, 'x', TRUE, 2, '[1,2]')");
 
-        adapter.moveKnowledgeIndices("kb-src", "kb-dst", "k1", List.of("c1"), 2, "");
+        adapter.moveKnowledgeIndices("203", "204", "102", List.of("101"), 2, "");
 
         Map<String, Object> row = jdbc.queryForMap(
                 "SELECT knowledge_base_id, tag_id, tenant_id FROM embeddings WHERE source_id = 's1'");
-        assertThat(row.get("KNOWLEDGE_BASE_ID")).isEqualTo("kb-dst");
-        assertThat(row.get("TAG_ID")).isEqualTo("").as("move.go：tag_id 清空");
+        assertThat(((Number) row.get("KNOWLEDGE_BASE_ID")).longValue()).isEqualTo(204L);
+        assertThat(row.get("TAG_ID")).as("move.go：tag_id 清空").isNull();
         assertThat(((Number) row.get("TENANT_ID")).longValue()).isEqualTo(10002L)
                 .as("move 后 tenant 取目标知识库");
     }
@@ -124,37 +124,37 @@ class PgVectorEngineRepositoryTest {
         jdbc.update("INSERT INTO embeddings (created_at, updated_at, source_id, source_type, "
                 + "chunk_id, knowledge_id, knowledge_base_id, tag_id, content, is_enabled, "
                 + "dimension, embedding) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, "
-                + "'c1', 0, 'c1', 'k1', 'kb-src', 'old-tag', 'body', TRUE, 2, '[1,2]')");
+                + "'101', 0, 101, 102, 203, 301, 'body', TRUE, 2, '[1,2]')");
         jdbc.update("INSERT INTO embeddings (created_at, updated_at, source_id, source_type, "
                 + "chunk_id, knowledge_id, knowledge_base_id, tag_id, content, is_enabled, "
                 + "dimension, embedding) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, "
-                + "'c1-q1', 0, 'c1', 'k1', 'kb-src', '', 'q', TRUE, 2, '[3,4]')");
+                + "'101-q1', 0, 101, 102, 203, NULL, 'q', TRUE, 2, '[3,4]')");
         // 孤儿行：knowledge 不在映射里 → 跳过
         jdbc.update("INSERT INTO embeddings (created_at, updated_at, source_id, source_type, "
                 + "chunk_id, knowledge_id, knowledge_base_id, tag_id, content, is_enabled, "
                 + "dimension, embedding) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, "
-                + "'c2', 0, 'c2', 'k9', 'kb-src', '', 'x', TRUE, 2, '[5,6]')");
+                + "'103', 0, 103, 104, 203, NULL, 'x', TRUE, 2, '[5,6]')");
 
-        adapter.copyIndices("kb-src",
-                Map.of("k1", "k1t"),
-                Map.of("c1", "c1t"),
-                "kb-dst", 2, "");
+        adapter.copyIndices("203",
+                Map.of("102", "106"),
+                Map.of("101", "105"),
+                "204", 2, "");
 
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT source_id, chunk_id, knowledge_id, knowledge_base_id, tag_id, is_enabled, "
-                        + "tenant_id FROM embeddings WHERE knowledge_base_id = 'kb-dst' ORDER BY source_id");
+                        + "tenant_id FROM embeddings WHERE knowledge_base_id = 204 ORDER BY source_id");
         assertThat(rows).hasSize(2);
         assertThat(rows).allSatisfy(r -> assertThat(((Number) r.get("TENANT_ID")).longValue())
                 .isEqualTo(10002L).as("复制行 tenant 取目标知识库"));
-        assertThat(rows.get(0).get("SOURCE_ID")).isEqualTo("c1t").as("本块 → 目标 chunkID");
-        assertThat(rows.get(0).get("KNOWLEDGE_ID")).isEqualTo("k1t");
-        assertThat(rows.get(0).get("TAG_ID")).isEqualTo("").as("CopyIndices 不复制 tag_id");
-        assertThat(rows.get(1).get("SOURCE_ID")).isEqualTo("c1t-q1").as("生成问题保留 qid");
+        assertThat(rows.get(0).get("SOURCE_ID")).isEqualTo("105").as("本块 → 目标 chunkID");
+        assertThat(((Number) rows.get(0).get("KNOWLEDGE_ID")).longValue()).isEqualTo(106L);
+        assertThat(rows.get(0).get("TAG_ID")).as("CopyIndices 不复制 tag_id").isNull();
+        assertThat(rows.get(1).get("SOURCE_ID")).isEqualTo("105-q1").as("生成问题保留 qid");
         // H2 的 is_enabled 列无默认值，插入为 FALSE——is_enabled 的 DEFAULT TRUE 语义
         // 只在真 PG 上由列默认值生效
         // 孤儿行未复制
         Integer orphans = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM embeddings WHERE chunk_id = 'c2t'", Integer.class);
+                "SELECT COUNT(*) FROM embeddings WHERE chunk_id = 107", Integer.class);
         assertThat(orphans).isEqualTo(0);
     }
 
@@ -186,9 +186,9 @@ class PgVectorEngineRepositoryTest {
     void saveIsConflictTolerant() throws Exception {
         IndexInfo info = new IndexInfo();
         info.sourceId = "dup";
-        info.chunkId = "c";
-        info.knowledgeId = "k";
-        info.knowledgeBaseId = "kb";
+        info.chunkId = "108";
+        info.knowledgeId = "109";
+        info.knowledgeBaseId = "202";
         info.content = "x";
         info.isEnabled = true;
         Map<String, Object> params = Map.of("embedding", Map.of("dup", new float[] {1f}));

@@ -23,6 +23,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import javax.sql.DataSource;
 import org.springframework.stereotype.Component;
@@ -235,7 +236,7 @@ public class ChunkRepository {
     public List<ChunkFacts> findChunks(long tenantId, List<String> chunkIds) {
         List<Long> ids = chunkIds == null ? List.of() : chunkIds.stream()
                 .map(raw -> IdCodec.optional(raw, "chunk_id"))
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .toList();
         return ChunkProjectionAdapter.factsAll(ChunkRowViews.rowViews(listChunksById(ids)));
     }

@@ -31,11 +31,11 @@ class KnowledgeTagRelationTenantTest {
 
     @Test
     void relationCarriesTenantFromParentKnowledge() {
-        repository.insertRelation("k-tenant", "tag-tenant", 10002L);
+        repository.insertRelation(1001L, 2001L, 10002L);
 
         assertThat(jdbc.queryForObject(
                 "SELECT tenant_id FROM knowledge_tag_relations"
-                        + " WHERE knowledge_id = 'k-tenant' AND tag_id = 'tag-tenant'",
-                Long.class)).isEqualTo(10002L);
+                        + " WHERE knowledge_id = ? AND tag_id = ?",
+                Long.class, 1001L, 2001L)).isEqualTo(10002L);
     }
 }

@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.knowledge.wiki.api.WikiPageRevisionResult;
+import com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer;
 import com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -36,18 +38,18 @@ import java.util.List;
 public class WikiPageRevision implements WikiPageRevisionResult {
 
     @TableId(type = IdType.ASSIGN_ID)
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long id;
 
     private Long tenantId;
 
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long knowledgeBaseId;
 
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long pageId;
 
     private String slug = "";
@@ -73,8 +75,8 @@ public class WikiPageRevision implements WikiPageRevisionResult {
     private String editSource = "";
 
     @TableField(value = "editor_id")
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    @JsonSerialize(
+            using = WikiIdStringSerializer.class)
     private Long editorId;
 
     /** 本版本的撰写时间（= 它还是当前版本时的 wiki_pages.updated_at） */

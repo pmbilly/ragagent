@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.TestSchema;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
@@ -27,7 +28,6 @@ import com.ragagent.model.mapper.ModelMapper;
 import com.ragagent.modelruntime.api.ModelParameters;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,8 +48,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class ChunkEditServiceTest {
 
     private static final long TENANT = 10002L;
-    private static final String KB = "kb-1";
-    private static final String DOC = "doc-1";
+    private static final long KB = 901L;
+    private static final long DOC = 1001L;
+    private static final long MOVING_DOC = 1002L;
+    private static final long ACTOR = 5001L;
+    private static final long PREV_EDITOR = 6001L;
+    private static final long OLD_EDITOR = 6002L;
     private static final ObjectMapper M = new ObjectMapper();
     private static final OffsetDateTime PAST = OffsetDateTime.parse("2020-01-01T00:00:00Z");
     private static final OffsetDateTime OLDER = OffsetDateTime.parse("2021-01-01T00:00:00Z");
@@ -78,7 +82,7 @@ class ChunkEditServiceTest {
     void seed() {
         TestSchema.createTables(jdbc);
         TestSchema.resetData(jdbc);
-        TenantContext.set(TENANT, TenantContext.webUserPrincipal("user-1"), "owner", false, "user-1", false);
+        TenantContext.set(TENANT, TenantContext.webUserPrincipal("5001"), "owner", false, "5001", false);
         // 2026-09-25 接线批：deleteGeneratedQuestion 经 ModelRuntimeAssembler.getEmbeddingModel
         // 建真实 embedder——构造期做 base URL SSRF 校验，桩 URL（127.0.0.1:1）需注白名单
         whitelistSnapshot = SsrfGuard.snapshotWhitelist();
@@ -95,7 +99,7 @@ class ChunkEditServiceTest {
 
     // ── 播种辅助 ───────────────────────────────────────────────────────────
 
-    private KnowledgeBase kb(String id, boolean vectorEnabled) {
+    private KnowledgeBase kb(long id, boolean vectorEnabled) {
         KnowledgeBase k = new KnowledgeBase();
         k.setId(id);
         k.setName("kb " + id);
@@ -109,11 +113,11 @@ class ChunkEditServiceTest {
         return k;
     }
 
-    private Knowledge knowledge(String id, String kbId) {
+    private Knowledge knowledge(long id, long kbId) {
         return knowledge(id, kbId, null);
     }
 
-    private Knowledge knowledge(String id, String kbId, JsonNode metadata) {
+    private Knowledge knowledge(long id, long kbId, JsonNode metadata) {
         Knowledge k = new Knowledge();
         k.setId(id);
         k.setTenantId(TENANT);
@@ -126,13 +130,13 @@ class ChunkEditServiceTest {
         return k;
     }
 
-    private Chunk chunk(String knowledgeId, String content) {
+    private Chunk chunk(long knowledgeId, String content) {
         return chunk(knowledgeId, content, "text");
     }
 
-    private Chunk chunk(String knowledgeId, String content, String type) {
+    private Chunk chunk(long knowledgeId, String content, String type) {
         Chunk c = new Chunk();
-        c.setId(UUID.randomUUID().toString());
+        c.setId(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId());
         c.setTenantId(TENANT);
         c.setKnowledgeId(knowledgeId);
         c.setKnowledgeBaseId(KB);
@@ -174,11 +178,11 @@ class ChunkEditServiceTest {
         }
     }
 
-    private String indexStatus(String chunkId) {
+    private String indexStatus(long chunkId) {
         return jdbc.queryForObject("SELECT index_status FROM chunks WHERE id = ?", String.class, chunkId);
     }
 
-    private String sourceContent(String chunkId) {
+    private String sourceContent(long chunkId) {
         return jdbc.queryForObject("SELECT source_content FROM chunks WHERE id = ?", String.class, chunkId);
     }
 
@@ -190,15 +194,15 @@ class ChunkEditServiceTest {
         kb(KB, false);
         knowledge(DOC, KB);
         Chunk c = chunk(DOC, "old body");
-        jdbc.update("UPDATE chunks SET last_editor_id = 'prev-editor' WHERE id = ?", c.getId());
+        jdbc.update("UPDATE chunks SET last_editor_id = ? WHERE id = ?", PREV_EDITOR, c.getId());
 
-        Chunk out = service.updateDocumentChunk(c.getId(), "  new body  ", null, null);
+        Chunk out = service.updateDocumentChunk(IdCodec.format(c.getId()), "  new body  ", null, null);
 
         // 返回体（内存对象）：trim 过的内容、revision+1、ready、editor 换人
         assertThat(out.getContent()).isEqualTo("new body");
         assertThat(out.getContentRevision()).isEqualTo(1);
         assertThat(out.getIndexStatus()).isEqualTo("ready");
-        assertThat(out.getLastEditorId()).isEqualTo("user-1");
+        assertThat(out.getLastEditorId()).isEqualTo(ACTOR);
 
         // 落库：source_content 惰性回填为编辑前正文；index_status=ready
         assertThat(repo.getChunkById(c.getId()).getContent()).isEqualTo("new body");
@@ -211,7 +215,7 @@ class ChunkEditServiceTest {
         ChunkRevision snap = revisions.get(0);
         assertThat(snap.getRevision()).isEqualTo(0);
         assertThat(snap.getContent()).isEqualTo("old body");
-        assertThat(snap.getEditorId()).isEqualTo("prev-editor");
+        assertThat(snap.getEditorId()).isEqualTo(PREV_EDITOR);
         assertThat(snap.getEditSource()).isEqualTo("user");
         assertThat(snap.isEnabled()).isTrue();
         assertThat(snap.getEditedAt()).isEqualTo(PAST);
@@ -224,7 +228,7 @@ class ChunkEditServiceTest {
         Chunk c = chunk(DOC, "same body");
         jdbc.update("UPDATE chunks SET index_status = 'failed' WHERE id = ?", c.getId());
 
-        Chunk out = service.updateDocumentChunk(c.getId(), "same body", null, null);
+        Chunk out = service.updateDocumentChunk(IdCodec.format(c.getId()), "same body", null, null);
 
         // 无变化但卡在 failed：processing → syncChunkIndex（策略关，直接过）→ ready
         assertThat(out.getIndexStatus()).isEqualTo("ready");
@@ -240,7 +244,7 @@ class ChunkEditServiceTest {
         knowledge(DOC, KB);
         Chunk c = chunk(DOC, "body");
 
-        assertThatThrownBy(() -> service.updateDocumentChunk(c.getId(), "new", null, 5))
+        assertThatThrownBy(() -> service.updateDocumentChunk(IdCodec.format(c.getId()), "new", null, 5))
                 .isInstanceOf(ChunkRevisionConflictException.class);
 
         // 库未动
@@ -256,7 +260,7 @@ class ChunkEditServiceTest {
         Chunk image = chunk(DOC, "ocr text", "image_ocr");
 
         // 纯空白 → chunk content cannot be empty（500 面，业务码直接对外）
-        assertThatThrownBy(() -> service.updateDocumentChunk(c.getId(), "   \n\t ", null, null))
+        assertThatThrownBy(() -> service.updateDocumentChunk(IdCodec.format(c.getId()), "   \n\t ", null, null))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(500);
                     assertThat(e.appError().code()).isEqualTo(1001010191);
@@ -264,16 +268,16 @@ class ChunkEditServiceTest {
                             .isEqualTo(KnowledgeCode.CHUNK_CONTENT_EMPTY.code());
                 });
         // 超过 200000 字节（UTF-8 字节计）
-        assertThatThrownBy(() -> service.updateDocumentChunk(c.getId(), "x".repeat(200001), null, null))
+        assertThatThrownBy(() -> service.updateDocumentChunk(IdCodec.format(c.getId()), "x".repeat(200001), null, null))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().businessCode())
                             .isEqualTo(KnowledgeCode.CHUNK_CONTENT_TOO_LONG.code());
                 });
         // 恰好 200000 字节可以通过（边界）
-        Chunk ok = service.updateDocumentChunk(c.getId(), "y".repeat(200000), null, null);
+        Chunk ok = service.updateDocumentChunk(IdCodec.format(c.getId()), "y".repeat(200000), null, null);
         assertThat(ok.getContent()).hasSize(200000);
         // 非 text 块
-        assertThatThrownBy(() -> service.updateDocumentChunk(image.getId(), "new", null, null))
+        assertThatThrownBy(() -> service.updateDocumentChunk(IdCodec.format(image.getId()), "new", null, null))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().businessCode())
                             .isEqualTo(KnowledgeCode.CHUNK_NOT_EDITABLE.code());
@@ -288,7 +292,7 @@ class ChunkEditServiceTest {
         knowledge(DOC, KB);
         Chunk plain = chunk(DOC, "body");
         // 新增 Markdown 图 → 拒绝
-        assertThatThrownBy(() -> service.updateDocumentChunk(plain.getId(),
+        assertThatThrownBy(() -> service.updateDocumentChunk(IdCodec.format(plain.getId()),
                 "body\n![x](local://1/new.png)", null, null))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().businessCode())
@@ -297,7 +301,7 @@ class ChunkEditServiceTest {
                             .containsExactly("local://1/new.png");
                 });
         // 新增 HTML 图 → 同样拒绝
-        assertThatThrownBy(() -> service.updateDocumentChunk(plain.getId(),
+        assertThatThrownBy(() -> service.updateDocumentChunk(IdCodec.format(plain.getId()),
                 "body <img src=\"local://2/new.png\">", null, null))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().businessCode())
@@ -308,7 +312,7 @@ class ChunkEditServiceTest {
 
         // 已有图（Markdown + HTML 混排）保留后编辑 → 通过
         Chunk withImages = chunk(DOC, "![cap](local://1/a.png)\n<img class=\"k\" src=\" local://1/b.png \">tail");
-        Chunk out = service.updateDocumentChunk(withImages.getId(),
+        Chunk out = service.updateDocumentChunk(IdCodec.format(withImages.getId()),
                 "![cap](local://1/a.png)\n<img class=\"k\" src=\" local://1/b.png \">edited", null, null);
         assertThat(out.getContentRevision()).isEqualTo(1);
     }
@@ -323,7 +327,7 @@ class ChunkEditServiceTest {
         setParent(ocr, c);
         chunkMapper.updateById(ocr);
 
-        service.updateDocumentChunk(c.getId(), "body", null, null);
+        service.updateDocumentChunk(IdCodec.format(c.getId()), "body", null, null);
 
         // 图被删 → image_ocr 子块停用（软停用），索引同步走完回到 ready
         Chunk after = repo.getChunkById(ocr.getId());
@@ -342,7 +346,7 @@ class ChunkEditServiceTest {
         chunkMapper.updateById(ocr);
         OffsetDateTime before = repo.getChunkById(ocr.getId()).getUpdatedAt();
 
-        service.updateDocumentChunk(c.getId(), "![x](local://1/a.png) edited body", null, null);
+        service.updateDocumentChunk(IdCodec.format(c.getId()), "![x](local://1/a.png) edited body", null, null);
 
         // 图仍在：子块已 enabled 且 ready → 完全跳过（updated_at 不刷新）
         Chunk after = repo.getChunkById(ocr.getId());
@@ -360,16 +364,16 @@ class ChunkEditServiceTest {
 
         // 1. 租户缺 → 401 workspace context unavailable
         TenantContext.clear();
-        assertThatThrownBy(() -> service.deleteChunk(c.getId()))
+        assertThatThrownBy(() -> service.deleteChunk(IdCodec.format(c.getId())))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(401);
                     assertThat(e.appError().businessCode())
                             .isEqualTo(KnowledgeCode.WORKSPACE_CONTEXT_UNAVAILABLE.code());
                 });
-        TenantContext.set(TENANT, TenantContext.webUserPrincipal("user-1"), "owner", false, "user-1", false);
+        TenantContext.set(TENANT, TenantContext.webUserPrincipal("5001"), "owner", false, "5001", false);
 
         // 2. chunk 缺 → 404 chunk not found
-        assertThatThrownBy(() -> service.deleteChunk("missing"))
+        assertThatThrownBy(() -> service.deleteChunk(IdCodec.format(999_999L)))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(404);
                     assertThat(e.appError().businessCode())
@@ -377,8 +381,8 @@ class ChunkEditServiceTest {
                 });
 
         // 3. knowledge 缺 → 404 knowledge not found
-        Chunk orphan = chunk("no-such-doc", "body");
-        assertThatThrownBy(() -> service.deleteChunk(orphan.getId()))
+        Chunk orphan = chunk(9997L, "body");
+        assertThatThrownBy(() -> service.deleteChunk(IdCodec.format(orphan.getId())))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(404);
                     assertThat(e.appError().businessCode())
@@ -387,8 +391,8 @@ class ChunkEditServiceTest {
 
         // 4. chunk 不在 knowledge 的 KB 上 → 403
         Chunk mismatched = chunk(DOC, "body");
-        jdbc.update("UPDATE chunks SET knowledge_base_id = 'kb-other' WHERE id = ?", mismatched.getId());
-        assertThatThrownBy(() -> service.deleteChunk(mismatched.getId()))
+        jdbc.update("UPDATE chunks SET knowledge_base_id = 999 WHERE id = ?", mismatched.getId());
+        assertThatThrownBy(() -> service.deleteChunk(IdCodec.format(mismatched.getId())))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(403);
                     assertThat(e.appError().businessCode())
@@ -396,11 +400,11 @@ class ChunkEditServiceTest {
                 });
 
         // 5. moving 中的文档 → 409（RejectMovingKnowledge）
-        Knowledge moving = knowledge("doc-moving", KB,
+        Knowledge moving = knowledge(MOVING_DOC, KB,
                 json("{\"_knowledge_transfer\":{\"operation\":\"move\",\"phase\":\"moving\"}}"));
-        Chunk movingChunk = chunk("doc-moving", "body");
+        Chunk movingChunk = chunk(MOVING_DOC, "body");
         assertThat(moving.getMetadata()).isNotNull();
-        assertThatThrownBy(() -> service.deleteChunk(movingChunk.getId()))
+        assertThatThrownBy(() -> service.deleteChunk(IdCodec.format(movingChunk.getId())))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(409);
                     assertThat(e.appError().businessCode())
@@ -409,8 +413,8 @@ class ChunkEditServiceTest {
         // phase 非 moving → 放行
         jdbc.update("UPDATE knowledges SET metadata = ? WHERE id = ?",
                 json("{\"_knowledge_transfer\":{\"operation\":\"move\",\"phase\":\"done\"}}").toString(),
-                "doc-moving");
-        service.deleteChunk(movingChunk.getId());
+                MOVING_DOC);
+        service.deleteChunk(IdCodec.format(movingChunk.getId()));
         assertThat(jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, movingChunk.getId()))
                 .isNotNull();
@@ -425,7 +429,7 @@ class ChunkEditServiceTest {
         Chunk c = chunk(DOC, "v2 body");
         jdbc.update("UPDATE chunks SET content_revision = 2 WHERE id = ?", c.getId());
         ChunkRevision snap = new ChunkRevision();
-        snap.setId(UUID.randomUUID().toString());
+        snap.setId(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId());
         snap.setTenantId(TENANT);
         snap.setKnowledgeBaseId(KB);
         snap.setKnowledgeId(DOC);
@@ -433,13 +437,13 @@ class ChunkEditServiceTest {
         snap.setRevision(1);
         snap.setContent("v1 body");
         snap.setEnabled(true);
-        snap.setEditorId("old-editor");
+        snap.setEditorId(OLD_EDITOR);
         snap.setEditSource("user");
         snap.setEditedAt(PAST);
         snap.setCreatedAt(PAST);
         revisionMapper.insert(snap);
 
-        Chunk out = service.revertDocumentChunk(c.getId(), 1, null);
+        Chunk out = service.revertDocumentChunk(IdCodec.format(c.getId()), 1, null);
 
         assertThat(out.getContent()).isEqualTo("v1 body");
         assertThat(out.getContentRevision()).isEqualTo(3);
@@ -458,7 +462,7 @@ class ChunkEditServiceTest {
         Chunk c = chunk(DOC, "body");
 
         // 未知 revision → 400（业务码直接对外，文案 record not found）
-        assertThatThrownBy(() -> service.revertDocumentChunk(c.getId(), 9, null))
+        assertThatThrownBy(() -> service.revertDocumentChunk(IdCodec.format(c.getId()), 9, null))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(400);
                     assertThat(e.appError().code()).isEqualTo(1001010156);
@@ -477,12 +481,12 @@ class ChunkEditServiceTest {
         knowledge(DOC, KB);
         Chunk c = chunk(DOC, "body");
 
-        service.deleteChunk(c.getId());
+        service.deleteChunk(IdCodec.format(c.getId()));
         assertThat(jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, c.getId()))
                 .isNotNull();
         // 软删后不可再写
-        assertThatThrownBy(() -> service.deleteChunk(c.getId()))
+        assertThatThrownBy(() -> service.deleteChunk(IdCodec.format(c.getId())))
                 .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
                         .isEqualTo(KnowledgeCode.CHUNK_NOT_FOUND_WRITE.code()));
     }
@@ -501,14 +505,14 @@ class ChunkEditServiceTest {
                             .isEqualTo(KnowledgeCode.RESOURCE_ID_REQUIRED.code());
                 });
         // knowledge 缺失 → 404
-        assertThatThrownBy(() -> service.deleteChunksByKnowledgeId("no-doc"))
+        assertThatThrownBy(() -> service.deleteChunksByKnowledgeId(IdCodec.format(999_998L)))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(404);
                     assertThat(e.appError().businessCode())
                             .isEqualTo(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND.code());
                 });
         // 成功：软删该 knowledge 下全部块
-        service.deleteChunksByKnowledgeId(DOC);
+        service.deleteChunksByKnowledgeId(IdCodec.format(DOC));
         assertThat(jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, a.getId()))
                 .isNotNull();
@@ -536,7 +540,7 @@ class ChunkEditServiceTest {
         chunkMapper.updateById(child);
 
         // 编辑子块触发 rebuild（bodyChanged && parent 非空）
-        service.updateDocumentChunk(child.getId(), "XXXX", null, null);
+        service.updateDocumentChunk(IdCodec.format(child.getId()), "XXXX", null, null);
 
         Chunk after = repo.getChunkById(parent.getId());
         assertThat(after.getContent()).isEqualTo("AAAA.XXXX.CCCC.DDDD");
@@ -572,7 +576,7 @@ class ChunkEditServiceTest {
         chunkMapper.updateById(older);
 
         // 再编辑 newer 子块触发 rebuild；其当前正文 "NEW2" 落在 [2,6)
-        service.updateDocumentChunk(newer.getId(), "NEW2", null, null);
+        service.updateDocumentChunk(IdCodec.format(newer.getId()), "NEW2", null, null);
 
         Chunk after = repo.getChunkById(parent.getId());
         // 最新编辑占住区间；被挤掉的 older 正文经 JoinChunkContent 追加（无重叠 → "\n\n" 相连）
@@ -586,13 +590,13 @@ class ChunkEditServiceTest {
     void updateDocumentChunkMarksFailedWhenEmbeddingOutboundUnreachable() {
         kb(KB, true); // 策略开向量 → 需要 embedding 模型
         knowledge(DOC, KB);
-        model("emb-1");
-        jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 'emb-1' WHERE id = ?", KB);
+        model("801");
+        jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 801 WHERE id = ?", KB);
         Chunk c = chunk(DOC, "body");
 
         // 模型在、出站不可达（测试模型 baseUrl=127.0.0.1:1）→ 上层标 index_status=failed
         // 并返回 chunk（不抛）——index_status=failed 仍落库
-        Chunk out = service.updateDocumentChunk(c.getId(), "edited", null, null);
+        Chunk out = service.updateDocumentChunk(IdCodec.format(c.getId()), "edited", null, null);
         assertThat(out.getIndexStatus()).isEqualTo("failed");
         assertThat(indexStatus(c.getId())).isEqualTo("failed");
         // 行仍然保存（revision+1、快照在——UI 不能拿到假成功）
@@ -604,10 +608,10 @@ class ChunkEditServiceTest {
     void updateDocumentChunkMarksFailedWhenEmbeddingModelRowMissing() {
         kb(KB, true); // 策略开、模型行缺 → embedding 模型查询失败
         knowledge(DOC, KB);
-        jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 'ghost' WHERE id = ?", KB);
+        jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 987654 WHERE id = ?", KB);
         Chunk c = chunk(DOC, "body");
 
-        Chunk out = service.updateDocumentChunk(c.getId(), "edited", null, null);
+        Chunk out = service.updateDocumentChunk(IdCodec.format(c.getId()), "edited", null, null);
         assertThat(out.getIndexStatus()).isEqualTo("failed");
         assertThat(indexStatus(c.getId())).isEqualTo("failed");
     }
@@ -621,7 +625,7 @@ class ChunkEditServiceTest {
         Chunk c = chunk(DOC, "body");
         for (int r : new int[] {1, 3, 2}) {
             ChunkRevision rev = new ChunkRevision();
-            rev.setId(UUID.randomUUID().toString());
+            rev.setId(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId());
             rev.setTenantId(TENANT);
             rev.setKnowledgeBaseId(KB);
             rev.setKnowledgeId(DOC);
@@ -629,13 +633,13 @@ class ChunkEditServiceTest {
             rev.setRevision(r);
             rev.setContent("v" + r);
             rev.setEnabled(true);
-            rev.setEditorId("");
+            rev.setEditorId(null);
             rev.setEditSource("user");
             rev.setEditedAt(PAST);
             rev.setCreatedAt(PAST);
             revisionMapper.insert(rev);
         }
-        assertThat(service.listChunkRevisions(c.getId()))
+        assertThat(service.listChunkRevisions(IdCodec.format(c.getId())))
                 .extracting(ChunkRevision::getRevision)
                 .containsExactly(3, 2, 1);
     }

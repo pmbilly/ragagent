@@ -29,12 +29,12 @@ import org.junit.jupiter.api.Test;
 class ScopeAuthRecordingTest {
 
     private static SearchTargets targets() {
-        SearchTarget kb1 = SearchTarget.wholeKb("kb1", 7);
-        SearchTarget kb1Doc = new SearchTarget(SearchTarget.TYPE_KNOWLEDGE, "kb1", 0,
-                List.of("d1", "d2", "", "d1"), null, null, false);
-        SearchTarget kb1Tag = new SearchTarget(SearchTarget.TYPE_KNOWLEDGE_BASE, "kb1", 0,
+        SearchTarget kb1 = SearchTarget.wholeKb("201", 7);
+        SearchTarget kb1Doc = new SearchTarget(SearchTarget.TYPE_KNOWLEDGE, "201", 0,
+                List.of("101", "102", "", "101"), null, null, false);
+        SearchTarget kb1Tag = new SearchTarget(SearchTarget.TYPE_KNOWLEDGE_BASE, "201", 0,
                 null, List.of("t1", "t2"), List.of("t2", "t3", ""), false);
-        SearchTarget kb2 = SearchTarget.wholeKb("kb2", 0);
+        SearchTarget kb2 = SearchTarget.wholeKb("202", 0);
         return new SearchTargets(new ArrayList<>(Arrays.asList(null, kb1, kb1Doc, kb1Tag, kb2)));
     }
 
@@ -65,22 +65,22 @@ class ScopeAuthRecordingTest {
 
     private static StubKnowledge stubKnowledge() {
         StubKnowledge svc = new StubKnowledge();
-        svc.byId.put("d1", new KnowledgeView("d1", "kb1", "文档 一", ""));
-        svc.byId.put("d2", new KnowledgeView("d2", "kb1", "  ", "file2.pdf"));
-        svc.byId.put("d3", new KnowledgeView("d3", "kb1", "", ""));
-        svc.byId.put("d4", new KnowledgeView("d4", "kb2", "别的库", ""));
-        svc.tags.put("d1", List.of(new TagView("t1"), new TagView("t9")));
+        svc.byId.put("101", new KnowledgeView("101", "201", "文档 一", ""));
+        svc.byId.put("102", new KnowledgeView("102", "201", "  ", "file2.pdf"));
+        svc.byId.put("d3", new KnowledgeView("d3", "201", "", ""));
+        svc.byId.put("d4", new KnowledgeView("d4", "202", "别的库", ""));
+        svc.tags.put("101", List.of(new TagView("t1"), new TagView("t9")));
         svc.tags.put("d3", List.of(new TagView("t3")));
         svc.tags.put("d4", List.of(new TagView("t1")));
-        svc.byIdErr.put("d9", new RuntimeException("db exploded"));
+        svc.byIdErr.put("109", new RuntimeException("db exploded"));
         return svc;
     }
 
     private static SearchAuth.ChunkFetcher stubChunks() {
         Map<String, ChunkView> byId = new LinkedHashMap<>();
-        byId.put("c1", new ChunkView("c1", "d1", "kb1", true));
-        byId.put("c2", new ChunkView("c2", "d1", "kb1", false));
-        byId.put("c3", new ChunkView("c3", "d9", "kb1", true));
+        byId.put("6", new ChunkView("6", "101", "201", true));
+        byId.put("7", new ChunkView("7", "101", "201", false));
+        byId.put("8", new ChunkView("8", "109", "201", true));
         return byId::get;
     }
 
@@ -111,7 +111,7 @@ class ScopeAuthRecordingTest {
         SearchTargets t = targets();
 
         Rec ok = new Rec("R_SCOPE_AUTH_KNOWLEDGE_WHOLE_KB_OK");
-        KnowledgeView k = SearchAuth.authorizeKnowledgeInSearchTargets(t, " d1 ", svc);
+        KnowledgeView k = SearchAuth.authorizeKnowledgeInSearchTargets(t, " 101 ", svc);
         ok.expectOk();
         assertThat(k.id()).isEqualTo(resultId(ok.result));
 
@@ -127,7 +127,7 @@ class ScopeAuthRecordingTest {
 
         Rec tagOnly = new Rec("R_SCOPE_AUTH_KNOWLEDGE_TAG_MATCH_ONLY_TARGET");
         SearchTargets only = new SearchTargets(new ArrayList<>(
-                List.of(new SearchTarget(SearchTarget.TYPE_KNOWLEDGE_BASE, "kb1", 7,
+                List.of(new SearchTarget(SearchTarget.TYPE_KNOWLEDGE_BASE, "201", 7,
                         null, List.of("t1", "t2"), List.of("t2", "t3", ""), false))));
         assertThat(SearchAuth.authorizeKnowledgeInSearchTargets(only, "d3", svc).id())
                 .isEqualTo(resultId(tagOnly.result));
@@ -135,8 +135,8 @@ class ScopeAuthRecordingTest {
         Rec notInMention = new Rec("R_SCOPE_AUTH_KNOWLEDGE_DOC_NOT_IN_MENTION");
         assertThatThrownBy(() -> SearchAuth.authorizeKnowledgeInSearchTargets(
                 new SearchTargets(new ArrayList<>(List.of(
-                        new SearchTarget(SearchTarget.TYPE_KNOWLEDGE, "kb1", 7,
-                                List.of("d1", "d2", "", "d1"), null, null, false)))),
+                        new SearchTarget(SearchTarget.TYPE_KNOWLEDGE, "201", 7,
+                                List.of("101", "102", "", "101"), null, null, false)))),
                 "d3", svc))
                 .isInstanceOf(ScopeAuthException.class)
                 .hasMessage(notInMention.error);
@@ -148,7 +148,7 @@ class ScopeAuthRecordingTest {
                 .hasMessage(notFound.error);
 
         Rec svcErr = new Rec("R_SCOPE_AUTH_KNOWLEDGE_SERVICE_ERROR");
-        assertThatThrownBy(() -> SearchAuth.authorizeKnowledgeInSearchTargets(t, "d9", svc))
+        assertThatThrownBy(() -> SearchAuth.authorizeKnowledgeInSearchTargets(t, "109", svc))
                 .isInstanceOf(ScopeAuthException.class)
                 .hasMessage(svcErr.error);
 
@@ -162,11 +162,11 @@ class ScopeAuthRecordingTest {
     void authorizeChunkCases() {
         SearchTargets t = targets();
         Rec ok = new Rec("R_SCOPE_AUTH_CHUNK_OK");
-        assertThat(SearchAuth.authorizeChunkInSearchTargets(t, "c1", stubChunks(), stubKnowledge()).id())
+        assertThat(SearchAuth.authorizeChunkInSearchTargets(t, "6", stubChunks(), stubKnowledge()).id())
                 .isEqualTo(resultId(ok.result));
 
         Rec disabled = new Rec("R_SCOPE_AUTH_CHUNK_DISABLED");
-        assertThatThrownBy(() -> SearchAuth.authorizeChunkInSearchTargets(t, "c2", stubChunks(), stubKnowledge()))
+        assertThatThrownBy(() -> SearchAuth.authorizeChunkInSearchTargets(t, "7", stubChunks(), stubKnowledge()))
                 .isInstanceOf(ScopeAuthException.class)
                 .hasMessage(disabled.error);
 
@@ -180,7 +180,7 @@ class ScopeAuthRecordingTest {
     void validateAndResolveCases() {
         SearchTargets t = targets();
         Rec ok = new Rec("R_SCOPE_AUTH_VALIDATE_KBS_OK");
-        SearchAuth.validateKnowledgeBaseIdsInSearchTargets(t, List.of("kb1", "kb2", "kb1", ""));
+        SearchAuth.validateKnowledgeBaseIdsInSearchTargets(t, List.of("201", "202", "201", ""));
         ok.expectOk();
 
         Rec out = new Rec("R_SCOPE_AUTH_VALIDATE_KBS_OUT");
@@ -190,7 +190,7 @@ class ScopeAuthRecordingTest {
 
         Rec refs = new Rec("R_SCOPE_AUTH_RESOLVE_REFS");
         List<String> resolved = SearchAuth.resolveAuthorizedSourceRefs(
-                t, List.of("d1|伪造标题", " d2 |junk", "d3", "d1|dup", " |empty", ""), stubKnowledge());
+                t, List.of("101|伪造标题", " 102 |junk", "d3", "101|dup", " |empty", ""), stubKnowledge());
         assertThat(RecordingSupport.canonicalJson(RecordingSupport.PLAIN.valueToTree(resolved)))
                 .isEqualTo(RecordingSupport.canonicalJson(refs.result));
     }
@@ -199,15 +199,15 @@ class ScopeAuthRecordingTest {
     void allowKnowledgeIdCases() {
         SearchTargets t = targets();
         StubKnowledge svc = stubKnowledge();
-        assertThat(SearchAuth.searchTargetsAllowKnowledgeId(t, "d1", "kb1", svc))
+        assertThat(SearchAuth.searchTargetsAllowKnowledgeId(t, "101", "201", svc))
                 .isEqualTo(new Rec("R_SCOPE_AUTH_ALLOW_WHOLE_KB").result.asBoolean());
-        assertThat(SearchAuth.searchTargetsAllowKnowledgeId(t, "d3", "kb1", svc))
+        assertThat(SearchAuth.searchTargetsAllowKnowledgeId(t, "d3", "201", svc))
                 .isEqualTo(new Rec("R_SCOPE_AUTH_ALLOW_TAG_HIT").result.asBoolean());
-        assertThat(SearchAuth.searchTargetsAllowKnowledgeId(t, "dX", "kb1", svc))
+        assertThat(SearchAuth.searchTargetsAllowKnowledgeId(t, "dX", "201", svc))
                 .isEqualTo(new Rec("R_SCOPE_AUTH_ALLOW_MISS").result.asBoolean());
-        assertThat(SearchAuth.searchTargetsAllowKnowledgeId(t, "d1", "kb9", svc))
+        assertThat(SearchAuth.searchTargetsAllowKnowledgeId(t, "101", "kb9", svc))
                 .isEqualTo(new Rec("R_SCOPE_AUTH_ALLOW_NO_KB_MATCH").result.asBoolean());
-        assertThat(SearchAuth.searchTargetsAllowKnowledgeId(t, "", "kb1", svc))
+        assertThat(SearchAuth.searchTargetsAllowKnowledgeId(t, "", "201", svc))
                 .isEqualTo(new Rec("R_SCOPE_AUTH_ALLOW_EMPTY_ID").result.asBoolean());
     }
 
@@ -227,7 +227,7 @@ class ScopeAuthRecordingTest {
 
         Rec mixed = new Rec("R_SCOPE_AUTH_FILTER_MIXED");
         List<RId> filtered = SearchAuth.filterSearchResultsInSearchTargets(
-                t, "kb1", results, RId::id, r -> "kb1", svc);
+                t, "201", results, RId::id, r -> "201", svc);
         // passthrough 后跳过 null 条目再取 id/score
         List<RId> filteredView = new ArrayList<>();
         for (RId r : filtered) {
@@ -240,20 +240,20 @@ class ScopeAuthRecordingTest {
 
         Rec kbOut = new Rec("R_SCOPE_AUTH_FILTER_KB_OUT");
         assertThatThrownBy(() -> SearchAuth.filterSearchResultsInSearchTargets(
-                t, "kb9", results, RId::id, r -> "kb1", svc))
+                t, "kb9", results, RId::id, r -> "201", svc))
                 .isInstanceOf(ScopeAuthException.class)
                 .hasMessage(kbOut.error);
 
         Rec mismatch = new Rec("R_SCOPE_AUTH_FILTER_RESULT_KB_MISMATCH");
         assertThat(SearchAuth.filterSearchResultsInSearchTargets(
-                t, "kb1", List.of(new RId("r9", 0)), RId::id, r -> "kbX", svc))
+                t, "201", List.of(new RId("r9", 0)), RId::id, r -> "kbX", svc))
                 .extracting(RId::id)
                 .containsExactly("r9");
         mismatch.expectOk();
 
         Rec passthrough = new Rec("R_SCOPE_AUTH_FILTER_WHOLE_KB_PASSTHROUGH");
         List<RId> whole = SearchAuth.filterSearchResultsInSearchTargets(
-                t, "kb2", List.of(new RId("r1", 0)), RId::id, r -> "kb2", svc);
+                t, "202", List.of(new RId("r1", 0)), RId::id, r -> "202", svc);
         // 录制里含整个 SearchResult；这里只比对保留的条目 id
         List<String> wholeIds = new ArrayList<>();
         for (RId r : whole) {
@@ -274,19 +274,19 @@ class ScopeAuthRecordingTest {
         Rec docTarget = new Rec("R_SCOPE_AUTH_SCOPE_DOC_TARGET");
         // searchTargetScope/searchTargetIsWholeKB 是包私有静态语义，经公开路径验证：
         // scope_tag_target → knowledge_ids null, tag_ids [t1,t2,t3]
-        SearchTarget kb1Tag = new SearchTarget(SearchTarget.TYPE_KNOWLEDGE_BASE, "kb1", 7,
+        SearchTarget kb1Tag = new SearchTarget(SearchTarget.TYPE_KNOWLEDGE_BASE, "201", 7,
                 null, List.of("t1", "t2"), List.of("t2", "t3", ""), false);
         // 整库判定：非 whole（有标签）→ allowKnowledgeId 需走 tag 路径
         StubKnowledge svc = stubKnowledge();
         assertThat(SearchAuth.searchTargetsAllowKnowledgeId(
-                new SearchTargets(List.of(kb1Tag)), "d3", "kb1", svc)).isTrue();
+                new SearchTargets(List.of(kb1Tag)), "d3", "201", svc)).isTrue();
         Map<String, Object> tagScopeMap = new LinkedHashMap<>();
         tagScopeMap.put("knowledgeIds", null);
         tagScopeMap.put("tag_ids", List.of("t1", "t2", "t3"));
         assertThat(RecordingSupport.canonicalJson(RecordingSupport.PLAIN.valueToTree(tagScopeMap)))
                 .isEqualTo(RecordingSupport.canonicalJson(tagTarget.result));
         Map<String, Object> docScopeMap = new LinkedHashMap<>();
-        docScopeMap.put("knowledgeIds", List.of("d1", "d2"));
+        docScopeMap.put("knowledgeIds", List.of("101", "102"));
         docScopeMap.put("tag_ids", null);
         assertThat(RecordingSupport.canonicalJson(RecordingSupport.PLAIN.valueToTree(docScopeMap)))
                 .isEqualTo(RecordingSupport.canonicalJson(docTarget.result));
@@ -298,9 +298,9 @@ class ScopeAuthRecordingTest {
         Map<String, Object> got = new LinkedHashMap<>();
         got.put("all_kb_ids", t.getAllKnowledgeBaseIds());
         got.put("kb_tenant_map", t.getKbTenantMap());
-        got.put("tenant_kb1", t.getTenantIdForKb("kb1"));
+        got.put("tenant_kb1", t.getTenantIdForKb("201"));
         got.put("tenant_kbX", t.getTenantIdForKb("kbX"));
-        got.put("contains_kb1", t.containsKb("kb1"));
+        got.put("contains_kb1", t.containsKb("201"));
         got.put("contains_kbX", t.containsKb("kbX"));
         got.put("has_override", t.hasRecallThresholdOverride());
         assertThat(RecordingSupport.canonicalJson(RecordingSupport.PLAIN.valueToTree(got)))

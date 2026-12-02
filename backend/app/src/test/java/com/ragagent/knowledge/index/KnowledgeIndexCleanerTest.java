@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 class KnowledgeIndexCleanerTest {
 
     private static final long TENANT = 10002L;
-    private static final String KB = "kb-1";
+    private static final long KB = 90001L;
 
     private VectorIndexStore vectorStore;
     private KnowledgeVectorWrites vectorWrites;
@@ -52,12 +52,12 @@ class KnowledgeIndexCleanerTest {
         Embedder embedder = mock(Embedder.class);
         when(embedder.getDimensions()).thenReturn(768);
         when(vectorWrites.boundEngine(any(KnowledgeBase.class), any())).thenReturn(engine);
-        when(modelRuntime.getEmbeddingModel("emb-1")).thenReturn(embedder);
+        when(modelRuntime.getEmbeddingModel("8001")).thenReturn(embedder);
 
-        int failed = cleaner.cleanup(knowledge("k-1"), kb("emb-1"));
+        int failed = cleaner.cleanup(knowledge(1001L), kb(8001L));
 
         assertThat(failed).isZero();
-        verify(engine).deleteByKnowledgeIdList(List.of("k-1"), 768, "document");
+        verify(engine).deleteByKnowledgeIdList(List.of("1001"), 768, "document");
         verifyNoInteractions(vectorStore);
     }
 
@@ -67,11 +67,11 @@ class KnowledgeIndexCleanerTest {
         Embedder embedder = mock(Embedder.class);
         when(embedder.getDimensions()).thenReturn(768);
         when(vectorWrites.boundEngine(any(KnowledgeBase.class), any())).thenReturn(engine);
-        when(modelRuntime.getEmbeddingModel("emb-1")).thenReturn(embedder);
+        when(modelRuntime.getEmbeddingModel("8001")).thenReturn(embedder);
         doThrow(new Exception("engine down"))
                 .when(engine).deleteByKnowledgeIdList(anyList(), anyInt(), anyString());
 
-        int failed = cleaner.cleanup(knowledge("k-1"), kb("emb-1"));
+        int failed = cleaner.cleanup(knowledge(1001L), kb(8001L));
 
         assertThat(failed).isEqualTo(1);
     }
@@ -80,19 +80,19 @@ class KnowledgeIndexCleanerTest {
     void cleanup_unboundKnowledgeBase_deletesVectorsThroughPg() {
         when(vectorWrites.boundEngine(any(KnowledgeBase.class), any())).thenReturn(null);
 
-        int failed = cleaner.cleanup(knowledge("k-1"), kb("emb-1"));
+        int failed = cleaner.cleanup(knowledge(1001L), kb(8001L));
 
         assertThat(failed).isZero();
-        verify(vectorStore).deleteByKnowledgeId(List.of("k-1"));
+        verify(vectorStore).deleteByKnowledgeId(List.of("1001"));
     }
 
     @Test
     void cleanup_noEmbeddingModel_skipsVectorStore() {
         when(vectorWrites.boundEngine(any(KnowledgeBase.class), any())).thenReturn(null);
-        Knowledge k = knowledge("k-1");
-        k.setEmbeddingModelId("");
+        Knowledge k = knowledge(1001L);
+        k.setEmbeddingModelId(null);
 
-        int failed = cleaner.cleanup(k, kb(""));
+        int failed = cleaner.cleanup(k, kb(null));
 
         assertThat(failed).isZero();
         verifyNoInteractions(vectorStore);
@@ -101,26 +101,26 @@ class KnowledgeIndexCleanerTest {
     @Test
     void cleanup_graphFailure_reportsOneWithoutThrowing() {
         when(vectorWrites.boundEngine(any(KnowledgeBase.class), any())).thenReturn(null);
-        Knowledge k = knowledge("k-1");
-        k.setEmbeddingModelId("");
+        Knowledge k = knowledge(1001L);
+        k.setEmbeddingModelId(null);
         doThrow(new IllegalStateException("neo4j down"))
                 .when(graphRepository).delGraph(anyList());
 
-        int failed = cleaner.cleanup(k, kb(""));
+        int failed = cleaner.cleanup(k, kb(null));
 
         assertThat(failed).isEqualTo(1);
     }
 
-    private static Knowledge knowledge(String id) {
+    private static Knowledge knowledge(long id) {
         Knowledge k = new Knowledge();
         k.setId(id);
         k.setTenantId(TENANT);
         k.setKnowledgeBaseId(KB);
-        k.setEmbeddingModelId("emb-1");
+        k.setEmbeddingModelId(8001L);
         return k;
     }
 
-    private static KnowledgeBase kb(String embeddingModelId) {
+    private static KnowledgeBase kb(Long embeddingModelId) {
         KnowledgeBase kb = new KnowledgeBase();
         kb.setId(KB);
         kb.setTenantId(TENANT);

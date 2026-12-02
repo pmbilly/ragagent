@@ -639,7 +639,7 @@ class WikiHttpContractTest {
         assertEquals(200, del.getResponse().getStatus(), body(del));   // 204 退役 ⇒ 200 + 外壳
 
         // 未知文件夹 → 404
-        MvcResult missing = perform(delete("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/nope")
+        MvcResult missing = perform(delete("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/9999999999")
                 .header("Authorization", "Bearer " + token));
         assertEquals(404, missing.getResponse().getStatus(), body(missing));
         assertEquals("{\"code\":1001011012,\"message\":\"wiki folder not found\",\"data\":null}", body(missing));
@@ -841,7 +841,7 @@ class WikiHttpContractTest {
     void updateIssueStatusValidatesBodyAndReturnsMessage() throws Exception {
         String token = loginOwner();
 
-        MvcResult bad = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
+        MvcResult bad = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/1/status")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"status\":\"nope\"}"));
@@ -849,14 +849,14 @@ class WikiHttpContractTest {
         assertEquals("{\"code\":1001011019,\"message\":\"Invalid status. Must be pending, ignored, or resolved\",\"data\":null}", body(bad));
 
         // 缺 required 字段时的 400 文案：字段级校验错误，不带类型名前缀
-        MvcResult missing = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
+        MvcResult missing = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/1/status")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{}"));
         assertEquals(400, missing.getResponse().getStatus(), body(missing));
         assertEquals("{\"code\":1001011016,\"message\":\"Invalid request body: field 'status' is required\",\"data\":null}", body(missing));
 
-        MvcResult ok = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
+        MvcResult ok = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/1/status")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"status\":\"ignored\"}"));

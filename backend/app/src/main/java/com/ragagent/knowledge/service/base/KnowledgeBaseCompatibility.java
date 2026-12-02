@@ -3,6 +3,7 @@ package com.ragagent.knowledge.service.base;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.KnowledgeBase;
+import java.util.Objects;
 
 /**
  * KB 间传输兼容性规则（clone / move / copy 共用）：类型、embedding 模型与向量库归属。
@@ -18,7 +19,7 @@ public final class KnowledgeBaseCompatibility {
         if (!source.getType().equals(target.getType())) {
             throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_TYPE, 400);
         }
-        if (!java.util.Objects.equals(source.getEmbeddingModelId(),
+        if (!Objects.equals(source.getEmbeddingModelId(),
                 target.getEmbeddingModelId())) {
             throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_EMBEDDING, 400);
         }
@@ -35,7 +36,7 @@ public final class KnowledgeBaseCompatibility {
         if (!source.getType().equals(target.getType())) {
             throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_TYPE, 400);
         }
-        if (!java.util.Objects.equals(source.getEmbeddingModelId(),
+        if (!Objects.equals(source.getEmbeddingModelId(),
                 target.getEmbeddingModelId())) {
             throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_EMBEDDING, 400);
         }

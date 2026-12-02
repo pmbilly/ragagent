@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
  */
 class QuestionBatchPlannerTest {
 
-    private static Chunk chunk(String id, String type, String content, int startAt) {
+    private static Chunk chunk(long id, String type, String content, int startAt) {
         Chunk c = new Chunk();
         c.setId(id);
         c.setChunkType(type);
@@ -36,24 +36,24 @@ class QuestionBatchPlannerTest {
     @Test
     void selectsOnlyTextChunksWithExtractableContentInStartAtOrder() {
         List<Chunk> in = List.of(
-                chunk("c3", ChunkTypes.TEXT, "第三段", 300),
-                chunk("img", ChunkTypes.IMAGE_CAPTION, "图注", 0),
-                chunk("c1", ChunkTypes.TEXT, "第一段", 100),
-                chunk("blank", ChunkTypes.TEXT, "![image](https://example.com/x.png)", 50),
-                chunk("c2", ChunkTypes.TEXT, "第二段", 200));
+                chunk(3L, ChunkTypes.TEXT, "第三段", 300),
+                chunk(90L, ChunkTypes.IMAGE_CAPTION, "图注", 0),
+                chunk(1L, ChunkTypes.TEXT, "第一段", 100),
+                chunk(91L, ChunkTypes.TEXT, "![image](https://example.com/x.png)", 50),
+                chunk(2L, ChunkTypes.TEXT, "第二段", 200));
 
         List<Chunk> out = QuestionBatchPlanner.selectQuestionChunks(in);
 
-        assertThat(out).extracting(Chunk::getId).containsExactly("c1", "c2", "c3");
+        assertThat(out).extracting(Chunk::getId).containsExactly(1L, 2L, 3L);
     }
 
     @Test
     void nonTextAndBlankContentAreExcluded() {
         List<Chunk> in = List.of(
-                chunk("a", ChunkTypes.IMAGE_OCR, "OCR 文本", 10),
-                chunk("b", ChunkTypes.PARENT_TEXT, "父块", 20),
-                chunk("c", ChunkTypes.TEXT, "   ", 30),
-                chunk("d", ChunkTypes.TEXT, "", 40));
+                chunk(11L, ChunkTypes.IMAGE_OCR, "OCR 文本", 10),
+                chunk(12L, ChunkTypes.PARENT_TEXT, "父块", 20),
+                chunk(13L, ChunkTypes.TEXT, "   ", 30),
+                chunk(14L, ChunkTypes.TEXT, "", 40));
 
         assertThat(QuestionBatchPlanner.selectQuestionChunks(in)).isEmpty();
     }
@@ -62,7 +62,7 @@ class QuestionBatchPlannerTest {
     void batchesByTwentyWithBoundaryNeighborIds() {
         List<Chunk> in = new ArrayList<>();
         for (int i = 0; i < 45; i++) {
-            in.add(chunk("c" + i, ChunkTypes.TEXT, "第 " + i + " 段", i * 10));
+            in.add(chunk(100L + i, ChunkTypes.TEXT, "第 " + i + " 段", i * 10));
         }
         List<Chunk> selected = QuestionBatchPlanner.selectQuestionChunks(in);
 
@@ -74,15 +74,15 @@ class QuestionBatchPlannerTest {
         assertThat(batches.get(2).chunkIds()).hasSize(5);
         // 批序与批内保序
         assertThat(batches.get(0).index()).isZero();
-        assertThat(batches.get(0).chunkIds().get(0)).isEqualTo("c0");
-        assertThat(batches.get(1).chunkIds().get(0)).isEqualTo("c20");
-        assertThat(batches.get(2).chunkIds().get(0)).isEqualTo("c40");
+        assertThat(batches.get(0).chunkIds().get(0)).isEqualTo("100");
+        assertThat(batches.get(1).chunkIds().get(0)).isEqualTo("120");
+        assertThat(batches.get(2).chunkIds().get(0)).isEqualTo("140");
         // 边界邻块：首批无 prev，末批无 next，中间批两侧都有（payload 同款取法）
         assertThat(batches.get(0).prevChunkId()).isEmpty();
-        assertThat(batches.get(0).nextChunkId()).isEqualTo("c20");
-        assertThat(batches.get(1).prevChunkId()).isEqualTo("c19");
-        assertThat(batches.get(1).nextChunkId()).isEqualTo("c40");
-        assertThat(batches.get(2).prevChunkId()).isEqualTo("c39");
+        assertThat(batches.get(0).nextChunkId()).isEqualTo("120");
+        assertThat(batches.get(1).prevChunkId()).isEqualTo("119");
+        assertThat(batches.get(1).nextChunkId()).isEqualTo("140");
+        assertThat(batches.get(2).prevChunkId()).isEqualTo("139");
         assertThat(batches.get(2).nextChunkId()).isEmpty();
     }
 
@@ -98,14 +98,14 @@ class QuestionBatchPlannerTest {
     @Test
     void payloadRoundTripsThroughJsonWithTracingKeys() {
         QuestionBatchPayload p = QuestionBatchPayload.withTracing(10002, "kb-1", "kn-1", 3, "zh-CN", 2,
-                List.of("c1", "c2"), 1, "c0", "c3",
+                List.of("c1", "c2"), 1, "100", "c3",
                 new TracingContext("tid", "obs", "tp", "uid", "sid"));
 
         String json = p.toJson();
 
         assertThat(json).contains("\"chunkIds\":[\"c1\",\"c2\"]");
         assertThat(json).contains("\"batchIndex\":1");
-        assertThat(json).contains("\"prevChunkId\":\"c0\"");
+        assertThat(json).contains("\"prevChunkId\":\"100\"");
         assertThat(json).contains("\"tracing\":{\"lf_trace_id\":\"tid\",\"lf_parent_obs_id\":\"obs\","
                 + "\"lf_traceparent\":\"tp\",\"lf_user_id\":\"uid\",\"lf_session_id\":\"sid\"}");
         QuestionBatchPayload back = QuestionBatchPayload.fromJson(json);

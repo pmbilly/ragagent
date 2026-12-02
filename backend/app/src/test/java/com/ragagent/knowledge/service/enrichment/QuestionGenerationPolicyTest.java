@@ -22,7 +22,7 @@ class QuestionGenerationPolicyTest {
 
     private static Knowledge doc(String metadata) throws Exception {
         Knowledge k = new Knowledge();
-        k.setId("k1");
+        k.setId(1L);
         if (metadata != null) {
             k.setMetadata(MAPPER.readTree(metadata));
         }

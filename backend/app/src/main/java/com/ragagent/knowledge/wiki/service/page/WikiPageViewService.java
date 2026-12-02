@@ -9,6 +9,7 @@ import com.ragagent.knowledge.wiki.domain.page.WikiPageListResponse;
 import com.ragagent.knowledge.wiki.repository.WikiPageRepository;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.LongFunction;
 /**
  * wiki 视图协作者:分页列表、索引视图与统计聚合。
  *
@@ -17,10 +18,10 @@ import java.util.List;
 final class WikiPageViewService {
 
     private final WikiPageRepository repo;
-    private final java.util.function.LongFunction<WikiPage> indexPageLoader;
+    private final LongFunction<WikiPage> indexPageLoader;
 
     WikiPageViewService(WikiPageRepository repo,
-                        java.util.function.LongFunction<WikiPage> indexPageLoader) {
+                        LongFunction<WikiPage> indexPageLoader) {
         this.repo = repo;
         this.indexPageLoader = indexPageLoader;
     }

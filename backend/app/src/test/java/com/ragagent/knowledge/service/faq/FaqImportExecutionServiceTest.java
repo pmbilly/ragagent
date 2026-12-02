@@ -13,6 +13,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -36,8 +37,12 @@ import org.mockito.ArgumentCaptor;
 class FaqImportExecutionServiceTest {
 
     private static final long TENANT = 10002L;
-    private static final String KB = "kb-1";
-    private static final String KNOWLEDGE = "k-faq";
+    private static final long KB_ID = 901L;
+    private static final long DOC_ID = 1001L;
+    private static final long OTHER_KB_ID = 902L;
+    /** 任务载荷/进度仍用字符串 ID：由领域 Long ID 格式化得到。 */
+    private static final String KB = IdCodec.format(KB_ID);
+    private static final String KNOWLEDGE = IdCodec.format(DOC_ID);
 
     private FaqGuard faqGuard;
     private KnowledgeRepository knowledgeRepository;
@@ -70,8 +75,8 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("dry-run：只校验并 completed，不写导入结果、不进入批次")
     void dryRunDoesNotPersistImportResult() {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(faqKnowledge());
         when(validator.validateAppendMode(anyLong(), anyString(), any(), any()))
                 .thenReturn(List.of());
         when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
@@ -90,8 +95,8 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("批次失败：落 failed 终态并释放 running 锁，不静默成功")
     void batchFailureMarksTaskFailed() {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(faqKnowledge());
         when(validator.validateAppendMode(anyLong(), anyString(), any(), any()))
                 .thenReturn(List.of(0));
         when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
@@ -116,7 +121,7 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("KB 校验失败：落 failed、条件清锁一次，不进入 validator/batch")
     void kbValidationFailureMarksTaskFailed() {
-        when(faqGuard.validateFAQKnowledgeBase(KB))
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID))
                 .thenThrow(BizException.of(KnowledgeCode.FAQ_KNOWLEDGE_MISSING, 404));
         when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
 
@@ -133,8 +138,8 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("文档不存在：落 failed 并清锁")
     void missingDocumentMarksTaskFailed() {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(null);
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(null);
         when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
 
         execution.processImport(job(false));
@@ -156,7 +161,7 @@ class FaqImportExecutionServiceTest {
     @DisplayName("文档 KB 不匹配：落 failed 并清锁")
     void documentKbMismatchMarksTaskFailed() {
         Knowledge k = faqKnowledge();
-        k.setKnowledgeBaseId("kb-other");
+        k.setKnowledgeBaseId(OTHER_KB_ID);
         assertDocumentMismatchMarksTaskFailed(k);
     }
 
@@ -169,8 +174,8 @@ class FaqImportExecutionServiceTest {
     }
 
     private void assertDocumentMismatchMarksTaskFailed(Knowledge knowledge) {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(knowledge);
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(knowledge);
         when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
 
         execution.processImport(job(false));
@@ -184,8 +189,8 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("validator 崩溃：落 failed 并清锁，不执行 completed 收尾")
     void validatorCrashMarksTaskFailed() {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(faqKnowledge());
         when(validator.validateAppendMode(anyLong(), anyString(), any(), any()))
                 .thenThrow(new RuntimeException("validator boom"));
         when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
@@ -203,8 +208,8 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("validator 崩溃前已写入失败条目：failed 保留存储里的最新进度")
     void validatorCrashKeepsLatestStoredProgress() {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(faqKnowledge());
         when(validator.validateAppendMode(anyLong(), anyString(), any(), any()))
                 .thenThrow(new RuntimeException("validator boom mid-way"));
         when(taskStore.getProgress("task-1")).thenReturn(progressWithFailedEntries());
@@ -223,8 +228,8 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("存储无进度时崩溃兜底：按 job 构造身份齐全的 failed，无 NPE")
     void validatorCrashWithoutStoredProgressBuildsIdentityFallback() {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(faqKnowledge());
         when(validator.validateAppendMode(anyLong(), anyString(), any(), any()))
                 .thenThrow(new RuntimeException("validator boom"));
         // getProgress 未打桩 → 返回 null
@@ -245,8 +250,8 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("结果落库失败：落 failed 并清锁，不出现 completed 终态")
     void resultSaveFailureMarksTaskFailed() {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(faqKnowledge());
         when(validator.validateAppendMode(anyLong(), anyString(), any(), any()))
                 .thenReturn(List.of(0));
         when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
@@ -267,8 +272,8 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("completed 发布后清锁失败：保持 completed 终态不被改写为 failed")
     void clearLockFailureAfterCompletedKeepsCompleted() {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(faqKnowledge());
         when(validator.validateAppendMode(anyLong(), anyString(), any(), any()))
                 .thenReturn(List.of());
         when(taskStore.getProgress("task-1")).thenReturn(completedProgress());
@@ -295,8 +300,8 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("CSV 生成失败：落 failed 并清锁，不发布 completed")
     void csvExportFailureMarksTaskFailed() {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(faqKnowledge());
         when(validator.validateAppendMode(anyLong(), anyString(), any(), any()))
                 .thenReturn(List.of(0));
         when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
@@ -317,15 +322,15 @@ class FaqImportExecutionServiceTest {
     @Test
     @DisplayName("replace 标签清理失败：落 failed 并清锁，不发布 completed")
     void replaceTagCleanupFailureMarksTaskFailed() {
-        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(faqGuard.validateFAQKnowledgeBase(KB_ID)).thenReturn(kb());
+        when(knowledgeRepository.findById(DOC_ID)).thenReturn(faqKnowledge());
         when(validator.validateReplaceMode(any(), any())).thenReturn(List.of(0));
         when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
         when(faqIndexWriter.requireEmbeddingModel(any())).thenReturn(mock(ModelRowView.class));
         when(batchService.executeImportBatches(any(), any(), any(), any(), any()))
                 .thenReturn(importedProgress());
         doThrow(new RuntimeException("tag cleanup boom")).when(tagRepository)
-                .deleteUnusedTags(anyLong(), anyString());
+                .deleteUnusedTags(anyLong(), anyLong());
 
         execution.processImport(job("replace", false));
 
@@ -347,7 +352,7 @@ class FaqImportExecutionServiceTest {
 
     private static KnowledgeBase kb() {
         KnowledgeBase kb = new KnowledgeBase();
-        kb.setId(KB);
+        kb.setId(KB_ID);
         kb.setTenantId(TENANT);
         kb.setType("faq");
         return kb;
@@ -355,9 +360,9 @@ class FaqImportExecutionServiceTest {
 
     private static Knowledge faqKnowledge() {
         Knowledge k = new Knowledge();
-        k.setId(KNOWLEDGE);
+        k.setId(DOC_ID);
         k.setTenantId(TENANT);
-        k.setKnowledgeBaseId(KB);
+        k.setKnowledgeBaseId(KB_ID);
         k.setType("faq");
         return k;
     }

@@ -105,7 +105,7 @@ class WikiDomainTest {
     @Test
     void wikiPageJsonRoundTrip() throws Exception {
         WikiPage page = new WikiPage();
-        page.setId("test-id");
+        page.setId(9001L);
         page.setSlug("entity/test");
         page.setTitle("Test Entity");
         page.setPageType(WikiConstants.PAGE_TYPE_ENTITY);
@@ -132,7 +132,7 @@ class WikiDomainTest {
     @Test
     void wikiPageJsonKeys() throws Exception {
         WikiPage page = new WikiPage();
-        page.setId("p1");
+        page.setId(9002L);
         page.setSlug("entity/a");
         page.setTitle("A");
         page.setPageType("entity");
@@ -395,13 +395,13 @@ class WikiDomainTest {
     @Test
     void folderNodeUnwrapsFolderAndFlattensKeys() throws Exception {
         WikiFolder folder = new WikiFolder();
-        folder.setId("f-1");
+        folder.setId(9003L);
         folder.setName("AI");
-        folder.setParentId("");
+        folder.setParentId(0L);
         WikiFolderNode node = new WikiFolderNode(folder, 3, true);
         JsonNode json = JSON.readTree(JSON.writeValueAsString(node));
         // folder 字段扁平化到顶层（无嵌套 folder 键）
-        assertThat(json.get("id").asText()).isEqualTo("f-1");
+        assertThat(json.get("id").asText()).isEqualTo("9003");
         assertThat(json.get("name").asText()).isEqualTo("AI");
         assertThat(json.get("parentId").asText()).isEmpty();
         assertThat(json.get("pageCount").asLong()).isEqualTo(3);
@@ -457,7 +457,7 @@ class WikiDomainTest {
         assertThat(entryJson.has("depth")).isTrue();
 
         WikiPageRevision rev = new WikiPageRevision();
-        rev.setPageId("p");
+        rev.setPageId(9004L);
         rev.setEditSource("user");
         JsonNode revJson = JSON.readTree(JSON.writeValueAsString(rev));
         assertThat(revJson.has("pageId")).isTrue();

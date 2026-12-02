@@ -40,7 +40,7 @@ class WikiPageRevisionServiceTest {
      */
     @Test
     void updateWikiPageSnapshotsSupersededVersion() {
-        final String kb = "kb-rev";
+        final long kb = 2001L;
 
         WikiPage created = WikiEditContext.callWith(WikiConstants.EDIT_SOURCE_USER,
                 () -> svc.createPage(newPage(kb, "concept/rag", "RAG", "v1 body")));
@@ -82,7 +82,7 @@ class WikiPageRevisionServiceTest {
      */
     @Test
     void updateWikiPagePersistsClearedFields() {
-        final String kb = "kb-clear";
+        final long kb = 2002L;
 
         WikiPage seed = newPage(kb, "concept/x", "X", "body");
         seed.setSummary("to be cleared");
@@ -107,7 +107,7 @@ class WikiPageRevisionServiceTest {
      */
     @Test
     void revertWikiPageToVersion() {
-        final String kb = "kb-revert";
+        final long kb = 2003L;
 
         WikiPage created = svc.createPage(
                 newPage(kb, "entity/acme", "Acme", "original body"));
@@ -140,7 +140,7 @@ class WikiPageRevisionServiceTest {
     /** 回滚到不存在的版本 → not found */
     @Test
     void revertToMissingVersionFails() {
-        final String kb = "kb-revert-miss";
+        final long kb = 2004L;
         svc.createPage(newPage(kb, "entity/acme", "Acme", "original body"));
         assertThatThrownBy(() -> svc.revertPageToVersion(kb, "entity/acme", 99))
                 .isInstanceOf(WikiPageNotFoundException.class);
@@ -149,7 +149,7 @@ class WikiPageRevisionServiceTest {
     /** 修订快照有软上限 50 条 */
     @Test
     void wikiPageRevisionsArePruned() {
-        final String kb = "kb-prune-rev";
+        final long kb = 2005L;
         WikiPage page = svc.createPage(newPage(kb, "concept/hot", "Hot", "v1"));
 
         int total = WikiConstants.MAX_REVISIONS_PER_PAGE + 5;
@@ -176,7 +176,7 @@ class WikiPageRevisionServiceTest {
      */
     @Test
     void pipelineChurnDoesNotEvictHumanRevisions() {
-        final String kb = "kb-mixed-rev";
+        final long kb = 2006L;
 
         WikiPage page = WikiEditContext.callWith(WikiConstants.EDIT_SOURCE_USER,
                 () -> svc.createPage(
@@ -211,7 +211,7 @@ class WikiPageRevisionServiceTest {
      */
     @Test
     void deletePageDropsRevisionHistory() {
-        final String kb = "kb-del-rev";
+        final long kb = 2007L;
         WikiPage page = svc.createPage(newPage(kb, "concept/doomed", "Doomed", "v1"));
         WikiPage edit = DefaultWikiPageService.copyPage(page);
         edit.setContent("v2");
@@ -235,7 +235,7 @@ class WikiPageRevisionServiceTest {
     // ──────────────────────────── 夹具 ────────────────────────────
 
     /** 基础页面夹具 */
-    private static WikiPage newPage(String kbId, String slug, String title, String content) {
+    private static WikiPage newPage(long kbId, String slug, String title, String content) {
         WikiPage p = new WikiPage();
         p.setTenantId(1L);
         p.setKnowledgeBaseId(kbId);
