@@ -185,6 +185,123 @@ class SchemaFragmentIT {
         }
     }
 
+    @Test
+    @DisplayName("会话/Agent/渠道：9 表、对象引用 bigint、公共主体键保持字符串")
+    void sessionFragmentMatchesContract() {
+        applyFragments("10_foundation.sql", "30_session_agent_channel.sql");
+
+        assertThat(tableNames()).contains(
+                "sessions", "messages", "message_suggestion_sets", "message_suggestion_events",
+                "custom_agents", "skills", "embed_channels", "im_channels", "im_channel_sessions");
+        for (String table : List.of("sessions", "messages", "message_suggestion_sets",
+                "message_suggestion_events", "custom_agents", "skills", "embed_channels",
+                "im_channels", "im_channel_sessions")) {
+            Column id = column(table, "id");
+            assertThat(id).as(table + ".id").isNotNull();
+            assertThat(id.dataType()).as(table + ".id").isEqualTo("bigint");
+            assertThat(id.defaultValue()).as(table + ".id default").isNull();
+            assertThat(primaryKey(table)).as(table + " PK").containsExactly("id");
+            assertThat(column(table, "tenant_id").dataType())
+                    .as(table + ".tenant_id").isEqualTo("bigint");
+            for (TableColumn column : columns(table)) {
+                assertThat(column.dataType())
+                        .as(table + "." + column.name())
+                        .isNotEqualTo("timestamp without time zone");
+                assertThat(column.defaultValue() == null ? "" : column.defaultValue())
+                        .as(table + "." + column.name() + " default")
+                        .doesNotContain("uuid_generate_v4")
+                        .doesNotContain("nextval(");
+            }
+        }
+        assertThat(column("skills", "tenant_id").nullable()).isTrue();
+        assertThat(column("sessions", "knowledge_base_id").dataType()).isEqualTo("bigint");
+        assertThat(column("sessions", "rerank_model_id").dataType()).isEqualTo("bigint");
+        assertThat(column("sessions", "summary_model_id").dataType()).isEqualTo("bigint");
+        assertThat(column("sessions", "customer_id").dataType()).isEqualTo("bigint");
+        assertThat(column("messages", "session_id").dataType()).isEqualTo("bigint");
+        assertThat(column("messages", "knowledge_id").dataType()).isEqualTo("bigint");
+        assertThat(column("messages", "model_id").dataType()).isEqualTo("bigint");
+        assertThat(column("messages", "agent_tenant_id").dataType()).isEqualTo("bigint");
+        assertThat(column("message_suggestion_sets", "assistant_message_id").dataType())
+                .isEqualTo("bigint");
+        assertThat(column("message_suggestion_sets", "model_id").dataType()).isEqualTo("bigint");
+        assertThat(column("message_suggestion_events", "suggestion_set_id").dataType())
+                .isEqualTo("bigint");
+        assertThat(column("im_channels", "knowledge_base_id").dataType()).isEqualTo("bigint");
+        assertThat(column("im_channel_sessions", "session_id").dataType()).isEqualTo("bigint");
+        assertThat(column("im_channel_sessions", "im_channel_id").dataType()).isEqualTo("bigint");
+        for (String[] reference : List.of(
+                new String[]{"sessions", "user_id"},
+                new String[]{"sessions", "agent_id"},
+                new String[]{"sessions", "embed_visitor_id"},
+                new String[]{"messages", "request_id"},
+                new String[]{"messages", "agent_id"},
+                new String[]{"message_suggestion_sets", "agent_id"},
+                new String[]{"embed_channels", "agent_id"},
+                new String[]{"im_channels", "agent_id"},
+                new String[]{"im_channel_sessions", "user_id"},
+                new String[]{"im_channel_sessions", "chat_id"},
+                new String[]{"im_channel_sessions", "thread_id"},
+                new String[]{"im_channel_sessions", "agent_id"})) {
+            assertThat(column(reference[0], reference[1]).dataType())
+                    .as(reference[0] + "." + reference[1])
+                    .startsWith("character");
+        }
+        assertThat(indexDefinitions("skills"))
+                .anyMatch(index -> index.contains("COALESCE") && index.contains("deleted_at IS NULL"));
+        for (String table : List.of("embed_channels", "im_channels", "im_channel_sessions")) {
+            assertThat(indexDefinitions(table)).as(table + " 软删唯一索引")
+                    .anyMatch(index -> index.contains("UNIQUE") && index.contains("deleted_at IS NULL"));
+        }
+    }
+
+    @Test
+    @DisplayName("MCP/数据源/存储：8 表、内部引用 bigint、外部 OAuth 身份保持字符串")
+    void mcpFragmentMatchesContract() {
+        applyFragments("40_mcp_datasource_storage.sql");
+
+        assertThat(tableNames()).contains(
+                "mcp_services", "mcp_metadata", "mcp_oauth_clients", "mcp_oauth_tokens",
+                "mcp_tool_approvals", "data_sources", "sync_logs", "storage_backends");
+        for (String table : List.of("mcp_services", "mcp_oauth_clients", "mcp_oauth_tokens",
+                "mcp_tool_approvals", "data_sources", "sync_logs", "storage_backends")) {
+            Column id = column(table, "id");
+            assertThat(id).as(table + ".id").isNotNull();
+            assertThat(id.dataType()).as(table + ".id").isEqualTo("bigint");
+            assertThat(id.defaultValue()).as(table + ".id default").isNull();
+            assertThat(primaryKey(table)).as(table + " PK").containsExactly("id");
+        }
+        assertThat(primaryKey("mcp_metadata"))
+                .containsExactly("tenant_id", "service_id", "principal");
+        for (String table : List.of("mcp_services", "mcp_metadata", "mcp_oauth_clients",
+                "mcp_oauth_tokens", "mcp_tool_approvals", "data_sources", "sync_logs",
+                "storage_backends")) {
+            assertThat(column(table, "tenant_id").dataType())
+                    .as(table + ".tenant_id").isEqualTo("bigint");
+            for (TableColumn column : columns(table)) {
+                assertThat(column.dataType())
+                        .as(table + "." + column.name())
+                        .isNotEqualTo("timestamp without time zone");
+                assertThat(column.defaultValue() == null ? "" : column.defaultValue())
+                        .as(table + "." + column.name() + " default")
+                        .doesNotContain("uuid_generate_v4")
+                        .doesNotContain("nextval(");
+            }
+        }
+        assertThat(column("mcp_metadata", "service_id").dataType()).isEqualTo("bigint");
+        assertThat(column("mcp_oauth_clients", "service_id").dataType()).isEqualTo("bigint");
+        assertThat(column("mcp_oauth_tokens", "service_id").dataType()).isEqualTo("bigint");
+        assertThat(column("mcp_tool_approvals", "service_id").dataType()).isEqualTo("bigint");
+        assertThat(column("mcp_oauth_clients", "client_id").dataType()).startsWith("character");
+        assertThat(column("mcp_oauth_tokens", "user_id").dataType()).startsWith("character");
+        assertThat(column("mcp_oauth_tokens", "principal_id").dataType()).startsWith("character");
+        assertThat(column("mcp_oauth_tokens", "refresh_lease_id").dataType()).startsWith("character");
+        assertThat(column("data_sources", "knowledge_base_id").dataType()).isEqualTo("bigint");
+        assertThat(column("sync_logs", "data_source_id").dataType()).isEqualTo("bigint");
+        assertThat(indexDefinitions("storage_backends")).as("storage_backends 软删唯一索引")
+                .anyMatch(index -> index.contains("UNIQUE") && index.contains("deleted_at IS NULL"));
+    }
+
     // ── 片段执行 ───────────────────────────────────────────────────────────
 
     /** 应用扩展片段 + 指定域片段；片段按入参顺序执行。 */
