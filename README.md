@@ -285,8 +285,8 @@ cd frontend && npm run type-check && npm test
 - **契约金片**：1,366 份逐字节钉死的 JSON 响应样本，另有 5 份下载/导出类样本（`.body` + `.headers` 成对）—— 改动响应形状必须显式重录，杜绝"接口悄悄变了"
 - **架构规则**：模块依赖矩阵、契约层纯度、禁止裸读环境变量、禁止双装配与分层倒挂等，均由 ArchUnit + 脚本守卫在 CI 强制
 - **测试**：5,500+ 条用例；Redis / 外部驱动等环境相关用例可跳过，但跳过项需登记理由（覆盖的消失是累积性的）
-- **集成测试**：Milvus / Weaviate 驱动的 `*IT` 由 CI 常驻 job 跑真实容器；本地需自备容器并经 `-Pit` + 环境变量触发
-- **CI**：六个 job —— 架构守卫 · 后端（真实 PostgreSQL + Redis + 全量测试）· 镜像构建与迁移自检 · 前端 · 真实驱动集成（Milvus / Weaviate）· PG 租户隔离 IT
+- **集成测试**：Milvus / Elasticsearch 驱动的 `*IT` 用 Testcontainers 自起真实容器，**本地按需执行**（`-Pit`），不进 CI 常态
+- **CI**：五个 job —— 架构守卫 · 后端（真实 PostgreSQL + Redis + 全量测试）· 镜像构建与迁移自检 · 前端 · PG 租户隔离 IT
 
 **参与贡献**
 
