@@ -302,6 +302,99 @@ class SchemaFragmentIT {
                 .anyMatch(index -> index.contains("UNIQUE") && index.contains("deleted_at IS NULL"));
     }
 
+    @Test
+    @DisplayName("记忆/收藏/任务：复合主键保留、内部引用 bigint、subject_id 保持字符串")
+    void memoryFragmentMatchesContract() {
+        applyFragments("50_memory_favorite_task.sql");
+
+        assertThat(tableNames()).contains(
+                "memory_subjects", "memory_items", "memory_item_embeddings",
+                "memory_doc_affinity", "memory_tombstones", "memory_topic_stats",
+                "memory_extraction_sessions", "user_kb_pins", "user_resource_favorites",
+                "task_pending_ops", "task_dead_letters");
+        for (String table : List.of("memory_subjects", "memory_items", "memory_doc_affinity",
+                "memory_tombstones", "memory_topic_stats", "task_pending_ops",
+                "task_dead_letters")) {
+            Column id = column(table, "id");
+            assertThat(id).as(table + ".id").isNotNull();
+            assertThat(id.dataType()).as(table + ".id").isEqualTo("bigint");
+            assertThat(id.defaultValue()).as(table + ".id default").isNull();
+            assertThat(primaryKey(table)).as(table + " PK").containsExactly("id");
+        }
+        assertThat(primaryKey("memory_item_embeddings")).containsExactly("item_id");
+        assertThat(primaryKey("memory_extraction_sessions"))
+                .containsExactly("tenant_id", "subject_id", "session_id");
+        assertThat(primaryKey("user_kb_pins"))
+                .containsExactly("tenant_id", "user_id", "knowledge_base_id");
+        assertThat(primaryKey("user_resource_favorites"))
+                .containsExactly("user_id", "tenant_id", "resource_type", "resource_id");
+        for (String table : List.of("memory_subjects", "memory_items", "memory_item_embeddings",
+                "memory_doc_affinity", "memory_tombstones", "memory_topic_stats",
+                "memory_extraction_sessions", "user_kb_pins", "user_resource_favorites",
+                "task_pending_ops", "task_dead_letters")) {
+            assertThat(column(table, "tenant_id").dataType())
+                    .as(table + ".tenant_id").isEqualTo("bigint");
+            for (TableColumn column : columns(table)) {
+                assertThat(column.dataType())
+                        .as(table + "." + column.name())
+                        .isNotEqualTo("timestamp without time zone");
+                assertThat(column.defaultValue() == null ? "" : column.defaultValue())
+                        .as(table + "." + column.name() + " default")
+                        .doesNotContain("uuid_generate_v4")
+                        .doesNotContain("nextval(");
+            }
+        }
+        assertThat(column("memory_item_embeddings", "item_id").dataType()).isEqualTo("bigint");
+        assertThat(column("memory_item_embeddings", "model_id").dataType()).isEqualTo("bigint");
+        assertThat(column("memory_items", "source_session_id").dataType()).isEqualTo("bigint");
+        assertThat(column("memory_items", "source_message_id").dataType()).isEqualTo("bigint");
+        assertThat(column("memory_items", "superseded_by").dataType()).isEqualTo("bigint");
+        assertThat(column("memory_items", "replaces_id").dataType()).isEqualTo("bigint");
+        assertThat(column("memory_extraction_sessions", "session_id").dataType()).isEqualTo("bigint");
+        assertThat(column("memory_extraction_sessions", "cursor_id").dataType()).isEqualTo("bigint");
+        assertThat(column("memory_extraction_sessions", "failed_from_id").dataType())
+                .isEqualTo("bigint");
+        assertThat(column("user_kb_pins", "knowledge_base_id").dataType()).isEqualTo("bigint");
+        assertThat(column("user_resource_favorites", "resource_id").dataType()).isEqualTo("bigint");
+        assertThat(column("memory_subjects", "subject_id").dataType()).startsWith("character");
+        assertThat(column("memory_items", "subject_id").dataType()).startsWith("character");
+        assertThat(column("user_kb_pins", "user_id").dataType()).startsWith("character");
+    }
+
+    @Test
+    @DisplayName("模型/向量库/网页搜索：models.code 自然键、bigint 主键、timestamptz")
+    void modelFragmentMatchesContract() {
+        applyFragments("60_model_vectorstore_websearch.sql");
+
+        assertThat(tableNames()).contains("models", "vector_stores", "web_search_providers");
+        for (String table : List.of("models", "vector_stores", "web_search_providers")) {
+            Column id = column(table, "id");
+            assertThat(id).as(table + ".id").isNotNull();
+            assertThat(id.dataType()).as(table + ".id").isEqualTo("bigint");
+            assertThat(id.defaultValue()).as(table + ".id default").isNull();
+            assertThat(primaryKey(table)).as(table + " PK").containsExactly("id");
+            for (TableColumn column : columns(table)) {
+                assertThat(column.dataType())
+                        .as(table + "." + column.name())
+                        .isNotEqualTo("timestamp without time zone");
+                assertThat(column.defaultValue() == null ? "" : column.defaultValue())
+                        .as(table + "." + column.name() + " default")
+                        .doesNotContain("uuid_generate_v4");
+            }
+        }
+        assertThat(column("models", "code").dataType()).isEqualTo("character varying");
+        assertThat(column("models", "code").maxLength()).isEqualTo(64);
+        assertThat(column("models", "code").nullable()).isFalse();
+        assertThat(indexDefinitions("models")).anyMatch(index ->
+                index.contains("UNIQUE")
+                        && index.contains("(tenant_id, code)")
+                        && index.contains("deleted_at IS NULL"));
+        for (String table : List.of("models", "vector_stores")) {
+            assertThat(indexDefinitions(table)).as(table + " 软删唯一索引")
+                    .anyMatch(index -> index.contains("UNIQUE") && index.contains("deleted_at IS NULL"));
+        }
+    }
+
     // ── 片段执行 ───────────────────────────────────────────────────────────
 
     /** 应用扩展片段 + 指定域片段；片段按入参顺序执行。 */
