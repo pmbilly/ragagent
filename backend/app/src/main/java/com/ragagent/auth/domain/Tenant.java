@@ -39,7 +39,7 @@ import java.time.OffsetDateTime;
 @TableName(value = "tenants", autoResultMap = true)
 public class Tenant {
 
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
 
     private Long id;
 

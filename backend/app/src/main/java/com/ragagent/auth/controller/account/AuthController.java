@@ -36,6 +36,7 @@ import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.DomainCode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
@@ -449,7 +450,7 @@ public class AuthController {
         if (user == null) {
             throw userContextMissing();
         }
-        return user.getId();
+        return IdCodec.format(user.getId());
     }
 
     InvitationLookupView lookupInvitationOr410(String token) {

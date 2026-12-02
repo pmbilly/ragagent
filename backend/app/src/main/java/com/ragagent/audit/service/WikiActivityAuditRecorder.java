@@ -7,6 +7,7 @@ import com.ragagent.audit.api.AuditOutcome;
 import com.ragagent.audit.api.WikiActivityAudit;
 import com.ragagent.audit.domain.AuditLog;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import java.util.ArrayList;
 import java.util.List;
@@ -82,7 +83,7 @@ public class WikiActivityAuditRecorder implements WikiActivityAudit {
 
         AuditLog entry = new AuditLog();
         entry.setTenantId(tid);
-        entry.setActorUserId(actorId);
+        entry.setActorUserId(parseId(actorId));
         entry.setActorRole(actorRole);
         entry.setAction(AuditAction.WIKI_CONTENT_CHANGED);
         entry.setScopeType(SCOPE_KNOWLEDGE_BASE);
@@ -122,4 +123,13 @@ public class WikiActivityAuditRecorder implements WikiActivityAudit {
     private static String nullToEmpty(String v) {
         return v == null ? "" : v;
     }
+
+    private static Long parseId(String raw) {
+        try {
+            return IdCodec.optional(raw, "actorUserId");
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
 }

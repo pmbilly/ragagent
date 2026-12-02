@@ -16,9 +16,9 @@ import java.time.OffsetDateTime;
 @TableName("auth_tokens")
 public class AuthToken {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
-    private String userId;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
+    private Long userId;
     /** JWT 原文（text 列） */
     private String token;
     /** access_token / refresh_token */
@@ -28,10 +28,10 @@ public class AuthToken {
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-    public String getUserId() { return userId; }
-    public void setUserId(String v) { userId = v; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long v) { userId = v; }
     public String getToken() { return token; }
     public void setToken(String v) { token = v; }
     public String getTokenType() { return tokenType; }

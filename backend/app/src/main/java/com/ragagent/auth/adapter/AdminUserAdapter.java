@@ -18,12 +18,12 @@ import com.ragagent.auth.service.tenant.TenantMemberService;
 import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.persistence.PageRequests;
 import com.ragagent.framework.security.LogSanitizer;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -113,9 +113,16 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
     }
 
     User byIdEntity(String id) {
-        return id == null || id.isEmpty() ? null
-                : userMapper.selectOne(new LambdaQueryWrapper<User>()
-                        .eq(User::getId, id).isNull(User::getDeletedAt).last("LIMIT 1"));
+        if (id == null || id.isEmpty()) {
+            return null;
+        }
+        try {
+            Long userId = IdCodec.required(id, "id");
+            return userMapper.selectOne(new LambdaQueryWrapper<User>()
+                    .eq(User::getId, userId).isNull(User::getDeletedAt).last("LIMIT 1"));
+        } catch (BizException e) {
+            return null;
+        }
     }
 
     public AdminUserView byEmail(String email) {
@@ -279,7 +286,6 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
             tenantService.createTenant(createdTenant);
         }
         User user = new User();
-        user.setId(UUID.randomUUID().toString());
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(hashedPassword));
@@ -303,7 +309,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
         }
         if (createdTenant != null) {
             try {
-                memberService.addMember(user.getId(), createdTenant.getId(), "owner", "");
+                memberService.addMember(IdCodec.format(user.getId()), createdTenant.getId(), "owner", "");
             } catch (RuntimeException e) {
                 log.warn("Failed to create owner membership for user {} tenant {}", user.getId(), createdTenant.getId(), e);
                 userMapper.deleteById(user.getId());
@@ -320,7 +326,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
             return null;
         }
         AdminUserView v = new AdminUserView();
-        v.setId(u.getId());
+        v.setId(IdCodec.format(u.getId()));
         v.setUsername(u.getUsername());
         v.setEmail(u.getEmail());
         v.setAvatar(u.getAvatar());
@@ -341,7 +347,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
             return null;
         }
         User u = new User();
-        u.setId(v.getId());
+        u.setId(IdCodec.optional(v.getId(), "id"));
         u.setUsername(v.getUsername());
         u.setEmail(v.getEmail());
         u.setAvatar(v.getAvatar());

@@ -10,11 +10,14 @@ import com.ragagent.auth.dto.tenant.TenantRowView;
 import com.ragagent.auth.repository.AuthTokenRepository;
 import com.ragagent.auth.repository.UserRepository;
 import com.ragagent.auth.service.tenant.TenantService;
+import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.UserNameLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import io.jsonwebtoken.Claims;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -168,7 +171,11 @@ public class UserService implements UserNameLookup {
 
     /** 软删除过滤；找不到返回 null */
     public User getUserById(String id) {
-        return userRepo.findById(id);
+        try {
+            return userRepo.findById(IdCodec.required(id, "id"));
+        } catch (BizException e) {
+            return null;
+        }
     }
 
     /**
@@ -180,8 +187,16 @@ public class UserService implements UserNameLookup {
         if (ids == null || ids.isEmpty()) {
             return out;
         }
-        for (User u : userRepo.listByIds(ids)) {
-            out.put(u.getId(), u);
+        List<Long> parsed = new ArrayList<>();
+        for (String id : ids) {
+            try {
+                parsed.add(IdCodec.required(id, "id"));
+            } catch (BizException e) {
+                // 非数字 ID 不可能是本库用户；批量读按缺失处理。
+            }
+        }
+        for (User u : userRepo.listByIds(parsed)) {
+            out.put(IdCodec.format(u.getId()), u);
         }
         return out;
     }
@@ -203,7 +218,11 @@ public class UserService implements UserNameLookup {
 
     /** register-by-invite 修复失败时的半建号清理。 */
     public void deleteUser(String id) {
-        userRepo.deleteById(id);
+        try {
+            userRepo.deleteById(IdCodec.required(id, "id"));
+        } catch (BizException e) {
+            // 非法 id 无可删行。
+        }
     }
 
     // ── memberships 组装（实现随 {@link UserSessionService}） ─────────────
@@ -356,7 +375,11 @@ public class UserService implements UserNameLookup {
 
     /** 吊销该用户全部令牌：is_revoked=true，同时刷 updated_at。 */
     public void revokeTokensByUserId(String userId) {
-        authTokenRepo.revokeByUserId(userId);
+        try {
+            authTokenRepo.revokeByUserId(IdCodec.required(userId, "userId"));
+        } catch (BizException e) {
+            // 非法 id 没有可吊销的令牌。
+        }
     }
 
     // ── Token 签发（对外，实现随 {@link UserSessionService}） ──────────────

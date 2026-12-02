@@ -10,6 +10,7 @@ import com.ragagent.auth.repository.AuthTokenRepository;
 import com.ragagent.auth.repository.UserRepository;
 import com.ragagent.auth.service.tenant.TenantMemberService;
 import com.ragagent.auth.service.tenant.TenantService;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.text.UnicodeText;
 import io.jsonwebtoken.Claims;
@@ -18,7 +19,6 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -69,7 +69,7 @@ public class UserSessionService {
      */
     public void logout(String tokenString) {
         String userId = userIdFromSignedToken(tokenString);
-        authTokenRepo.revokeByUserId(userId);
+        authTokenRepo.revokeByUserId(IdCodec.required(userId, "userId"));
     }
 
     /** 不做 claims 校验的解析：过期令牌也能解出 user_id。 */
@@ -182,7 +182,7 @@ public class UserSessionService {
 
         // 跨空间超管切到自己的 home 时跳过成员校验
         if (!user.isCanAccessAllTenants() || targetTenantId == user.getTenantId()) {
-            TenantMember member = memberService.getMembership(user.getId(), targetTenantId);
+            TenantMember member = memberService.getMembership(IdCodec.format(user.getId()), targetTenantId);
             if (member == null || !TenantMemberService.STATUS_ACTIVE.equals(member.getStatus())) {
                 throw new SwitchTenantException("tenant membership not found");
             }
@@ -197,7 +197,7 @@ public class UserSessionService {
         try {
             UserPreferences patch = new UserPreferences();
             patch.setLastActiveTenantId(targetTenantId);
-            UserPreferences merged = updateUserPreferences(user.getId(), patch);
+            UserPreferences merged = updateUserPreferences(IdCodec.format(user.getId()), patch);
             user.setPreferences(merged);
         } catch (RuntimeException e) {
             throw new SwitchTenantException("record last-active-tenant preference: " + e.getMessage(), e);
@@ -256,10 +256,9 @@ public class UserSessionService {
         return loginTenantResolver.resolve(user);
     }
 
-    private void insertToken(String userId, String tokenValue, String tokenType, OffsetDateTime expiresAt) {
+    private void insertToken(Long userId, String tokenValue, String tokenType, OffsetDateTime expiresAt) {
         try {
             AuthToken record = new AuthToken();
-            record.setId(UUID.randomUUID().toString());
             record.setUserId(userId);
             record.setToken(tokenValue);
             record.setTokenType(tokenType);
@@ -281,7 +280,7 @@ public class UserSessionService {
         if (user == null) {
             return new ArrayList<>();
         }
-        List<TenantMember> rows = memberService.listByUser(user.getId());
+        List<TenantMember> rows = memberService.listByUser(IdCodec.format(user.getId()));
         if (rows.isEmpty()) {
             return new ArrayList<>();
         }
@@ -384,6 +383,6 @@ public class UserSessionService {
     // ── 内部 ─────────────────────────────────────────────────────────────
 
     private User getUserById(String id) {
-        return userRepo.findById(id);
+        return userRepo.findById(IdCodec.required(id, "userId"));
     }
 }

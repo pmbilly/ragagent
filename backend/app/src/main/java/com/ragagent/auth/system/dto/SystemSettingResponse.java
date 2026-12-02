@@ -2,6 +2,7 @@ package com.ragagent.auth.system.dto;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.auth.system.domain.SystemSetting;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -31,7 +32,7 @@ public record SystemSettingResponse(
                 row.getDescription(),
                 row.isIsSecret(),
                 row.isRequiresRestart(),
-                row.getLastModifiedBy(),
+                IdCodec.format(row.getLastModifiedBy()),
                 row.getCreatedAt(),
                 row.getUpdatedAt(),
                 row.getEnumOptions(),

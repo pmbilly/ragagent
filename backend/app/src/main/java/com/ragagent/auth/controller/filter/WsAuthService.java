@@ -10,6 +10,7 @@ import com.ragagent.auth.service.tenant.TenantMemberService;
 import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.error.StaticErrorRenderer;
@@ -110,7 +111,7 @@ public class WsAuthService {
         if (target.tenantId() == 0) {
             // 无可用空间：身份级路由放行 tenantless，其余 TENANT_REQUIRED
             if (AuthFilter.isTenantOptionalAPI(request.getRequestURI(), request.getMethod())) {
-                TenantContext.set(null, TenantContext.webUserPrincipal(user.getId()), null, user.isIsSystemAdmin(), user.getId(), user.isCanAccessAllTenants());
+                TenantContext.set(null, TenantContext.webUserPrincipal(IdCodec.format(user.getId())), null, user.isIsSystemAdmin(), IdCodec.format(user.getId()), user.isCanAccessAllTenants());
                 return true;
             }
             response.setStatus(409);
@@ -140,8 +141,8 @@ public class WsAuthService {
         log.info("[auth] resolved role={} for user={} in tenant={} (jwt_tenant={}, header={}, cross_switch={})",
                 role.value(), user.getId(), target.tenantId(), vt.tenantId(),
                 request.getHeader("X-Tenant-ID"), target.crossTenantSwitch());
-        TenantContext.set(target.tenantId(), TenantContext.webUserPrincipal(user.getId()), role.value(),
-                user.isIsSystemAdmin(), user.getId(), user.isCanAccessAllTenants());
+        TenantContext.set(target.tenantId(), TenantContext.webUserPrincipal(IdCodec.format(user.getId())), role.value(),
+                user.isIsSystemAdmin(), IdCodec.format(user.getId()), user.isCanAccessAllTenants());
         return true;
     }
 
@@ -202,7 +203,7 @@ public class WsAuthService {
         if (home == targetTenantId) {
             return true;
         }
-        TenantMember m = memberService.getMembership(user.getId(), targetTenantId);
+        TenantMember m = memberService.getMembership(IdCodec.format(user.getId()), targetTenantId);
         return m != null && TenantMemberService.STATUS_ACTIVE.equals(m.getStatus());
     }
 
@@ -211,7 +212,7 @@ public class WsAuthService {
         if (user == null) {
             return 0;
         }
-        List<TenantMember> members = memberService.listByUser(user.getId());
+        List<TenantMember> members = memberService.listByUser(IdCodec.format(user.getId()));
         for (TenantMember member : members) {
             if (member == null
                     || member.getTenantId() == null || member.getTenantId() == 0
@@ -233,7 +234,7 @@ public class WsAuthService {
      *  4. EnableRBAC（默认 true）→ null；否则 fail-open Admin
      */
     private TenantRole resolveTenantRole(User user, long targetTenantId, boolean crossTenantSwitch) {
-        TenantMember member = memberService.getMembership(user.getId(), targetTenantId);
+        TenantMember member = memberService.getMembership(IdCodec.format(user.getId()), targetTenantId);
         if (member != null && TenantMemberService.STATUS_ACTIVE.equals(member.getStatus())) {
             return TenantRole.fromString(member.getRole());
         }
@@ -248,7 +249,7 @@ public class WsAuthService {
         boolean isHomeTenant = !crossTenantSwitch && targetTenantId == home;
         if (isHomeTenant && !memberService.hasAnyActiveMembers(targetTenantId)) {
             try {
-                memberService.addMember(user.getId(), targetTenantId, TenantRole.OWNER.value(), null);
+                memberService.addMember(IdCodec.format(user.getId()), targetTenantId, TenantRole.OWNER.value(), null);
                 log.info("[audit] Auto-promoted user {} to Owner of orphan tenant {} (home_tenant=true)",
                         user.getId(), targetTenantId);
                 return TenantRole.OWNER;

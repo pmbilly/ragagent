@@ -48,10 +48,10 @@ class SteerContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
-    private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
+    private static final String USER_ID = "5454095938";
     private static final String USER_EMAIL = "steer-contract@ragagent.test";
-    private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
-    private static final String ASSISTANT_ID = "aaa00009-0000-0000-0000-000000000001";
+    private static final String UNKNOWN_ID = "4547542122";
+    private static final String ASSISTANT_ID = "4993053681";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
 
@@ -85,7 +85,7 @@ class SteerContractTest {
         tenantMapper.insert(tenant);
 
         User user = new User();
-        user.setId(USER_ID);
+        user.setId(Long.valueOf(USER_ID));
         user.setUsername("steerowner");
         user.setEmail(USER_EMAIL);
         user.setPasswordHash(BCRYPT);
@@ -95,7 +95,7 @@ class SteerContractTest {
         userMapper.insert(user);
 
         TenantMember member = new TenantMember();
-        member.setUserId(USER_ID);
+        member.setUserId(Long.valueOf(USER_ID));
         member.setTenantId(TENANT);
         member.setRole("owner");
         member.setStatus("active");
@@ -139,7 +139,7 @@ class SteerContractTest {
     @Test
     void deleteWithoutLiveRunIsGone() throws Exception {
         MvcResult r = perform(delete("/api/admin/v1/sessions/" + sid + "/steer/"
-                + "eee00001-0000-0000-0000-000000000001").header("Authorization", bearer));
+                + "5387194246").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("st-delete-gone.json", raw(r));
     }

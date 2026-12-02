@@ -11,6 +11,7 @@ import com.ragagent.auth.repository.TenantInvitationRepository;
 import com.ragagent.framework.config.AppEnvLookup;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import java.security.SecureRandom;
@@ -166,13 +167,13 @@ public class TenantInvitationService {
     /** 跨空间收件箱：id DESC，无分页 */
     public List<TenantInvitation> listByInvitee(String inviteeUserId, boolean includeTerminal) {
         sweep();
-        return invitationRepo.listByInvitee(inviteeUserId, includeTerminal);
+        return invitationRepo.listByInvitee(IdCodec.required(inviteeUserId, "inviteeUserId"), includeTerminal);
     }
 
     /** 收件箱 pending 计数 */
     public long countPendingByInvitee(String inviteeUserId) {
         sweep();
-        return invitationRepo.countPendingByInvitee(inviteeUserId);
+        return invitationRepo.countPendingByInvitee(IdCodec.required(inviteeUserId, "inviteeUserId"));
     }
 
     // ── 创建 ───────────────────────────────────────────────────────────────
@@ -198,8 +199,8 @@ public class TenantInvitationService {
         OffsetDateTime now = OffsetDateTime.now();
         TenantInvitation inv = new TenantInvitation();
         inv.setTenantId(tenantId);
-        inv.setInviteeUserId(inviteeUserId);
-        inv.setInvitedBy(invitedBy);
+        inv.setInviteeUserId(IdCodec.required(inviteeUserId, "inviteeUserId"));
+        inv.setInvitedBy(IdCodec.optional(invitedBy, "invitedBy"));
         inv.setRole(role.value());
         inv.setStatus(STATUS_PENDING);
         inv.setMessage(message == null ? "" : message);
@@ -228,9 +229,9 @@ public class TenantInvitationService {
         OffsetDateTime now = OffsetDateTime.now();
         TenantInvitation inv = new TenantInvitation();
         inv.setTenantId(tenantId);
-        inv.setInviteeUserId("");
+        inv.setInviteeUserId(null);
         inv.setToken(token);
-        inv.setInvitedBy(invitedBy);
+        inv.setInvitedBy(IdCodec.optional(invitedBy, "invitedBy"));
         inv.setRole(role.value());
         inv.setStatus(STATUS_PENDING);
         inv.setMessage(message == null ? "" : message);
@@ -257,7 +258,7 @@ public class TenantInvitationService {
         if (inv == null) {
             throw TenantRbacException.invitationNotFound();
         }
-        if (!callerUserId.equals(inv.getInviteeUserId())) {
+        if (!callerUserId.equals(IdCodec.format(inv.getInviteeUserId()))) {
             throw TenantRbacException.invitationForbidden();
         }
         if (!STATUS_PENDING.equals(inv.getStatus())) {
@@ -277,7 +278,7 @@ public class TenantInvitationService {
         if (inv == null) {
             throw TenantRbacException.invitationNotFound();
         }
-        if (!callerUserId.equals(inv.getInviteeUserId())) {
+        if (!callerUserId.equals(IdCodec.format(inv.getInviteeUserId()))) {
             throw TenantRbacException.invitationForbidden();
         }
         if (!STATUS_PENDING.equals(inv.getStatus())) {
@@ -288,7 +289,7 @@ public class TenantInvitationService {
         }
         markStatusIfPending(invId, STATUS_DECLINED);
         emitAudit(inv.getTenantId(), AuditAction.INVITATION_DECLINED,
-                String.valueOf(inv.getId()), inv.getInviteeUserId(), inv.getRole());
+                String.valueOf(inv.getId()), IdCodec.format(inv.getInviteeUserId()), inv.getRole());
     }
 
     /**
@@ -308,7 +309,7 @@ public class TenantInvitationService {
         }
         markStatusIfPending(invId, STATUS_REVOKED);
         emitAudit(inv.getTenantId(), AuditAction.INVITATION_REVOKED,
-                String.valueOf(inv.getId()), inv.getInviteeUserId(), inv.getRole());
+                String.valueOf(inv.getId()), IdCodec.format(inv.getInviteeUserId()), inv.getRole());
     }
 
     /**
@@ -363,7 +364,7 @@ public class TenantInvitationService {
         TenantInvitation inv = lookupByToken(plainToken);
         try {
             TenantMember member = memberService.addMemberChecked(
-                    newUserId, inv.getTenantId(), TenantRole.fromString(inv.getRole()), inv.getInvitedBy());
+                    newUserId, inv.getTenantId(), TenantRole.fromString(inv.getRole()), IdCodec.format(inv.getInvitedBy()));
             bumpAcceptedCountBestEffort(inv.getId());
             reconcilePendingInvitation(inv.getTenantId(), newUserId);
             emitAudit(inv.getTenantId(), AuditAction.INVITATION_ACCEPTED,
@@ -406,7 +407,7 @@ public class TenantInvitationService {
 
     /** pending 唯一性查询：partial unique index 保证 ≤1 行 */
     private TenantInvitation getPendingByPair(long tenantId, String inviteeUserId) {
-        return invitationRepo.findPendingByPair(tenantId, inviteeUserId);
+        return invitationRepo.findPendingByPair(tenantId, IdCodec.required(inviteeUserId, "inviteeUserId"));
     }
 
     /**
@@ -424,16 +425,16 @@ public class TenantInvitationService {
     private TenantMember addMemberIdempotent(TenantInvitation inv) {
         try {
             TenantMember member = memberService.addMemberChecked(
-                    inv.getInviteeUserId(), inv.getTenantId(), TenantRole.fromString(inv.getRole()), inv.getInvitedBy());
+                    IdCodec.format(inv.getInviteeUserId()), inv.getTenantId(), TenantRole.fromString(inv.getRole()), IdCodec.format(inv.getInvitedBy()));
             emitAudit(inv.getTenantId(), AuditAction.INVITATION_ACCEPTED,
-                    String.valueOf(inv.getId()), inv.getInviteeUserId(), inv.getRole());
+                    String.valueOf(inv.getId()), IdCodec.format(inv.getInviteeUserId()), inv.getRole());
             return member;
         } catch (TenantRbacException e) {
             if (e.kind() == TenantRbacException.Kind.MEMBERSHIP_ALREADY_EXISTS) {
-                TenantMember existing = memberService.getMembership(inv.getInviteeUserId(), inv.getTenantId());
+                TenantMember existing = memberService.getMembership(IdCodec.format(inv.getInviteeUserId()), inv.getTenantId());
                 if (existing != null) {
                     emitAudit(inv.getTenantId(), AuditAction.INVITATION_ACCEPTED,
-                            String.valueOf(inv.getId()), inv.getInviteeUserId(), inv.getRole());
+                            String.valueOf(inv.getId()), IdCodec.format(inv.getInviteeUserId()), inv.getRole());
                     return existing;
                 }
             }

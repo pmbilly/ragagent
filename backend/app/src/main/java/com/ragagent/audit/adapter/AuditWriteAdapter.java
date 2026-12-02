@@ -5,6 +5,7 @@ import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.audit.domain.AuditLog;
 import com.ragagent.audit.service.AuditLogService;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import org.springframework.stereotype.Component;
 
 /**
@@ -27,12 +28,12 @@ public class AuditWriteAdapter implements AuditWritePort {
     public void logBestEffort(AuditRecord record) {
         AuditLog entry = new AuditLog();
         entry.setTenantId(record.tenantId());
-        entry.setActorUserId(nullSafe(record.actorUserId()));
+        entry.setActorUserId(parseId(record.actorUserId()));
         entry.setActorRole(nullSafe(record.actorRole()));
         entry.setAction(nullSafe(record.action()));
         entry.setTargetType(nullSafe(record.targetType()));
         entry.setTargetId(nullSafe(record.targetId()));
-        entry.setTargetUserId(nullSafe(record.targetUserId()));
+        entry.setTargetUserId(parseId(record.targetUserId()));
         entry.setScopeType(nullSafe(record.scopeType()));
         entry.setScopeId(nullSafe(record.scopeId()));
         entry.setOutcome(nullSafe(record.outcome()));
@@ -42,6 +43,15 @@ public class AuditWriteAdapter implements AuditWritePort {
 
     private static String nullSafe(String v) {
         return v == null ? "" : v;
+    }
+
+    /** 审计里的 user 引用：非数字主体（api_platform/system-*）写 NULL，不因 ID 形态阻断审计。 */
+    private static Long parseId(String raw) {
+        try {
+            return IdCodec.optional(raw, "auditUserId");
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private static JsonNode parseDetails(String json) {

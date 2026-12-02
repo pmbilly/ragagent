@@ -49,7 +49,7 @@ class ChunkerPreviewContractTest {
 
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long TENANT = 10002L;
-    private static final String OWNER = "11111111-2222-3333-4444-555555555501";
+    private static final String OWNER = "5454095938";
     private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
 
     /** 与录制脚本逐字相同的 markdown 样本（分块结果是它的纯函数）。 */
@@ -87,7 +87,7 @@ class ChunkerPreviewContractTest {
         tenantMapper.insert(tenant);
 
         User user = new User();
-        user.setId(OWNER);
+        user.setId(Long.valueOf(OWNER));
         user.setUsername("phase1test");
         user.setEmail(OWNER_EMAIL);
         user.setPasswordHash(BCRYPT);
@@ -97,7 +97,7 @@ class ChunkerPreviewContractTest {
         userMapper.insert(user);
 
         TenantMember member = new TenantMember();
-        member.setUserId(OWNER);
+        member.setUserId(Long.valueOf(OWNER));
         member.setTenantId(TENANT);
         member.setRole("owner");
         member.setStatus("active");

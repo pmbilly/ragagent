@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
 /** 创建租户的配额预检与回滚分支（不启动 Spring 上下文）。 */
 class TenantCreationServiceTest {
 
-    private static final String USER_ID = "u-1";
+    private static final String USER_ID = "1636677726";
     private static final long TENANT_ID = 10002L;
     private static final long CREATED_ID = 7L;
 
@@ -49,7 +49,7 @@ class TenantCreationServiceTest {
         service = new TenantCreationService(tenantService, memberService, userService,
                 settings, apiKeyAdmin, new TenantProperties(null, true, 0));
         User caller = new User();
-        caller.setId(USER_ID);
+        caller.setId(Long.valueOf(USER_ID));
         caller.setTenantId(TENANT_ID);
         when(userService.getCurrentUser()).thenReturn(caller);
         when(settings.getBool(eq("tenant.self_service_creation_enabled"), anyString(), anyBoolean()))
@@ -78,7 +78,7 @@ class TenantCreationServiceTest {
         when(settings.getInt(eq("tenant.max_owned_per_user"), anyString(), anyLong())).thenReturn(1L);
         List<TenantMember> owned = new ArrayList<>();
         TenantMember member = new TenantMember();
-        member.setUserId(USER_ID);
+        member.setUserId(Long.valueOf(USER_ID));
         member.setRole("owner");
         owned.add(member);
         when(memberService.listByUser(USER_ID)).thenReturn(owned);

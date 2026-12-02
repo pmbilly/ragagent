@@ -61,17 +61,17 @@ class MessageHttpContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long TENANT = 10002L;
-    private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
+    private static final String USER_ID = "5454095938";
     private static final String USER_EMAIL = "message-contract@ragagent.test";
-    private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
+    private static final String UNKNOWN_ID = "4547542122";
 
     /** 与录制脚本一致的固定 id（掩码后不比对，保持语义可读）。 */
-    private static final String M1 = "aaa00001-0000-0000-0000-000000000001";
-    private static final String M2 = "aaa00001-0000-0000-0000-000000000002";
-    private static final String M3 = "aaa00001-0000-0000-0000-000000000003";
-    private static final String M4 = "aaa00001-0000-0000-0000-000000000000";
-    private static final String R1 = "bbb00001-0000-0000-0000-000000000001";
-    private static final String R2 = "bbb00001-0000-0000-0000-000000000002";
+    private static final String M1 = "8466617702";
+    private static final String M2 = "2625154703";
+    private static final String M3 = "2696158647";
+    private static final String M4 = "1834887657";
+    private static final String R1 = "4166309823";
+    private static final String R2 = "7155614453";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
     private static final Pattern UUID_VALUE = Pattern.compile(
@@ -110,7 +110,7 @@ class MessageHttpContractTest {
         tenantMapper.insert(tenant);
 
         User user = new User();
-        user.setId(USER_ID);
+        user.setId(Long.valueOf(USER_ID));
         user.setUsername("msgowner");
         user.setEmail(USER_EMAIL);
         user.setPasswordHash(BCRYPT);
@@ -120,7 +120,7 @@ class MessageHttpContractTest {
         userMapper.insert(user);
 
         TenantMember member = new TenantMember();
-        member.setUserId(USER_ID);
+        member.setUserId(Long.valueOf(USER_ID));
         member.setTenantId(TENANT);
         member.setRole("owner");
         member.setStatus("active");

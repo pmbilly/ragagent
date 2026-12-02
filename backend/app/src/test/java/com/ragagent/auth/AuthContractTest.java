@@ -79,12 +79,12 @@ class AuthContractTest {
         tenant.setUpdatedAt(TS);
         tenantMapper.insert(tenant);
 
-        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@ragagent.test", 10002L, true);
-        insertUser("11111111-2222-3333-4444-555555555502", "phase1tenantless", "java-phase1-tenantless@ragagent.test", null, true);
-        insertUser("11111111-2222-3333-4444-555555555503", "phase1inactive", "java-phase1-inactive@ragagent.test", null, false);
+        insertUser("5454095938", "phase1test", "java-phase1@ragagent.test", 10002L, true);
+        insertUser("5227867985", "phase1tenantless", "java-phase1-tenantless@ragagent.test", null, true);
+        insertUser("6836442657", "phase1inactive", "java-phase1-inactive@ragagent.test", null, false);
 
         TenantMember member = new TenantMember();
-        member.setUserId("11111111-2222-3333-4444-555555555501");
+        member.setUserId(5454095938L);
         member.setTenantId(10002L);
         member.setRole("owner");
         member.setStatus("active");
@@ -96,7 +96,7 @@ class AuthContractTest {
 
     private void insertUser(String id, String username, String email, Long tenantId, boolean active) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);

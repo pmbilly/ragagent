@@ -72,11 +72,11 @@ class SessionHttpContractTest {
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long TENANT = 10002L;
     /** 与录制时相同的用户 UUID（掩码后不比对，但保持语义可读）。 */
-    private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
+    private static final String USER_ID = "5454095938";
     private static final String USER_EMAIL = "session-contract@ragagent.test";
-    private static final String VIEWER_ID = "11111111-2222-3333-4444-555555555504";
+    private static final String VIEWER_ID = "6829721613";
     private static final String VIEWER_EMAIL = "session-contract-viewer@ragagent.test";
-    private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
+    private static final String UNKNOWN_ID = "4547542122";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
     private static final Pattern UUID_VALUE = Pattern.compile(
@@ -123,7 +123,7 @@ class SessionHttpContractTest {
 
     private void seedUser(String id, String username, String email, String role) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -133,7 +133,7 @@ class SessionHttpContractTest {
         userMapper.insert(user);
 
         TenantMember member = new TenantMember();
-        member.setUserId(id);
+        member.setUserId(Long.valueOf(id));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");
@@ -146,13 +146,13 @@ class SessionHttpContractTest {
      * updated_at DESC 排）。
      */
     private void seedListState() {
-        seedSession("aaaaaaa1-0000-0000-0000-000000000001", "", "second no title",
+        seedSession("2841997730", "", "second no title",
                 "2026-09-18 16:41:07.282881+08:00");
-        seedSession("aaaaaaa1-0000-0000-0000-000000000002", "golden-session", "session golden",
+        seedSession("3225128462", "golden-session", "session golden",
                 "2026-09-18 16:41:07.206864+08:00");
-        seedSession("aaaaaaa1-0000-0000-0000-000000000003", "u", "",
+        seedSession("6173837275", "u", "",
                 "2026-09-18 16:41:07.100000+08:00");
-        seedSession("aaaaaaa1-0000-0000-0000-000000000004", "", "",
+        seedSession("6740417880", "", "",
                 "2026-09-18 16:41:07.000000+08:00");
     }
 
@@ -559,7 +559,7 @@ class SessionHttpContractTest {
         // 可见的被软删、不可见的本来就不存在
         assertEquals(0, (int) jdbc.queryForObject(
                 "SELECT COUNT(*) FROM sessions WHERE id = ? AND deleted_at IS NULL",
-                Integer.class, "aaaaaaa1-0000-0000-0000-000000000001"));
+                Integer.class, "2841997730"));
     }
 
     // ══════════════════════════ 7. 单个删除 ══════════════════════════

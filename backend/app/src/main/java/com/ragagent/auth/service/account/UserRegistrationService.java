@@ -7,11 +7,11 @@ import com.ragagent.auth.repository.UserRepository;
 import com.ragagent.auth.service.account.UserService.RegistrationException.Kind;
 import com.ragagent.auth.service.tenant.TenantMemberService;
 import com.ragagent.auth.service.tenant.TenantService;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantRole;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -85,7 +85,6 @@ public class UserRegistrationService {
         }
 
         User user = new User();
-        user.setId(UUID.randomUUID().toString());
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(hashedPassword);
@@ -114,7 +113,7 @@ public class UserRegistrationService {
         // Owner 成员行引导：失败由事务整体回滚
         if (createdTenant != null) {
             try {
-                memberService.addMember(user.getId(), createdTenant.getId(), TenantRole.OWNER.value(), null);
+                memberService.addMember(IdCodec.format(user.getId()), createdTenant.getId(), TenantRole.OWNER.value(), null);
             } catch (RuntimeException e) {
                 log.error("Failed to create owner membership for user {} tenant {}",
                         user.getId(), createdTenant.getId(), e);

@@ -47,9 +47,9 @@ class KnowledgeContractTest {
 
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final OffsetDateTime TS = OffsetDateTime.of(2026, 9, 17, 10, 0, 0, 123456000, ZoneOffset.ofHours(8));
-    private static final String STORAGE_BACKEND_ID = "c730730a-70f5-4d86-a7e1-58972cf27567";
+    private static final String STORAGE_BACKEND_ID = "7220412554";
     /** 隐藏库（is_temporary=true）的行 id——模拟 __chat_history__。 */
-    private static final String TEMPORARY_KB_ID = "8b6c77ea-0000-4000-8000-000000000001";
+    private static final String TEMPORARY_KB_ID = "1701832535";
     private static final byte[] DOC_BYTES = "hello world phase3 golden document\n".getBytes(StandardCharsets.UTF_8);
 
     private static final Pattern TS_PATTERN = Pattern.compile(
@@ -87,15 +87,15 @@ class KnowledgeContractTest {
         jdbc.update("INSERT INTO storage_backends (id, tenant_id, name, provider) VALUES (?, ?, ?, ?)",
                 STORAGE_BACKEND_ID, 10002L, "local-default", "local");
 
-        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@ragagent.test");
-        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@ragagent.test");
-        insertMember("11111111-2222-3333-4444-555555555501", "owner");
-        insertMember("11111111-2222-3333-4444-555555555504", "viewer");
+        insertUser("5454095938", "phase1test", "java-phase1@ragagent.test");
+        insertUser("6829721613", "phase1viewer", "java-phase1-viewer@ragagent.test");
+        insertMember("5454095938", "owner");
+        insertMember("6829721613", "viewer");
     }
 
     private void insertUser(String id, String username, String email) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -109,7 +109,7 @@ class KnowledgeContractTest {
 
     private void insertMember(String userId, String role) {
         TenantMember member = new TenantMember();
-        member.setUserId(userId);
+        member.setUserId(Long.valueOf(userId));
         member.setTenantId(10002L);
         member.setRole(role);
         member.setStatus("active");
@@ -337,7 +337,7 @@ class KnowledgeContractTest {
                         + " VALUES (?, ?, ?, ?, ?, ?, ?)",
                 TEMPORARY_KB_ID, "__chat_history__", 10002L, "document", true,
                 "Auto-managed knowledge base for chat history message indexing",
-                "11111111-2222-3333-4444-555555555501");
+                "5454095938");
 
         MvcResult list = mockMvc.perform(get("/api/admin/v1/knowledge-bases")
                         .header("Authorization", "Bearer " + token))

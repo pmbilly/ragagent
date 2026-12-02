@@ -83,10 +83,10 @@ class McpHttpContractTest {
         tenant.setStatus("active");
         tenantMapper.insert(tenant);
 
-        insertUser("11111111-2222-3333-4444-555555555501", "mcpowner", "mcp-owner@ragagent.test");
-        insertUser("11111111-2222-3333-4444-555555555504", "mcpviewer", "mcp-viewer@ragagent.test");
-        insertMember("11111111-2222-3333-4444-555555555501", "owner");
-        insertMember("11111111-2222-3333-4444-555555555504", "viewer");
+        insertUser("5454095938", "mcpowner", "mcp-owner@ragagent.test");
+        insertUser("6829721613", "mcpviewer", "mcp-viewer@ragagent.test");
+        insertMember("5454095938", "owner");
+        insertMember("6829721613", "viewer");
     }
 
     @AfterEach
@@ -96,7 +96,7 @@ class McpHttpContractTest {
 
     private void insertUser(String id, String username, String email) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -108,7 +108,7 @@ class McpHttpContractTest {
 
     private void insertMember(String userId, String role) {
         TenantMember member = new TenantMember();
-        member.setUserId(userId);
+        member.setUserId(Long.valueOf(userId));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");

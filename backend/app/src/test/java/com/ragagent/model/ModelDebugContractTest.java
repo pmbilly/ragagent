@@ -59,17 +59,17 @@ class ModelDebugContractTest {
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final OffsetDateTime TS = OffsetDateTime.of(2026, 9, 1, 8, 0, 0, 0, ZoneOffset.UTC);
     private static final long TENANT = 10009L;
-    private static final String USER_ID = "b0000000-0000-0000-0000-0000000000f1";
+    private static final String USER_ID = "6453535078";
 
-    private static final String MD_CHAT = "b0000000-0000-0000-0000-000000000001";
-    private static final String MD_CHAT_THINK = "b0000000-0000-0000-0000-000000000002";
-    private static final String MD_EMB = "b0000000-0000-0000-0000-000000000003";
-    private static final String MD_RERANK = "b0000000-0000-0000-0000-000000000004";
-    private static final String MD_VLM = "b0000000-0000-0000-0000-000000000005";
-    private static final String MD_ASR = "b0000000-0000-0000-0000-000000000006";
-    private static final String MD_ASR_NOKEY = "b0000000-0000-0000-0000-000000000007";
-    private static final String MD_BADSRC = "b0000000-0000-0000-0000-000000000008";
-    private static final String MD_EMB_DL = "b0000000-0000-0000-0000-000000000009";
+    private static final String MD_CHAT = "6840821457";
+    private static final String MD_CHAT_THINK = "3630872728";
+    private static final String MD_EMB = "4658452500";
+    private static final String MD_RERANK = "7484963476";
+    private static final String MD_VLM = "5361516530";
+    private static final String MD_ASR = "6432258849";
+    private static final String MD_ASR_NOKEY = "7803585671";
+    private static final String MD_BADSRC = "6723981860";
+    private static final String MD_EMB_DL = "8157829823";
 
     private static final Pattern ELAPSED = Pattern.compile("\"elapsedMs\":\\d+");
 
@@ -213,7 +213,7 @@ class ModelDebugContractTest {
         tenantMapper.insert(tenant);
 
         User user = new User();
-        user.setId(USER_ID);
+        user.setId(Long.valueOf(USER_ID));
         user.setUsername("mdbatch");
         user.setEmail("md-batch@ragagent.test");
         user.setPasswordHash(BCRYPT);
@@ -225,7 +225,7 @@ class ModelDebugContractTest {
         userMapper.insert(user);
 
         TenantMember member = new TenantMember();
-        member.setUserId(USER_ID);
+        member.setUserId(Long.valueOf(USER_ID));
         member.setTenantId(TENANT);
         member.setRole("owner");
         member.setStatus("active");
@@ -288,7 +288,7 @@ class ModelDebugContractTest {
 
     @Test
     void notFound() throws Exception {
-        assertDebug("md-not-found.json", 404, dbg("b0000000-0000-0000-0000-000000000099")
+        assertDebug("md-not-found.json", 404, dbg("1224666950")
                 .param("input", "hi"));
     }
 

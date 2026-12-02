@@ -84,14 +84,14 @@ class MemoryHttpContractTest {
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
 
     private static final long TENANT = 10002L;
-    private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
+    private static final String USER_ID = "5454095938";
     private static final String USER_EMAIL = "memory-contract@ragagent.test";
     /** 主体 ID 约定：web 主体是 {@code web_user:<user_id>}。 */
     private static final String SUBJECT_ID = "web_user:" + USER_ID;
 
-    private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
-    private static final String TOPIC_ID = "aaaaaaaa-1111-2222-3333-444444444401";
-    private static final String DOC_ID = "bbbbbbbb-1111-2222-3333-444444444401";
+    private static final String UNKNOWN_ID = "4547542122";
+    private static final String TOPIC_ID = "7681754896";
+    private static final String DOC_ID = "4534530177";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
 
@@ -135,7 +135,7 @@ class MemoryHttpContractTest {
         tenantMapper.insert(tenant);
 
         User user = new User();
-        user.setId(USER_ID);
+        user.setId(Long.valueOf(USER_ID));
         user.setUsername("memoryowner");
         user.setEmail(USER_EMAIL);
         user.setPasswordHash(BCRYPT);
@@ -145,7 +145,7 @@ class MemoryHttpContractTest {
         userMapper.insert(user);
 
         TenantMember member = new TenantMember();
-        member.setUserId(USER_ID);
+        member.setUserId(Long.valueOf(USER_ID));
         member.setTenantId(TENANT);
         member.setRole("owner");
         member.setStatus("active");

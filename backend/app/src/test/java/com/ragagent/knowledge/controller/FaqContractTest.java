@@ -50,28 +50,28 @@ class FaqContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
-    private static final String OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String VIEWER = "11111111-2222-3333-4444-555555555504";
-    private static final String CONTRIBUTOR = "11111111-2222-3333-4444-555555555505";
+    private static final String OWNER = "5454095938";
+    private static final String VIEWER = "6829721613";
+    private static final String CONTRIBUTOR = "2461670002";
     private static final String OWNER_EMAIL = "faq-contract-owner@ragagent.test";
     private static final String VIEWER_EMAIL = "faq-contract-viewer@ragagent.test";
     private static final String CONTRA_EMAIL = "faq-contract-contrib@ragagent.test";
-    private static final String UNKNOWN = "11111111-2222-3333-4444-999999999999";
+    private static final String UNKNOWN = "4547542122";
 
-    private static final String FKB1 = "fa900001-0000-0000-0000-000000000001";
-    private static final String FKB2 = "fa900001-0000-0000-0000-000000000002";
-    private static final String FKB3 = "fa900001-0000-0000-0000-000000000003";
-    private static final String FKB4 = "fa900001-0000-0000-0000-000000000004";
-    private static final String FKB5 = "fa900001-0000-0000-0000-000000000005";
-    private static final String CROSS_KB = "fa900001-0000-0000-0000-00000000c001";
-    private static final String FK1 = "faa00001-0000-0000-0000-000000000001";
-    private static final String FK3 = "faa00001-0000-0000-0000-000000000003";
-    private static final String FT1 = "fab00001-0000-0000-0000-000000000001";
-    private static final String FT2 = "fab00001-0000-0000-0000-000000000002";
-    private static final String FE1 = "fbc00001-0000-0000-0000-000000000001";
-    private static final String FE2 = "fbc00001-0000-0000-0000-000000000002";
-    private static final String FE3 = "fbc00001-0000-0000-0000-000000000003";
-    private static final String FE4 = "fbc00001-0000-0000-0000-000000000004";
+    private static final String FKB1 = "4409164462";
+    private static final String FKB2 = "2637121338";
+    private static final String FKB3 = "1670488898";
+    private static final String FKB4 = "3636361913";
+    private static final String FKB5 = "5151853728";
+    private static final String CROSS_KB = "6141613519";
+    private static final String FK1 = "5952292273";
+    private static final String FK3 = "3432827663";
+    private static final String FT1 = "1527213164";
+    private static final String FT2 = "3899324448";
+    private static final String FE1 = "4144944686";
+    private static final String FE2 = "1336897437";
+    private static final String FE3 = "3856645903";
+    private static final String FE4 = "7086816512";
 
     private static final String META1 = "{\"standardQuestion\":\"怎么 绑定 手机？\","
             + "\"similarQuestions\":[\"如何绑定手机\",\"How to bind phone\"],"
@@ -201,7 +201,7 @@ class FaqContractTest {
 
     private void seedUser(String id, String name, String email, String role) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(name);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -210,7 +210,7 @@ class FaqContractTest {
         user.setPreferences(new UserPreferences());
         userMapper.insert(user);
         TenantMember member = new TenantMember();
-        member.setUserId(id);
+        member.setUserId(Long.valueOf(id));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");

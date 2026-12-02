@@ -22,7 +22,7 @@ import java.time.OffsetDateTime;
  *   <li><b>软删除</b>：无 {@code DeletedAt} 列 → 无 {@code @TableLogic}、无 {@code deleted_at} 条件。</li>
  *   <li><b>默认排序</b>：查询侧显式 {@code ORDER BY id DESC}（见
  *       {@code AuditLogRepository.list}），实体本身不带顺序。</li>
- *   <li><b>自增主键</b>：BIGSERIAL → {@code @TableId(type = IdType.AUTO)}；
+ *   <li><b>自增主键</b>：BIGSERIAL → {@code @TableId(type = IdType.ASSIGN_ID)}；
  *       insert 时 id 为 null 会被 MyBatis-Plus 从列清单里省略，由库生成。</li>
  *   <li><b>索引</b>（以迁移为准，应用侧不改）：{@code idx_audit_logs_tenant_id_desc(tenant_id, id DESC)}、
  *       {@code idx_audit_logs_actor(actor_user_id)}、{@code idx_audit_logs_tenant_action(tenant_id, action)}、
@@ -58,12 +58,12 @@ import java.time.OffsetDateTime;
 @TableName(value = "audit_logs", autoResultMap = true)
 public class AuditLog {
 
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private Long tenantId;
 
-    private String actorUserId = "";
+    private Long actorUserId;
     private String actorRole = "";
     /** 命名空间点分动作名；见 {@link AuditAction}。列 NOT NULL（无 DB 默认）。 */
     private String action = "";
@@ -72,7 +72,7 @@ public class AuditLog {
     private String scopeId = "";
     private String targetType = "";
     private String targetId = "";
-    private String targetUserId = "";
+    private Long targetUserId;
     /** 路由模板优先（而非原始 URL）。 */
     private String requestPath = "";
     private String requestMethod = "";
@@ -94,8 +94,8 @@ public class AuditLog {
     public long getTenantId() { return tenantId == null ? 0L : tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
 
-    public String getActorUserId() { return actorUserId == null ? "" : actorUserId; }
-    public void setActorUserId(String v) { actorUserId = v; }
+    public Long getActorUserId() { return actorUserId; }
+    public void setActorUserId(Long v) { actorUserId = v; }
 
     public String getActorRole() { return actorRole == null ? "" : actorRole; }
     public void setActorRole(String v) { actorRole = v; }
@@ -115,8 +115,8 @@ public class AuditLog {
     public String getTargetId() { return targetId == null ? "" : targetId; }
     public void setTargetId(String v) { targetId = v; }
 
-    public String getTargetUserId() { return targetUserId == null ? "" : targetUserId; }
-    public void setTargetUserId(String v) { targetUserId = v; }
+    public Long getTargetUserId() { return targetUserId; }
+    public void setTargetUserId(Long v) { targetUserId = v; }
 
     public String getRequestPath() { return requestPath == null ? "" : requestPath; }
     public void setRequestPath(String v) { requestPath = v; }

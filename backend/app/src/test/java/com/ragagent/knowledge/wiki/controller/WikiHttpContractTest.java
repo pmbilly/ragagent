@@ -78,17 +78,17 @@ class WikiHttpContractTest {
     /** 诱饵空间：里面的 KB 对调用方既不可读也不可写 */
     private static final long FOREIGN_TENANT = 9999L;
 
-    private static final String KB_WIKI = "22222222-2222-2222-2222-2222222222a1";
-    private static final String KB_WIKI_DISABLED = "22222222-2222-2222-2222-2222222222a2";
-    private static final String KB_FOREIGN = "22222222-2222-2222-2222-2222222222a3";
-    private static final String KB_OTHER_CREATOR = "22222222-2222-2222-2222-2222222222a4";
-    private static final String KB_MISSING = "22222222-2222-2222-2222-2222222222ff";
+    private static final String KB_WIKI = "8032036038";
+    private static final String KB_WIKI_DISABLED = "2341394290";
+    private static final String KB_FOREIGN = "8972144738";
+    private static final String KB_OTHER_CREATOR = "4087284437";
+    private static final String KB_MISSING = "5560494947";
 
-    private static final String USER_OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String USER_CONTRIBUTOR = "11111111-2222-3333-4444-555555555502";
-    private static final String USER_VIEWER = "11111111-2222-3333-4444-555555555503";
+    private static final String USER_OWNER = "5454095938";
+    private static final String USER_CONTRIBUTOR = "5227867985";
+    private static final String USER_VIEWER = "6836442657";
     /** 另一个用户的 id：作为 KB_OTHER_CREATOR 的创建者 */
-    private static final String USER_STRANGER = "11111111-2222-3333-4444-555555555504";
+    private static final String USER_STRANGER = "6829721613";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
 
@@ -130,7 +130,7 @@ class WikiHttpContractTest {
 
     private void insertUser(String id, String username, String email) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -142,7 +142,7 @@ class WikiHttpContractTest {
 
     private void insertMember(String userId, String role) {
         TenantMember member = new TenantMember();
-        member.setUserId(userId);
+        member.setUserId(Long.valueOf(userId));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");

@@ -48,32 +48,32 @@ class KnowledgeSearchMoveContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
-    private static final String OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String VIEWER = "11111111-2222-3333-4444-555555555504";
-    private static final String CONTRIBUTOR = "11111111-2222-3333-4444-555555555505";
+    private static final String OWNER = "5454095938";
+    private static final String VIEWER = "6829721613";
+    private static final String CONTRIBUTOR = "2461670002";
     private static final String OWNER_EMAIL = "ks-contract-owner@ragagent.test";
     private static final String VIEWER_EMAIL = "ks-contract-viewer@ragagent.test";
     private static final String CONTRA_EMAIL = "ks-contract-contrib@ragagent.test";
-    private static final String UNKNOWN = "11111111-2222-3333-4444-999999999999";
+    private static final String UNKNOWN = "4547542122";
 
-    private static final String KB1 = "eda10001-0000-0000-0000-000000000001";
-    private static final String KB2 = "eda10001-0000-0000-0000-000000000002";
-    private static final String KB3 = "eda10001-0000-0000-0000-000000000003";
-    private static final String KB4 = "eda10001-0000-0000-0000-000000000004";
-    private static final String KB5 = "eda10001-0000-0000-0000-000000000005";
-    private static final String KB6 = "eda10001-0000-0000-0000-000000000006";
-    private static final String KB7 = "eda10001-0000-0000-0000-000000000007";
-    private static final String CROSS_KB = "eda10001-0000-0000-0000-0000000000f9";
-    private static final String BACKEND = "f5a6b7c8-0000-0000-0000-000000000001";
-    private static final String KG1 = "a2e00001-0000-0000-0000-000000000001";
-    private static final String KG2 = "a2e00001-0000-0000-0000-000000000002";
-    private static final String KG3 = "a2e00001-0000-0000-0000-000000000003";
-    private static final String KG4 = "a2e00001-0000-0000-0000-000000000004";
-    private static final String KG5 = "a2e00001-0000-0000-0000-000000000005";
-    private static final String KG6 = "a2e00001-0000-0000-0000-000000000006";
-    private static final String KG7 = "a2e00001-0000-0000-0000-000000000007";
-    private static final String KG8 = "a2e00001-0000-0000-0000-000000000008";
-    private static final String KG9 = "a2e00001-0000-0000-0000-000000000009";
+    private static final String KB1 = "1784411172";
+    private static final String KB2 = "6229670709";
+    private static final String KB3 = "2282898157";
+    private static final String KB4 = "8720961538";
+    private static final String KB5 = "7490960990";
+    private static final String KB6 = "3931943256";
+    private static final String KB7 = "4814697799";
+    private static final String CROSS_KB = "4288035541";
+    private static final String BACKEND = "4490167183";
+    private static final String KG1 = "2430038139";
+    private static final String KG2 = "5043365396";
+    private static final String KG3 = "3315375699";
+    private static final String KG4 = "6526446920";
+    private static final String KG5 = "8831034324";
+    private static final String KG6 = "8774183328";
+    private static final String KG7 = "3705765184";
+    private static final String KG8 = "5425109229";
+    private static final String KG9 = "6613231898";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
     private static final Pattern UUID_VALUE = Pattern.compile(
@@ -168,7 +168,7 @@ class KnowledgeSearchMoveContractTest {
 
     private void seedUser(String id, String name, String email, String role) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(name);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -177,7 +177,7 @@ class KnowledgeSearchMoveContractTest {
         user.setPreferences(new UserPreferences());
         userMapper.insert(user);
         TenantMember member = new TenantMember();
-        member.setUserId(id);
+        member.setUserId(Long.valueOf(id));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");

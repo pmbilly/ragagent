@@ -105,20 +105,20 @@ class WikiContractTest {
         tenant.setStatus("active");
         tenantMapper.insert(tenant);
 
-        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@ragagent.test");
-        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@ragagent.test");
-        insertMember("11111111-2222-3333-4444-555555555501", "admin");
-        insertMember("11111111-2222-3333-4444-555555555504", "viewer");
+        insertUser("5454095938", "phase1test", "java-phase1@ragagent.test");
+        insertUser("6829721613", "phase1viewer", "java-phase1-viewer@ragagent.test");
+        insertMember("5454095938", "admin");
+        insertMember("6829721613", "viewer");
 
         // wiki_enabled 的 KB（与 golden 夹具录制时的 KB 配置一致）
-        kbId = "35ed3096-d9ee-4561-96f0-ee38eb559122";
+        kbId = "7207944047";
         KnowledgeBase kb = new KnowledgeBase();
         kb.setId(kbId);
         kb.setName("golden-wiki-kb");
         kb.setDescription("phase4 wiki golden");
         kb.setType("document");
         kb.setTenantId(10002L);
-        kb.setCreatorId("11111111-2222-3333-4444-555555555501");
+        kb.setCreatorId("5454095938");
         KnowledgeBaseIndexingStrategy idx =
                 KnowledgeBaseIndexingStrategy.defaultStrategy();
         idx.setWikiEnabled(true);
@@ -131,7 +131,7 @@ class WikiContractTest {
 
     private void insertUser(String id, String username, String email) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -145,7 +145,7 @@ class WikiContractTest {
 
     private void insertMember(String userId, String role) {
         TenantMember member = new TenantMember();
-        member.setUserId(userId);
+        member.setUserId(Long.valueOf(userId));
         member.setTenantId(10002L);
         member.setRole(role);
         member.setStatus("active");

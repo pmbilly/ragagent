@@ -53,40 +53,40 @@ class KnowledgeOperationsContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
-    private static final String OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String VIEWER = "11111111-2222-3333-4444-555555555504";
-    private static final String CONTRIBUTOR = "11111111-2222-3333-4444-555555555505";
+    private static final String OWNER = "5454095938";
+    private static final String VIEWER = "6829721613";
+    private static final String CONTRIBUTOR = "2461670002";
     private static final String OWNER_EMAIL = "kg-contract-owner@ragagent.test";
     private static final String VIEWER_EMAIL = "kg-contract-viewer@ragagent.test";
     private static final String CONTRA_EMAIL = "kg-contract-contrib@ragagent.test";
-    private static final String UNKNOWN = "11111111-2222-3333-4444-999999999999";
+    private static final String UNKNOWN = "4547542122";
 
-    private static final String KB1 = "eda00001-0000-0000-0000-000000000001";
-    private static final String KB2 = "eda00001-0000-0000-0000-000000000002";
-    private static final String KB3 = "eda00001-0000-0000-0000-000000000003";
-    private static final String CROSS_KB = "eda00001-0000-0000-0000-000000000009";
-    private static final String KG1 = "afa00001-0000-0000-0000-000000000001";
-    private static final String KG2 = "afa00001-0000-0000-0000-000000000002";
-    private static final String KG3 = "afa00001-0000-0000-0000-000000000003";
-    private static final String KG4 = "afa00001-0000-0000-0000-000000000004";
-    private static final String KG5 = "afa00001-0000-0000-0000-000000000005";
-    private static final String KG6 = "afa00001-0000-0000-0000-000000000006";
-    private static final String KG7 = "afa00001-0000-0000-0000-000000000007";
-    private static final String KG8 = "afa00001-0000-0000-0000-000000000008";
-    private static final String KG9 = "afa00001-0000-0000-0000-000000000009";
-    private static final String KG10 = "afa00001-0000-0000-0000-000000000010";
-    private static final String KG11 = "afa00001-0000-0000-0000-000000000011";
-    private static final String KG12 = "afa00001-0000-0000-0000-000000000012";
-    private static final String KG13 = "afa00001-0000-0000-0000-000000000013";
-    private static final String KG14 = "afa00001-0000-0000-0000-000000000014";
-    private static final String KG15 = "afa00001-0000-0000-0000-000000000015";
-    private static final String KG16 = "afa00001-0000-0000-0000-000000000016";
-    private static final String CROSS_KG = "afa00001-0000-0000-0000-0000000000f9";
-    private static final String T1 = "bfb00001-0000-0000-0000-000000000001";
-    private static final String T2 = "bfb00001-0000-0000-0000-000000000002";
-    private static final String C1 = "bcc00001-0000-0000-0000-000000000001";
-    private static final String C2 = "bcc00001-0000-0000-0000-000000000002";
-    private static final String C3 = "bcc00001-0000-0000-0000-000000000003";
+    private static final String KB1 = "3341553656";
+    private static final String KB2 = "1584020709";
+    private static final String KB3 = "2487682735";
+    private static final String CROSS_KB = "7074037064";
+    private static final String KG1 = "8245166511";
+    private static final String KG2 = "4441984677";
+    private static final String KG3 = "6243546755";
+    private static final String KG4 = "5797342984";
+    private static final String KG5 = "6989487402";
+    private static final String KG6 = "1480019919";
+    private static final String KG7 = "7251622263";
+    private static final String KG8 = "2870328166";
+    private static final String KG9 = "2654150817";
+    private static final String KG10 = "2407961189";
+    private static final String KG11 = "6805392100";
+    private static final String KG12 = "7255880017";
+    private static final String KG13 = "4825878027";
+    private static final String KG14 = "6802202988";
+    private static final String KG15 = "4861227179";
+    private static final String KG16 = "6448435289";
+    private static final String CROSS_KG = "6301152114";
+    private static final String T1 = "4741487978";
+    private static final String T2 = "2300811958";
+    private static final String C1 = "5737312100";
+    private static final String C2 = "7082562861";
+    private static final String C3 = "1219751928";
 
     private static final String DOC_BYTES = "kg golden download bytes\nline two\n";
     private static final String KG4_METADATA =
@@ -171,7 +171,7 @@ class KnowledgeOperationsContractTest {
 
     private void seedUser(String id, String name, String email, String role) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(name);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -180,7 +180,7 @@ class KnowledgeOperationsContractTest {
         user.setPreferences(new UserPreferences());
         userMapper.insert(user);
         TenantMember member = new TenantMember();
-        member.setUserId(id);
+        member.setUserId(Long.valueOf(id));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");

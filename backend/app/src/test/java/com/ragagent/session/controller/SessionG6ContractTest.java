@@ -40,13 +40,13 @@ class SessionG6ContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
-    private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
+    private static final String USER_ID = "5454095938";
     private static final String USER_EMAIL = "g6-contract@ragagent.test";
-    private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
+    private static final String UNKNOWN_ID = "4547542122";
 
-    private static final String A1 = "fff00001-0000-0000-0000-000000000001";
-    private static final String U1 = "fff00001-0000-0000-0000-000000000002";
-    private static final String A3 = "fff00001-0000-0000-0000-000000000003";
+    private static final String A1 = "6723386401";
+    private static final String U1 = "1513084574";
+    private static final String A3 = "2767564479";
 
     private static final String ARTIFACT_JSON =
             "[{\"url\":\"resource://abcdefghijklmnopqrstuv\",\"fileName\":\"report.pdf\","
@@ -91,7 +91,7 @@ class SessionG6ContractTest {
         tenantMapper.insert(tenant);
 
         User user = new User();
-        user.setId(USER_ID);
+        user.setId(Long.valueOf(USER_ID));
         user.setUsername("g6owner");
         user.setEmail(USER_EMAIL);
         user.setPasswordHash(BCRYPT);
@@ -101,7 +101,7 @@ class SessionG6ContractTest {
         userMapper.insert(user);
 
         TenantMember member = new TenantMember();
-        member.setUserId(USER_ID);
+        member.setUserId(Long.valueOf(USER_ID));
         member.setTenantId(TENANT);
         member.setRole("owner");
         member.setStatus("active");

@@ -60,21 +60,25 @@ class TenantCatalogContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
-    private static final String SYS_ID = "11111111-2222-3333-4444-555555555701";
-    private static final String SUPER_ID = "11111111-2222-3333-4444-555555555702";
-    private static final String VIEWER_ID = "11111111-2222-3333-4444-555555555703";
-    private static final String SELF_ID = "11111111-2222-3333-4444-555555555704";
+    private static final String SYS_ID = "5654050347";
+    private static final String SUPER_ID = "5773083030";
+    private static final String VIEWER_ID = "5667568677";
+    private static final String SELF_ID = "1294750053";
     private static final String SYS_EMAIL = "java-sys-admin@ragagent.test";
     private static final String SUPER_EMAIL = "ct-super@ragagent.test";
     private static final String VIEWER_EMAIL = "ct-viewer@ragagent.test";
     private static final String SELF_EMAIL = "ct-self@ragagent.test";
     /** 录制脚本用的 dev DB 真实 embedding 模型 id（字面量写进请求体） */
-    private static final String EMBEDDING_MODEL = "9aa07763-6b4f-4152-9f2b-3ad0e2d2f69f";
+    private static final String EMBEDDING_MODEL = "8085834736";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
     private static final Pattern DATA_ID = Pattern.compile("\"id\":(\\d+|\"[^\"]*\")");
     private static final Pattern UUID_VALUE = Pattern.compile(
             "\"([a-zA-Z_]+)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+
+    /** 新 V1 的数字对象 ID（旧 golden 记作 <uuid>）：只掩码 ID 字段，不动 tenantId 等数字。 */
+    private static final Pattern NUMERIC_USER_ID = Pattern.compile(
+            "\"(userId|invitedBy|inviteeUserId|createdBy|actorUserId|targetUserId|lastModifiedBy|creatorId|embeddingModelId|summaryModelId|vectorStoreId|storageBackendId|knowledgeBaseId|knowledgeId|chunkId|resourceId)\":\"(\\d+)\"");
     private static final Pattern TS_VALUE = Pattern.compile(
             "\"([a-zA-Z_]+)\":\"[2-9]\\d{3}-\\d{2}-\\d{2}T[0-9:.+\\-Z]+\"");
     private static final Pattern API_KEY = Pattern.compile("\"apiKey\":\"[^\"]*\"");
@@ -131,7 +135,7 @@ class TenantCatalogContractTest {
     private void seedUser(String id, String username, String email,
                           boolean crossTenant, boolean sysAdmin) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -145,7 +149,7 @@ class TenantCatalogContractTest {
 
     private void seedMember(String userId, long tenantId, String role) {
         TenantMember member = new TenantMember();
-        member.setUserId(userId);
+        member.setUserId(Long.valueOf(userId));
         member.setTenantId(tenantId);
         member.setRole(role);
         member.setStatus("active");
@@ -483,6 +487,7 @@ class TenantCatalogContractTest {
     private static String mask(String s) {
         String out = API_KEY.matcher(s).replaceAll("\"apiKey\":\"<apiKey>\"");
         out = UUID_VALUE.matcher(out).replaceAll("\"$1\":\"<uuid>\"");
+        out = NUMERIC_USER_ID.matcher(out).replaceAll("\"$1\":\"<uuid>\"");
         out = TS_VALUE.matcher(out).replaceAll("\"$1\":\"<ts>\"");
         out = DATA_ID.matcher(out).replaceAll("\"id\":\"<id>\"");
         out = SSRF_DNS_PREFIX.matcher(out).replaceAll("<ssrf-host>");

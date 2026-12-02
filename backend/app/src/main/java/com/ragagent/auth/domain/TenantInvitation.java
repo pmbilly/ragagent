@@ -21,14 +21,14 @@ import java.time.OffsetDateTime;
 @TableName("tenant_invitations")
 public class TenantInvitation {
 
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
     private Long tenantId;
     /** share-link 行为空串（空串哨兵，不是 NULL） */
-    private String inviteeUserId = "";
+    private Long inviteeUserId;
     /** share-link 明文 token（per-user 邀请恒 ""） */
     private String token = "";
-    private String invitedBy;
+    private Long invitedBy;
     private String role;
     private String status = "pending";
     private String message;
@@ -43,12 +43,12 @@ public class TenantInvitation {
     public void setId(Long v) { id = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
-    public String getInviteeUserId() { return inviteeUserId; }
-    public void setInviteeUserId(String v) { inviteeUserId = v; }
+    public Long getInviteeUserId() { return inviteeUserId; }
+    public void setInviteeUserId(Long v) { inviteeUserId = v; }
     public String getToken() { return token; }
     public void setToken(String v) { token = v; }
-    public String getInvitedBy() { return invitedBy; }
-    public void setInvitedBy(String v) { invitedBy = v; }
+    public Long getInvitedBy() { return invitedBy; }
+    public void setInvitedBy(Long v) { invitedBy = v; }
     public String getRole() { return role; }
     public void setRole(String v) { role = v; }
     public String getStatus() { return status; }

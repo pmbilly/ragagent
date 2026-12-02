@@ -18,15 +18,15 @@ import java.time.OffsetDateTime;
 @TableName("tenant_members")
 public class TenantMember {
 
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
-    private String userId;
+    private Long userId;
     private Long tenantId;
     /** owner/admin/contributor/viewer（TenantRole 的字符串值） */
     private String role;
     /** active/invited/suspended */
     private String status;
-    private String invitedBy;
+    private Long invitedBy;
     private OffsetDateTime joinedAt;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
@@ -34,16 +34,16 @@ public class TenantMember {
 
     public Long getId() { return id; }
     public void setId(Long v) { id = v; }
-    public String getUserId() { return userId; }
-    public void setUserId(String v) { userId = v; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long v) { userId = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
     public String getRole() { return role; }
     public void setRole(String v) { role = v; }
     public String getStatus() { return status; }
     public void setStatus(String v) { status = v; }
-    public String getInvitedBy() { return invitedBy; }
-    public void setInvitedBy(String v) { invitedBy = v; }
+    public Long getInvitedBy() { return invitedBy; }
+    public void setInvitedBy(Long v) { invitedBy = v; }
     public OffsetDateTime getJoinedAt() { return joinedAt; }
     public void setJoinedAt(OffsetDateTime v) { joinedAt = v; }
     public OffsetDateTime getCreatedAt() { return createdAt; }

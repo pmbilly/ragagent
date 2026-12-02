@@ -9,6 +9,7 @@ import com.ragagent.auth.service.account.UserService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantRole;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,12 +33,12 @@ public class TenantMemberReadService {
                 memberService.listMembersPage(tenantId, q, page, pageSize);
         List<String> ids = new ArrayList<>();
         for (TenantMember m : rows.items()) {
-            ids.add(m.getUserId());
+            ids.add(IdCodec.format(m.getUserId()));
         }
         Map<String, User> usersById = userService.getUsersByIds(ids);
         List<TenantMemberResponse> resp = new ArrayList<>(rows.items().size());
         for (TenantMember m : rows.items()) {
-            resp.add(memberResponse(m, usersById.get(m.getUserId())));
+            resp.add(memberResponse(m, usersById.get(IdCodec.format(m.getUserId()))));
         }
         return new TenantInvitationBoxVos.MemberListVo(
                 resp, page, pageSize, rows.total());
@@ -49,7 +50,7 @@ public class TenantMemberReadService {
         if (user == null) {
             throw BizException.of(TenantCode.USER_NOT_REGISTERED, 404);
         }
-        return addMemberAndRespond(user.getId(), user.getEmail(), user.getUsername(),
+        return addMemberAndRespond(IdCodec.format(user.getId()), user.getEmail(), user.getUsername(),
                 user.getAvatar(), tenantId, role, invitedBy);
     }
 
@@ -59,13 +60,13 @@ public class TenantMemberReadService {
             TenantMember member = memberService.addMemberChecked(
                     userId, tenantId, role, invitedBy);
             return new PreparedResponse(new TenantMemberResponse(
-                    member.getUserId(),
+                    IdCodec.format(member.getUserId()),
                     email == null ? "" : email,
                     username == null ? "" : username,
                     avatar == null ? "" : avatar,
                     member.getRole(),
                     member.getStatus(),
-                    member.getInvitedBy(),
+                    nullableId(member.getInvitedBy()),
                     member.getJoinedAt()), 201);
         } catch (TenantRbacException e) {
             switch (e.kind()) {
@@ -79,16 +80,21 @@ public class TenantMemberReadService {
 
     private static TenantMemberResponse memberResponse(TenantMember member, User user) {
         return new TenantMemberResponse(
-                member.getUserId(),
+                IdCodec.format(member.getUserId()),
                 user == null ? "" : user.getEmail(),
                 user == null ? "" : user.getUsername(),
                 user == null ? "" : user.getAvatar(),
                 member.getRole(),
                 member.getStatus(),
-                member.getInvitedBy(),
+                nullableId(member.getInvitedBy()),
                 member.getJoinedAt());
     }
 
     public record PreparedResponse(TenantMemberResponse body, int status) {
+    }
+
+    /** 邀请人可空：null 保持 null（契约要求），非空才格式化。 */
+    private static String nullableId(Long id) {
+        return id == null ? null : IdCodec.format(id);
     }
 }

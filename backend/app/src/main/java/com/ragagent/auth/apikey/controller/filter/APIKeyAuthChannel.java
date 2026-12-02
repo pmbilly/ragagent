@@ -10,6 +10,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.service.account.UserService;
 import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.APIPrincipalConfig;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
@@ -147,7 +148,7 @@ public class APIKeyAuthChannel {
 
         // 租户首位用户（created_at 最早）；无行时回退合成用户 system-<tenantId>，DB 异常不吞、直接上抛。
         User user = userService.getUserByTenantIdFirst(tenantId);
-        String userId = user != null ? user.getId() : "system-" + tenantId;
+        String userId = user != null ? IdCodec.format(user.getId()) : "system-" + tenantId;
 
         String principalType;
         String principalId;

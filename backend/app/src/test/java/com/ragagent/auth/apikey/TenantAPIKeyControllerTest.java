@@ -83,7 +83,7 @@ class TenantAPIKeyControllerTest {
         insertTenant(OTHER_TENANT_ID, "apikey-other-tenant");
 
         User user = new User();
-        user.setId("aaaaaaaa-bbbb-cccc-dddd-eeeeeeee0001");
+        user.setId(2122446754L);
         user.setUsername("apikeytest");
         user.setEmail(LOGIN_EMAIL);
         user.setPasswordHash(BCRYPT);

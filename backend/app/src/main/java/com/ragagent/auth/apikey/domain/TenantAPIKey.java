@@ -46,7 +46,7 @@ import java.util.List;
 public class TenantAPIKey {
 
     /** 迁移 000065 是 {@code BIGSERIAL PRIMARY KEY} → 自增。 */
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /** 平台级 Key 为 null（迁移 000071 放开 NOT NULL）。 */

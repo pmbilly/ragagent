@@ -4,6 +4,7 @@ import com.ragagent.audit.controller.vo.AuditLogItemVo;
 import com.ragagent.audit.controller.vo.AuditLogListRespVo;
 import com.ragagent.audit.domain.AuditLog;
 import com.ragagent.audit.dto.AuditLogListResponse;
+import com.ragagent.framework.persistence.IdCodec;
 import java.util.List;
 
 /** 审计域对象到 HTTP 响应 VO 的装配。 */
@@ -32,14 +33,14 @@ public final class AuditLogAssembler {
         return new AuditLogItemVo(
                 src.getId() == null ? null : String.valueOf(src.getId()),
                 src.getTenantId(),
-                src.getActorUserId(),
+                IdCodec.format(src.getActorUserId()),
                 src.getActorRole(),
                 src.getAction(),
                 src.getScopeType(),
                 src.getScopeId(),
                 src.getTargetType(),
                 src.getTargetId(),
-                src.getTargetUserId(),
+                IdCodec.format(src.getTargetUserId()),
                 src.getRequestPath(),
                 src.getRequestMethod(),
                 src.getOutcome(),

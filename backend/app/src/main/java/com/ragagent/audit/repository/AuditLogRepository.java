@@ -5,6 +5,7 @@ import com.ragagent.audit.api.AuditOutcome;
 import com.ragagent.audit.domain.AuditLog;
 import com.ragagent.audit.dto.AuditLogQuery;
 import com.ragagent.audit.mapper.AuditLogMapper;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.persistence.PageRequests;
 import java.time.OffsetDateTime;
@@ -94,7 +95,7 @@ public class AuditLogRepository {
                 w.eq(AuditLog::getOutcome, q.outcome());
             }
             if (q.hasActorUserId()) {
-                w.eq(AuditLog::getActorUserId, q.actorUserId());
+                w.eq(AuditLog::getActorUserId, IdCodec.optional(q.actorUserId(), "actorUserId"));
             }
             if (q.hasScopeType()) {
                 w.eq(AuditLog::getScopeType, q.scopeType());
@@ -122,13 +123,14 @@ public class AuditLogRepository {
      * 去重收益可忽略。</p>
      */
     public long countSinceForDedup(long tenantId,
-                                   String actorUserId,
+                                   Long actorUserId,
                                    String action,
                                    String requestPath,
                                    OffsetDateTime since) {
         Long n = mapper.selectCount(new LambdaQueryWrapper<AuditLog>()
                 .eq(AuditLog::getTenantId, tenantId)
-                .eq(AuditLog::getActorUserId, actorUserId == null ? "" : actorUserId)
+                .eq(actorUserId != null, AuditLog::getActorUserId, actorUserId)
+                .isNull(actorUserId == null, AuditLog::getActorUserId)
                 .eq(AuditLog::getAction, action)
                 .eq(AuditLog::getRequestPath, requestPath == null ? "" : requestPath)
                 .ge(AuditLog::getCreatedAt, since));

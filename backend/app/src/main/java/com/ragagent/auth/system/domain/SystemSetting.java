@@ -48,8 +48,8 @@ public class SystemSetting {
 
     private boolean requiresRestart;
 
-    /** DB NULL → ""（getter 归一化，恒输出） */
-    private String lastModifiedBy;
+    /** DB NULL = 无操作者（系统引导行）。 */
+    private Long lastModifiedBy;
 
     /** 虚拟行 = 零值占位时间（0001-01-01T00:00:00Z）；持久行 = DB 值 */
     private OffsetDateTime createdAt = ZeroTimeSerializer.ZERO_DATE_TIME;
@@ -82,8 +82,8 @@ public class SystemSetting {
     public void setIsSecret(boolean secret) { isSecret = secret; }
     public boolean isRequiresRestart() { return requiresRestart; }
     public void setRequiresRestart(boolean requiresRestart) { this.requiresRestart = requiresRestart; }
-    public String getLastModifiedBy() { return lastModifiedBy == null ? "" : lastModifiedBy; }
-    public void setLastModifiedBy(String lastModifiedBy) { this.lastModifiedBy = lastModifiedBy; }
+    public Long getLastModifiedBy() { return lastModifiedBy; }
+    public void setLastModifiedBy(Long lastModifiedBy) { this.lastModifiedBy = lastModifiedBy; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(OffsetDateTime createdAt) { this.createdAt = createdAt; }
     public OffsetDateTime getUpdatedAt() { return updatedAt; }

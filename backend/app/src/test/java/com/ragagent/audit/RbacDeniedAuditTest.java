@@ -90,7 +90,7 @@ class RbacDeniedAuditTest {
             written.add(inv.getArgument(0));
             return null;
         }).when(repo).create(any(AuditLog.class));
-        when(repo.countSinceForDedup(anyLong(), anyString(), anyString(), anyString(),
+        when(repo.countSinceForDedup(anyLong(), anyLong(), anyString(), anyString(),
                 any(OffsetDateTime.class))).thenReturn(0L);
         return written;
     }
@@ -111,8 +111,8 @@ class RbacDeniedAuditTest {
 
         RoutePolicyInterceptor rbac = new RoutePolicyInterceptor(props(true))
                 .addRule("GET", "/api/admin/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
-        TenantContext.set(10002L, TenantContext.webUserPrincipal("u-viewer"), "viewer",
-                false, "u-viewer", false);
+        TenantContext.set(10002L, TenantContext.webUserPrincipal("1001"), "viewer",
+                false, "1001", false);
 
         MockHttpServletResponse res = new MockHttpServletResponse();
         boolean allowed = rbac.preHandle(
@@ -130,7 +130,7 @@ class RbacDeniedAuditTest {
         assertThat(row.getAction()).isEqualTo(AuditAction.ACCESS_DENIED);
         assertThat(row.getOutcome()).isEqualTo(AuditOutcome.DENIED);
         assertThat(row.getTenantId()).isEqualTo(10002L);
-        assertThat(row.getActorUserId()).isEqualTo("u-viewer");
+        assertThat(row.getActorUserId()).isEqualTo(1001L);
         assertThat(row.getActorRole()).isEqualTo("viewer");
         assertThat(row.getRequestMethod()).isEqualTo("GET");
         assertThat(row.getRequestPath()).isEqualTo("/api/admin/v1/tenants/{id}/audit-log");
@@ -214,7 +214,7 @@ class RbacDeniedAuditTest {
     void auditFailureDoesNotBreakTheRejection() throws Exception {
         AuditLogRepository repo = mock(AuditLogRepository.class);
         doThrow(new IllegalStateException("db down")).when(repo).create(any(AuditLog.class));
-        when(repo.countSinceForDedup(anyLong(), anyString(), anyString(), anyString(),
+        when(repo.countSinceForDedup(anyLong(), anyLong(), anyString(), anyString(),
                 any(OffsetDateTime.class))).thenReturn(0L);
         installRegistrar(repo);
 

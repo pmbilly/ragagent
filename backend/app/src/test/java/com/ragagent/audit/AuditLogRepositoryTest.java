@@ -141,19 +141,19 @@ class AuditLogRepositoryTest {
     @Test
     void listAppliesExactMatchFilters() {
         AuditLog a = row(7, AuditAction.ACCESS_DENIED, "", "");
-        a.setActorUserId("u-a");
+        a.setActorUserId(1001L);
         a.setOutcome(AuditOutcome.DENIED);
         insert(a);
 
         AuditLog b = row(7, AuditAction.MEMBER_ADDED, "", "");
-        b.setActorUserId("u-b");
+        b.setActorUserId(1002L);
         insert(b);
 
         assertThat(repo.list(7, new AuditLogQuery(0, 0, AuditAction.ACCESS_DENIED, "", "", "", "", false)))
                 .hasSize(1);
         assertThat(repo.list(7, new AuditLogQuery(0, 0, "", AuditOutcome.DENIED, "", "", "", false)))
                 .hasSize(1);
-        assertThat(repo.list(7, new AuditLogQuery(0, 0, "", "", "u-b", "", "", false)))
+        assertThat(repo.list(7, new AuditLogQuery(0, 0, "", "", "1002", "", "", false)))
                 .hasSize(1);
         assertThat(repo.list(7, new AuditLogQuery(0, 0, "no.such.action", "", "", "", "", false)))
                 .isEmpty();
@@ -172,23 +172,23 @@ class AuditLogRepositoryTest {
     void countSinceForDedupMatchesTupleAndWindow() {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         AuditLog e = row(7, AuditAction.ACCESS_DENIED, "", "");
-        e.setActorUserId("u-viewer");
+        e.setActorUserId(1001L);
         e.setRequestPath("/api/admin/v1/tenants/{id}/audit-log");
         e.setOutcome(AuditOutcome.DENIED);
         e.setCreatedAt(now.minusSeconds(10));
         insert(e);
 
-        assertThat(repo.countSinceForDedup(7, "u-viewer", AuditAction.ACCESS_DENIED,
+        assertThat(repo.countSinceForDedup(7, 1001L, AuditAction.ACCESS_DENIED,
                 "/api/admin/v1/tenants/{id}/audit-log", now.minus(Duration.ofMinutes(1)))).isEqualTo(1);
         // 窗口外（since 晚于该行）
-        assertThat(repo.countSinceForDedup(7, "u-viewer", AuditAction.ACCESS_DENIED,
+        assertThat(repo.countSinceForDedup(7, 1001L, AuditAction.ACCESS_DENIED,
                 "/api/admin/v1/tenants/{id}/audit-log", now.minusSeconds(5))).isZero();
         // 元组任一维不同都不算
-        assertThat(repo.countSinceForDedup(7, "u-other", AuditAction.ACCESS_DENIED,
+        assertThat(repo.countSinceForDedup(7, 1003L, AuditAction.ACCESS_DENIED,
                 "/api/admin/v1/tenants/{id}/audit-log", now.minus(Duration.ofMinutes(1)))).isZero();
-        assertThat(repo.countSinceForDedup(7, "u-viewer", AuditAction.ACCESS_DENIED,
+        assertThat(repo.countSinceForDedup(7, 1001L, AuditAction.ACCESS_DENIED,
                 "/api/v1/other", now.minus(Duration.ofMinutes(1)))).isZero();
-        assertThat(repo.countSinceForDedup(8, "u-viewer", AuditAction.ACCESS_DENIED,
+        assertThat(repo.countSinceForDedup(8, 1001L, AuditAction.ACCESS_DENIED,
                 "/api/admin/v1/tenants/{id}/audit-log", now.minus(Duration.ofMinutes(1)))).isZero();
     }
 

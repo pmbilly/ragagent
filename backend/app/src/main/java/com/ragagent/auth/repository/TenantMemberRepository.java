@@ -27,7 +27,7 @@ public class TenantMemberRepository {
 
     /** 单条成员查询（按 id 升序取第一条；找不到返回 null）。 */
     @IgnoreTenant(purpose = "认证：解析用户在当前空间的成员角色（TenantContext 尚未建立）")
-    public TenantMember findMembership(String userId, long tenantId) {
+    public TenantMember findMembership(Long userId, long tenantId) {
         return mapper.selectOne(new LambdaQueryWrapper<TenantMember>()
                 .eq(TenantMember::getUserId, userId)
                 .eq(TenantMember::getTenantId, tenantId)
@@ -38,7 +38,7 @@ public class TenantMemberRepository {
 
     /** 用户的成员行列表：joined_at、id 升序（稳定序）。 */
     @IgnoreTenant(purpose = "当前用户跨空间 membership 读取")
-    public List<TenantMember> listByUser(String userId) {
+    public List<TenantMember> listByUser(Long userId) {
         return mapper.selectList(new LambdaQueryWrapper<TenantMember>()
                 .eq(TenantMember::getUserId, userId)
                 .isNull(TenantMember::getDeletedAt)
@@ -57,7 +57,7 @@ public class TenantMemberRepository {
     }
 
     /** 除指定用户外的指定角色成员数。 */
-    public long countByRoleExcludingUser(long tenantId, String role, String excludeUserId, String status) {
+    public long countByRoleExcludingUser(long tenantId, String role, Long excludeUserId, String status) {
         Long count = mapper.selectCount(new LambdaQueryWrapper<TenantMember>()
                 .eq(TenantMember::getTenantId, tenantId)
                 .ne(TenantMember::getUserId, excludeUserId)
@@ -73,20 +73,20 @@ public class TenantMemberRepository {
     }
 
     /** 分页命中数；{@code userIds} 为 null 表示不加用户过滤。 */
-    public long countPage(long tenantId, Collection<String> userIds) {
+    public long countPage(long tenantId, Collection<Long> userIds) {
         Long total = mapper.selectCount(pageScope(tenantId, userIds));
         return total == null ? 0 : total;
     }
 
     /** 分页列表：joined_at、id 升序。 */
-    public List<TenantMember> listPage(long tenantId, Collection<String> userIds, int page, int pageSize) {
+    public List<TenantMember> listPage(long tenantId, Collection<Long> userIds, int page, int pageSize) {
         LambdaQueryWrapper<TenantMember> wrapper = pageScope(tenantId, userIds)
                 .orderByAsc(TenantMember::getJoinedAt)
                 .orderByAsc(TenantMember::getId);
         return mapper.selectList(PageRequests.range(page, pageSize), wrapper);
     }
 
-    private static LambdaQueryWrapper<TenantMember> pageScope(long tenantId, Collection<String> userIds) {
+    private static LambdaQueryWrapper<TenantMember> pageScope(long tenantId, Collection<Long> userIds) {
         LambdaQueryWrapper<TenantMember> wrapper = new LambdaQueryWrapper<TenantMember>()
                 .eq(TenantMember::getTenantId, tenantId)
                 .isNull(TenantMember::getDeletedAt);
@@ -97,7 +97,7 @@ public class TenantMemberRepository {
     }
 
     /** 改角色并刷新 updated_at。 */
-    public void updateRole(String userId, long tenantId, String role, OffsetDateTime now) {
+    public void updateRole(Long userId, long tenantId, String role, OffsetDateTime now) {
         mapper.update(null, new LambdaUpdateWrapper<TenantMember>()
                 .eq(TenantMember::getUserId, userId)
                 .eq(TenantMember::getTenantId, tenantId)
@@ -107,7 +107,7 @@ public class TenantMemberRepository {
     }
 
     /** 软删单个成员。 */
-    public void softDelete(String userId, long tenantId, OffsetDateTime now) {
+    public void softDelete(Long userId, long tenantId, OffsetDateTime now) {
         mapper.update(null, new LambdaUpdateWrapper<TenantMember>()
                 .eq(TenantMember::getUserId, userId)
                 .eq(TenantMember::getTenantId, tenantId)

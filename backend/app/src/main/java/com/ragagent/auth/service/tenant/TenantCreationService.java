@@ -12,6 +12,7 @@ import com.ragagent.auth.service.account.UserService;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantRole;
@@ -81,7 +82,7 @@ public class TenantCreationService {
             int cap = resolveMaxOwnedTenantsPerUser();
             if (cap > 0) {
                 int owned = 0;
-                for (TenantMember m : memberService.listByUser(caller.getId())) {
+                for (TenantMember m : memberService.listByUser(IdCodec.format(caller.getId()))) {
                     if (m != null && TenantRole.OWNER.value().equals(m.getRole())) {
                         owned++;
                     }
@@ -121,7 +122,7 @@ public class TenantCreationService {
         // Owner 引导：失败回滚租户。平台 Key 不建成员。
         if (!platformCaller) {
             try {
-                memberService.ensureOwner(caller.getId(), created.getId());
+                memberService.ensureOwner(IdCodec.format(caller.getId()), created.getId());
             } catch (RuntimeException e) {
                 tenantService.deleteTenant(created.getId());
                 throw new BizException(AppError.of(TenantCode.CREATE_OWNERSHIP_FAILED, 500).withDetails(e.getMessage()));
@@ -129,9 +130,9 @@ public class TenantCreationService {
             // TOCTOU 复检：提交后再数一遍，超帽回滚（cap<=0 表示不限帽，不触发）
             if (!caller.isCanAccessAllTenants()) {
                 int cap = resolveMaxOwnedTenantsPerUser();
-                int ownedNow = cap > 0 ? countOwnedTenants(caller.getId()) : 0;
+                int ownedNow = cap > 0 ? countOwnedTenants(IdCodec.format(caller.getId())) : 0;
                 if (ownedNow > cap) {
-                    memberService.removeMember(caller.getId(), created.getId());
+                    memberService.removeMember(IdCodec.format(caller.getId()), created.getId());
                     tenantService.deleteTenant(created.getId());
                     throw quotaExceeded();
                 }
@@ -146,7 +147,7 @@ public class TenantCreationService {
             } catch (RuntimeException e) {
                 if (!platformCaller) {
                     try {
-                        memberService.removeMember(caller.getId(), created.getId());
+                        memberService.removeMember(IdCodec.format(caller.getId()), created.getId());
                     } catch (RuntimeException ignored) {
                         // 尽力回滚
                     }

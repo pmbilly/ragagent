@@ -45,9 +45,9 @@ class AttachmentContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
-    private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
+    private static final String USER_ID = "5454095938";
     private static final String USER_EMAIL = "attachment-contract@ragagent.test";
-    private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
+    private static final String UNKNOWN_ID = "4547542122";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
     private static final Pattern TS_VALUE = Pattern.compile(
@@ -87,7 +87,7 @@ class AttachmentContractTest {
         tenantMapper.insert(tenant);
 
         User user = new User();
-        user.setId(USER_ID);
+        user.setId(Long.valueOf(USER_ID));
         user.setUsername("attowner");
         user.setEmail(USER_EMAIL);
         user.setPasswordHash(BCRYPT);
@@ -97,7 +97,7 @@ class AttachmentContractTest {
         userMapper.insert(user);
 
         TenantMember member = new TenantMember();
-        member.setUserId(USER_ID);
+        member.setUserId(Long.valueOf(USER_ID));
         member.setTenantId(TENANT);
         member.setRole("owner");
         member.setStatus("active");

@@ -63,7 +63,7 @@ public class TenantInvitationRepository {
 
     /** 跨空间收件箱：id DESC，无分页。 */
     @IgnoreTenant(purpose = "邀请收件箱跨空间读取")
-    public List<TenantInvitation> listByInvitee(String inviteeUserId, boolean includeTerminal) {
+    public List<TenantInvitation> listByInvitee(Long inviteeUserId, boolean includeTerminal) {
         LambdaQueryWrapper<TenantInvitation> q = new LambdaQueryWrapper<TenantInvitation>()
                 .eq(TenantInvitation::getInviteeUserId, inviteeUserId)
                 .isNull(TenantInvitation::getDeletedAt)
@@ -76,7 +76,7 @@ public class TenantInvitationRepository {
 
     /** 收件箱 pending 计数。 */
     @IgnoreTenant(purpose = "邀请收件箱计数")
-    public long countPendingByInvitee(String inviteeUserId) {
+    public long countPendingByInvitee(Long inviteeUserId) {
         Long count = mapper.selectCount(new LambdaQueryWrapper<TenantInvitation>()
                 .eq(TenantInvitation::getInviteeUserId, inviteeUserId)
                 .eq(TenantInvitation::getStatus, STATUS_PENDING)
@@ -95,7 +95,7 @@ public class TenantInvitationRepository {
     }
 
     /** pending 唯一性查询：partial unique index 保证 ≤1 行。 */
-    public TenantInvitation findPendingByPair(long tenantId, String inviteeUserId) {
+    public TenantInvitation findPendingByPair(long tenantId, Long inviteeUserId) {
         return mapper.selectOne(new LambdaQueryWrapper<TenantInvitation>()
                 .eq(TenantInvitation::getTenantId, tenantId)
                 .eq(TenantInvitation::getInviteeUserId, inviteeUserId)

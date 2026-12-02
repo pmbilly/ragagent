@@ -2,6 +2,7 @@ package com.ragagent.auth.service.account;
 
 import com.ragagent.auth.config.JwtProperties;
 import com.ragagent.auth.domain.User;
+import com.ragagent.framework.persistence.IdCodec;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.SignatureException;
@@ -52,7 +53,7 @@ public class JwtService {
     public String generateAccessToken(User user, long activeTenantId) {
         Instant now = Instant.now();
         return Jwts.builder()
-                .claim("user_id", user.getId())
+                .claim("user_id", IdCodec.format(user.getId()))
                 .claim("email", user.getEmail())
                 .claim("tenant_id", activeTenantId)
                 .expiration(Date.from(now.plus(24, ChronoUnit.HOURS)))
@@ -88,7 +89,7 @@ public class JwtService {
     public String generateRefreshToken(User user) {
         Instant now = Instant.now();
         return Jwts.builder()
-                .claim("user_id", user.getId())
+                .claim("user_id", IdCodec.format(user.getId()))
                 .expiration(Date.from(now.plus(7, ChronoUnit.DAYS)))
                 .issuedAt(Date.from(now))
                 .claim("type", "refresh")

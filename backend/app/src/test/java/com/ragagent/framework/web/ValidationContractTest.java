@@ -77,7 +77,7 @@ class ValidationContractTest {
         tenant.setStatus("active");
         tenantMapper.insert(tenant);
         User user = new User();
-        user.setId("validation-owner");
+        user.setId(1001L);
         user.setUsername("vowner");
         user.setEmail(EMAIL);
         user.setPasswordHash(BCRYPT);
@@ -86,7 +86,7 @@ class ValidationContractTest {
         user.setPreferences(new UserPreferences());
         userMapper.insert(user);
         TenantMember member = new TenantMember();
-        member.setUserId("validation-owner");
+        member.setUserId(1001L);
         member.setTenantId(TENANT);
         member.setRole("owner");
         member.setStatus("active");

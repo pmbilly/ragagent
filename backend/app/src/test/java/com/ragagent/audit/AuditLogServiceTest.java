@@ -76,13 +76,13 @@ class AuditLogServiceTest {
             return null;
         }).when(repo).create(any(AuditLog.class));
 
-        when(repo.countSinceForDedup(anyLong(), anyString(), anyString(), anyString(), any()))
+        when(repo.countSinceForDedup(anyLong(), anyLong(), anyString(), anyString(), any()))
                 .thenAnswer(inv -> {
                     if (dedupFailures.get() > 0) {
                         throw new IllegalStateException("transient");
                     }
                     long tenantId = inv.getArgument(0);
-                    String actor = inv.getArgument(1);
+                    Long actor = inv.getArgument(1);
                     String action = inv.getArgument(2);
                     String path = inv.getArgument(3);
                     OffsetDateTime since = inv.getArgument(4);
@@ -168,8 +168,8 @@ class AuditLogServiceTest {
     void logDeniedDedupesRepeatedRejectsWithinWindow() {
         Fixture f = newFixture();
 
-        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
-        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "1001", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "1001", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
 
         assertThat(f.created()).hasSize(1);
         AuditLog row = f.created().get(0);
@@ -191,9 +191,9 @@ class AuditLogServiceTest {
     void logDeniedWritesAgainAfterWindowExpires() {
         Fixture f = newFixture();
 
-        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "1001", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
         f.clock().advance(AuditLogService.DENY_DEDUP_WINDOW.plusSeconds(1));
-        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "1001", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
 
         assertThat(f.created()).hasSize(2);
     }
@@ -222,7 +222,7 @@ class AuditLogServiceTest {
         Fixture f = newFixture();
         f.dedupErrorInjector().set(1);
 
-        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "1001", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
 
         assertThat(f.created()).hasSize(1);
     }
@@ -239,7 +239,7 @@ class AuditLogServiceTest {
     void logDeniedUsesRouteTemplateAndKeepsRawPathInDetails() {
         Fixture f = newFixture();
 
-        f.svc().logDenied(10002L, "u-viewer", "viewer", "admin",
+        f.svc().logDenied(10002L, "1001", "viewer", "admin",
                 "/api/admin/v1/tenants/{id}/audit-log", "GET", "/api/admin/v1/tenants/10002/audit-log");
 
         assertThat(f.created()).hasSize(1);

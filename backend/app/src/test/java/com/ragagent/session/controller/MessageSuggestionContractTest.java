@@ -54,14 +54,14 @@ class MessageSuggestionContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long TENANT = 10002L;
-    private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
+    private static final String USER_ID = "5454095938";
     private static final String USER_EMAIL = "suggestion-contract@ragagent.test";
-    private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
+    private static final String UNKNOWN_ID = "4547542122";
 
-    private static final String U1 = "ccc00001-0000-0000-0000-000000000001";
-    private static final String A1 = "ccc00001-0000-0000-0000-000000000002";
-    private static final String A2 = "ccc00001-0000-0000-0000-000000000004";
-    private static final String SET2 = "ddd00001-0000-0000-0000-000000000001";
+    private static final String U1 = "7832038038";
+    private static final String A1 = "2065186505";
+    private static final String A2 = "4321567252";
+    private static final String SET2 = "6993366653";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
     private static final Pattern UUID_VALUE = Pattern.compile(
@@ -99,7 +99,7 @@ class MessageSuggestionContractTest {
         tenantMapper.insert(tenant);
 
         User user = new User();
-        user.setId(USER_ID);
+        user.setId(Long.valueOf(USER_ID));
         user.setUsername("sugowner");
         user.setEmail(USER_EMAIL);
         user.setPasswordHash(BCRYPT);
@@ -109,7 +109,7 @@ class MessageSuggestionContractTest {
         userMapper.insert(user);
 
         TenantMember member = new TenantMember();
-        member.setUserId(USER_ID);
+        member.setUserId(Long.valueOf(USER_ID));
         member.setTenantId(TENANT);
         member.setRole("owner");
         member.setStatus("active");
@@ -128,7 +128,7 @@ class MessageSuggestionContractTest {
 
         seedMessage(U1, "user", "如何泡好一杯茶？", "2026-09-18 19:30:00+08");
         seedMessage(A1, "assistant", "泡茶要先温杯。", "2026-09-18 19:30:05+08");
-        seedMessage("ccc00001-0000-0000-0000-000000000003", "user", "第二问", "2026-09-18 19:31:00+08");
+        seedMessage("6049322098", "user", "第二问", "2026-09-18 19:31:00+08");
         seedMessage(A2, "assistant", "第二答", "2026-09-18 19:31:05+08");
 
         // ready 集合（config_hash/locale 与服务层推导对齐才能被 Get 命中）

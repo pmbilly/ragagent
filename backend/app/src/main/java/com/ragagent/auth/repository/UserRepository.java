@@ -23,7 +23,7 @@ public class UserRepository {
 
     /** 按 id 取未软删的用户（不存在返回 null）。 */
     @IgnoreTenant(purpose = "登录/刷新按 id 读全局身份")
-    public User findById(String userId) {
+    public User findById(Long userId) {
         return mapper.selectOne(new LambdaQueryWrapper<User>()
                 .eq(User::getId, userId)
                 .isNull(User::getDeletedAt)
@@ -62,7 +62,7 @@ public class UserRepository {
 
     /** 批量按 id 查未软删的用户。 */
     @IgnoreTenant(purpose = "按 id 集合批量读全局身份")
-    public List<User> listByIds(Collection<String> ids) {
+    public List<User> listByIds(Collection<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
@@ -73,12 +73,12 @@ public class UserRepository {
 
     /** 按邮箱/用户名模糊匹配，只取 id（LIKE 由 SQL 的 LOWER 比较完成）。 */
     @IgnoreTenant(purpose = "管理面按关键字查成员候选")
-    public List<String> listIdsByKeyword(String like) {
+    public List<Long> listIdsByKeyword(String like) {
         LambdaQueryWrapper<User> w = new LambdaQueryWrapper<User>()
                 .select(User::getId)
                 .isNull(User::getDeletedAt)
                 .apply("(LOWER(email) LIKE LOWER({0}) OR LOWER(username) LIKE LOWER({1}))", like, like);
-        List<String> ids = new ArrayList<>();
+        List<Long> ids = new ArrayList<>();
         for (User u : mapper.selectList(w)) {
             ids.add(u.getId());
         }
@@ -107,7 +107,7 @@ public class UserRepository {
 
     /** 把 {@code tenant_id} 显式写成 SQL NULL（FK 不认 0）。 */
     @IgnoreTenant(purpose = "成员移除时清 home 元数据")
-    public void clearTenantId(String userId) {
+    public void clearTenantId(Long userId) {
         mapper.update(null, new LambdaUpdateWrapper<User>()
                 .eq(User::getId, userId)
                 .set(User::getTenantId, null));
@@ -115,7 +115,7 @@ public class UserRepository {
 
     /** 把 {@code tenant_id} 与 {@code updated_at} 一起显式写回（恢复 tenantless 身份）。 */
     @IgnoreTenant(purpose = "成员移除回退为 tenantless")
-    public void restoreTenantless(String userId, OffsetDateTime updatedAt) {
+    public void restoreTenantless(Long userId, OffsetDateTime updatedAt) {
         mapper.update(null, new LambdaUpdateWrapper<User>()
                 .eq(User::getId, userId)
                 .set(User::getTenantId, null)
@@ -123,7 +123,7 @@ public class UserRepository {
     }
 
     @IgnoreTenant(purpose = "删除全局身份")
-    public void deleteById(String userId) {
+    public void deleteById(Long userId) {
         mapper.deleteById(userId);
     }
 }

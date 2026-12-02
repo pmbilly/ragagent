@@ -5,6 +5,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.service.tenant.TenantInvitationService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import org.slf4j.Logger;
@@ -33,7 +34,7 @@ public class AuthAccountService {
             userService.updateUser(user);
         } catch (RuntimeException e) {
             try {
-                userService.deleteUser(user.getId());
+                userService.deleteUser(IdCodec.format(user.getId()));
             } catch (RuntimeException ignored) {
                 // 尽力清理半建账号
             }
@@ -41,7 +42,7 @@ public class AuthAccountService {
                     .withDetails(e.getMessage()));
         }
         try {
-            invitationService.acceptByToken(token, user.getId());
+            invitationService.acceptByToken(token, IdCodec.format(user.getId()));
         } catch (RuntimeException e) {
             log.error("register-by-invite: accept failed for user {}", user.getId(), e);
             try {
@@ -50,7 +51,7 @@ public class AuthAccountService {
                 log.error("register-by-invite: failed to restore tenantless user {}",
                         user.getId(), rollbackErr);
                 try {
-                    userService.deleteUser(user.getId());
+                    userService.deleteUser(IdCodec.format(user.getId()));
                 } catch (RuntimeException ignored) {
                     // 尽力
                 }

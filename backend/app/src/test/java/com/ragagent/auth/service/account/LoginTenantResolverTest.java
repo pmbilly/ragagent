@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 class LoginTenantResolverTest {
 
-    private static final String USER_ID = "user-1";
+    private static final String USER_ID = "3808158290";
 
     private final UserRepository userRepo = mock(UserRepository.class);
     private final TenantService tenantService = mock(TenantService.class);
@@ -59,14 +59,14 @@ class LoginTenantResolverTest {
         when(tenantService.getTenantById(2L)).thenReturn(tenant(2L));
 
         assertThat(resolver.resolve(user)).isEqualTo(2L);
-        verify(userRepo).clearTenantId(USER_ID);
+        verify(userRepo).clearTenantId(Long.valueOf(USER_ID));
         assertThat(user.getTenantId()).isEqualTo(2L);
         verify(userRepo).updateById(user);
     }
 
     private static User user(long home, Long preferred, boolean canAccessAll) {
         User user = new User();
-        user.setId(USER_ID);
+        user.setId(Long.valueOf(USER_ID));
         user.setTenantId(home);
         user.setCanAccessAllTenants(canAccessAll);
         UserPreferences prefs = new UserPreferences();

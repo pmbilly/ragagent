@@ -5,6 +5,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.repository.UserRepository;
 import com.ragagent.auth.service.tenant.TenantMemberService;
 import com.ragagent.auth.service.tenant.TenantService;
+import com.ragagent.framework.persistence.IdCodec;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,7 +52,7 @@ final class LoginTenantResolver {
         }
 
         if (!user.isCanAccessAllTenants()) {
-            TenantMember member = memberService.getMembership(user.getId(), preferred);
+            TenantMember member = memberService.getMembership(IdCodec.format(user.getId()), preferred);
             if (member == null || !TenantMemberService.STATUS_ACTIVE.equals(member.getStatus())) {
                 log.warn("resolveLoginTenantID: user {} no longer has active membership in tenant {}, "
                         + "clearing preference and falling back to home", user.getId(), preferred);
@@ -74,7 +75,7 @@ final class LoginTenantResolver {
         if (user.isCanAccessAllTenants()) {
             return home;
         }
-        TenantMember member = memberService.getMembership(user.getId(), home);
+        TenantMember member = memberService.getMembership(IdCodec.format(user.getId()), home);
         if (member != null && TenantMemberService.STATUS_ACTIVE.equals(member.getStatus())) {
             return home;
         }
@@ -114,7 +115,7 @@ final class LoginTenantResolver {
         if (user == null) {
             return 0;
         }
-        List<TenantMember> members = memberService.listByUser(user.getId());
+        List<TenantMember> members = memberService.listByUser(IdCodec.format(user.getId()));
         for (TenantMember member : members) {
             if (member == null
                     || member.getTenantId() == null || member.getTenantId() == 0

@@ -11,6 +11,7 @@ import com.ragagent.auth.dto.tenant.TenantRowView;
 import com.ragagent.auth.service.account.UserService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantRole;
 import java.util.HashMap;
 import java.util.List;
@@ -43,10 +44,11 @@ public class TenantInvitationReadService {
 
     public TenantMemberReadService.PreparedResponse autoAcceptInvitationAndRespond(
             User user, long tenantId, TenantRole role, String invitedBy) {
+        String userId = IdCodec.format(user.getId());
         TenantMemberReadService.PreparedResponse r = memberReadService.addMemberAndRespond(
-                user.getId(), user.getEmail(), user.getUsername(), user.getAvatar(),
+                userId, user.getEmail(), user.getUsername(), user.getAvatar(),
                 tenantId, role, invitedBy);
-        invitationService.markPendingAcceptedIfExists(tenantId, user.getId());
+        invitationService.markPendingAcceptedIfExists(tenantId, userId);
         if (user.getTenantId() == null || user.getTenantId() == 0) {
             user.setTenantId(tenantId);
             try {
@@ -72,19 +74,19 @@ public class TenantInvitationReadService {
 
     public TenantInvitationResponse projectInvitation(TenantInvitation inv,
             Map<String, User> usersById, Map<Long, TenantRowView> tenantsById) {
-        User invitee = usersById == null ? null : usersById.get(inv.getInviteeUserId());
+        User invitee = usersById == null ? null : usersById.get(IdCodec.format(inv.getInviteeUserId()));
         User inviter = inv.getInvitedBy() == null || usersById == null
-                ? null : usersById.get(inv.getInvitedBy());
+                ? null : usersById.get(IdCodec.format(inv.getInvitedBy()));
         TenantRowView tenant = tenantsById == null ? null : tenantsById.get(inv.getTenantId());
         return new TenantInvitationResponse(
                 String.valueOf(inv.getId()), inv.getTenantId(), tenant == null ? "" : tenant.getName(),
-                inv.getInviteeUserId(), invitee == null ? "" : invitee.getEmail(),
-                invitee == null ? "" : invitee.getUsername(), inv.getInvitedBy(),
+                IdCodec.format(inv.getInviteeUserId()), invitee == null ? "" : invitee.getEmail(),
+                invitee == null ? "" : invitee.getUsername(), nullableId(inv.getInvitedBy()),
                 inviter == null ? "" : inviter.getEmail(),
                 inviter == null ? "" : inviter.getUsername(),
                 inv.getRole(), inv.getStatus(), inv.getMessage(), inv.getExpiresAt(),
                 inv.getRespondedAt(), inv.getCreatedAt(), "",
-                inv.getInviteeUserId() == null || inv.getInviteeUserId().isEmpty(),
+                inv.getInviteeUserId() == null,
                 inv.getAcceptedCount());
     }
 
@@ -101,13 +103,13 @@ public class TenantInvitationReadService {
     public TenantInvitationResponse createInvitationResponse(long tenantId, User user,
             TenantRole role, String invitedBy, String message) {
         TenantInvitation inv = invitationService.create(
-                tenantId, user.getId(), role, invitedBy, message);
+                tenantId, IdCodec.format(user.getId()), role, invitedBy, message);
         Map<String, User> usersById = new HashMap<>();
-        usersById.put(user.getId(), user);
+        usersById.put(IdCodec.format(user.getId()), user);
         if (invitedBy != null) {
             User inviter = userService.getUserById(invitedBy);
             if (inviter != null) {
-                usersById.put(inviter.getId(), inviter);
+                usersById.put(IdCodec.format(inviter.getId()), inviter);
             }
         }
         return projectInvitation(inv, usersById, null);
@@ -158,11 +160,11 @@ public class TenantInvitationReadService {
         }
         Set<String> ids = new java.util.HashSet<>();
         for (TenantInvitation inv : invs) {
-            if (inv.getInviteeUserId() != null && !inv.getInviteeUserId().isEmpty()) {
-                ids.add(inv.getInviteeUserId());
+            if (inv.getInviteeUserId() != null) {
+                ids.add(IdCodec.format(inv.getInviteeUserId()));
             }
             if (inv.getInvitedBy() != null) {
-                ids.add(inv.getInvitedBy());
+                ids.add(IdCodec.format(inv.getInvitedBy()));
             }
         }
         try {
@@ -194,4 +196,9 @@ public class TenantInvitationReadService {
                 member.getJoinedAt(), member.getRole(), member.getStatus(),
                 member.getTenantId(), tenantName);
     }
+
+    private static String nullableId(Long id) {
+        return id == null ? null : IdCodec.format(id);
+    }
+
 }

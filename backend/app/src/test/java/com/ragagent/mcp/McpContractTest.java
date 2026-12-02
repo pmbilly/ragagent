@@ -92,10 +92,10 @@ class McpContractTest {
         tenant.setStatus("active");
         tenantMapper.insert(tenant);
 
-        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@ragagent.test");
-        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@ragagent.test");
-        insertMember("11111111-2222-3333-4444-555555555501", "admin"); // golden 录制者对该租户是 admin
-        insertMember("11111111-2222-3333-4444-555555555504", "viewer");
+        insertUser("5454095938", "phase1test", "java-phase1@ragagent.test");
+        insertUser("6829721613", "phase1viewer", "java-phase1-viewer@ragagent.test");
+        insertMember("5454095938", "admin"); // golden 录制者对该租户是 admin
+        insertMember("6829721613", "viewer");
     }
 
     @AfterEach
@@ -105,7 +105,7 @@ class McpContractTest {
 
     private void insertUser(String id, String username, String email) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -119,7 +119,7 @@ class McpContractTest {
 
     private void insertMember(String userId, String role) {
         TenantMember member = new TenantMember();
-        member.setUserId(userId);
+        member.setUserId(Long.valueOf(userId));
         member.setTenantId(10002L);
         member.setRole(role);
         member.setStatus("active");

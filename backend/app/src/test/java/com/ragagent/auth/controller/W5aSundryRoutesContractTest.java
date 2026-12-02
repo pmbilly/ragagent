@@ -47,8 +47,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 class W5aSundryRoutesContractTest {
 
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
-    private static final String OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String VIEWER = "11111111-2222-3333-4444-555555555502";
+    private static final long OWNER = 1001L;
+    private static final long VIEWER = 1002L;
     private static final String REF_KG = "5a5a0000000000000000000000000001";
     private static final String MISSING_UUID = "00000000-0000-0000-0000-100000000000";
 
@@ -59,6 +59,9 @@ class W5aSundryRoutesContractTest {
     private static final Pattern JWT_PATTERN = Pattern.compile(
             "\"(token|refreshToken)\":\"[^\"]*\"");
     private static final Pattern SEQ_PATTERN = Pattern.compile("\"seqId\":\\d+");
+    /** 新 V1 数字对象 ID（旧 golden 记作 <uuid>）：只掩码引用字段。 */
+    private static final Pattern NUMERIC_USER_ID = Pattern.compile(
+            "\"(creatorId|createdBy|userId|invitedBy|inviteeUserId|embeddingModelId|summaryModelId|storageBackendId)\":\"(\\d+)\"");
     private static final Pattern NUMERIC_ID_PATTERN = Pattern.compile("\"id\":(\\d+|\"[^\"]*\")");
 
     @Autowired
@@ -380,6 +383,7 @@ class W5aSundryRoutesContractTest {
         s = UUID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
         s = SEQ_PATTERN.matcher(s).replaceAll("\"seqId\":<seq>");
         s = NUMERIC_ID_PATTERN.matcher(s).replaceAll("\"id\":<id>");
+        s = NUMERIC_USER_ID.matcher(s).replaceAll("\"$1\":\"<uuid>\"");
         return s;
     }
 

@@ -2,6 +2,7 @@ package com.ragagent.auth.dto.account;
 
 import com.ragagent.auth.api.UserPreferences;
 import com.ragagent.auth.domain.User;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.OffsetDateTime;
 
 /**
@@ -31,7 +32,7 @@ public record UserInfo(
      */
     public static UserInfo from(User u, boolean canAccessAllTenants) {
         return new UserInfo(
-                u.getId(),
+                IdCodec.format(u.getId()),
                 u.getUsername() == null ? "" : u.getUsername(),
                 u.getEmail() == null ? "" : u.getEmail(),
                 u.getAvatar(),

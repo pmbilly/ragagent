@@ -624,14 +624,14 @@ class JsonContractRoundTripTest {
         AuditLog entry = new AuditLog();
         entry.setId(102L);
         entry.setTenantId(7L);
-        entry.setActorUserId("u-viewer");
+        entry.setActorUserId(1001L);
         entry.setActorRole("viewer");
         entry.setAction(AuditAction.ACCESS_DENIED);
         entry.setScopeType("knowledge_base");
         entry.setScopeId("kb-a");
         entry.setTargetType("wiki");
         entry.setTargetId("kb-a");
-        entry.setTargetUserId("u-target");
+        entry.setTargetUserId(1002L);
         entry.setRequestPath("/api/admin/v1/tenants/*/audit-log");
         entry.setRequestMethod("GET");
         entry.setOutcome(AuditOutcome.DENIED);
@@ -1246,7 +1246,7 @@ class JsonContractRoundTripTest {
         row.setDescription("每个非超管用户通过自助创建可拥有的最大空间数。");
         row.setIsSecret(false);
         row.setRequiresRestart(false);
-        row.setLastModifiedBy("11111111-2222-3333-4444-555555555701");
+        row.setLastModifiedBy(5654050347L);
         row.setEnumOptions(java.util.List.of("a", "b"));
         row.setLastModifiedByName("javasysadmin");
         assertRoundTrips(row, SystemSetting.class,
@@ -1270,7 +1270,7 @@ class JsonContractRoundTripTest {
 
         // 注册 201 直接返回 **User 实体**（含 "deletedAt":null），与 UserInfo 投影的差异
         var user = new User();
-        user.setId("u-1");
+        user.setId(1L);
         user.setUsername("reg-probe");
         user.setEmail("reg@ragagent.test");
         user.setTenantId(10002L);

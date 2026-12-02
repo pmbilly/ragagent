@@ -54,22 +54,22 @@ class W5cFileProxyContractTest {
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
     /** dev PG 的 System LOCAL 行 id——w5c-prev-* golden 的 storage:// 前缀逐字节依赖它 */
-    private static final String SYS_LOCAL = "c730730a-70f5-4d86-a7e1-58972cf27567";
-    private static final String OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String VIEWER = "11111111-2222-3333-4444-555555555504";
+    private static final String SYS_LOCAL = "7220412554";
+    private static final String OWNER = "5454095938";
+    private static final String VIEWER = "6829721613";
     private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
     private static final String VIEWER_EMAIL = "java-phase1-viewer@ragagent.test";
 
-    private static final String KB_MAIN = "5c000000-0000-0000-0000-000000000000";
-    private static final String KB_NOBIND = "5c000000-0000-0000-0000-000000000099";
-    private static final String KNOW_ID = "5c000001-0000-0000-0000-000000000001";
-    private static final String RES_ID = "5c00000a-0000-0000-0000-00000000000a";
+    private static final String KB_MAIN = "3375221657";
+    private static final String KB_NOBIND = "6184681312";
+    private static final String KNOW_ID = "8598653775";
+    private static final String RES_ID = "3249121511";
     private static final String RES_HANDLE = "w5cresourcehandle00001";
-    private static final String SES_ID = "5c000004-0000-0000-0000-000000000004";
-    private static final String MSG_REF = "5c000002-0000-0000-0000-000000000002";
-    private static final String MSG_NOREF = "5c000002-0000-0000-0000-000000000003";
-    private static final String MSG_RESREF = "5c000002-0000-0000-0000-000000000004";
-    private static final String MSG_USER = "5c000002-0000-0000-0000-000000000005";
+    private static final String SES_ID = "5467190664";
+    private static final String MSG_REF = "5145713209";
+    private static final String MSG_NOREF = "7705307311";
+    private static final String MSG_RESREF = "7028126414";
+    private static final String MSG_USER = "2994638837";
 
     private static final String TXT = "local://10002/exports/w5c-seed.txt";
     // ⚠️ MockMvc 的 query 参数不做百分号解码，直接用解码后的值
@@ -124,18 +124,18 @@ class W5cFileProxyContractTest {
         jdbc.update("INSERT INTO resource_access_grants (id, token_hash, resource_id, access_scope, "
                         + "expires_at, revoked_at) VALUES (?, ?, ?, 'read', "
                         + "TIMESTAMP WITH TIME ZONE '2030-01-01 00:00:00+00', NULL)",
-                "5c00000b-0000-0000-0000-00000000000b",
+                "7175284025",
                 sha256("w5cgranttoken0000000001"), RES_ID);
         jdbc.update("INSERT INTO resource_access_grants (id, token_hash, resource_id, access_scope, "
                         + "expires_at, revoked_at) VALUES (?, ?, ?, 'read', "
                         + "TIMESTAMP WITH TIME ZONE '2000-01-01 00:00:00+00', NULL)",
-                "5c00000b-0000-0000-0000-00000000000e",
+                "7085933314",
                 sha256("w5cexpiredtoken000000001"), RES_ID);
         jdbc.update("INSERT INTO resource_access_grants (id, token_hash, resource_id, access_scope, "
                         + "expires_at, revoked_at) VALUES (?, ?, ?, 'read', "
                         + "TIMESTAMP WITH TIME ZONE '2030-01-01 00:00:00+00', "
                         + "TIMESTAMP WITH TIME ZONE '2020-01-01 00:00:00+00')",
-                "5c00000b-0000-0000-0000-00000000000f",
+                "1293519054",
                 sha256("w5crevokedtoken000000001"), RES_ID);
 
         for (String kb : new String[] {KB_MAIN, KB_NOBIND}) {
@@ -147,7 +147,7 @@ class W5cFileProxyContractTest {
                 + "VALUES (?, ?, ?, 'document', 'w5c doc', 'file')", KNOW_ID, TENANT, KB_MAIN);
         jdbc.update("INSERT INTO resource_bindings (id, resource_id, tenant_id, owner_type, owner_id, "
                 + "relation) VALUES (?, ?, ?, 'knowledge', ?, 'source_file')",
-                "5c00000c-0000-0000-0000-00000000000c", RES_ID, TENANT, KNOW_ID);
+                "3474687993", RES_ID, TENANT, KNOW_ID);
 
         jdbc.update("INSERT INTO sessions (id, tenant_id, user_id, title) VALUES (?, ?, ?, 'w5c')",
                 SES_ID, TENANT, OWNER);
@@ -178,7 +178,7 @@ class W5cFileProxyContractTest {
 
     private void seedUser(String id, String name, String email, String role) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(name);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -187,7 +187,7 @@ class W5cFileProxyContractTest {
         user.setPreferences(new UserPreferences());
         userMapper.insert(user);
         TenantMember member = new TenantMember();
-        member.setUserId(id);
+        member.setUserId(Long.valueOf(id));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");

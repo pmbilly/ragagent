@@ -95,14 +95,14 @@ class DataSourceHttpContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long TENANT = 10002L;
-    private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
+    private static final String USER_ID = "5454095938";
     private static final String USER_EMAIL = "datasource-contract@ragagent.test";
-    private static final String VIEWER_ID = "11111111-2222-3333-4444-555555555502";
+    private static final String VIEWER_ID = "5227867985";
     private static final String VIEWER_EMAIL = "datasource-viewer@ragagent.test";
 
-    private static final String KB_MAIN = "11111111-aaaa-1111-1111-111111111111";
-    private static final String KB_EMPTY = "22222222-bbbb-2222-2222-222222222222";
-    private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
+    private static final String KB_MAIN = "5134672687";
+    private static final String KB_EMPTY = "6144739224";
+    private static final String UNKNOWN_ID = "4547542122";
 
     /**
      * golden 录制时用的 feed 地址（录制时跑在 18099）。
@@ -236,7 +236,7 @@ class DataSourceHttpContractTest {
 
     private void seedUser(String id, String username, String email, String role) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -246,7 +246,7 @@ class DataSourceHttpContractTest {
         userMapper.insert(user);
 
         TenantMember member = new TenantMember();
-        member.setUserId(id);
+        member.setUserId(Long.valueOf(id));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");

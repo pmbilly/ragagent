@@ -10,6 +10,7 @@ import com.ragagent.audit.dto.AuditLogListResponse;
 import com.ragagent.audit.dto.AuditLogQuery;
 import com.ragagent.audit.repository.AuditLogRepository;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -163,7 +164,7 @@ public class AuditLogService {
         boolean alreadyRecorded = false;
         try {
             alreadyRecorded = repo.countSinceForDedup(
-                    tenantId, actor, AuditAction.ACCESS_DENIED, path, since) > 0;
+                    tenantId, parseId(actor), AuditAction.ACCESS_DENIED, path, since) > 0;
         } catch (RuntimeException e) {
             // 探测失败不阻断：继续照写。
             log.warn("audit dedup probe failed, writing anyway: tenant={} path={}", tenantId, path, e);
@@ -236,6 +237,14 @@ public class AuditLogService {
 
     // ── 内部工具 ─────────────────────────────────────────────────────────
 
+    private static Long parseId(String raw) {
+        try {
+            return IdCodec.optional(raw, "actorUserId");
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     /** 纯 JDK 映射器（只用来造 details 的 ObjectNode，不读配置）。 */
     private static final ObjectMapper AUDIT_DETAILS_MAPPER = JsonMappers.lenient();
 
@@ -245,7 +254,7 @@ public class AuditLogService {
                                 String outcome, ObjectNode details) {
         AuditLog entry = new AuditLog();
         entry.setTenantId(tenantId);
-        entry.setActorUserId(actorUserId == null ? "" : actorUserId);
+        entry.setActorUserId(parseId(actorUserId));
         entry.setActorRole(actorRole == null ? "" : actorRole);
         entry.setAction(action);
         entry.setRequestPath(requestPath == null ? "" : requestPath);

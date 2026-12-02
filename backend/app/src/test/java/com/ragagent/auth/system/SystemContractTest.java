@@ -56,10 +56,10 @@ class SystemContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
-    private static final String OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String VIEWER = "11111111-2222-3333-4444-555555555504";
-    private static final String SYS_ADMIN = "11111111-2222-3333-4444-555555555701";
-    private static final String UNKNOWN = "11111111-2222-3333-4444-999999999999";
+    private static final String OWNER = "5454095938";
+    private static final String VIEWER = "6829721613";
+    private static final String SYS_ADMIN = "5654050347";
+    private static final String UNKNOWN = "4547542122";
 
     private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
     private static final String VIEWER_EMAIL = "java-phase1-viewer@ragagent.test";
@@ -69,6 +69,9 @@ class SystemContractTest {
 
     private static final Pattern UUID_VALUE = Pattern.compile(
             "\"([a-zA-Z_]+)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+    /** 新 V1 的数字对象 ID（旧 golden 记作 <uuid>）：只掩码 ID 字段，不动 tenantId 等数字。 */
+    private static final Pattern NUMERIC_USER_ID = Pattern.compile(
+            "\"(userId|invitedBy|inviteeUserId|createdBy|actorUserId|targetUserId|lastModifiedBy)\":\"(\\d+)\"");
     private static final Pattern TS_VALUE = Pattern.compile(
             "\"([a-zA-Z_]+)\":\"[2-9]\\d{3}-\\d{2}-\\d{2}T[0-9:.+\\-Z]+\"");
     /** 数字 id（key 行 / 设置持久行——两侧取值都是部署态，统一掩码；虚拟行 id:0 也遮） */
@@ -119,7 +122,7 @@ class SystemContractTest {
 
     private void seedUser(String id, String username, String email, boolean sysAdminFlag) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -132,7 +135,7 @@ class SystemContractTest {
 
     private void seedMember(String userId, String role, String joinedAt) {
         TenantMember member = new TenantMember();
-        member.setUserId(userId);
+        member.setUserId(Long.valueOf(userId));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");
@@ -807,6 +810,7 @@ class SystemContractTest {
         out = Pattern.compile("\"generatedPassword\":\"[^\"]*\"")
                 .matcher(out).replaceAll("\"generatedPassword\":\"<genpw>\"");
         out = UUID_VALUE.matcher(out).replaceAll("\"$1\":\"<uuid>\"");
+        out = NUMERIC_USER_ID.matcher(out).replaceAll("\"$1\":\"<uuid>\"");
         out = out.replaceAll("\"id\":(\\d+|\"[^\"]*\")", "\"id\":<keyid>");
         out = TS_VALUE.matcher(out).replaceAll("\"$1\":\"<ts>\"");
         // 零值时间戳（虚拟设置行）：两侧字节一致，不需掩码——但要压成同一形态防时区漂移

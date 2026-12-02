@@ -48,7 +48,7 @@ public class AuthTokenRepository {
 
     /** 吊销该用户全部**未吊销**令牌（不刷 updated_at；成员移除清理用）。 */
     @IgnoreTenant(purpose = "按用户吊销活跃 token")
-    public void revokeActiveByUserId(String userId) {
+    public void revokeActiveByUserId(Long userId) {
         mapper.update(null, new LambdaUpdateWrapper<AuthToken>()
                 .eq(AuthToken::getUserId, userId)
                 .eq(AuthToken::isIsRevoked, false)
@@ -57,7 +57,7 @@ public class AuthTokenRepository {
 
     /** 吊销该用户全部令牌：{@code is_revoked=true}，同时刷 {@code updated_at}。 */
     @IgnoreTenant(purpose = "按用户吊销全部 token")
-    public void revokeByUserId(String userId) {
+    public void revokeByUserId(Long userId) {
         mapper.update(null, new LambdaUpdateWrapper<AuthToken>()
                 .eq(AuthToken::getUserId, userId)
                 .set(AuthToken::isIsRevoked, true)

@@ -15,6 +15,7 @@ import com.ragagent.auth.system.dto.SystemSettingRegistry;
 import com.ragagent.auth.system.repository.SystemSettingRepository;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.modelruntime.api.MaxConcurrencySettingPort;
@@ -307,7 +308,7 @@ public class SystemSettingService implements SystemSettingGateway {
         row.setDescription(description);
         row.setIsSecret(isSecret);
         row.setRequiresRestart(requiresRestart);
-        row.setLastModifiedBy(auditActor());
+        row.setLastModifiedBy(parseActor(auditActor()));
         row.setUpdatedAt(now);
         if (prev == null) {
             row.setCreatedAt(now);
@@ -360,7 +361,7 @@ public class SystemSettingService implements SystemSettingGateway {
         row.setDescription(spec.description());
         row.setIsSecret(false);
         row.setRequiresRestart(spec.requiresRestart());
-        row.setLastModifiedBy("");
+        row.setLastModifiedBy(null);
         row.setEnumOptions(spec.enumOptions().isEmpty() ? null : spec.enumOptions());
         return row;
     }
@@ -397,7 +398,7 @@ public class SystemSettingService implements SystemSettingGateway {
 
     /** 无操作者（last_modified_by 空）且值 ==registry 默认。 */
     private boolean isBootstrapDefaultRow(SystemSetting row, SystemSettingRegistry.Spec spec) {
-        if (row == null || !row.getLastModifiedBy().trim().isEmpty()) {
+        if (row == null || row.getLastModifiedBy() != null) {
             return false;
         }
         JsonNode def;
@@ -492,7 +493,7 @@ public class SystemSettingService implements SystemSettingGateway {
         }
         Map<String, String> nameById = new ConcurrentHashMap<>();
         for (SystemSetting r : rows) {
-            String id = r.getLastModifiedBy().trim();
+            String id = IdCodec.format(r.getLastModifiedBy());
             if (!id.isEmpty()) {
                 nameById.put(id, "");
             }
@@ -501,8 +502,8 @@ public class SystemSettingService implements SystemSettingGateway {
             return;
         }
         for (SystemSetting r : rows) {
-            String id = r.getLastModifiedBy();
-            if (id.trim().isEmpty() || nameById.get(id) == null) {
+            String id = IdCodec.format(r.getLastModifiedBy());
+            if (id.isEmpty() || nameById.get(id) == null) {
                 continue;
             }
             if (!nameById.get(id).isEmpty()) {
@@ -518,7 +519,7 @@ public class SystemSettingService implements SystemSettingGateway {
             }
         }
         for (SystemSetting r : rows) {
-            String name = nameById.get(r.getLastModifiedBy());
+            String name = nameById.get(IdCodec.format(r.getLastModifiedBy()));
             if (name != null && !name.isEmpty()) {
                 r.setLastModifiedByName(name);
             }
@@ -526,6 +527,14 @@ public class SystemSettingService implements SystemSettingGateway {
     }
 
     /** 当前操作者（系统管理员自己）。 */
+    private static Long parseActor(String raw) {
+        try {
+            return IdCodec.optional(raw, "lastModifiedBy");
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     private static String auditActor() {
         String uid = TenantContext.currentUserId();
         return uid == null ? "" : uid;

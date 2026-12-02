@@ -42,13 +42,13 @@ class StorageBackendContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
-    private static final String OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String VIEWER = "11111111-2222-3333-4444-555555555504";
+    private static final String OWNER = "5454095938";
+    private static final String VIEWER = "6829721613";
     private static final String OWNER_EMAIL = "sb-contract-owner@ragagent.test";
     private static final String VIEWER_EMAIL = "sb-contract-viewer@ragagent.test";
-    private static final String UNKNOWN = "11111111-2222-3333-4444-999999999999";
-    private static final String SYS_LOCAL = "ab000004-0000-0000-0000-000000000001";
-    private static final String SB_MINIO = "be000002-0000-0000-0000-000000000001";
+    private static final String UNKNOWN = "4547542122";
+    private static final String SYS_LOCAL = "1570210492";
+    private static final String SB_MINIO = "6954685470";
 
     private static final String API = "/api/admin/v1";
 
@@ -105,7 +105,7 @@ class StorageBackendContractTest {
 
     private void seedUser(String id, String name, String email, String role) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(name);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -114,7 +114,7 @@ class StorageBackendContractTest {
         user.setPreferences(new UserPreferences());
         userMapper.insert(user);
         TenantMember member = new TenantMember();
-        member.setUserId(id);
+        member.setUserId(Long.valueOf(id));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");

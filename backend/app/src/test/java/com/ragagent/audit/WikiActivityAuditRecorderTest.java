@@ -58,8 +58,8 @@ class WikiActivityAuditRecorderTest {
 
     @Test
     void writesWikiContentChangedRow() {
-        TenantContext.set(9L, TenantContext.webUserPrincipal("u-editor"), "contributor",
-                false, "u-editor", false);
+        TenantContext.set(9L, TenantContext.webUserPrincipal("1001"), "contributor",
+                false, "1001", false);
 
         recorder.wikiContentChanged(7L, "kb-1", actions("manual_edit", 1));
 
@@ -72,7 +72,7 @@ class WikiActivityAuditRecorderTest {
         assertThat(row.getTargetId()).isEqualTo("kb-1");
         assertThat(row.getOutcome()).isEqualTo(AuditOutcome.SUCCESS);
         assertThat(row.getTenantId()).isEqualTo(7L);
-        assertThat(row.getActorUserId()).isEqualTo("u-editor");
+        assertThat(row.getActorUserId()).isEqualTo(1001L);
         assertThat(row.getActorRole()).isEqualTo("contributor");
         // Details 形如 {"count": N, "actions": {...}}；字母序 actions < count
         assertThat(row.getDetails().get("count").asInt()).isEqualTo(1);
@@ -125,7 +125,7 @@ class WikiActivityAuditRecorderTest {
         recorder.wikiContentChanged(7L, "kb-1", actions("retract", 3));
 
         assertThat(written).hasSize(1);
-        assertThat(written.get(0).getActorUserId()).isEmpty();
+        assertThat(written.get(0).getActorUserId()).isNull();
         assertThat(written.get(0).getActorRole()).isEmpty();
         assertThat(written.get(0).getDetails().get("count").asInt()).isEqualTo(3);
     }

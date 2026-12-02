@@ -12,6 +12,7 @@ import com.ragagent.auth.repository.TenantMemberRepository;
 import com.ragagent.auth.repository.UserRepository;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
@@ -73,12 +74,12 @@ public class TenantMemberService {
 
     /** 单条成员查询：找不到返回 null */
     public TenantMember getMembership(String userId, long tenantId) {
-        return memberRepo.findMembership(userId, tenantId);
+        return memberRepo.findMembership(IdCodec.required(userId, "userId"), tenantId);
     }
 
     /** 用户的成员行列表：按 joined_at, id 升序（稳定序） */
     public List<TenantMember> listByUser(String userId) {
-        return memberRepo.listByUser(userId);
+        return memberRepo.listByUser(IdCodec.required(userId, "userId"));
     }
 
     /**
@@ -115,11 +116,11 @@ public class TenantMemberService {
     public TenantMember addMember(String userId, long tenantId, String role, String invitedBy) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         TenantMember m = new TenantMember();
-        m.setUserId(userId);
+        m.setUserId(IdCodec.required(userId, "userId"));
         m.setTenantId(tenantId);
         m.setRole(role);
         m.setStatus(STATUS_ACTIVE);
-        m.setInvitedBy(invitedBy);
+        m.setInvitedBy(IdCodec.optional(invitedBy, "invitedBy"));
         m.setJoinedAt(now);
         m.setCreatedAt(now);
         m.setUpdatedAt(now);
@@ -148,9 +149,9 @@ public class TenantMemberService {
         }
 
         // 关键字过滤先解析成用户 id 集；为空说明无人匹配，直接返回空页
-        java.util.Collection<String> userIds = null;
+        java.util.Collection<Long> userIds = null;
         if (!q.isEmpty()) {
-            List<String> ids = userIdsMatching(q);
+            List<Long> ids = userIdsMatching(q);
             if (ids.isEmpty()) {
                 return PageResult.of(new ArrayList<>(), 0);
             }
@@ -161,7 +162,7 @@ public class TenantMemberService {
     }
 
     /** escapeLikePattern（\ % _ 依次转义）+ % 包裹，交由 LOWER(... LIKE LOWER(?)) 匹配 */
-    private List<String> userIdsMatching(String q) {
+    private List<Long> userIdsMatching(String q) {
         String escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         String like = "%" + escaped + "%";
         return userRepo.listIdsByKeyword(like);
@@ -181,7 +182,7 @@ public class TenantMemberService {
             throw TenantRbacException.membershipAlreadyExists();
         }
         TenantMember member = addMember(userId, tenantId, role.value(), invitedBy);
-        emitAudit(tenantId, AuditAction.MEMBER_ADDED, member.getUserId(), null);
+        emitAudit(tenantId, AuditAction.MEMBER_ADDED, IdCodec.format(member.getUserId()), null);
         return member;
     }
 
@@ -224,7 +225,7 @@ public class TenantMemberService {
                 throw TenantRbacException.lastOwner();
             }
         }
-        memberRepo.updateRole(userId, tenantId, newRole.value(), OffsetDateTime.now(ZoneOffset.UTC));
+        memberRepo.updateRole(IdCodec.required(userId, "userId"), tenantId, newRole.value(), OffsetDateTime.now(ZoneOffset.UTC));
         emitRoleChangeAudit(tenantId, userId, oldRole, newRole.value());
     }
 
@@ -240,7 +241,7 @@ public class TenantMemberService {
         if (TenantRole.OWNER.value().equals(current.getRole()) && !hasOtherActiveOwner(userId, tenantId)) {
             throw TenantRbacException.lastOwner();
         }
-        memberRepo.softDelete(userId, tenantId, OffsetDateTime.now(ZoneOffset.UTC));
+        memberRepo.softDelete(IdCodec.required(userId, "userId"), tenantId, OffsetDateTime.now(ZoneOffset.UTC));
 
         // 审计区分"自愿 leave"（caller == target）与"被移除"
         String actor = TenantContext.currentUserId() == null ? "" : TenantContext.currentUserId();
@@ -254,7 +255,7 @@ public class TenantMemberService {
     /** 最后 Owner 判定：是否存在**其他** active Owner */
     private boolean hasOtherActiveOwner(String userId, long tenantId) {
         return memberRepo.countByRoleExcludingUser(
-                tenantId, TenantRole.OWNER.value(), userId, STATUS_ACTIVE) > 0;
+                tenantId, TenantRole.OWNER.value(), IdCodec.required(userId, "userId"), STATUS_ACTIVE) > 0;
     }
 
     /**
@@ -264,8 +265,9 @@ public class TenantMemberService {
      * 不认 0，写 0 会静默失败成"只记 warn"的空转。</p>
      */
     private void cleanupRemovedMemberState(String userId, long tenantId) {
+        Long uid = IdCodec.required(userId, "userId");
         try {
-            User user = userRepo.findById(userId);
+            User user = userRepo.findById(uid);
             if (user != null) {
                 boolean tenantPointerChanged = false;
                 boolean prefChanged = false;
@@ -284,14 +286,14 @@ public class TenantMemberService {
                 }
                 if (tenantPointerChanged) {
                     // 显式写 NULL，别写 0（FK 拒绝）
-                    userRepo.clearTenantId(userId);
+                    userRepo.clearTenantId(uid);
                 }
             }
         } catch (RuntimeException e) {
             log.warn("RemoveMember cleanup: failed to clear stale tenant pointers for user {} tenant {}", userId, tenantId, e);
         }
         try {
-            tokenRepo.revokeActiveByUserId(userId);
+            tokenRepo.revokeActiveByUserId(uid);
         } catch (RuntimeException e) {
             log.warn("RemoveMember cleanup: failed to revoke tokens for user {}", userId, e);
         }

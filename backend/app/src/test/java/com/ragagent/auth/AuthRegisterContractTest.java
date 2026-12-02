@@ -56,8 +56,8 @@ class AuthRegisterContractTest {
 
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long TENANT = 10002L;
-    private static final String OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String SYS_ADMIN = "11111111-2222-3333-4444-555555555701";
+    private static final String OWNER = "5454095938";
+    private static final String SYS_ADMIN = "5654050347";
     private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
     private static final String SYS_EMAIL = "java-sys-admin@ragagent.test";
 
@@ -110,7 +110,7 @@ class AuthRegisterContractTest {
         // 固定 token 的 pending 分享邀请（对照录制脚本里 message='reg-golden' 的链接）
         jdbc.update("INSERT INTO tenant_invitations (tenant_id, invitee_user_id, invited_by, role,"
                         + " status, message, expires_at, token, accepted_count)"
-                        + " VALUES (?, '', ?, 'viewer', 'pending', 'reg-golden', ?, ?, 0)",
+                        + " VALUES (?, NULL, ?, 'viewer', 'pending', 'reg-golden', ?, ?, 0)",
                 TENANT, OWNER,
                 OffsetDateTime.of(2027, 9, 19, 0, 0, 0, 0, ZoneOffset.UTC),
                 INVITE_TOKEN);
@@ -118,7 +118,7 @@ class AuthRegisterContractTest {
 
     private void seedUser(String id, String username, String email, boolean sysAdmin) {
         User user = new User();
-        user.setId(id);
+        user.setId(Long.valueOf(id));
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(BCRYPT);
@@ -131,7 +131,7 @@ class AuthRegisterContractTest {
 
     private void seedMember(String userId, String role) {
         TenantMember member = new TenantMember();
-        member.setUserId(userId);
+        member.setUserId(Long.valueOf(userId));
         member.setTenantId(TENANT);
         member.setRole(role);
         member.setStatus("active");

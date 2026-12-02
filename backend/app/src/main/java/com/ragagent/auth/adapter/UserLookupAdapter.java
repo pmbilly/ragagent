@@ -4,6 +4,7 @@ import com.ragagent.auth.api.AuthUserView;
 import com.ragagent.auth.api.UserLookupPort;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.service.account.UserService;
+import com.ragagent.framework.persistence.IdCodec;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -26,7 +27,7 @@ public class UserLookupAdapter implements UserLookupPort {
     public Map<String, AuthUserView> byIds(Collection<String> ids) {
         Map<String, User> rows = userService.getUsersByIds(ids);
         Map<String, AuthUserView> out = new LinkedHashMap<>(rows.size());
-        rows.forEach((id, u) -> out.put(id, new AuthUserView(u.getId(), u.getUsername(), u.getEmail())));
+        rows.forEach((id, u) -> out.put(id, new AuthUserView(IdCodec.format(u.getId()), u.getUsername(), u.getEmail())));
         return out;
     }
 }
