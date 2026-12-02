@@ -63,7 +63,7 @@ public final class TestSchema {
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS models (" +
-                "id VARCHAR(64) PRIMARY KEY, tenant_id BIGINT NOT NULL, name VARCHAR(255) NOT NULL," +
+                "id VARCHAR(64) PRIMARY KEY, code VARCHAR(64), tenant_id BIGINT NOT NULL, name VARCHAR(255) NOT NULL," +
                 "display_name VARCHAR(255) NOT NULL DEFAULT '', type VARCHAR(50) NOT NULL, source VARCHAR(50) NOT NULL," +
                 "description TEXT, parameters VARCHAR NOT NULL, is_default BOOLEAN NOT NULL DEFAULT FALSE," +
                 "is_builtin BOOLEAN NOT NULL DEFAULT FALSE, managed_by VARCHAR(32) NOT NULL DEFAULT ''," +

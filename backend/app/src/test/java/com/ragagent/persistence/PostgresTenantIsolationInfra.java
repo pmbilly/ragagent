@@ -15,10 +15,10 @@ import org.testcontainers.utility.DockerImageName;
  * <p><b>初始化顺序</b>（对应生产语义）：</p>
  * <ol>
  *   <li>容器以管理员账号起库（compose 的 POSTGRES_USER=postgres）；</li>
- *   <li>以管理员连接跑 <b>完整 Flyway 迁移</b>（{@code migrations/versioned} V1–V12）——
+ *   <li>以管理员连接跑 <b>完整 Flyway 迁移</b>（{@code migrations/versioned} 的新 V1）——
  *       生产由 {@code flyway.user = DB_OWNER_USER}（缺省管理员账号）在应用启动期执行，
  *       测试同口径；禁止 TestSchema/H2/手写建表替代；</li>
- *   <li>V12 创建的 {@code ragagent_app}/{@code ragagent_tool}/{@code ragagent_owner}
+ *   <li>V1 创建的 {@code ragagent_app}/{@code ragagent_tool}/{@code ragagent_owner}
  *       三个 NOLOGIN 角色按部署语义启用 LOGIN 并设密码——生产由部署脚本做同样的事。</li>
  * </ol>
  *
@@ -72,7 +72,7 @@ final class PostgresTenantIsolationInfra {
                 .migrate();
     }
 
-    /** V12 只创建 NOLOGIN 角色；部署脚本负责启用 LOGIN + 密码，测试做同样的事。 */
+    /** V1 只创建 NOLOGIN 角色；部署脚本负责启用 LOGIN + 密码，测试做同样的事。 */
     private static void enableRuntimeRoles(PostgreSQLContainer<?> pg) {
         try (var connection = adminConnection(pg);
              var st = connection.createStatement()) {

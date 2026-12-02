@@ -10,7 +10,7 @@ DDL 对账：
   R3 策略：A=tenant_isolation；B=tenant_directory_{read,insert,update,delete}；
           C=tenant_isolation（键 id）；D=system_only
   R4 授权：app 有全表 DML + 序列；tool 只读 knowledge_bases/knowledges/chunks
-  R5 收紧：5 张 V11 加列表必须有 SET NOT NULL
+  R5 收紧：5 张 V11 加列表必须有 SET NOT NULL 或建表内联 NOT NULL
 
 红态探针（任一必须非零退出）：删一张表的 ENABLE / 删 tool 的 SELECT 授权 /
 把函数改成 SECURITY DEFINER / 删掉某张 B 类表的 read 策略。
@@ -92,8 +92,12 @@ def main() -> int:
             problems.append(f"R4 tool 缺 {table} 的 SELECT 授权")
 
     for table in V11_TABLES:
-        if not re.search(rf"ALTER TABLE public\.{table} ALTER COLUMN tenant_id SET NOT NULL",
-                         sql, re.IGNORECASE):
+        tightened = re.search(
+            rf"ALTER TABLE public\.{table} ALTER COLUMN tenant_id SET NOT NULL", sql, re.IGNORECASE)
+        inline = re.search(
+            rf"CREATE TABLE (?:IF NOT EXISTS )?(?:public\.)?{table}\s*\([^;]*?tenant_id bigint NOT NULL",
+            sql, re.IGNORECASE | re.DOTALL)
+        if not tightened and not inline:
             problems.append(f"R5 缺 tenant_id NOT NULL：{table}")
 
     if verbose:
