@@ -708,9 +708,9 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("共享目录 custom_agents：内置行全租户可见；改删内置被拒；属主写非内置放行")
     void sharedCatalogBehavior() {
-        String builtinId = "it-agent-builtin-" + tenantA;
-        String aAgentId = "it-agent-a-" + tenantA;
-        String bAgentId = "it-agent-b-" + tenantB;
+        long builtinId = 7001L;
+        long aAgentId = 7002L;
+        long bAgentId = 7003L;
         // custom_agents.tenant_id NOT NULL：内置行同样带属主租户，靠 is_builtin 放宽读
         adminJdbc.update("""
                 INSERT INTO custom_agents (id, tenant_id, name, is_builtin, config) VALUES (?, ?, ?, true, '{}')
@@ -723,15 +723,15 @@ class PostgresTenantIsolationIT {
                 """, bAgentId, tenantB, "B的Agent");
 
         asTenant((long) tenantB, () -> {
-            List<String> visible = appJdbc.queryForList(
-                    "SELECT id FROM custom_agents ORDER BY id", String.class);
+            List<Long> visible = appJdbc.queryForList(
+                    "SELECT id FROM custom_agents ORDER BY id", Long.class);
             assertThat(visible).as("B 视角：内置行仍可见（共享目录读）")
                     .contains(builtinId, bAgentId).doesNotContain(aAgentId);
         });
         asTenant((long) tenantA, () -> {
             assertThatThrownBy(() -> appJdbc.update("""
                     INSERT INTO custom_agents (id, tenant_id, name, is_builtin, config) VALUES (?, ?, ?, true, '{}')
-                    """, "it-agent-fake-" + tenantA, tenantA, "伪内置"))
+                    """, 7100L + tenantA, tenantA, "伪内置"))
                     .as("租户身份写内置行").hasStackTraceContaining("row-level security");
             assertThat(appJdbc.update(
                     "UPDATE custom_agents SET name = '改内置' WHERE id = ?", builtinId))

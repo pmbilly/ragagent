@@ -31,7 +31,7 @@ class McpConfigFingerprintTest {
         McpService empty = new McpService();
 
         McpService bareSse = new McpService();
-        bareSse.setId("svc");
+        bareSse.setId(1L);
         bareSse.setTenantId(1L);
         bareSse.setName("n");
         bareSse.setEnabled(true);

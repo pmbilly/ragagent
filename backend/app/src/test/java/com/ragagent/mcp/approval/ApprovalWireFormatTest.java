@@ -41,7 +41,7 @@ class ApprovalWireFormatTest {
     @Test
     void toolApprovalRequiredWireFormat() {
         ToolApprovalRequiredData data = new ToolApprovalRequiredData(
-                "p1", 7, "s1", "m1", "svc", "svcname", "tool", "mcp_tool",
+                "p1", 7, "s1", "m1", "1", "svcname", "tool", "mcp_tool",
                 "desc", Map.of("a", 1), "{\"a\":1}", 60, 1700000000L, "tc1", "r1");
 
         JsonNode node = parse(ApprovalJson.write(data));
@@ -49,7 +49,7 @@ class ApprovalWireFormatTest {
         assertEquals(7, node.get("tenantId").asLong());
         assertEquals("s1", node.get("sessionId").asText());
         assertEquals("m1", node.get("assistantMessageId").asText());
-        assertEquals("svc", node.get("serviceId").asText());
+        assertEquals("1", node.get("serviceId").asText());
         assertEquals("svcname", node.get("serviceName").asText());
         assertEquals("tool", node.get("mcpToolName").asText());
         assertEquals("mcp_tool", node.get("registeredToolName").asText());
@@ -63,7 +63,7 @@ class ApprovalWireFormatTest {
 
         // 空值省略：args/argsJson/request_id（ApprovalJson 的序列化规则，payload 与旧 Notice 同）
         String minimal = ApprovalJson.write(new ToolApprovalRequiredData(
-                "p1", 7, "s1", "m1", "svc", "svcname", "tool", "mcp_tool",
+                "p1", 7, "s1", "m1", "1", "svcname", "tool", "mcp_tool",
                 "desc", null, "", 60, 1700000000L, "tc1", ""));
         assertFalse(minimal.contains("argsJson"));
         assertFalse(minimal.contains("requestId"));
@@ -89,15 +89,15 @@ class ApprovalWireFormatTest {
     @Test
     void oauthPayloadsWireFormat() {
         JsonNode required = parse(ApprovalJson.write(new MCPOAuthRequiredData(
-                "p1", 7, "s1", "m1", "svc", "svcname", "tool", 30, 1700000000L, "tc1", "r1")));
+                "p1", 7, "s1", "m1", "1", "svcname", "tool", 30, 1700000000L, "tc1", "r1")));
         assertEquals("p1", required.get("pendingId").asText());
         assertTrue(required.has("mcpToolName"));
         assertTrue(required.has("toolCallId"));
         assertTrue(required.has("timeoutSeconds"));
 
         JsonNode resolved = parse(ApprovalJson.write(
-                new MCPOAuthResolvedData("p1", "svc", true, "ok", false, false)));
-        assertEquals("svc", resolved.get("serviceId").asText());
+                new MCPOAuthResolvedData("p1", "1", true, "ok", false, false)));
+        assertEquals("1", resolved.get("serviceId").asText());
         assertTrue(resolved.get("authorized").asBoolean());
     }
 

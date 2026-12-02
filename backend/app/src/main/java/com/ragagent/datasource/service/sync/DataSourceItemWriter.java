@@ -9,6 +9,7 @@ import com.ragagent.datasource.domain.sync.SyncItemError;
 import com.ragagent.datasource.domain.sync.SyncResult;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.error.DuplicateKnowledgeException;
 import java.time.OffsetDateTime;
@@ -131,7 +132,7 @@ public final class DataSourceItemWriter {
         for (int i = 0; i < 3; i++) {
             try {
                 return knowledge.findByDataSourceExternalId(
-                        ds.getTenantId(), ds.getKnowledgeBaseId(), ds.getId(), externalId);
+                        ds.getTenantId(), IdCodec.format(ds.getKnowledgeBaseId()), IdCodec.format(ds.getId()), externalId);
             } catch (RuntimeException e) {
                 last = e;
                 if (i < 2) {
@@ -152,9 +153,9 @@ public final class DataSourceItemWriter {
         KnowledgeRowView existing;
         try {
             existing = knowledge.findByDataSourceExternalId(
-                    ds.getTenantId(), ds.getKnowledgeBaseId(), ds.getId(), item.getExternalId());
+                    ds.getTenantId(), IdCodec.format(ds.getKnowledgeBaseId()), IdCodec.format(ds.getId()), item.getExternalId());
         } catch (RuntimeException e) {
-            log.error("[datasource] failed to find deleted knowledge for external_id={} (ds={}, kb={})", item.getExternalId(), ds.getId(), ds.getKnowledgeBaseId(), e);
+            log.error("[datasource] failed to find deleted knowledge for external_id={} (ds={}, kb={})", item.getExternalId(), IdCodec.format(ds.getId()), IdCodec.format(ds.getKnowledgeBaseId()), e);
             result.setFailed(result.getFailed() + 1);
             result.setDeletionFailed(result.getDeletionFailed() + 1);
             SyncItemError err = new SyncItemError();
@@ -174,7 +175,7 @@ public final class DataSourceItemWriter {
         } catch (RuntimeException deleteErr) {
             result.setFailed(result.getFailed() + 1);
             result.setDeletionFailed(result.getDeletionFailed() + 1);
-            log.error("[datasource] failed to delete knowledge {} for external_id={} (ds={})", existing.getId(), item.getExternalId(), ds.getId(), deleteErr);
+            log.error("[datasource] failed to delete knowledge {} for external_id={} (ds={})", existing.getId(), item.getExternalId(), IdCodec.format(ds.getId()), deleteErr);
             DataSourceSyncResultService.recordSyncError(result, DataSourceSyncResultService.deletionFailedError(item));
             return;
         }
@@ -183,7 +184,7 @@ public final class DataSourceItemWriter {
         } catch (RuntimeException herr) {
             result.setFailed(result.getFailed() + 1);
             result.setDeletionFailed(result.getDeletionFailed() + 1);
-            log.error("[datasource] failed to hard-delete knowledge {} for external_id={} (ds={})", existing.getId(), item.getExternalId(), ds.getId(), herr);
+            log.error("[datasource] failed to hard-delete knowledge {} for external_id={} (ds={})", existing.getId(), item.getExternalId(), IdCodec.format(ds.getId()), herr);
             DataSourceSyncResultService.recordSyncError(result, DataSourceSyncResultService.deletionFailedError(item));
             return;
         }
@@ -212,7 +213,7 @@ public final class DataSourceItemWriter {
         Map<String, String> metadata = new LinkedHashMap<>();
         metadata.put("externalId", item.getExternalId());
         metadata.put("sourceResourceId", item.getSourceResourceId());
-        metadata.put("datasourceId", ds.getId());
+        metadata.put("datasourceId", IdCodec.format(ds.getId()));
         // 源系统自己的最后修改时间：knowledge 行的 updated_at 每次重解析都会动，
         // 所以这是"这份文档本身有多旧"的唯一记录。
         if (!isZeroTime(item.getUpdatedAt())) {
@@ -248,7 +249,7 @@ public final class DataSourceItemWriter {
 
         if (item.getContent() != null && item.getContent().length > 0) {
             try {
-                knowledge.createFromFile(ds.getTenantId(), ds.getKnowledgeBaseId(),
+                knowledge.createFromFile(ds.getTenantId(), IdCodec.format(ds.getKnowledgeBaseId()),
                         item.getContent(), item.getFileName(), metadata, tagIDs, channel);
             } catch (DuplicateKnowledgeException dup) {
                 if (dupIsSameNode(dup, item)) {
@@ -263,7 +264,7 @@ public final class DataSourceItemWriter {
         if (item.getUrl() != null && !item.getUrl().isEmpty()) {
             KnowledgeRowView created;
             try {
-                created = knowledge.createFromUrl(ds.getTenantId(), ds.getKnowledgeBaseId(),
+                created = knowledge.createFromUrl(ds.getTenantId(), IdCodec.format(ds.getKnowledgeBaseId()),
                         item.getUrl(), item.getFileName(), item.getTitle(), tagIDs, channel);
             } catch (DuplicateKnowledgeException dup) {
                 if (dupIsSameNode(dup, item)) {
@@ -313,7 +314,7 @@ public final class DataSourceItemWriter {
         }
         List<KnowledgeRowView> children;
         try {
-            children = knowledge.findByMetadataKeyPrefix(ds.getTenantId(), ds.getKnowledgeBaseId(),
+            children = knowledge.findByMetadataKeyPrefix(ds.getTenantId(), IdCodec.format(ds.getKnowledgeBaseId()),
                     "externalId", SubtreeChildIds.subtreeChildPrefix(item.getExternalId()));
         } catch (RuntimeException e) {
             log.warn("[datasource] failed to list subtree of externalId={}", item.getExternalId(), e);
@@ -326,7 +327,7 @@ public final class DataSourceItemWriter {
         List<String> ids = new ArrayList<>();
         for (KnowledgeRowView child : children) {
             // 限定本次数据源：同一个知识库里另一个连接器的同前缀 externalId 不该被清扫
-            if (!Objects.equals(readMetadataValue(child, "datasourceId"), ds.getId())) {
+            if (!Objects.equals(readMetadataValue(child, "datasourceId"), IdCodec.format(ds.getId()))) {
                 continue;
             }
             if (subtreeKeep.contains(readMetadataValue(child, "externalId"))) {

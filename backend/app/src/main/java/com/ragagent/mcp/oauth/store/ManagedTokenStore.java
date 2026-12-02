@@ -20,7 +20,7 @@ import com.ragagent.mcp.protocol.McpContext;
 public class ManagedTokenStore extends DbTokenStore {
 
     public ManagedTokenStore(OAuthRepository repo, long tenantId, TenantContext.Principal principal,
-                             String serviceId) {
+                             Long serviceId) {
         super(repo, tenantId, principal, serviceId);
     }
 

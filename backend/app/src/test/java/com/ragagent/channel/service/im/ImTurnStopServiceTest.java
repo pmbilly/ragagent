@@ -44,7 +44,7 @@ class ImTurnStopServiceTest {
 
     private static ImChannelEntity channel(String id, String sessionMode) {
         ImChannelEntity channel = new ImChannelEntity();
-        channel.setId(id);
+        channel.setId(1L);
         channel.setSessionMode(sessionMode);
         return channel;
     }
@@ -61,11 +61,11 @@ class ImTurnStopServiceTest {
     @DisplayName("单实例：本地无在途无队列时走「标记兜底」，且标记一次性消费")
     void localStopFallsBackToMarkerAndConsumesOnce() {
         ImTurnStopService ops = singleInstance(emptyInflight());
-        String key = ImFormat.makeUserKey("ch1", "u1", "c1", "");
+        String key = ImFormat.makeUserKey("1", "u1", "c1", "");
 
         assertFalse(ops.checkAndClearStopMarker(key), "停止前不应有标记");
 
-        ops.doLocalStop(channel("ch1", "user"), message("u1", "c1", ""), null);
+        ops.doLocalStop(channel("1", "user"), message("u1", "c1", ""), null);
 
         assertTrue(ops.checkAndClearStopMarker(key), "本地未命中 ⇒ 应写标记兜底");
         assertFalse(ops.checkAndClearStopMarker(key), "标记命中即清除（一次性消费）");
@@ -76,11 +76,11 @@ class ImTurnStopServiceTest {
     void threadChannelKeysIncludeThreadId() {
         ImTurnStopService ops = singleInstance(emptyInflight());
 
-        ops.doLocalStop(channel("ch1", ImTypes.SESSION_MODE_THREAD),
+        ops.doLocalStop(channel("1", ImTypes.SESSION_MODE_THREAD),
                 message("u1", "c1", "t1"), null);
 
-        String threadKey = ImFormat.makeUserKey("ch1", "u1", "c1", "t1");
-        String plainKey = ImFormat.makeUserKey("ch1", "u1", "c1", "");
+        String threadKey = ImFormat.makeUserKey("1", "u1", "c1", "t1");
+        String plainKey = ImFormat.makeUserKey("1", "u1", "c1", "");
         assertTrue(ops.checkAndClearStopMarker(threadKey), "thread 会话的键应带 threadId");
         assertFalse(ops.checkAndClearStopMarker(plainKey), "非 thread 键不应被误伤");
     }
@@ -90,14 +90,14 @@ class ImTurnStopServiceTest {
     void inflightHitTriggersCancelAndStillWritesMarker() {
         AtomicBoolean cancelled = new AtomicBoolean(false);
         Map<String, ImInflightEntry> inflight = new ConcurrentHashMap<>();
-        String key = ImFormat.makeUserKey("ch1", "u1", "c1", "");
+        String key = ImFormat.makeUserKey("1", "u1", "c1", "");
         inflight.put(key, new ImInflightEntry(null, () -> {
             cancelled.set(true);
             return true;
         }));
         ImTurnStopService ops = singleInstance(inflight);
 
-        ops.doLocalStop(channel("ch1", "user"), message("u1", "c1", ""), null);
+        ops.doLocalStop(channel("1", "user"), message("u1", "c1", ""), null);
 
         assertTrue(cancelled.get(), "在途条目应被取消");
         assertNull(inflight.get(key), "在途条目应被移除");
@@ -112,7 +112,7 @@ class ImTurnStopServiceTest {
         SessionView session = new SessionView();
         session.setId("sess-1");
         ImQaAttach attach = new ImQaAttach(null, session, null, null,
-                channel("ch1", "user"), "ch1", "ch1:u1:c1", entry);
+                channel("1", "user"), "1", "ch1:u1:c1", entry);
 
         ops.bindInflight(attach, "msg-9");
 

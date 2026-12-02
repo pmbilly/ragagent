@@ -169,7 +169,7 @@ class SpringRedisPubSubTest {
 
         Decision d = gateB.requestAndWait(Cancellation.none(), PendingRequest.builder()
                 .tenantId(1).eventBus(bus).sessionId("s").assistantMessageId("m")
-                .serviceId("svc").mcpToolName("t").args("{}").build());
+                .serviceId("1").mcpToolName("t").args("{}").build());
 
         assertTrue(d.approved(), "跨实例投递的决策必须到达 B 的等待者");
         long deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos();

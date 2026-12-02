@@ -57,7 +57,7 @@ class McpMetadataRepositoryTest {
         OffsetDateTime syncedAt = OffsetDateTime.now(ZoneOffset.UTC);
         McpMetadata newer = new McpMetadata();
         newer.setTenantId(1L);
-        newer.setServiceId("svc");
+        newer.setServiceId(1L);
         newer.setPrincipal("user:a");
         newer.setConfigFingerprint("new");
         newer.setSyncedAt(syncedAt);
@@ -67,14 +67,14 @@ class McpMetadataRepositoryTest {
 
         McpMetadata older = new McpMetadata();
         older.setTenantId(1L);
-        older.setServiceId("svc");
+        older.setServiceId(1L);
         older.setPrincipal("user:a");
         older.setConfigFingerprint("new");
         older.setSyncedAt(syncedAt.minusMinutes(1));
         older.setTools(List.of());
         repo.saveMetadata(older);
 
-        McpMetadata got = repo.getMetadata(1, "svc", "user:a");
+        McpMetadata got = repo.getMetadata(1, 1L, "user:a");
         assertNotNull(got);
         assertEquals(1, got.getTools().size(),
                 "更旧的刷新（更早的 synced_at）绝不能覆盖新快照");
@@ -85,20 +85,20 @@ class McpMetadataRepositoryTest {
         assertEquals("Server instructions", got.getInstructions());
 
         // 作用域隔离：别的租户 / 别的 principal / 别的服务都查不到
-        assertNull(repo.getMetadata(2, "svc", "user:a"));
-        assertNull(repo.getMetadata(1, "svc", "user:b"));
-        assertNull(repo.getMetadata(1, "another", "user:a"));
+        assertNull(repo.getMetadata(2, 1L, "user:a"));
+        assertNull(repo.getMetadata(1, 1L, "user:b"));
+        assertNull(repo.getMetadata(1, 4L, "user:a"));
 
         McpMetadata empty = new McpMetadata();
         empty.setTenantId(1L);
-        empty.setServiceId("svc");
+        empty.setServiceId(1L);
         empty.setPrincipal("user:a");
         empty.setConfigFingerprint("new");
         empty.setSyncedAt(syncedAt.plusSeconds(1));
         empty.setTools(List.of());
         repo.saveMetadata(empty);
 
-        got = repo.getMetadata(1, "svc", "user:a");
+        got = repo.getMetadata(1, 1L, "user:a");
         assertNotNull(got);
         assertEquals(0, got.getTools().size(),
                 "成功同步的空目录必须退休掉被移除的工具");
@@ -108,7 +108,7 @@ class McpMetadataRepositoryTest {
     void listSummariesCountsToolsWithoutReturningPayloads() {
         McpMetadata withTools = new McpMetadata();
         withTools.setTenantId(1L);
-        withTools.setServiceId("svc");
+        withTools.setServiceId(1L);
         withTools.setPrincipal("");
         withTools.setConfigFingerprint("fp");
         withTools.setSyncedAt(OffsetDateTime.now(ZoneOffset.UTC));
@@ -120,7 +120,7 @@ class McpMetadataRepositoryTest {
 
         McpMetadata oauth = new McpMetadata();
         oauth.setTenantId(1L);
-        oauth.setServiceId("oauth");
+        oauth.setServiceId(3L);
         oauth.setPrincipal("user:a");
         oauth.setConfigFingerprint("fp2");
         oauth.setSyncedAt(OffsetDateTime.now(ZoneOffset.UTC));
@@ -129,14 +129,14 @@ class McpMetadataRepositoryTest {
 
         List<McpMetadataSummary> rows = repo.listMetadataSummaries(1, List.of("", "user:a"));
         assertEquals(2, rows.size());
-        Map<String, McpMetadataSummary> byId = new java.util.LinkedHashMap<>();
+        Map<Long, McpMetadataSummary> byId = new java.util.LinkedHashMap<>();
         for (McpMetadataSummary row : rows) {
             byId.put(row.getServiceId(), row);
         }
-        assertEquals(2, byId.get("svc").getToolCount());
-        assertEquals(1, byId.get("oauth").getToolCount());
-        assertEquals("Orders", byId.get("svc").getServerName());
-        assertEquals("fp", byId.get("svc").getConfigFingerprint());
+        assertEquals(2, byId.get(1L).getToolCount());
+        assertEquals(1, byId.get(3L).getToolCount());
+        assertEquals("Orders", byId.get(1L).getServerName());
+        assertEquals("fp", byId.get(1L).getConfigFingerprint());
 
         assertEquals(0, repo.listMetadataSummaries(1, List.of("user:b")).size(),
                 "别人的 principal 快照不能出现在我的摘要里");

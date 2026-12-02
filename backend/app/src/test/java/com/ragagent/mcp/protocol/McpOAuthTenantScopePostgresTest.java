@@ -78,11 +78,11 @@ class McpOAuthTenantScopePostgresTest {
 
         // 建表后由属主/超级用户种服务与 client 行（RLS 之外）
         execute(baseUrl + "/" + DB, "INSERT INTO mcp_services (id, tenant_id, name, transport_type)"
-                + " VALUES ('svc-a', " + TENANT_A + ", 'a', 'sse'),"
-                + " ('svc-b', " + TENANT_B + ", 'b', 'sse'),"
-                + " ('svc-own', " + TENANT_A + ", 'own', 'sse')");
-        insertClient(baseUrl + "/" + DB, "cl-a", TENANT_A, "svc-a", "cid-a");
-        insertClient(baseUrl + "/" + DB, "cl-b", TENANT_B, "svc-b", "cid-b");
+                + " VALUES (11, " + TENANT_A + ", 'a', 'sse'),"
+                + " (12, " + TENANT_B + ", 'b', 'sse'),"
+                + " (13, " + TENANT_A + ", 'own', 'sse')");
+        insertClient(baseUrl + "/" + DB, 101L, TENANT_A, 11L, "cid-a");
+        insertClient(baseUrl + "/" + DB, 102L, TENANT_B, 12L, "cid-b");
     }
 
     @AfterAll
@@ -132,23 +132,23 @@ class McpOAuthTenantScopePostgresTest {
                         try (var ps = connection.prepareStatement(
                                 "INSERT INTO mcp_oauth_clients (id, tenant_id, service_id,"
                                         + " client_id) VALUES (?, ?, ?, ?)")) {
-                            ps.setString(1, "cl-own");
+                            ps.setLong(1, 201L);
                             ps.setInt(2, (int) TENANT_A);
-                            ps.setString(3, "svc-own");
+                            ps.setLong(3, 13L);
                             ps.setString(4, "cid-own");
                             ps.executeUpdate();
                         }
                         insertedTenant.set(queryString(connection,
                                 "SELECT tenant_id::text FROM mcp_oauth_clients"
-                                        + " WHERE id = 'cl-own'"));
+                                        + " WHERE id = 201"));
 
                         assertThatThrownBy(() -> {
                             try (var ps = connection.prepareStatement(
                                     "INSERT INTO mcp_oauth_clients (id, tenant_id, service_id,"
                                             + " client_id) VALUES (?, ?, ?, ?)")) {
-                                ps.setString(1, "cl-cross");
+                                ps.setLong(1, 202L);
                                 ps.setInt(2, (int) TENANT_B);
-                                ps.setString(3, "svc-cross");
+                                ps.setLong(3, 14L);
                                 ps.setString(4, "cid-cross");
                                 ps.executeUpdate();
                             }
@@ -167,14 +167,14 @@ class McpOAuthTenantScopePostgresTest {
         }
 
         assertThat(guc.get()).as("T = C = G").isEqualTo(String.valueOf(TENANT_A));
-        assertThat(visible.get()).as("只看到本租户的 client").containsExactly("svc-a");
+        assertThat(visible.get()).as("只看到本租户的 client").containsExactly("11");
         assertThat(insertedTenant.get()).isEqualTo(String.valueOf(TENANT_A));
         assertThat(TenantContext.currentTenantId()).as("退出后恢复为空").isNull();
     }
 
     private static McpClientConfig config(long tenantId) {
         McpService service = new McpService();
-        service.setId("svc-a");
+        service.setId(11L);
         service.setTenantId(tenantId);
         service.setName("svc-a");
         McpAuthConfig auth = new McpAuthConfig();
@@ -201,15 +201,15 @@ class McpOAuthTenantScopePostgresTest {
         return values;
     }
 
-    private static void insertClient(String url, String id, long tenantId,
-                                     String serviceId, String clientId) throws Exception {
+    private static void insertClient(String url, Long id, long tenantId,
+                                     Long serviceId, String clientId) throws Exception {
         try (Connection connection = DriverManager.getConnection(url, dbUser, dbPassword);
              var ps = connection.prepareStatement(
                      "INSERT INTO mcp_oauth_clients (id, tenant_id, service_id, client_id)"
                              + " VALUES (?, ?, ?, ?)")) {
-            ps.setString(1, id);
+            ps.setLong(1, id);
             ps.setInt(2, (int) tenantId);
-            ps.setString(3, serviceId);
+            ps.setLong(3, serviceId);
             ps.setString(4, clientId);
             ps.executeUpdate();
         }

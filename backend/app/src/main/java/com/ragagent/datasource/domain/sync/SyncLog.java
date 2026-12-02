@@ -5,7 +5,10 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.datasource.domain.support.DataSourceException;
+import com.ragagent.datasource.domain.support.DataSourceIdStringSerializer;
+import com.ragagent.datasource.domain.support.DataSourceNullIdStringSerializer;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
 import java.time.OffsetDateTime;
@@ -29,7 +32,7 @@ import java.time.OffsetDateTime;
  *
  * <h2>落库行为清单</h2>
  * <ol>
- *   <li><b>插入钩子</b>：id 为空时生成 UUID；{@code started_at} 为零值时补
+ *   <li><b>插入钩子</b>：{@code id bigint}（雪花 ASSIGN_ID，BaseMapper 自动回填）；{@code started_at} 为零值时补
  *       {@code now(UTC)}——都在 {@link com.ragagent.datasource.mapper.SyncLogMapper} 的
  *       创建路径里显式执行（见 {@code SyncLogRepository.create}）。</li>
  *   <li><b>关联预加载</b>：无。</li>
@@ -57,12 +60,14 @@ import java.time.OffsetDateTime;
 @TableName(value = "sync_logs", autoResultMap = true)
 public class SyncLog {
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id = "";
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
+    private Long id;
 
     /** 指向 {@code data_sources.id}（迁移里有 ON DELETE CASCADE 外键）。 */
     @TableField("data_source_id")
-    private String dataSourceId = "";
+    @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
+    private Long dataSourceId;
 
     @TableField("tenant_id")
     private Long tenantId = 0L;
@@ -111,11 +116,13 @@ public class SyncLog {
     @TableField("updated_at")
     private OffsetDateTime updatedAt = ZeroTimeSerializer.ZERO_DATE_TIME;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v == null ? "" : v; }
+    @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
 
-    public String getDataSourceId() { return dataSourceId; }
-    public void setDataSourceId(String v) { dataSourceId = v == null ? "" : v; }
+    @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
+    public Long getDataSourceId() { return dataSourceId; }
+    public void setDataSourceId(Long v) { dataSourceId = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v == null ? 0L : v; }

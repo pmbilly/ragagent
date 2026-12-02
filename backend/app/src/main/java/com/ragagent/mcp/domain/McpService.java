@@ -13,7 +13,7 @@ import java.util.Map;
  *
  * 落库行为清单：
  * - 软删除 → 显式 isNull("deleted_at")
- * - 插入前：ID 为空时生成 UUID（Java 由 service 生成，语义等价）
+ * - {@code id bigint}（雪花 ASSIGN_ID）；BaseMapper insert 自动回填
  * - 表名显式声明为 @TableName("mcp_services")
  * - 标签里声明的 uniqueIndex:idx_tenant_name 在**磁盘上并不存在**对应的唯一索引
  *   （迁移里没有）——**以 SQL 为准**，Java 不加唯一约束
@@ -26,8 +26,8 @@ import java.util.Map;
 @TableName(value = "mcp_services", autoResultMap = true)
 public class McpService {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
     private Long tenantId;
     private String name;
     private String description;
@@ -68,8 +68,8 @@ public class McpService {
         return description == null ? "" : description.trim();
     }
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
     public String getName() { return name; }

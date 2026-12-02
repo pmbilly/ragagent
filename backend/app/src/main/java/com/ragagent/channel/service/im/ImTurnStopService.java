@@ -7,6 +7,7 @@ import com.ragagent.channel.runtime.ImRedisStore;
 import com.ragagent.channel.runtime.ImTypes;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.runtime.QaQueue;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.framework.stream.StreamEvent;
 import com.ragagent.framework.stream.StreamManager;
@@ -61,7 +62,7 @@ final class ImTurnStopService {
             ChannelSessionEntity channelSession) {
         String stopThreadId = ImTypes.SESSION_MODE_THREAD.equals(channel.getSessionMode())
                 ? msg.threadId : "";
-        String inflightKey = ImFormat.makeUserKey(channel.getId(), msg.userId, msg.chatId,
+        String inflightKey = ImFormat.makeUserKey(IdCodec.format(channel.getId()), msg.userId, msg.chatId,
                 stopThreadId);
         // 1. 本地取消：出队或在途取消（在途时同时拿到本实例已知的 session/message）。
         boolean localStopped = qaQueue.remove(inflightKey);

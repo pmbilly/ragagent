@@ -41,7 +41,7 @@ class ApprovalEventBusesTest {
     @Test
     void payloadDataPassesThroughWithEnvelope() {
         ToolApprovalRequiredData data = new ToolApprovalRequiredData(
-                "pending-1", 7L, "sess-1", "am-1", "svc-1", "Service", "tool_a", "reg_tool",
+                "pending-1", 7L, "sess-1", "am-1", "1", "Service", "tool_a", "reg_tool",
                 "does dangerous things", Map.of("path", "/etc"), "{\"path\":\"/etc\"}", 600,
                 1759500000L, "call-1", "req-1");
 

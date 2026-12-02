@@ -1,5 +1,6 @@
 package com.ragagent.mcp.dto;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.mcp.domain.McpAdvancedConfig;
 import com.ragagent.mcp.domain.McpAuthConfig;
 import com.ragagent.mcp.domain.McpService;
@@ -23,7 +24,7 @@ public record McpServiceCreateRequest( String usageInstructions, String id, Long
     public McpService toService() {
         McpService s = new McpService();
         if (id != null && !id.isEmpty()) {
-            s.setId(id);
+            s.setId(IdCodec.required(id, "id"));
         }
         // usage_instructions 列是 NOT NULL DEFAULT ''；缺省按空串落库
         s.setUsageInstructions(usageInstructions == null ? "" : usageInstructions);

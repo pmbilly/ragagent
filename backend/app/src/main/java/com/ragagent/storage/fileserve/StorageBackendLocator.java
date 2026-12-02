@@ -1,6 +1,7 @@
 package com.ragagent.storage.fileserve;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.storage.domain.StorageBackend;
 import com.ragagent.storage.repository.StorageBackendRepository;
@@ -34,7 +35,8 @@ final class StorageBackendLocator {
             id = tenant.defaultStorageBackendId() == null ? "" : tenant.defaultStorageBackendId().trim();
         }
         if (!id.isEmpty()) {
-            StorageBackend backend = backendRepo.getById(tenant.tenantId(), id).orElse(null);
+            StorageBackend backend = backendRepo.getById(tenant.tenantId(),
+                    IdCodec.required(id, "storageBackendId")).orElse(null);
             if (backend == null) {
                 return new Result(null, "storage backend not found");
             }

@@ -43,7 +43,15 @@ class McpClientManagerTest {
 
     private static McpService service(String id, String url) {
         McpService service = new McpService();
-        service.setId(id);
+        service.setId(switch (id) {
+            case "slow" -> 1L;
+            case "fast" -> 2L;
+            case "pending" -> 3L;
+            case "one" -> 4L;
+            case "stdio" -> 5L;
+            case "off" -> 6L;
+            default -> Long.parseLong(id);
+        });
         service.setName(id);
         service.setEnabled(true);
         service.setUrl(url);
@@ -141,7 +149,7 @@ class McpClientManagerTest {
                 });
                 assertTrue(started.await(5, TimeUnit.SECONDS), "建连必须已经打到服务端");
 
-                manager.closeClient(service.getId());
+                manager.closeClient(String.valueOf(service.getId()));
 
                 RuntimeException err = done.get(5, TimeUnit.SECONDS);
                 assertNotNull(err, "被退役的建连必须把错误交给等待者");
@@ -164,7 +172,7 @@ class McpClientManagerTest {
             McpClient client = manager.getOrCreateClient(deadlineSoon(), svc);
             assertEquals(1, manager.getActiveClients());
             assertEquals(1, manager.listActiveServices().size());
-            assertNotNull(manager.getClient("one"));
+            assertNotNull(manager.getClient("4"));
 
             manager.shutdown();
             assertEquals(0, manager.getActiveClients());

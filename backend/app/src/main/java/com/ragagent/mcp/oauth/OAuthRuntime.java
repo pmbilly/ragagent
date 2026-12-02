@@ -69,13 +69,13 @@ public class OAuthRuntime implements McpOAuthRuntime {
     private final OAuthRepository repo;
     private final long tenantId;
     private final TenantContext.Principal principal;
-    private final String serviceId;
+    private final Long serviceId;
     private final OAuthHandler handler;
     private final Duration leaseDuration;
 
     /** 构造 runtime：绑定 (tenant, principal, service) 与 handler。 */
     public OAuthRuntime(OAuthRepository repo, long tenantId, TenantContext.Principal principal,
-                        String serviceId, String baseUrl, OAuthConfig cfg) {
+                        Long serviceId, String baseUrl, OAuthConfig cfg) {
         this.repo = repo;
         this.tenantId = tenantId;
         this.principal = McpPrincipal.normalize(principal);

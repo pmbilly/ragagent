@@ -18,17 +18,17 @@ public class ImChannelRepository {
         this.mapper = mapper;
     }
 
-    public ImChannelEntity getById(String id) {
+    public ImChannelEntity getById(Long id) {
         return mapper.getById(id);
     }
 
     /** 回调/广播面按 id 反查归属租户：上下文尚未建立，走窄系统通道。 */
     @IgnoreTenant(purpose = "IM 回调：按渠道 id 反查归属租户（上下文尚未建立）")
-    public ImChannelEntity getByIdAny(String id) {
+    public ImChannelEntity getByIdAny(Long id) {
         return mapper.getById(id);
     }
 
-    public ImChannelEntity getByIdAndTenant(String id, long tenantId) {
+    public ImChannelEntity getByIdAndTenant(Long id, long tenantId) {
         return mapper.getByIdAndTenant(id, tenantId);
     }
 
@@ -46,7 +46,7 @@ public class ImChannelRepository {
         return mapper.listByTenantWithAgent(tenantId, builtinIds);
     }
 
-    public ImChannelEntity findByBotIdentity(String botIdentity, String excludeId) {
+    public ImChannelEntity findByBotIdentity(String botIdentity, Long excludeId) {
         return mapper.findByBotIdentity(botIdentity, excludeId);
     }
 
@@ -58,7 +58,7 @@ public class ImChannelRepository {
         return mapper.saveChannel(channel);
     }
 
-    public int softDelete(String id, long tenantId, OffsetDateTime now) {
+    public int softDelete(Long id, long tenantId, OffsetDateTime now) {
         return mapper.softDelete(id, tenantId, now);
     }
 

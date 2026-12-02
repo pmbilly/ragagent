@@ -17,8 +17,8 @@ import java.time.OffsetDateTime;
 @TableName(value = "storage_backends", autoResultMap = true)
 public class StorageBackend {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
     private Long tenantId;
     private String name;
     private String provider;
@@ -31,8 +31,8 @@ public class StorageBackend {
     private OffsetDateTime updatedAt;
     private OffsetDateTime deletedAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
     public String getName() { return name; }

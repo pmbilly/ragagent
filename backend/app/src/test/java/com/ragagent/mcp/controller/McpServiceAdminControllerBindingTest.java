@@ -16,7 +16,7 @@ class McpServiceAdminControllerBindingTest {
     @Test
     void nonObjectBodyYieldsJsonTypeName() throws Exception {
         McpServiceAdminController ops = new McpServiceAdminController(null, null, null);
-        assertThatThrownBy(() -> ops.updateMCPService("svc", new DynamicJsonBody(MAPPER.readTree("[1]"))))
+        assertThatThrownBy(() -> ops.updateMCPService("1", new DynamicJsonBody(MAPPER.readTree("[1]"))))
                 .isInstanceOf(BizException.class)
                 .extracting(e -> ((BizException) e).appError().businessCode())
                 .isEqualTo(McpCode.REQUEST_BODY_NOT_OBJECT.code());

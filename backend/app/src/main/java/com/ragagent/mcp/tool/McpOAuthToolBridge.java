@@ -6,6 +6,7 @@ import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.jsonbind.ToolJson;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.mcp.api.MCPOAuthRequiredData;
 import com.ragagent.mcp.approval.Cancellation;
 import com.ragagent.mcp.approval.Decision;
@@ -145,7 +146,7 @@ public final class McpOAuthToolBridge {
                     .assistantMessageId(sess.assistantMessageId())
                     .requestId(requestId)
                     .eventBus(ApprovalEventBuses.toEventBus(sess.eventBus()))
-                    .serviceId(service.getId())
+                    .serviceId(IdCodec.format(service.getId()))
                     .serviceName(service.getName())
                     .mcpToolName(mcpToolName)
                     .toolCallId(toolCallId)
@@ -183,7 +184,7 @@ public final class McpOAuthToolBridge {
             if (!ok) {
                 throw asRuntime(connectErr);
             }
-            manager.closeClient(service.getId());
+            manager.closeClient(IdCodec.format(service.getId()));
             return manager.getOrCreateClient(McpContext.none(), service);
         }
     }
@@ -209,12 +210,12 @@ public final class McpOAuthToolBridge {
             return;
         }
         Event event = new Event(
-                "mcp-oauth-notice-" + service.getId(),
+                "mcp-oauth-notice-" + IdCodec.format(service.getId()),
                 EventType.EVENT_MCP_OAUTH_REQUIRED,
                 sess.sessionId(),
                 new MCPOAuthRequiredData(
                         "", tenantId, sess.sessionId(), sess.assistantMessageId(),
-                        service.getId(), service.getName(), mcpToolName, 0,
+                        IdCodec.format(service.getId()), service.getName(), mcpToolName, 0,
                         Instant.now().getEpochSecond(), toolCallId, requestId),
                 mapOf("assistant_message_id", sess.assistantMessageId(), "notice_only", true),
                 requestId);

@@ -207,7 +207,7 @@ class ChatLocalImageResolverWiringTest {
 
         StorageBackendRepository backendRepo = mock(StorageBackendRepository.class);
         when(backendRepo.tenantDefaultBackendId(7L)).thenReturn(null);
-        when(backendRepo.getById(7L, "bk1")).thenReturn(Optional.of(localBackend()));
+        when(backendRepo.getById(7L, 1L)).thenReturn(Optional.of(localBackend()));
 
         ResourceRepository resourceRepo = mock(ResourceRepository.class);
         ResourceCatalogService realCatalog = new ResourceCatalogService(resourceRepo);
@@ -218,7 +218,7 @@ class ChatLocalImageResolverWiringTest {
         try (MockedStatic<StoragePaths> storagePaths = mockStatic(StoragePaths.class, CALLS_REAL_METHODS)) {
             storagePaths.when(StoragePaths::localStorageBaseDir).thenReturn(tmp.toString());
 
-            String got = ImageResolver.resolveImageUrlForLlm("storage://bk1/local://7/abc/img.png");
+            String got = ImageResolver.resolveImageUrlForLlm("storage://1/local://7/abc/img.png");
             assertThat(got).isEqualTo("data:image/png;base64," + Base64.getEncoder().encodeToString(PNG_BYTES));
         }
     }
@@ -260,7 +260,7 @@ class ChatLocalImageResolverWiringTest {
     /** active 的 local 后端行（config 无 path_prefix → baseDir 原样）。 */
     private static StorageBackend localBackend() {
         StorageBackend b = new StorageBackend();
-        b.setId("bk1");
+        b.setId(1L);
         b.setTenantId(7L);
         b.setName("System local");
         b.setProvider("local");

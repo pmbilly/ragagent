@@ -15,7 +15,6 @@ import com.ragagent.framework.persistence.TxTemplate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
@@ -78,10 +77,6 @@ public class DataSourceRepository {
         if (ds == null) {
             throw new DataSourceException("data source is nil");
         }
-        // 生成主键
-        if (ds.getId().isEmpty()) {
-            ds.setId(UUID.randomUUID().toString());
-        }
         applyInsertDefaults(ds);
         stampForCreate(ds);
         tx.inTransaction(() -> mapper.insert(ds));
@@ -101,7 +96,7 @@ public class DataSourceRepository {
         if (ds == null) {
             throw new DataSourceException("data source is nil");
         }
-        if (ds.getId().isEmpty()) {
+        if (ds.getId() == null) {
             throw new DataSourceException("data source id is empty");
         }
         tx.inTransaction(() -> {
@@ -135,7 +130,7 @@ public class DataSourceRepository {
             if (ds.getTenantId() != null && ds.getTenantId() != 0L) {
                 w.set(DataSource::getTenantId, ds.getTenantId());
             }
-            if (nonEmpty(ds.getKnowledgeBaseId())) {
+            if (ds.getKnowledgeBaseId() != null) {
                 w.set(DataSource::getKnowledgeBaseId, ds.getKnowledgeBaseId());
             }
             if (nonEmpty(ds.getName())) {
@@ -193,7 +188,7 @@ public class DataSourceRepository {
         if (ds == null) {
             throw new DataSourceException("data source is nil");
         }
-        if (ds.getId().isEmpty()) {
+        if (ds.getId() == null) {
             throw new DataSourceException("data source id is empty");
         }
         tx.inTransaction(() -> {
@@ -216,8 +211,8 @@ public class DataSourceRepository {
      * <p>不存在的 id 是**空操作**（{@code rowsAffected = 0}）而不是错误——
      * 删 0 行不算错。</p>
      */
-    public void delete(String id) {
-        if (id == null || id.isEmpty()) {
+    public void delete(Long id) {
+        if (id == null) {
             throw new DataSourceException("id is empty");
         }
         mapper.softDeleteById(id, OffsetDateTime.now());
@@ -231,8 +226,8 @@ public class DataSourceRepository {
      * @throws DataSourceException         id 为空
      * @throws DataSourceException.NotFoundException 未命中
      */
-    public DataSource findById(String id) {
-        if (id == null || id.isEmpty()) {
+    public DataSource findById(Long id) {
+        if (id == null) {
             throw new DataSourceException("id is empty");
         }
         DataSource ds = mapper.selectByIdOrNull(id);
@@ -248,8 +243,8 @@ public class DataSourceRepository {
      *
      * <p>无行时回**空列表**。</p>
      */
-    public List<DataSource> findByKnowledgeBase(String kbId) {
-        if (kbId == null || kbId.isEmpty()) {
+    public List<DataSource> findByKnowledgeBase(Long kbId) {
+        if (kbId == null) {
             throw new DataSourceException("knowledge base id is empty");
         }
         List<DataSource> rows = mapper.selectByKnowledgeBase(kbId);

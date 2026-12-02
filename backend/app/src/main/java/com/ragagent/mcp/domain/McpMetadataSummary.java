@@ -10,15 +10,15 @@ import java.time.OffsetDateTime;
  */
 public class McpMetadataSummary {
 
-    private String serviceId;
+    private Long serviceId;
     private String principal;
     private String configFingerprint;
     private int toolCount;
     private OffsetDateTime syncedAt;
     private String serverName;
 
-    public String getServiceId() { return serviceId; }
-    public void setServiceId(String v) { serviceId = v; }
+    public Long getServiceId() { return serviceId; }
+    public void setServiceId(Long v) { serviceId = v; }
     public String getPrincipal() { return principal; }
     public void setPrincipal(String v) { principal = v == null ? "" : v; }
     public String getConfigFingerprint() { return configFingerprint; }

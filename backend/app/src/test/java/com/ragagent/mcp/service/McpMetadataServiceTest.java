@@ -92,7 +92,7 @@ class McpMetadataServiceTest {
 
     private void seedService(String id, String url, McpAuthType authType) {
         McpService s = new McpService();
-        s.setId(id);
+        s.setId(Long.valueOf(id));
         s.setTenantId(1L);
         s.setName("Orders");
         s.setDescription("My overview");
@@ -123,35 +123,35 @@ class McpMetadataServiceTest {
 
     @Test
     void neverSynchronizedReturnsNullAndDocumentationEditsDoNotInvalidate() {
-        seedService("svc", "https://example.com/mcp", null);
+        seedService("1", "https://example.com/mcp", null);
 
-        assertNull(metadata.getMCPMetadata(1, "svc"), "只读已落库快照；从未同步过 = null");
+        assertNull(metadata.getMCPMetadata(1, "1"), "只读已落库快照；从未同步过 = null");
 
-        metadata.persistMCPMetadata(1, "svc",
+        metadata.persistMCPMetadata(1, "1",
                 List.of(tool("live", "from chat")), "from-chat");
 
-        McpMetadata got = metadata.getMCPMetadata(1, "svc");
+        McpMetadata got = metadata.getMCPMetadata(1, "1");
         assertNotNull(got);
         assertEquals("live", got.getTools().get(0).getName());
         assertEquals("from-chat", got.getInstructions());
         assertFalse(got.isStale());
 
         // 改文档不改上游身份
-        svc.updateMCPService(serviceFixture("svc", "Edited overview", "Edited guidance"),
+        svc.updateMCPService(serviceFixture("1", "Edited overview", "Edited guidance"),
                 McpServiceManagement.updateFields("description", "usageInstructions"));
-        got = metadata.getMCPMetadata(1, "svc");
+        got = metadata.getMCPMetadata(1, "1");
         assertFalse(got.isStale(), "文档编辑不能让快照变陈旧");
-        assertEquals("Edited guidance", svc.getMCPServiceById(1, "svc").getUsageInstructions());
+        assertEquals("Edited guidance", svc.getMCPServiceById(1, "1").getUsageInstructions());
 
         // 改连接配置必须让快照变陈旧
-        svc.updateMCPService(serviceFixtureWithUrl("svc", "https://example.com/changed"), null);
-        got = metadata.getMCPMetadata(1, "svc");
+        svc.updateMCPService(serviceFixtureWithUrl("1", "https://example.com/changed"), null);
+        got = metadata.getMCPMetadata(1, "1");
         assertTrue(got.isStale(), "URL 变了 → 上游身份变了 → 快照陈旧");
     }
 
     private static McpService serviceFixture(String id, String description, String usageInstructions) {
         McpService u = new McpService();
-        u.setId(id);
+        u.setId(Long.valueOf(id));
         u.setTenantId(1L);
         u.setDescription(description);
         u.setUsageInstructions(usageInstructions);
@@ -160,7 +160,7 @@ class McpMetadataServiceTest {
 
     private static McpService serviceFixtureWithUrl(String id, String url) {
         McpService u = new McpService();
-        u.setId(id);
+        u.setId(Long.valueOf(id));
         u.setTenantId(1L);
         u.setUrl(url);
         return u;
@@ -168,18 +168,18 @@ class McpMetadataServiceTest {
 
     @Test
     void anotherTenantMustNotAccessTheSnapshot() {
-        seedService("svc", null, null);
-        metadata.persistMCPMetadata(1, "svc", List.of(tool("t", "")), "i");
+        seedService("1", null, null);
+        metadata.persistMCPMetadata(1, "1", List.of(tool("t", "")), "i");
 
         McpMetadataException e = assertThrows(McpMetadataException.class,
-                () -> metadata.getMCPMetadata(2, "svc"));
+                () -> metadata.getMCPMetadata(2, "1"));
         assertEquals(McpMetadataException.Kind.SERVICE_NOT_FOUND, e.kind());
     }
 
     @Test
     void commitRejectsInvalidToolNames() {
-        seedService("svc", null, null);
-        McpService service = mcpServiceMapper.getByIdForTenant(1L, "svc");
+        seedService("1", null, null);
+        McpService service = mcpServiceMapper.getByIdForTenant(1L, 1L);
 
         McpMetadataException dup = assertThrows(McpMetadataException.class,
                 () -> metadata.commitMCPMetadata(1, service, "", List.of(tool("a", ""), tool("a", "")),
@@ -194,8 +194,8 @@ class McpMetadataServiceTest {
 
     @Test
     void commitRejectsDirectoriesOverEightMiB() {
-        seedService("svc", null, null);
-        McpService service = mcpServiceMapper.getByIdForTenant(1L, "svc");
+        seedService("1", null, null);
+        McpService service = mcpServiceMapper.getByIdForTenant(1L, 1L);
         String huge = "x".repeat(9 * 1024 * 1024);
 
         McpMetadataException e = assertThrows(McpMetadataException.class,
@@ -206,34 +206,34 @@ class McpMetadataServiceTest {
 
     @Test
     void commitRejectsWhenConnectionChangedDuringRefresh() {
-        seedService("svc", "https://example.com/mcp", null);
-        McpService staleView = mcpServiceMapper.getByIdForTenant(1L, "svc");
+        seedService("1", "https://example.com/mcp", null);
+        McpService staleView = mcpServiceMapper.getByIdForTenant(1L, 1L);
 
         // 模拟"刷新途中连接配置被改"：库里换了 URL，内存里还是旧视图
         jdbc.update("UPDATE mcp_services SET url = ? WHERE id = ?",
-                "https://example.com/other", "svc");
+                "https://example.com/other", "1");
 
         McpMetadataException e = assertThrows(McpMetadataException.class,
                 () -> metadata.commitMCPMetadata(1, staleView, "", List.of(tool("t", "")),
                         "", "", "", "", OffsetDateTime.now(ZoneOffset.UTC)));
         assertEquals(McpMetadataException.Kind.CONNECTION_CHANGED, e.kind());
-        assertNull(metadataRepo.getMetadata(1, "svc", ""), "被拒的提交不得留下部分目录");
+        assertNull(metadataRepo.getMetadata(1, 1L, ""), "被拒的提交不得留下部分目录");
     }
 
     @Test
     void oauthSnapshotsAreScopedToTheAuthorisingPrincipal() {
-        seedService("svc", "https://example.com/mcp", null);
-        McpMetadata saved = persist("svc", List.of(tool("shared", "")));
+        seedService("1", "https://example.com/mcp", null);
+        McpMetadata saved = persist("1", List.of(tool("shared", "")));
 
         // 切换成 OAuth 服务后：没有 principal 就根本读不了
-        McpService stored = mcpServiceMapper.getByIdForTenant(1L, "svc");
+        McpService stored = mcpServiceMapper.getByIdForTenant(1L, 1L);
         McpAuthConfig auth = new McpAuthConfig();
         auth.setAuthType(McpAuthType.OAUTH);
         stored.setAuthConfig(auth);
         mcpServiceMapper.updatePartial(stored);
 
         McpMetadataException e = assertThrows(McpMetadataException.class,
-                () -> metadata.getMCPMetadata(1, "svc"));
+                () -> metadata.getMCPMetadata(1, "1"));
         assertEquals(McpMetadataException.Kind.PRINCIPAL_REQUIRED, e.kind());
 
         TenantContext.Principal userA = new TenantContext.Principal(McpPrincipal.WEB_USER, "a");
@@ -243,7 +243,7 @@ class McpMetadataServiceTest {
         TenantContext.set(1L, userA, null, false, "a", false);
         McpMetadata personal = new McpMetadata();
         personal.setTenantId(1L);
-        personal.setServiceId("svc");
+        personal.setServiceId(1L);
         personal.setPrincipal(McpPrincipal.storageId(userA));
         personal.setConfigFingerprint(McpConfigFingerprint.of(stored));
         personal.setSyncedAt(OffsetDateTime.now(ZoneOffset.UTC));
@@ -251,24 +251,24 @@ class McpMetadataServiceTest {
         personal.setTools(List.of(tool("personal", "")));
         metadataRepo.saveMetadata(personal);
 
-        McpMetadata gotA = metadata.getMCPMetadata(1, "svc");
+        McpMetadata gotA = metadata.getMCPMetadata(1, "1");
         assertNotNull(gotA);
         assertFalse(gotA.isStale());
         assertEquals("personal", gotA.getTools().get(0).getName());
 
         TenantContext.set(1L, userB, null, false, "b", false);
-        assertNull(metadata.getMCPMetadata(1, "svc"),
+        assertNull(metadata.getMCPMetadata(1, "1"),
                 "绝不能回落到别人的或曾经共享的快照");
     }
 
     @Test
     void listSummariesPicksTheRightPrincipalPerService() {
-        seedService("plain", null, null);
-        seedService("oauth", null, null);
-        persist("plain", List.of(tool("a", ""), tool("b", "")));
+        seedService("4", null, null);
+        seedService("3", null, null);
+        persist("4", List.of(tool("a", ""), tool("b", "")));
 
         // oauth 服务 + A 的私有快照
-        McpService oauthService = mcpServiceMapper.getByIdForTenant(1L, "oauth");
+        McpService oauthService = mcpServiceMapper.getByIdForTenant(1L, 3L);
         McpAuthConfig auth = new McpAuthConfig();
         auth.setAuthType(McpAuthType.OAUTH);
         oauthService.setAuthConfig(auth);
@@ -277,7 +277,7 @@ class McpMetadataServiceTest {
         TenantContext.set(1L, userA, null, false, "a", false);
         McpMetadata personal = new McpMetadata();
         personal.setTenantId(1L);
-        personal.setServiceId("oauth");
+        personal.setServiceId(3L);
         personal.setPrincipal(McpPrincipal.storageId(userA));
         personal.setConfigFingerprint(McpConfigFingerprint.of(oauthService));
         personal.setSyncedAt(OffsetDateTime.now(ZoneOffset.UTC));
@@ -285,20 +285,20 @@ class McpMetadataServiceTest {
         metadataRepo.saveMetadata(personal);
 
         List<McpService> services = mcpServiceMapper.listForTenant(1L);
-        Map<String, McpMetadataSummary> summaries =
+        Map<Long, McpMetadataSummary> summaries =
                 metadata.listMCPMetadataSummaries(1L, services);
 
-        assertEquals(2, summaries.get("plain").getToolCount());
-        assertEquals(1, summaries.get("oauth").getToolCount(),
+        assertEquals(2, summaries.get(4L).getToolCount());
+        assertEquals(1, summaries.get(3L).getToolCount(),
                 "OAuth 服务只认当前 principal 的那一份");
-        assertFalse(summaries.get("oauth").getPrincipal().isEmpty());
+        assertFalse(summaries.get(3L).getPrincipal().isEmpty());
 
         // 没有 principal 时 OAuth 服务被跳过，非 OAuth 服务照常
         TenantContext.clear();
-        Map<String, McpMetadataSummary> anonymous =
+        Map<Long, McpMetadataSummary> anonymous =
                 metadata.listMCPMetadataSummaries(1L, services);
-        assertNotNull(anonymous.get("plain"));
-        assertNull(anonymous.get("oauth"));
+        assertNotNull(anonymous.get(4L));
+        assertNull(anonymous.get(3L));
     }
 
     private McpMetadata persist(String id, List<McpTool> tools) {
@@ -312,9 +312,9 @@ class McpMetadataServiceTest {
     void refreshConnectsUpstreamAndKeepsLastSnapshotOnFailure() throws Exception {
         HttpServer upstream = startStubServer();
         try {
-            seedService("svc", "http://127.0.0.1:" + upstream.getAddress().getPort() + "/mcp", null);
+            seedService("1", "http://127.0.0.1:" + upstream.getAddress().getPort() + "/mcp", null);
 
-            McpMetadata saved = metadata.refreshMCPMetadata(1, "svc");
+            McpMetadata saved = metadata.refreshMCPMetadata(1, "1");
             assertEquals("Original server instructions", saved.getInstructions());
             assertEquals("Orders", saved.getServerName());
             assertEquals("2", saved.getServerVersion());
@@ -329,8 +329,8 @@ class McpMetadataServiceTest {
 
         // 上游已关闭：刷新必须失败，且保留上一次快照
         assertThrows(BizException.class,
-                () -> metadata.refreshMCPMetadata(1, "svc"));
-        McpMetadata got = metadata.getMCPMetadata(1, "svc");
+                () -> metadata.refreshMCPMetadata(1, "1"));
+        McpMetadata got = metadata.getMCPMetadata(1, "1");
         assertNotNull(got);
         assertEquals(1, got.getTools().size(), "失败的刷新必须保留已落库的快照");
         assertFalse(got.isStale());

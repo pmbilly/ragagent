@@ -53,7 +53,7 @@ class StorageBackendContractTest {
     private static final String API = "/api/admin/v1";
 
     private static final Pattern UUID_VALUE = Pattern.compile(
-            "\"([A-Za-z_]+)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+            "\"(id|defaultStorageBackendId|storageBackendId)\":\"[1-9][0-9]*\"");
     private static final Pattern UUID_BARE = Pattern.compile(
             "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
     private static final Pattern TS_VALUE = Pattern.compile(

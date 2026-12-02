@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  */
 class AgentLookupAdapterTest {
 
-    private static CustomAgentEntity row(String id, long tenantId) {
+    private static CustomAgentEntity row(long id, long tenantId) {
         CustomAgentEntity e = new CustomAgentEntity();
         e.setId(id);
         e.setTenantId(tenantId);
@@ -38,12 +38,12 @@ class AgentLookupAdapterTest {
         CustomAgentMapper mapper = mock(CustomAgentMapper.class);
         AgentLookupAdapter adapter = new AgentLookupAdapter(mapper, null, null);
 
-        when(mapper.getByIdAndTenant("a1", 13L)).thenReturn(row("a1", 13L));
-        assertTrue(adapter.hasAgentRow(13L, "a1"));
+        when(mapper.getByIdAndTenant(101L, 13L)).thenReturn(row(101L, 13L));
+        assertTrue(adapter.hasAgentRow(13L, "101"));
 
         // 防御性第二道：行租户列与入参不一致 ⇒ false
-        when(mapper.getByIdAndTenant("a2", 13L)).thenReturn(row("a2", 14L));
-        assertFalse(adapter.hasAgentRow(13L, "a2"));
+        when(mapper.getByIdAndTenant(102L, 13L)).thenReturn(row(102L, 14L));
+        assertFalse(adapter.hasAgentRow(13L, "102"));
 
         // 内建 id 无行：hasAgentRow false；isAgentOwned 走注册表兜底 true
         assertFalse(adapter.hasAgentRow(13L, "builtin-quick-answer"));
@@ -51,8 +51,8 @@ class AgentLookupAdapterTest {
 
         // 空 id / 查询异常一律 false
         assertFalse(adapter.hasAgentRow(13L, "   "));
-        when(mapper.getByIdAndTenant("a3", 13L)).thenThrow(new RuntimeException("db down"));
-        assertFalse(adapter.hasAgentRow(13L, "a3"));
+        when(mapper.getByIdAndTenant(3L, 13L)).thenThrow(new RuntimeException("db down"));
+        assertFalse(adapter.hasAgentRow(13L, "3"));
     }
 
     @Test

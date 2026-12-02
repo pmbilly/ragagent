@@ -8,6 +8,7 @@ import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.service.embed.EmbedChannelService;
 import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -104,7 +105,7 @@ public final class EmbedChannelRows {
                 ch.getSsoSecretPrev() != null && !ch.getSsoSecretPrev().isEmpty(),
                 ch.getWebhookSecret() != null && !ch.getWebhookSecret().isEmpty(),
                 EmbedChannelService.normalizeHeaderTitleMode(ch.getHeaderTitleMode()),
-                ch.getId(),
+                IdCodec.format(ch.getId()),
                 ch.getLauncherIcon(),
                 ch.getName(),
                 ch.getPageTitle(),

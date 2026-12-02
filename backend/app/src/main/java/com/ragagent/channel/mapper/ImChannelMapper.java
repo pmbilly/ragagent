@@ -31,12 +31,12 @@ public interface ImChannelMapper extends BaseMapper<ImChannelEntity> {
             @Result(column = "credentials", property = "credentials",
                     typeHandler = ImCredentialsTypeHandler.class)
     })
-    ImChannelEntity getByIdAndTenant(@Param("id") String id, @Param("tenantId") long tenantId);
+    ImChannelEntity getByIdAndTenant(@Param("id") Long id, @Param("tenantId") long tenantId);
 
     /** 按 id 取一行（回调面用）：无租户过滤。 */
     @Select("SELECT * FROM im_channels WHERE id = #{id} AND deleted_at IS NULL")
     @ResultMap("imChannelMap")
-    ImChannelEntity getById(@Param("id") String id);
+    ImChannelEntity getById(@Param("id") Long id);
 
     /** LoadAndStartChannels 的启动读取（enabled 且未软删）。 */
     @Select("SELECT * FROM im_channels WHERE enabled = TRUE AND deleted_at IS NULL")
@@ -56,14 +56,15 @@ public interface ImChannelMapper extends BaseMapper<ImChannelEntity> {
      * {@link com.ragagent.channel.domain.ChannelWithAgent}（列名 snake → 属性 camel）。
      */
     @Select("<script>"
-            + "SELECT c.id AS \"id\", c.tenant_id AS \"tenant_id\", c.agent_id AS \"agent_id\", "
+            + "SELECT CAST(c.id AS VARCHAR) AS \"id\", c.tenant_id AS \"tenant_id\", "
+            + "c.agent_id AS \"agent_id\", "
             + "COALESCE(a.name, '') AS \"agent_name\", "
             + "c.platform AS \"platform\", c.name AS \"name\", c.enabled AS \"enabled\", "
             + "c.mode AS \"mode\", c.output_mode AS \"output_mode\", "
             + "c.session_mode AS \"session_mode\", c.bot_identity AS \"bot_identity\", "
             + "c.created_at AS \"created_at\", c.updated_at AS \"updated_at\" "
             + "FROM im_channels c LEFT JOIN custom_agents a "
-            + "ON a.id = c.agent_id AND a.tenant_id = c.tenant_id AND a.deleted_at IS NULL "
+            + "ON CAST(a.id AS VARCHAR) = c.agent_id AND a.tenant_id = c.tenant_id AND a.deleted_at IS NULL "
             + "WHERE c.tenant_id = #{tenantId} AND c.deleted_at IS NULL "
             + "<if test=\"builtinIds != null and builtinIds.size() > 0\">"
             + "AND (a.id IS NOT NULL OR c.agent_id IN "
@@ -79,11 +80,11 @@ public interface ImChannelMapper extends BaseMapper<ImChannelEntity> {
     /** bot_identity 查重（部分唯一索引的查询形态）。 */
     @Select("<script>SELECT * FROM im_channels WHERE bot_identity = #{botIdentity} "
             + "AND deleted_at IS NULL "
-            + "<if test=\"excludeId != null and excludeId != ''\">AND id != #{excludeId}</if> "
+            + "<if test=\"excludeId != null\">AND id != #{excludeId}</if> "
             + "LIMIT 1</script>")
     @ResultMap("imChannelMap")
     ImChannelEntity findByBotIdentity(@Param("botIdentity") String botIdentity,
-            @Param("excludeId") String excludeId);
+            @Param("excludeId") Long excludeId);
 
     /** 插入（前置列已由 service 备齐）。 */
     @Insert("INSERT INTO im_channels (id, tenant_id, agent_id, platform, name, enabled, mode, "
@@ -108,7 +109,7 @@ public interface ImChannelMapper extends BaseMapper<ImChannelEntity> {
     /** 软删；影响 0 行 → 上层报 "channel not found"。 */
     @Update("UPDATE im_channels SET deleted_at = #{now} WHERE id = #{id} "
             + "AND tenant_id = #{tenantId} AND deleted_at IS NULL")
-    int softDelete(@Param("id") String id, @Param("tenantId") long tenantId,
+    int softDelete(@Param("id") Long id, @Param("tenantId") long tenantId,
             @Param("now") OffsetDateTime now);
 
     /** 按 agent 硬删仍未软删的行（agent 删除流程的依赖口）。 */

@@ -1,6 +1,7 @@
 package com.ragagent.mcp.service;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.domain.McpToolApproval;
@@ -34,8 +35,8 @@ public class McpToolApprovalService {
 
     /** 先校验服务可见，再列策略（可为空列表） */
     public List<McpToolApproval> listByService(long tenantId, String serviceId) {
-        requireService(tenantId, serviceId);
-        return repo.listByService(tenantId, serviceId);
+        Long numericId = requireService(tenantId, serviceId);
+        return repo.listByService(tenantId, numericId);
     }
 
     /** 工具名必填、补丁非空、服务存在 */
@@ -47,8 +48,8 @@ public class McpToolApprovalService {
         if (requireApproval == null && enabled == null) {
             throw BizException.of(McpCode.TOOL_POLICY_FIELD_REQUIRED, 400);
         }
-        requireService(tenantId, serviceId);
-        repo.upsertPolicy(tenantId, serviceId, toolName,
+        Long numericId = requireService(tenantId, serviceId);
+        repo.upsertPolicy(tenantId, numericId, toolName,
                 new McpToolPolicyPatch(requireApproval, enabled));
     }
 
@@ -64,18 +65,35 @@ public class McpToolApprovalService {
 
     /** 缺行 → false */
     public boolean isRequired(long tenantId, String serviceId, String toolName) {
-        return repo.isRequired(tenantId, serviceId, toolName);
+        Long numericId = optionalId(serviceId);
+        return numericId != null && repo.isRequired(tenantId, numericId, toolName);
     }
 
     /** <b>缺行 → true</b> */
     public boolean isEnabled(long tenantId, String serviceId, String toolName) {
-        return repo.isEnabled(tenantId, serviceId, toolName);
+        Long numericId = optionalId(serviceId);
+        return numericId == null || repo.isEnabled(tenantId, numericId, toolName);
     }
 
-    private void requireService(long tenantId, String serviceId) {
-        McpService svc = mcpServiceRepo.getByIdForTenant(tenantId, serviceId);
+    private Long requireService(long tenantId, String serviceId) {
+        Long numericId = optionalId(serviceId);
+        McpService svc = numericId == null ? null
+                : mcpServiceRepo.getByIdForTenant(tenantId, numericId);
         if (svc == null) {
             throw BizException.of(McpCode.TOOL_POLICY_SERVICE_NOT_FOUND, 404);
+        }
+        return numericId;
+    }
+
+    /** 外部服务 ID → bigint；空/非法返回 null（查询按缺行处理）。 */
+    private static Long optionalId(String serviceId) {
+        if (serviceId == null || serviceId.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(serviceId, "serviceId");
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 }

@@ -33,7 +33,7 @@ class EmbedSecretCodecTest {
 
     private EmbedChannelEntity channel(String current, String previous) {
         EmbedChannelEntity ch = new EmbedChannelEntity();
-        ch.setId("ch-1");
+        ch.setId(1L);
         ch.setSsoSecret(current);
         ch.setSsoSecretPrev(previous);
         ch.setSsoSecretPrevExpiresAt(OffsetDateTime.now().plusHours(1));
@@ -81,7 +81,7 @@ class EmbedSecretCodecTest {
 
         var view = codec.viewOf(ch);
 
-        assertThat(view.channelId()).isEqualTo("ch-1");
+        assertThat(view.channelId()).isEqualTo("1");
         assertThat(view.current()).isEqualTo("es_live");
         assertThat(view.previous()).isEqualTo("es_prev");
         assertThat(view.previousExpiresAt()).isEqualTo(ch.getSsoSecretPrevExpiresAt());

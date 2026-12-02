@@ -4,6 +4,7 @@ import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.runtime.ImCredentials;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.service.im.ImChannelLifecycleService;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -55,8 +56,8 @@ public class QqBotAdapterFactory implements ImChannelLifecycleService.AdapterFac
                 ImCredentials.getString(creds, "gateway_url"),
                 ssrfGuard);
 
-        QqBotGatewayClient gateway = new QqBotGatewayClient(client, channel.getId(), msgHandler);
-        Thread thread = new Thread(gateway::start, "im-qqbot-ws-" + channel.getId());
+        QqBotGatewayClient gateway = new QqBotGatewayClient(client, IdCodec.format(channel.getId()), msgHandler);
+        Thread thread = new Thread(gateway::start, "im-qqbot-ws-" + IdCodec.format(channel.getId()));
         thread.setDaemon(true);
         thread.start();
         return new ImChannelLifecycleService.AdapterRegistration(new QqBotAdapter(client), gateway::stop);

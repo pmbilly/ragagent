@@ -61,7 +61,7 @@ class McpContractTest {
      * （踩过：att-get 的 sessionId 混进过夹具）。这里覆盖 id 与 serviceId（换锚后的现行拼写）。
      */
     private static final Pattern UUID_KEY_PATTERN = Pattern.compile(
-            "\"(id|service_id|serviceId)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+            "\"(id|service_id|serviceId)\":\"[1-9][0-9]*\"");
 
     @Autowired
     private MockMvc mockMvc;
@@ -349,7 +349,7 @@ class McpContractTest {
 
     private static String extractUuid(String body) {
         java.util.regex.Matcher m = Pattern.compile(
-                "\"id\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\"").matcher(body);
+                "\"id\":\"([1-9][0-9]*)\"").matcher(body);
         assertTrue(m.find(), "响应应含 id: " + body);
         return m.group(1);
     }

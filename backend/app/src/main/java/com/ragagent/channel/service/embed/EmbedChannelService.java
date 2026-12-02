@@ -1,5 +1,6 @@
 package com.ragagent.channel.service.embed;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentmanagement.api.AgentLookup;
@@ -18,6 +19,7 @@ import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.framework.config.DeploymentProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
@@ -217,7 +219,7 @@ public class EmbedChannelService {
         if (!ch.isShowSuggestedQuestions()) {
             ch.setShowSuggestedQuestions(true);
         }
-        ch.setId(java.util.UUID.randomUUID().toString());
+        ch.setId(IdWorker.getId());
         ch.setCreatedAt(OffsetDateTime.now());
         ch.setUpdatedAt(OffsetDateTime.now());
         repo.insertChannel(ch);
@@ -324,7 +326,7 @@ public class EmbedChannelService {
         repo.saveChannel(ch);
         if (!normalizedBefore.equals(normalizedAfter)) {
             EmbedAuditWrites.adminAction(auditWritePort, tenantId,
-                    AuditAction.EMBED_CHANNEL_AUTH_MODE_CHANGED, ch.getId(),
+                    AuditAction.EMBED_CHANNEL_AUTH_MODE_CHANGED, IdCodec.format(ch.getId()),
                     "{\"from\":\"" + normalizedBefore + "\",\"to\":\"" + normalizedAfter + "\"}");
         }
     }
@@ -355,8 +357,8 @@ public class EmbedChannelService {
     }
 
     public void delete(long tenantId, String id) {
-        getOwned(tenantId, id);
-        repo.softDelete(tenantId, id, OffsetDateTime.now());
+        EmbedChannelEntity ch = getOwned(tenantId, id);
+        repo.softDelete(tenantId, ch.getId(), OffsetDateTime.now());
     }
 
     /** 轮换发布令牌：当前令牌不保留（页面里的嵌入代码需同步更新），返回新令牌明文一次。 */
@@ -378,7 +380,7 @@ public class EmbedChannelService {
 
     /** 只按 id 的跨租户只读查询（nginx frame-policy 子请求专用，SQL 自带软删过滤）。 */
     public EmbedChannelEntity findAnyById(String id) {
-        return repo.getById(id == null ? "" : id.trim());
+        return repo.getById(id == null ? null : idOrNull(id.trim()));
     }
 
     /**
@@ -391,11 +393,24 @@ public class EmbedChannelService {
 
     /** 校验渠道归属：不存在或跨租户 → 404。 */
     private EmbedChannelEntity getOwned(long tenantId, String id) {
-        EmbedChannelEntity ch = repo.getById(id);
+        Long numericId = idOrNull(id);
+        EmbedChannelEntity ch = numericId == null ? null : repo.getById(numericId);
         if (ch == null || ch.getTenantId() == null || ch.getTenantId() != tenantId) {
             throw EmbedError.channelNotFound();
         }
         return ch;
+    }
+
+    /** 外部渠道 ID → bigint；空/非法返回 null（公开面按不存在处理）。 */
+    private static Long idOrNull(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "channelId");
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     // ── token / 签名 ──
@@ -455,8 +470,8 @@ public class EmbedChannelService {
 
     /** 按渠道 id 查启用渠道：未知/禁用 → 401/403。 */
     public EmbedChannelEntity lookupEnabledChannel(String channelId) {
-        String cid = channelId == null ? "" : channelId.trim();
-        if (cid.isEmpty()) {
+        Long cid = idOrNull(channelId);
+        if (cid == null) {
             throw EmbedError.tokenInvalid();
         }
         EmbedChannelEntity ch = repo.getById(cid);
@@ -475,7 +490,11 @@ public class EmbedChannelService {
         if (trimmed.isEmpty()) {
             throw EmbedError.tokenInvalid();
         }
-        EmbedChannelEntity ch = repo.getById(channelId);
+        Long channelKey = idOrNull(channelId);
+        if (channelKey == null) {
+            throw EmbedError.tokenInvalid();
+        }
+        EmbedChannelEntity ch = repo.getById(channelKey);
         if (ch == null) {
             throw EmbedError.tokenInvalid();
         }
@@ -509,7 +528,8 @@ public class EmbedChannelService {
         if (!ch.isEnabled()) {
             throw EmbedError.channelDisabled();
         }
-        return issueSessionToken(ch.getId(), "", EmbedTokenStore.SessionBinding.KIND_PREVIEW);
+        return issueSessionToken(IdCodec.format(ch.getId()), "",
+                EmbedTokenStore.SessionBinding.KIND_PREVIEW);
     }
 
     // ── 公开 config / chunk / 推荐问题 ──
@@ -538,7 +558,7 @@ public class EmbedChannelService {
         // 键名＝实体字段名（camelCase）；且**全部键恒输出**——
         // 空集合写 []、空串照写，widget 侧不必再猜"这个键这次在不在"。
         return new EmbedPublicConfig(
-                ch.getId(),
+                IdCodec.format(ch.getId()),
                 ch.getName(),
                 displayTitle,
                 kbIds,

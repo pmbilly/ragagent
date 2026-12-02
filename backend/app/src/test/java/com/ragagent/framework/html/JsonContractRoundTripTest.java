@@ -174,7 +174,7 @@ class JsonContractRoundTripTest {
     @Test
     void mcpServiceRoundTrips() {
         McpService s = new McpService();
-        s.setId("svc-1");
+        s.setId(1L);
         s.setTenantId(10002L);
         s.setName("svc");
         s.setDescription("d");
@@ -205,9 +205,9 @@ class JsonContractRoundTripTest {
     void mcpToolApprovalRoundTrips() {
         // 直接作为 GET /{id}/tool-approvals 的响应体，键名必须逐字对齐既定线格式。
         McpToolApproval a = new McpToolApproval();
-        a.setId("a-1");
+        a.setId(1L);
         a.setTenantId(10002L);
-        a.setServiceId("svc-1");
+        a.setServiceId(1L);
         a.setToolName("search");
         a.setRequireApproval(true);
         a.setEnabled(false);
@@ -910,8 +910,8 @@ class JsonContractRoundTripTest {
         ObjectNode syncResultNode = MAPPER.createObjectNode();
         syncResultNode.put("total", 2);
         SyncLog syncLog = new SyncLog();
-        syncLog.setId("l1");
-        syncLog.setDataSourceId("d1");
+        syncLog.setId(1L);
+        syncLog.setDataSourceId(2L);
         syncLog.setTenantId(7L);
         syncLog.setStatus(DataSourceConstants.SYNC_LOG_STATUS_SUCCESS);
         syncLog.setStartedAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
@@ -948,9 +948,9 @@ class JsonContractRoundTripTest {
                 "dto.DatasourceCredentialFieldMetadata ← DatasourceCredentialFieldMetadata");
 
         DataSource entity = new DataSource();
-        entity.setId("d1");
+        entity.setId(1L);
         entity.setTenantId(7L);
-        entity.setKnowledgeBaseId("kb1");
+        entity.setKnowledgeBaseId(2L);
         entity.setName("n");
         entity.setType(DataSourceConstants.CONNECTOR_TYPE_RSS);
         entity.setConfig(cfg.toJSON());

@@ -110,7 +110,7 @@ class SchedulerTest {
     private DataSource newDataSource(String name, String schedule, String status) {
         DataSource ds = new DataSource();
         ds.setTenantId(TENANT);
-        ds.setKnowledgeBaseId("kb-1");
+        ds.setKnowledgeBaseId(1L);
         ds.setName(name);
         ds.setType(DataSourceConstants.CONNECTOR_TYPE_RSS);
         ds.setSyncSchedule(schedule);
@@ -139,7 +139,7 @@ class SchedulerTest {
         // 注册的那个 Runnable 确实指向 active 的那条
         registered.get(0).run();
         assertThat(enqueued).hasSize(1);
-        assertThat(enqueued.get(0).dataSourceId()).isEqualTo(withSchedule.getId());
+        assertThat(enqueued.get(0).dataSourceId()).isEqualTo(String.valueOf(withSchedule.getId()));
     }
 
     /**
@@ -199,7 +199,7 @@ class SchedulerTest {
         scheduler.addOrUpdate(ds);
         assertThat(scheduler.entryCount()).isEqualTo(1);
 
-        scheduler.remove(ds.getId());
+        scheduler.remove(String.valueOf(ds.getId()));
         assertThat(scheduler.entryCount()).isZero();
 
         // 移除不存在的 ID 是 no-op
@@ -213,7 +213,7 @@ class SchedulerTest {
     void triggerSkipsWhenDataSourceIsNotActive() {
         DataSource ds = newDataSource("paused", "0 0 * * * *",
                 DataSourceConstants.DATA_SOURCE_STATUS_PAUSED);
-        scheduler.triggerSync(ds.getId(), TENANT);
+        scheduler.triggerSync(String.valueOf(ds.getId()), TENANT);
 
         assertThat(enqueued).isEmpty();
         assertThat(syncLogRepo.hasRunningSync(ds.getId())).isFalse();
@@ -237,7 +237,7 @@ class SchedulerTest {
         running.setStartedAt(OffsetDateTime.now(ZoneOffset.UTC));
         syncLogRepo.create(running);
 
-        scheduler.triggerSync(ds.getId(), TENANT);
+        scheduler.triggerSync(String.valueOf(ds.getId()), TENANT);
 
         assertThat(enqueued).isEmpty();
         // 没有新建第二条 running 日志
@@ -248,11 +248,11 @@ class SchedulerTest {
     void triggerCreatesSyncLogAndEnqueuesWithDeterministicTaskId() {
         DataSource ds = newDataSource("a", "0 0 * * * *", null);
 
-        scheduler.triggerSync(ds.getId(), TENANT);
+        scheduler.triggerSync(String.valueOf(ds.getId()), TENANT);
 
         assertThat(enqueued).hasSize(1);
         DataSourceSyncPayload payload = enqueued.get(0);
-        assertThat(payload.dataSourceId()).isEqualTo(ds.getId());
+        assertThat(payload.dataSourceId()).isEqualTo(String.valueOf(ds.getId()));
         assertThat(payload.tenantId()).isEqualTo(TENANT);
         assertThat(payload.trigger()).isEqualTo("schedule");
         assertThat(payload.forceFull()).isFalse();
@@ -261,7 +261,7 @@ class SchedulerTest {
         // 日志先落 running，且 sync_log_id 就是那条日志的 id
         List<SyncLog> logs = syncLogRepo.findByDataSource(ds.getId(), 10, 0);
         assertThat(logs).hasSize(1);
-        assertThat(logs.get(0).getId()).isEqualTo(payload.syncLogId());
+        assertThat(String.valueOf(logs.get(0).getId())).isEqualTo(payload.syncLogId());
         assertThat(logs.get(0).getStatus()).isEqualTo(DataSourceConstants.SYNC_LOG_STATUS_RUNNING);
         assertThat(logs.get(0).getStartedAt()).isNotNull();
 
@@ -279,7 +279,7 @@ class SchedulerTest {
         DataSource ds = newDataSource("a", "0 0 * * * *", null);
         outcome = DataSourceSyncTaskQueue.Outcome.TASK_ID_CONFLICT;
 
-        scheduler.triggerSync(ds.getId(), TENANT);
+        scheduler.triggerSync(String.valueOf(ds.getId()), TENANT);
 
         List<SyncLog> logs = syncLogRepo.findByDataSource(ds.getId(), 10, 0);
         assertThat(logs).hasSize(1);
@@ -295,7 +295,7 @@ class SchedulerTest {
         DataSource ds = newDataSource("a", "0 0 * * * *", null);
         enqueueFailure = new DataSourceSyncEnqueueException("queue is down");
 
-        scheduler.triggerSync(ds.getId(), TENANT);
+        scheduler.triggerSync(String.valueOf(ds.getId()), TENANT);
 
         List<SyncLog> logs = syncLogRepo.findByDataSource(ds.getId(), 10, 0);
         assertThat(logs).hasSize(1);
@@ -308,7 +308,7 @@ class SchedulerTest {
     @Test
     void successfulTriggerLeavesLogRunning() {
         DataSource ds = newDataSource("a", "0 0 * * * *", null);
-        scheduler.triggerSync(ds.getId(), TENANT);
+        scheduler.triggerSync(String.valueOf(ds.getId()), TENANT);
 
         SyncLog latest = syncLogRepo.findLatest(ds.getId());
         assertThat(latest.getStatus()).isEqualTo(DataSourceConstants.SYNC_LOG_STATUS_RUNNING);
@@ -341,7 +341,7 @@ class SchedulerTest {
         assertThat(scheduler.entryCount()).isZero();
 
         // stop 之后 remove 是 no-op
-        scheduler.remove(ds.getId());
+        scheduler.remove(String.valueOf(ds.getId()));
         assertThat(scheduler.entryCount()).isZero();
 
         // schedule 仍然只被调用过那一次（注入的调度器没有被 Scheduler 关停/重启）

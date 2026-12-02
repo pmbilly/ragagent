@@ -1,5 +1,6 @@
 package com.ragagent.mcp.tool;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.mcp.approval.Cancellation;
 import com.ragagent.mcp.approval.ToolApprovalGate;
 import com.ragagent.mcp.approval.ToolEnabledChecker;
@@ -309,13 +310,14 @@ public final class McpCatalog {
         this.lookup = lookup;
         if (services != null) {
             for (McpService service : services) {
-                if (service == null || !service.isEnabled() || service.getId() == null || service.getId().isEmpty()) {
+                if (service == null || !service.isEnabled() || service.getId() == null) {
                     continue;
                 }
-                servers.putIfAbsent(service.getId(), new McpCatalogServer());
+                String serverId = IdCodec.format(service.getId());
+                servers.putIfAbsent(serverId, new McpCatalogServer());
                 // first-wins：putIfAbsent 之后首个实例的 service 字段由首次 snapshot/store 填充
-                servers.get(service.getId()).service = servers.get(service.getId()).service != null
-                        ? servers.get(service.getId()).service
+                servers.get(serverId).service = servers.get(serverId).service != null
+                        ? servers.get(serverId).service
                         : service;
             }
         }
@@ -388,7 +390,8 @@ public final class McpCatalog {
                 } catch (Exception e) {
                     current = null;
                 }
-                if (current == null || current.getId() == null || !current.getId().equals(id)) {
+                if (current == null || current.getId() == null
+                        || !IdCodec.format(current.getId()).equals(id)) {
                     entry.store(service, null, "unavailable");
                     return new SnapshotResult(null, "unavailable", "MCP service is no longer available");
                 }
@@ -479,7 +482,7 @@ public final class McpCatalog {
         boolean enabled;
         try {
             enabled = gate.isEnabled(Cancellation.none(),
-                    tenantId, tool.service.getId(), tool.mcpTool.getName());
+                    tenantId, IdCodec.format(tool.service.getId()), tool.mcpTool.getName());
         } catch (Exception e) {
             return "MCP tool permissions are temporarily unavailable";
         }

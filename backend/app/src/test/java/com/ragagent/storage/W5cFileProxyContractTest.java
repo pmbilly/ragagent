@@ -140,7 +140,7 @@ class W5cFileProxyContractTest {
 
         for (String kb : new String[] {KB_MAIN, KB_NOBIND}) {
             jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, description, creator_id, "
-                    + "embedding_model_id, summary_model_id) VALUES (?, ?, ?, 'w5c', ?, '', '')",
+                    + "embedding_model_id, summary_model_id) VALUES (?, ?, ?, 'w5c', ?, NULL, NULL)",
                     kb, kb.equals(KB_MAIN) ? "w5c KB" : "w5c KB unbound", TENANT, OWNER);
         }
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, source) "
@@ -379,13 +379,13 @@ class W5cFileProxyContractTest {
         assertEquals(404, r.getResponse().getStatus());
         assertEquals(0, r.getResponse().getContentAsByteArray().length);
         // storage:// 包装 id 不匹配 → 404（backend scoped mismatch）
-        r = call("GET", "/files?file_path=storage://00000000-0000-0000-0000-000000000009"
+        r = call("GET", "/files?file_path=storage://9999999999"
                 + "/local://10002/exports/w5c-seed.txt", owner);
         assertEquals(404, r.getResponse().getStatus());
         assertEquals(0, r.getResponse().getContentAsByteArray().length);
         // 有效 storage:// 包装 → 200
         compareBinary("w5c-files-storage-ok", 200, "GET",
-                "/files?file_path=storage://c730730a-70f5-4d86-a7e1-58972cf27567"
+                "/files?file_path=storage://7220412554"
                         + "/local://10002/exports/w5c-seed.txt", owner);
     }
 
@@ -450,7 +450,7 @@ class W5cFileProxyContractTest {
         compareJson("w5c-prev-viewer.json", 403, "GET",
                 "/api/v1/files/presigned-preview?file_path=x", viewer);
         compareJson("w5c-prev-backend-missing.json", 400, "GET",
-                "/api/v1/files/presigned-preview?file_path=storage://00000000-0000-0000-0000-000000000009"
+                "/api/v1/files/presigned-preview?file_path=storage://9999999999"
                         + "/local://10002/x",
                 owner);
         compareHead("w5c-prev-head.hdr", 404, "HEAD",
@@ -490,7 +490,7 @@ class W5cFileProxyContractTest {
                 "/api/admin/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=local://10002/private/secret.txt",
                 owner);
         compareJson("w5c-kbfiles-missing-kb.json", 404, "GET",
-                "/api/admin/v1/knowledge-bases/00000000-4444-0000-0000-000000000001/files?file_path=" + TXT_ENC,
+                "/api/admin/v1/knowledge-bases/9999999999/files?file_path=" + TXT_ENC,
                 owner);
         compareJson("w5c-kbfiles-missing-param.json", 400, "GET",
                 "/api/admin/v1/knowledge-bases/" + KB_MAIN + "/files", owner);

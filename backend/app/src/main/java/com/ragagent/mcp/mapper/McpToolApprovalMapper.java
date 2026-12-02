@@ -38,14 +38,14 @@ public interface McpToolApprovalMapper {
     @Select("SELECT * FROM mcp_tool_approvals WHERE tenant_id = #{tenantId} AND service_id = #{serviceId} "
             + "ORDER BY tool_name ASC")
     List<McpToolApproval> listByService(@Param("tenantId") long tenantId,
-                                        @Param("serviceId") String serviceId);
+                                        @Param("serviceId") Long serviceId);
 
     /** 缺行 → null（调用方判 false） */
     @Select("SELECT require_approval FROM mcp_tool_approvals "
             + "WHERE tenant_id = #{tenantId} AND service_id = #{serviceId} AND tool_name = #{toolName} "
             + "LIMIT 1")
     Boolean selectRequireApproval(@Param("tenantId") long tenantId,
-                                  @Param("serviceId") String serviceId,
+                                  @Param("serviceId") Long serviceId,
                                   @Param("toolName") String toolName);
 
     /** 缺行 → null（调用方判 true） */
@@ -53,7 +53,7 @@ public interface McpToolApprovalMapper {
             + "WHERE tenant_id = #{tenantId} AND service_id = #{serviceId} AND tool_name = #{toolName} "
             + "LIMIT 1")
     Boolean selectEnabled(@Param("tenantId") long tenantId,
-                          @Param("serviceId") String serviceId,
+                          @Param("serviceId") Long serviceId,
                           @Param("toolName") String toolName);
 
     /**
@@ -68,7 +68,7 @@ public interface McpToolApprovalMapper {
             + " WHERE tenant_id = #{tenantId} AND service_id = #{serviceId} AND tool_name = #{toolName}"
             + "</script>")
     int updatePolicy(@Param("tenantId") long tenantId,
-                     @Param("serviceId") String serviceId,
+                     @Param("serviceId") Long serviceId,
                      @Param("toolName") String toolName,
                      @Param("requireApproval") Boolean requireApproval,
                      @Param("enabled") Boolean enabled,
@@ -82,9 +82,9 @@ public interface McpToolApprovalMapper {
             + "(id, tenant_id, service_id, tool_name, require_approval, enabled, created_at, updated_at) "
             + "VALUES (#{id}, #{tenantId}, #{serviceId}, #{toolName}, #{requireApproval}, #{enabled}, "
             + "#{createdAt}, #{updatedAt})")
-    int insertPolicy(@Param("id") String id,
+    int insertPolicy(@Param("id") Long id,
                      @Param("tenantId") long tenantId,
-                     @Param("serviceId") String serviceId,
+                     @Param("serviceId") Long serviceId,
                      @Param("toolName") String toolName,
                      @Param("requireApproval") boolean requireApproval,
                      @Param("enabled") boolean enabled,

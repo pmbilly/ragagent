@@ -1,5 +1,7 @@
 package com.ragagent.mcp.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.ragagent.mcp.domain.McpIdStringSerializer;
 import com.ragagent.mcp.domain.McpTool;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -25,7 +27,8 @@ import java.util.List;
 public class McpMetadata {
 
     private Long tenantId;
-    private String serviceId;
+    @JsonSerialize(using = McpIdStringSerializer.class)
+    private Long serviceId;
     /** 空串 = 非 OAuth（租户级）快照；非空 = principal.storageId() */
     private String principal = "";
     private String configFingerprint;
@@ -40,8 +43,8 @@ public class McpMetadata {
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
-    public String getServiceId() { return serviceId; }
-    public void setServiceId(String v) { serviceId = v == null ? "" : v; }
+    public Long getServiceId() { return serviceId; }
+    public void setServiceId(Long v) { serviceId = v; }
     public String getPrincipal() { return principal; }
     public void setPrincipal(String v) { principal = v == null ? "" : v; }
     public String getConfigFingerprint() { return configFingerprint; }

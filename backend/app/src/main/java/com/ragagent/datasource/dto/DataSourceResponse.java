@@ -6,6 +6,7 @@ import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.framework.json.ZeroTimes;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.OffsetDateTime;
 import java.util.Map;
 
@@ -119,9 +120,9 @@ public class DataSourceResponse {
             configured = parsed.hasConfiguredCredentials(ds.getType());
         }
 
-        out.id = ds.getId();
+        out.id = IdCodec.format(ds.getId());
         out.tenantId = ds.getTenantId() == null ? 0L : ds.getTenantId();
-        out.knowledgeBaseId = ds.getKnowledgeBaseId();
+        out.knowledgeBaseId = IdCodec.format(ds.getKnowledgeBaseId());
         out.name = ds.getName();
         out.type = ds.getType();
         out.config = cfgDto;

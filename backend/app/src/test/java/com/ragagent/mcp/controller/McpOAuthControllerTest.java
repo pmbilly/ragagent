@@ -69,7 +69,7 @@ class McpOAuthControllerTest {
     }
 
     private static final long TENANT_ID = 7L;
-    private static final String SERVICE_ID = "svc-1";
+    private static final String SERVICE_ID = "1";
     private static final TenantContext.Principal PRINCIPAL =
             new TenantContext.Principal(McpPrincipal.WEB_USER, "user-1");
 
@@ -96,7 +96,7 @@ class McpOAuthControllerTest {
         repo = new FakeOAuthRepository();
         service = oauthService(server.url(), server.url("/metadata"));
         McpServiceMapper serviceMapper = mock(McpServiceMapper.class);
-        when(serviceMapper.getByIdForTenant(TENANT_ID, SERVICE_ID)).thenReturn(service);
+        when(serviceMapper.getByIdForTenant(TENANT_ID, 1L)).thenReturn(service);
         manager = new OAuthManager(repo, serviceMapper, new OAuthStateStore(null));
 
         svc = mock(McpServiceManagement.class);
@@ -387,7 +387,7 @@ class McpOAuthControllerTest {
 
     private static McpService oauthService(String url, String metadataUrl) {
         McpService s = new McpService();
-        s.setId(SERVICE_ID);
+        s.setId(1L);
         s.setTenantId(TENANT_ID);
         s.setName("test-service");
         s.setUrl(url);

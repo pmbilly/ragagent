@@ -23,11 +23,11 @@ public class DbTokenStore implements OAuthTokenStore {
     protected final OAuthRepository repo;
     protected final long tenantId;
     protected final TenantContext.Principal principal;
-    protected final String serviceId;
+    protected final Long serviceId;
 
     /** 构造期就归一化 principal。 */
     public DbTokenStore(OAuthRepository repo, long tenantId, TenantContext.Principal principal,
-                        String serviceId) {
+                        Long serviceId) {
         this.repo = repo;
         this.tenantId = tenantId;
         this.principal = McpPrincipal.normalize(principal);

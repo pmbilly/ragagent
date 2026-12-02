@@ -3,6 +3,7 @@ package com.ragagent.mcp.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpConfigFingerprint;
@@ -95,11 +96,25 @@ public class McpMetadataService {
 
     /** 服务不存在或 tenant==0 一律 serviceNotFound */
     private McpService loadService(long tenant, String id) {
-        McpService service = mcpServiceRepo.getByIdForTenant(tenant, id);
+        Long numericId = optionalId(id);
+        McpService service = numericId == null ? null
+                : mcpServiceRepo.getByIdForTenant(tenant, numericId);
         if (service == null || tenant == 0) {
             throw McpMetadataException.serviceNotFound();
         }
         return service;
+    }
+
+    /** 外部服务 ID → bigint；空/非法返回 null（加载按不存在处理）。 */
+    private static Long optionalId(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "id");
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     // ── 读 ───────────────────────────────────────────────────────────────
@@ -111,7 +126,9 @@ public class McpMetadataService {
     public McpMetadata getMCPMetadata(long tenant, String id) {
         McpService service = loadService(tenant, id);
         String principal = metadataPrincipal(service);
-        McpMetadata snapshot = metadataRepo.getMetadata(tenant, id, principal);
+        Long numericId = optionalId(id);
+        McpMetadata snapshot = numericId == null ? null
+                : metadataRepo.getMetadata(tenant, numericId, principal);
         if (snapshot != null) {
             snapshot.setStale(!Objects.equals(snapshot.getConfigFingerprint(),
                     McpConfigFingerprint.of(service)));
@@ -126,9 +143,9 @@ public class McpMetadataService {
      * 因此每个服务只会命中"自己该看的那一份"（OAuth 服务看自己的，
      * 其它服务看共享的那份）。</p>
      */
-    public Map<String, McpMetadataSummary> listMCPMetadataSummaries(long tenant,
+    public Map<Long, McpMetadataSummary> listMCPMetadataSummaries(long tenant,
                                                                     List<McpService> services) {
-        Map<String, McpMetadataSummary> out = new LinkedHashMap<>();
+        Map<Long, McpMetadataSummary> out = new LinkedHashMap<>();
         if (services == null || services.isEmpty()) {
             return out;
         }
@@ -167,8 +184,8 @@ public class McpMetadataService {
     }
 
     /** 复合键 {@code serviceId + '\0' + principal} */
-    private static String key(String serviceId, String principal) {
-        return (serviceId == null ? "" : serviceId) + '\0' + (principal == null ? "" : principal);
+    private static String key(Long serviceId, String principal) {
+        return IdCodec.format(serviceId) + '\0' + (principal == null ? "" : principal);
     }
 
     // ── 写 ───────────────────────────────────────────────────────────────
@@ -213,7 +230,7 @@ public class McpMetadataService {
             throw McpMetadataException.connectionChanged();
         }
         metadataRepo.saveMetadata(snapshot);
-        return getMCPMetadata(tenant, service.getId());
+        return getMCPMetadata(tenant, IdCodec.format(service.getId()));
     }
 
     /**

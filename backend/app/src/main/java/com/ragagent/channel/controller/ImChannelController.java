@@ -14,6 +14,7 @@ import com.ragagent.channel.dto.ImChannelUpdateRequest;
 import com.ragagent.channel.service.im.ImChannelService;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
@@ -76,7 +77,7 @@ public class ImChannelController {
         channel.setMode(req.mode());
         channel.setOutputMode(req.outputMode());
         channel.setSessionMode(req.sessionMode());
-        channel.setKnowledgeBaseId(orEmpty(req.knowledgeBaseId()));
+        channel.setKnowledgeBaseId(IdCodec.optional(req.knowledgeBaseId(), "knowledgeBaseId"));
         channel.setCredentials(credentialsColumn(req.credentials()));
         channel.setEnabled(req.enabled() == null || req.enabled());
         // WeChat 用长轮询 + 全量输出；其余平台缺省 websocket + stream
@@ -166,7 +167,7 @@ public class ImChannelController {
             channel.setSessionMode(req.sessionMode());
         }
         if (req.knowledgeBaseId() != null) {
-            channel.setKnowledgeBaseId(req.knowledgeBaseId());
+            channel.setKnowledgeBaseId(IdCodec.optional(req.knowledgeBaseId(), "knowledgeBaseId"));
         }
         if (credentialsColumn(req.credentials()) != null) {
             channel.setCredentials(credentialsColumn(req.credentials()));

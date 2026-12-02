@@ -99,7 +99,7 @@ class GateTest {
                 .sessionId("s1")
                 .assistantMessageId("m1")
                 .eventBus(bus)
-                .serviceId("svc")
+                .serviceId("1")
                 .serviceName("svcname")
                 .mcpToolName("danger_tool")
                 .registeredToolName("mcp_svcname_danger_tool")
@@ -132,7 +132,7 @@ class GateTest {
 
         Decision d = gate.requestAndWait(Cancellation.none(), PendingRequest.builder()
                 .tenantId(1).sessionId("s1").assistantMessageId("m1").eventBus(bus)
-                .serviceId("svc").serviceName("svcname").mcpToolName("t")
+                .serviceId("1").serviceName("svcname").mcpToolName("t")
                 .registeredToolName("mcp_svcname_t").args("{}").build());
 
         assertFalse(d.approved());
@@ -165,7 +165,7 @@ class GateTest {
 
         Decision d = gate.requestAndWait(cancellation, PendingRequest.builder()
                 .tenantId(1).sessionId("s1").assistantMessageId("m1").eventBus(bus)
-                .serviceId("svc").mcpToolName("t").args("{}").build());
+                .serviceId("1").mcpToolName("t").args("{}").build());
 
         assertFalse(d.approved());
         assertTrue(d.contextCanceled());
@@ -189,7 +189,7 @@ class GateTest {
         StubChecker checker = new StubChecker();
         checker.requiredError = new IllegalStateException("db down");
         Gate gate = track(new Gate(GateOptions.defaults().withFailClose(true), checker, null));
-        assertTrue(gate.needsApproval(Cancellation.none(), 1, "svc", "tool"));
+        assertTrue(gate.needsApproval(Cancellation.none(), 1, "1", "tool"));
     }
 
     /** 补充用例：RAGAGENT_AGENT_TOOL_APPROVAL_FAIL_OPEN=true 的 fail-open 行为。 */
@@ -198,16 +198,16 @@ class GateTest {
         StubChecker checker = new StubChecker();
         checker.requiredError = new IllegalStateException("db down");
         Gate gate = track(new Gate(GateOptions.defaults().withFailClose(false), checker, null));
-        assertFalse(gate.needsApproval(Cancellation.none(), 1, "svc", "tool"));
+        assertFalse(gate.needsApproval(Cancellation.none(), 1, "1", "tool"));
     }
 
     /** 身份缺失（tenant 0 / serviceId 空 / toolName 空）不进入审批门。 */
     @Test
     void needsApprovalFalseOnMissingIdentity() {
         Gate gate = track(new Gate(GateOptions.defaults(), new StubChecker(true), null));
-        assertFalse(gate.needsApproval(Cancellation.none(), 0, "svc", "tool"));
+        assertFalse(gate.needsApproval(Cancellation.none(), 0, "1", "tool"));
         assertFalse(gate.needsApproval(Cancellation.none(), 1, "", "tool"));
-        assertFalse(gate.needsApproval(Cancellation.none(), 1, "svc", ""));
+        assertFalse(gate.needsApproval(Cancellation.none(), 1, "1", ""));
     }
 
     /** 不存在的 pending → NotFound。 */
@@ -236,7 +236,7 @@ class GateTest {
 
         Decision d = gate.requestAndWait(Cancellation.none(), PendingRequest.builder()
                 .tenantId(1).eventBus(bus).sessionId("s1").assistantMessageId("m1")
-                .serviceId("svc").mcpToolName("t").args("{}").build());
+                .serviceId("1").mcpToolName("t").args("{}").build());
 
         assertFalse(d.approved());
         assertNotNull(mismatch.get());
@@ -261,7 +261,7 @@ class GateTest {
         Decision d = gate.requestAndWait(Cancellation.none(), PendingRequest.builder()
                 .tenantId(1).userId("alice").eventBus(bus)
                 .sessionId("s1").assistantMessageId("m1")
-                .serviceId("svc").mcpToolName("t").args("{}").build());
+                .serviceId("1").mcpToolName("t").args("{}").build());
 
         assertTrue(d.approved());
         assertNotNull(mismatch.get());
@@ -288,7 +288,7 @@ class GateTest {
         Decision d = gate.requestAndWait(Cancellation.none(), PendingRequest.builder()
                 .tenantId(1).userId("alice").eventBus(bus)
                 .sessionId("s1").assistantMessageId("m1")
-                .serviceId("svc").mcpToolName("t").args("{}").build());
+                .serviceId("1").mcpToolName("t").args("{}").build());
 
         assertFalse(d.approved());
         assertNotNull(mismatch.get());
@@ -317,7 +317,7 @@ class GateTest {
 
         Decision d = gate.requestAndWait(Cancellation.none(), PendingRequest.builder()
                 .tenantId(1).eventBus(bus).sessionId("s")
-                .serviceId("svc").mcpToolName("t").args("{}").build());
+                .serviceId("1").mcpToolName("t").args("{}").build());
 
         assertTrue(d.timedOut());
         resolver.join();
@@ -348,7 +348,7 @@ class GateTest {
 
         Decision d = gate.requestAndWait(Cancellation.none(), PendingRequest.builder()
                 .tenantId(1).eventBus(bus).sessionId("s")
-                .serviceId("svc").mcpToolName("t").args("{}").build());
+                .serviceId("1").mcpToolName("t").args("{}").build());
 
         assertTrue(d.approved());
         long deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos();
@@ -366,21 +366,21 @@ class GateTest {
     @Test
     void isEnabledNoCheckerKeepsToolsOn() {
         Gate gate = track(new Gate((GateOptions) null, null, null));
-        assertTrue(gate.isEnabled(Cancellation.none(), 1, "svc", "tool"));
+        assertTrue(gate.isEnabled(Cancellation.none(), 1, "1", "tool"));
     }
 
     /** 租户缺失：fail-close。 */
     @Test
     void isEnabledMissingTenantFailClosed() {
         Gate gate = track(new Gate((GateOptions) null, new StubChecker(), null));
-        assertFalse(gate.isEnabled(Cancellation.none(), 0, "svc", "tool"));
+        assertFalse(gate.isEnabled(Cancellation.none(), 0, "1", "tool"));
     }
 
     /** 遵从 checker 的判定。 */
     @Test
     void isEnabledHonorsChecker() {
         Gate gate = track(new Gate((GateOptions) null, StubChecker.enabled(false), null));
-        assertFalse(gate.isEnabled(Cancellation.none(), 1, "svc", "tool"));
+        assertFalse(gate.isEnabled(Cancellation.none(), 1, "1", "tool"));
     }
 
     /** checker 异常直接上抛。 */
@@ -389,18 +389,18 @@ class GateTest {
         StubChecker checker = new StubChecker();
         checker.enabledError = new IllegalStateException("deadline exceeded");
         Gate gate = track(new Gate((GateOptions) null, checker, null));
-        assertThrows(IllegalStateException.class, () -> gate.isEnabled(Cancellation.none(), 1, "svc", "tool"));
+        assertThrows(IllegalStateException.class, () -> gate.isEnabled(Cancellation.none(), 1, "1", "tool"));
     }
 
     /** {@link Adapter} 的 isEnabled 委托 checker；无 checker 时不要求审批。 */
     @Test
     void adapterIsEnabled() {
         Adapter adapter = new Adapter(StubChecker.enabled(false));
-        assertFalse(adapter.isEnabled(Cancellation.none(), 1, "svc", "tool"));
+        assertFalse(adapter.isEnabled(Cancellation.none(), 1, "1", "tool"));
 
         Adapter empty = new Adapter(null);
-        assertTrue(empty.isEnabled(Cancellation.none(), 1, "svc", "tool"));
-        assertFalse(empty.isRequired(Cancellation.none(), 1, "svc", "tool"));
+        assertTrue(empty.isEnabled(Cancellation.none(), 1, "1", "tool"));
+        assertFalse(empty.isRequired(Cancellation.none(), 1, "1", "tool"));
     }
 
     /** 补充用例：checker 为 null 时 requestAndWait 直接放行。 */
@@ -408,7 +408,7 @@ class GateTest {
     void requestAndWaitWithoutCheckerApprovesImmediately() {
         Gate gate = track(new Gate((GateOptions) null, null, null));
         Decision d = gate.requestAndWait(Cancellation.none(), PendingRequest.builder()
-                .tenantId(1).sessionId("s").serviceId("svc").mcpToolName("t").build());
+                .tenantId(1).sessionId("s").serviceId("1").mcpToolName("t").build());
         assertTrue(d.approved());
     }
 
@@ -418,7 +418,7 @@ class GateTest {
         Gate gate = track(new Gate(options(1), new StubChecker(true), null));
         ToolApprovalException err = assertThrows(ToolApprovalException.class, () -> gate.requestAndWait(
                 Cancellation.none(),
-                PendingRequest.builder().tenantId(1).sessionId("s").serviceId("svc").mcpToolName("t").build()));
+                PendingRequest.builder().tenantId(1).sessionId("s").serviceId("1").mcpToolName("t").build()));
         assertTrue(err.is(ToolApprovalException.Kind.INTERNAL));
         assertTrue(err.getMessage().contains("ApprovalEventBus is nil"));
     }
@@ -433,7 +433,7 @@ class GateTest {
         ToolApprovalException err = assertThrows(ToolApprovalException.class, () -> gate.requestAndWait(
                 Cancellation.none(),
                 PendingRequest.builder().tenantId(1).sessionId("s").eventBus(failing)
-                        .serviceId("svc").mcpToolName("t").build()));
+                        .serviceId("1").mcpToolName("t").build()));
         assertTrue(err.is(ToolApprovalException.Kind.INTERNAL));
     }
 
@@ -452,7 +452,7 @@ class GateTest {
 
         Decision d = gate.requestOAuthAndWait(Cancellation.none(), OAuthPendingRequest.builder()
                 .tenantId(1).userId("alice").sessionId("s").assistantMessageId("m")
-                .eventBus(bus).serviceId("svc").serviceName("svcname").mcpToolName("t")
+                .eventBus(bus).serviceId("1").serviceName("svcname").mcpToolName("t")
                 .waitTimeout(Duration.ofSeconds(5)).build());
 
         assertTrue(d.approved());
@@ -462,7 +462,7 @@ class GateTest {
         assertEquals(List.of(ResponseType.MCP_OAUTH_REQUIRED, ResponseType.MCP_OAUTH_RESOLVED), types(bus));
         MCPOAuthResolvedData resolved = (MCPOAuthResolvedData) bus.emitted().get(1).data();
         assertTrue(resolved.isAuthorized());
-        assertEquals("svc", resolved.getServiceId());
+        assertEquals("1", resolved.getServiceId());
     }
 
     /** 无人授权 → 授权超时。 */
@@ -473,7 +473,7 @@ class GateTest {
 
         Decision d = gate.requestOAuthAndWait(Cancellation.none(), OAuthPendingRequest.builder()
                 .tenantId(1).userId("alice").sessionId("s").eventBus(bus)
-                .serviceId("svc").mcpToolName("t")
+                .serviceId("1").mcpToolName("t")
                 .waitTimeout(Duration.ofMillis(200)).build());
 
         assertFalse(d.approved());

@@ -531,7 +531,7 @@ class YunzhijiaAdapterTest {
     @DisplayName("工厂：send_msg_url 必填 + 端点校验；timeout_seconds 两形态；默认 webhook；未知模式报错")
     void factoryModes() {
         ImChannelEntity missing = new ImChannelEntity();
-        missing.setId("ch-1");
+        missing.setId(1L);
         missing.setCredentials("{}");
         assertEquals("yunzhijia send_msg_url is required",
                 assertThrows(IllegalArgumentException.class,
@@ -540,14 +540,14 @@ class YunzhijiaAdapterTest {
 
         // 端点校验失败（http + 无后缀）
         ImChannelEntity badUrl = new ImChannelEntity();
-        badUrl.setId("ch-2");
+        badUrl.setId(2L);
         badUrl.setCredentials("{\"send_msg_url\":\"http://x.com/send\"}");
         assertTrue(assertThrows(IllegalArgumentException.class,
                 () -> new YunzhijiaAdapterFactory(null).create(badUrl, (m, c) -> { }))
                 .getMessage().startsWith("invalid send_msg_url: "));
 
         ImChannelEntity ok = new ImChannelEntity();
-        ok.setId("ch-3");
+        ok.setId(3L);
         ok.setCredentials("{\"send_msg_url\":\"https://ok.yunzhijia.com/send\","
                 + "\"allowed_webhook_host_suffix\":\"yunzhijia.com\",\"timeout_seconds\":\"7\"}");
         var reg = new YunzhijiaAdapterFactory(null).create(ok, (m, c) -> { });
@@ -556,7 +556,7 @@ class YunzhijiaAdapterTest {
         assertNull(reg.stop());
 
         ImChannelEntity unknown = new ImChannelEntity();
-        unknown.setId("ch-4");
+        unknown.setId(4L);
         unknown.setMode("pigeon");
         unknown.setCredentials("{\"send_msg_url\":\"https://ok.yunzhijia.com/send\","
                 + "\"allowed_webhook_host_suffix\":\"yunzhijia.com\"}");

@@ -11,6 +11,7 @@ import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.customer.api.CustomerAccountPort;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResult;
@@ -91,7 +92,7 @@ public class EmbedChannelPublicController {
         }
         EmbedChannelService.IssueResult result;
         try {
-            result = service.issueSessionToken(ch.getId(), customerId);
+            result = service.issueSessionToken(IdCodec.format(ch.getId()), customerId);
         } catch (EmbedError e) {
             if (e.kind == EmbedError.Kind.SESSION_UNAVAILABLE) {
                 return EmbedChannelSupport.plainError(ChannelCode.SESSION_TOKENS_UNAVAILABLE, 503);
@@ -189,10 +190,10 @@ public class EmbedChannelPublicController {
         String createdId;
         try {
             createdId = customerId.isEmpty()
-                    ? sessionLifecycle.createVisitorSession(tenantId, ch.getId(),
-                            EmbedChannelService.embedSessionDescription(ch.getId()), visitor)
-                    : sessionLifecycle.createCustomerSession(tenantId, ch.getId(),
-                            EmbedChannelService.embedSessionDescription(ch.getId()), customerId);
+                    ? sessionLifecycle.createVisitorSession(tenantId, IdCodec.format(ch.getId()),
+                            EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), visitor)
+                    : sessionLifecycle.createCustomerSession(tenantId, IdCodec.format(ch.getId()),
+                            EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), customerId);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(ChannelCode.SESSION_CREATE_FAILED, 500);
         }
@@ -226,9 +227,9 @@ public class EmbedChannelPublicController {
         try {
             deleted = customerId.isEmpty()
                     ? sessionLifecycle.deleteVisitorSession(tenantId,
-                            EmbedChannelService.embedSessionDescription(ch.getId()), visitor, sessionId)
+                            EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), visitor, sessionId)
                     : sessionLifecycle.deleteCustomerSession(tenantId,
-                            EmbedChannelService.embedSessionDescription(ch.getId()), customerId, sessionId);
+                            EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), customerId, sessionId);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(ChannelCode.SESSION_DELETE_FAILED, 500);
         }
@@ -268,10 +269,10 @@ public class EmbedChannelPublicController {
         try {
             rows = customerId.isEmpty()
                     ? sessionLifecycle.visitorSessions(tenantId,
-                            EmbedChannelService.embedSessionDescription(ch.getId()), visitor,
+                            EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), visitor,
                             MAX_HISTORY_SESSIONS)
                     : sessionLifecycle.customerSessions(tenantId,
-                            EmbedChannelService.embedSessionDescription(ch.getId()), customerId,
+                            EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), customerId,
                             MAX_HISTORY_SESSIONS);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(ChannelCode.SESSION_LIST_FAILED, 500);
@@ -334,7 +335,7 @@ public class EmbedChannelPublicController {
         int claimed;
         try {
             claimed = sessionLifecycle.claimVisitorSessions(tenantId,
-                    EmbedChannelService.embedSessionDescription(ch.getId()), customerId, visitor);
+                    EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), customerId, visitor);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(ChannelCode.SESSION_CLAIM_FAILED, 500);
         }

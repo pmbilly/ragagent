@@ -4,6 +4,7 @@ import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.runtime.ImCredentials;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.service.im.ImChannelLifecycleService;
+import com.ragagent.framework.persistence.IdCodec;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import org.springframework.stereotype.Component;
@@ -37,8 +38,8 @@ public class TelegramAdapterFactory implements ImChannelLifecycleService.Adapter
             }
             case "websocket": {
                 TelegramLongPollingClient client =
-                        new TelegramLongPollingClient(botToken, channel.getId(), msgHandler);
-                Thread thread = new Thread(client::start, "im-telegram-poll-" + channel.getId());
+                        new TelegramLongPollingClient(botToken, IdCodec.format(channel.getId()), msgHandler);
+                Thread thread = new Thread(client::start, "im-telegram-poll-" + IdCodec.format(channel.getId()));
                 thread.setDaemon(true);
                 thread.start();
                 return new ImChannelLifecycleService.AdapterRegistration(

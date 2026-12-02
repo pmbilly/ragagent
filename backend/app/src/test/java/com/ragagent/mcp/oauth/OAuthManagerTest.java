@@ -39,7 +39,8 @@ import org.junit.jupiter.api.Test;
 class OAuthManagerTest {
 
     private static final long TENANT_ID = 7L;
-    private static final String SERVICE_ID = "svc-1";
+    private static final String SERVICE_ID = "1";
+    private static final Long SERVICE_KEY = 1L;
     private static final String REDIRECT_URI =
             "https://app.example.com/api/admin/v1/mcp-oauth/callback";
     private static final String FRONTEND_REDIRECT = "/mcp-settings";
@@ -69,7 +70,7 @@ class OAuthManagerTest {
         repo = new FakeOAuthRepository();
         serviceMapper = mock(McpServiceMapper.class);
         service = oauthService(server.url(), server.url("/metadata"));
-        when(serviceMapper.getByIdForTenant(TENANT_ID, SERVICE_ID)).thenReturn(service);
+        when(serviceMapper.getByIdForTenant(TENANT_ID, SERVICE_KEY)).thenReturn(service);
 
         manager = new OAuthManager(repo, serviceMapper, new OAuthStateStore(null));
     }
@@ -93,7 +94,7 @@ class OAuthManagerTest {
         // 1. 动态客户端注册恰好一次，且 client_id 被持久化复用
         assertEquals(1, server.registerRequests());
         assertEquals("RagAgent", server.lastRegisterBody().get("client_name"));
-        McpOAuthClient persisted = repo.getClient(TENANT_ID, SERVICE_ID);
+        McpOAuthClient persisted = repo.getClient(TENANT_ID, SERVICE_KEY);
         assertNotNull(persisted);
         assertEquals("dyn-client-1", persisted.getClientId());
         assertEquals(REDIRECT_URI, persisted.getRedirectUri());
@@ -123,7 +124,7 @@ class OAuthManagerTest {
         assertNotNull(server.lastTokenForm().get("code_verifier"), "PKCE verifier 必须带上");
 
         // 5. token 落库到 (tenant, principal, service)
-        McpOAuthToken row = repo.getTokenForPrincipal(TENANT_ID, PRINCIPAL, SERVICE_ID);
+        McpOAuthToken row = repo.getTokenForPrincipal(TENANT_ID, PRINCIPAL, SERVICE_KEY);
         assertNotNull(row);
         assertEquals("access-1", row.getAccessToken());
         assertEquals("refresh-1", row.getRefreshToken());
@@ -145,7 +146,7 @@ class OAuthManagerTest {
 
         // 8. 撤销后不再已授权
         manager.revoke(TENANT_ID, PRINCIPAL, SERVICE_ID);
-        assertNull(repo.getTokenForPrincipal(TENANT_ID, PRINCIPAL, SERVICE_ID));
+        assertNull(repo.getTokenForPrincipal(TENANT_ID, PRINCIPAL, SERVICE_KEY));
         assertFalse(manager.isAuthorized(TENANT_ID, PRINCIPAL, SERVICE_ID));
     }
 
@@ -221,7 +222,7 @@ class OAuthManagerTest {
         row.setTenantId(TENANT_ID);
         row.setPrincipalType(PRINCIPAL.type());
         row.setPrincipalId(PRINCIPAL.id());
-        row.setServiceId(SERVICE_ID);
+        row.setServiceId(SERVICE_KEY);
         row.setAccessToken("stale");
         row.setRefreshToken("refresh");
         row.setExpiresAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).minusMinutes(1));
@@ -238,7 +239,7 @@ class OAuthManagerTest {
 
     private static McpService oauthService(String url, String metadataUrl) {
         McpService service = new McpService();
-        service.setId(SERVICE_ID);
+        service.setId(SERVICE_KEY);
         service.setTenantId(TENANT_ID);
         service.setName("test-service");
         service.setUrl(url);

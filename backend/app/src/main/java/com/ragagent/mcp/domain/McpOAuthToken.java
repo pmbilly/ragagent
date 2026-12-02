@@ -24,6 +24,8 @@ import java.time.OffsetDateTime;
  * 落库行为清单：
  * <ul>
  *   <li>表名 {@code mcp_oauth_tokens}</li>
+ *   <li>{@code id bigint}（ASSIGN_ID）、{@code service_id bigint}；
+ *       user_id / principal_id 是外部主体，保持字符串</li>
  *   <li>写入前：加密 access_token / refresh_token → TypeHandler</li>
  *   <li>读取后：宽容解密 → TypeHandler 读路径</li>
  *   <li>无 DeletedAt（唯一索引 idx_mcp_oauth_tokens_tenant_principal_svc）→ 硬删除</li>
@@ -32,8 +34,8 @@ import java.time.OffsetDateTime;
 @TableName("mcp_oauth_tokens")
 public class McpOAuthToken {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
     private Long tenantId;
     /**
      * 历史遗留的「所有者 id」列。新代码以 principal_type/principal_id 为准；
@@ -42,7 +44,7 @@ public class McpOAuthToken {
     private String userId;
     private String principalType;
     private String principalId;
-    private String serviceId;
+    private Long serviceId;
     /** 秘密：落库加密、读回宽容解密 */
     @TableField(typeHandler = McpSecretTypeHandler.class)
     private String accessToken;
@@ -58,8 +60,8 @@ public class McpOAuthToken {
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
     public String getUserId() { return userId; }
@@ -68,8 +70,8 @@ public class McpOAuthToken {
     public void setPrincipalType(String v) { principalType = v; }
     public String getPrincipalId() { return principalId; }
     public void setPrincipalId(String v) { principalId = v; }
-    public String getServiceId() { return serviceId; }
-    public void setServiceId(String v) { serviceId = v; }
+    public Long getServiceId() { return serviceId; }
+    public void setServiceId(Long v) { serviceId = v; }
     public String getAccessToken() { return accessToken; }
     public void setAccessToken(String v) { accessToken = v; }
     public String getRefreshToken() { return refreshToken; }

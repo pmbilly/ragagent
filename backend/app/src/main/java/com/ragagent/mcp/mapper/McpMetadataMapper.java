@@ -43,7 +43,7 @@ public interface McpMetadataMapper {
             + "WHERE tenant_id = #{tenant} AND service_id = #{service} AND principal = #{principal} "
             + "LIMIT 1")
     McpMetadata getMetadata(@Param("tenant") long tenant,
-                            @Param("service") String service,
+                            @Param("service") Long service,
                             @Param("principal") String principal);
 
     /**
@@ -84,7 +84,7 @@ public interface McpMetadataMapper {
     @Select("SELECT COUNT(*) FROM mcp_metadata "
             + "WHERE tenant_id = #{tenant} AND service_id = #{service} AND principal = #{principal}")
     int countByKey(@Param("tenant") long tenant,
-                   @Param("service") String service,
+                   @Param("service") Long service,
                    @Param("principal") String principal);
 
     @Insert("INSERT INTO mcp_metadata (tenant_id, service_id, principal, config_fingerprint, tools, "
@@ -98,6 +98,6 @@ public interface McpMetadataMapper {
     @Select("SELECT synced_at FROM mcp_metadata WHERE tenant_id = #{tenant} AND service_id = #{service} "
             + "AND principal = #{principal}")
     OffsetDateTime selectSyncedAt(@Param("tenant") long tenant,
-                                  @Param("service") String service,
+                                  @Param("service") Long service,
                                   @Param("principal") String principal);
 }

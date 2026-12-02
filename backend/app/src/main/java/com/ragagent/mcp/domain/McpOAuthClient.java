@@ -19,7 +19,8 @@ import java.time.OffsetDateTime;
  * <ul>
  *   <li>表名固定为 {@code mcp_oauth_clients}（默认复数化策略会得到错误表名）→
  *       Java {@code @TableName("mcp_oauth_clients")}</li>
- *   <li>插入前：ID 为空则生成 UUID（Java 由调用方生成，语义等价）</li>
+ *   <li>{@code id bigint}（雪花 ASSIGN_ID）；{@code service_id} 为 bigint 对象引用；
+ *       {@code client_id} 是外部 OAuth 身份，保持字符串</li>
  *   <li>写入前：加密 client_secret → TypeHandler 写路径</li>
  *   <li>读出后：宽容解密 → TypeHandler 读路径</li>
  *   <li>无 DeletedAt → **硬删除**（DeleteClient 是物理 DELETE）</li>
@@ -29,10 +30,10 @@ import java.time.OffsetDateTime;
 @TableName("mcp_oauth_clients")
 public class McpOAuthClient {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
     private Long tenantId;
-    private String serviceId;
+    private Long serviceId;
     private String clientId;
     /** 秘密：落库加密、读回宽容解密。JSON 序列化恒不输出。 */
     @TableField(typeHandler = McpSecretTypeHandler.class)
@@ -41,12 +42,12 @@ public class McpOAuthClient {
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
-    public String getServiceId() { return serviceId; }
-    public void setServiceId(String v) { serviceId = v; }
+    public Long getServiceId() { return serviceId; }
+    public void setServiceId(Long v) { serviceId = v; }
     public String getClientId() { return clientId; }
     public void setClientId(String v) { clientId = v; }
     public String getClientSecret() { return clientSecret; }

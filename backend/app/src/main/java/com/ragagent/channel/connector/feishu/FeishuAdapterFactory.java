@@ -4,6 +4,7 @@ import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.runtime.ImCredentials;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.service.im.ImChannelLifecycleService;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -57,7 +58,7 @@ public class FeishuAdapterFactory implements ImChannelLifecycleService.AdapterFa
                         ImCredentials.getString(creds, "app_id"),
                         ImCredentials.getString(creds, "app_secret"),
                         ImCredentials.getString(creds, "api_base_url"),
-                        ssrfGuard, channel.getId(),
+                        ssrfGuard, IdCodec.format(channel.getId()),
                         (msg, cid) -> msgHandler.accept(msg, cid));
                 Thread thread = new Thread(() -> {
                     try {
@@ -65,7 +66,7 @@ public class FeishuAdapterFactory implements ImChannelLifecycleService.AdapterFa
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                     }
-                }, "im-feishu-ws-" + channel.getId());
+                }, "im-feishu-ws-" + IdCodec.format(channel.getId()));
                 thread.setDaemon(true);
                 thread.start();
                 // stop 必须真关 socket（SDK 级取消不生效），这里 abort + 置停止位

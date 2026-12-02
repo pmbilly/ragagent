@@ -2,6 +2,7 @@ package com.ragagent.storage.fileserve;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.CryptoService;
 import com.ragagent.framework.tenant.StorageEngineConfig;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
@@ -104,7 +105,7 @@ public class StorageFileResolver {
             // storage://<id>/ 包装与 GetFile 的 mismatch 守卫都来自它），
             // 再包 resource catalog 装饰器。
             return new Resolution(
-                    decorate(new BackendScopedFileService(b.getId(), inner.service())),
+                    decorate(new BackendScopedFileService(IdCodec.format(b.getId()), inner.service())),
                     inner.provider(), null);
         }
         JsonNode sec = JsonMappers.toJsonNode(hydrated.storageEngineConfig());

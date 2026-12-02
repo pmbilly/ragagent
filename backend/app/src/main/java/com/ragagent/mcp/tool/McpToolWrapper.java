@@ -5,6 +5,7 @@ import com.ragagent.agentengine.api.ToolExecContext;
 import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ToolJson;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.mcp.approval.ApprovalCancellations;
 import com.ragagent.mcp.approval.Decision;
 import com.ragagent.mcp.approval.PendingRequest;
@@ -189,7 +190,7 @@ public class McpToolWrapper implements AgentTool {
             }
             boolean enabled;
             try {
-                enabled = gate.isEnabled(ApprovalCancellations.toCancellation(request.cancellation()), tenantId, service.getId(), mcpTool.getName());
+                enabled = gate.isEnabled(ApprovalCancellations.toCancellation(request.cancellation()), tenantId, IdCodec.format(service.getId()), mcpTool.getName());
             } catch (Exception policyErr) {
                 return disabledMcpToolResult(policyErr.getMessage());
             }
@@ -213,7 +214,7 @@ public class McpToolWrapper implements AgentTool {
 
         // 人工审批门（issue #1173）
         if (gate != null && meta != null && meta.eventBus() != null) {
-            if (gate.needsApproval(ApprovalCancellations.toCancellation(request.cancellation()), tenantId, service.getId(), mcpTool.getName())) {
+            if (gate.needsApproval(ApprovalCancellations.toCancellation(request.cancellation()), tenantId, IdCodec.format(service.getId()), mcpTool.getName())) {
                 Decision decision = gate.requestAndWait(
                         ApprovalCancellations.toCancellation(request.cancellation()),
                         PendingRequest.builder()
@@ -223,7 +224,7 @@ public class McpToolWrapper implements AgentTool {
                                 .assistantMessageId(meta.assistantMessageId())
                                 .requestId(meta.requestId())
                                 .eventBus(ApprovalEventBuses.toEventBus(meta.eventBus()))
-                                .serviceId(service.getId())
+                                .serviceId(IdCodec.format(service.getId()))
                                 .serviceName(service.getName())
                                 .mcpToolName(mcpTool.getName())
                                 .registeredToolName(getName())

@@ -209,7 +209,7 @@ class SlackAdapterTest {
         SlackAdapterFactory factory = new SlackAdapterFactory();
 
         ImChannelEntity webhook = new ImChannelEntity();
-        webhook.setId("ch-1");
+        webhook.setId(1L);
         webhook.setMode("webhook");
         webhook.setCredentials("{\"bot_token\":\"TOK\",\"signing_secret\":\"sec\"}");
         ImChannelLifecycleService.AdapterRegistration reg =
@@ -219,7 +219,7 @@ class SlackAdapterTest {
         assertNull(reg.stop()); // webhook 型没有长连接拆除柄
 
         ImChannelEntity bad = new ImChannelEntity();
-        bad.setId("ch-2");
+        bad.setId(2L);
         bad.setMode("carrier-pigeon");
         bad.setCredentials("{\"bot_token\":\"TOK\"}");
         assertThrows(IllegalArgumentException.class, () -> factory.create(bad, (m, c) -> { }));

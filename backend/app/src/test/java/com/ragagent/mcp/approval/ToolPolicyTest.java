@@ -45,33 +45,33 @@ class ToolPolicyTest {
     void gateBatchPolicyScopesDefaultsAndFailures() {
         StubChecker.BatchPolicyService svc = new StubChecker.BatchPolicyService();
         svc.rows = List.of(
-                StubChecker.row(7, "svc", "disabled", false),
-                StubChecker.row(8, "svc", "default", false),      // 别的租户：忽略
-                StubChecker.row(7, "other", "default", false),    // 别的服务：忽略
-                StubChecker.row(7, "svc", "not-requested", true)); // 未被请求：忽略
+                StubChecker.row(7, 1L, "disabled", false),
+                StubChecker.row(8, 1L, "default", false),      // 别的租户：忽略
+                StubChecker.row(7, 2L, "default", false),    // 别的服务：忽略
+                StubChecker.row(7, 1L, "not-requested", true)); // 未被请求：忽略
         Gate gate = track(new Gate(null, new Adapter(svc), null));
 
         Map<String, Boolean> result =
-                gate.enabledTools(Cancellation.none(), 7, "svc", List.of("default", "disabled"));
+                gate.enabledTools(Cancellation.none(), 7, "1", List.of("default", "disabled"));
         assertEquals(Map.of("default", true, "disabled", false), result);
         assertEquals(1, svc.reads, "批量路径必须只查询一次");
 
         // 身份缺失：查询之前就报错，不得打到服务层
         assertThrows(ToolApprovalException.class,
-                () -> gate.enabledTools(Cancellation.none(), 0, "svc", List.of("default")));
+                () -> gate.enabledTools(Cancellation.none(), 0, "1", List.of("default")));
         assertEquals(1, svc.reads);
 
         // ctx 已取消：同样在查询之前短路
         TestCancellation canceled = new TestCancellation();
         canceled.cancel();
         assertThrows(CancellationException.class,
-                () -> gate.enabledTools(canceled, 7, "svc", List.of("default")));
+                () -> gate.enabledTools(canceled, 7, "1", List.of("default")));
         assertEquals(1, svc.reads);
 
         // 底层异常原样上抛
         svc.listError = new IllegalStateException("database unavailable");
         IllegalStateException err = assertThrows(IllegalStateException.class,
-                () -> gate.enabledTools(Cancellation.none(), 7, "svc", List.of("default")));
+                () -> gate.enabledTools(Cancellation.none(), 7, "1", List.of("default")));
         assertEquals("database unavailable", err.getMessage());
     }
 
@@ -80,12 +80,12 @@ class ToolPolicyTest {
     void gateBatchPolicyLegacyCheckerAndNoChecker() {
         // 只实现单工具契约的旧 checker → 逐个查
         Gate gate = track(new Gate(null, new Adapter(StubChecker.enabled(false)), null));
-        Map<String, Boolean> result = gate.enabledTools(Cancellation.none(), 7, "svc", List.of("a", "b"));
+        Map<String, Boolean> result = gate.enabledTools(Cancellation.none(), 7, "1", List.of("a", "b"));
         assertEquals(Map.of("a", false, "b", false), result);
 
         // 完全没有 checker → 全部保持启用
         Gate noChecker = track(new Gate(null, null, null));
-        Map<String, Boolean> result2 = noChecker.enabledTools(Cancellation.none(), 7, "svc", List.of("a", "b"));
+        Map<String, Boolean> result2 = noChecker.enabledTools(Cancellation.none(), 7, "1", List.of("a", "b"));
         assertEquals(Map.of("a", true, "b", true), result2);
     }
 
@@ -93,18 +93,18 @@ class ToolPolicyTest {
     @Test
     void adapterWithoutServiceDefaultsToEnabled() {
         Adapter adapter = new Adapter(null);
-        assertEquals(Map.of("a", true), adapter.enabledTools(Cancellation.none(), 7, "svc", List.of("a")));
+        assertEquals(Map.of("a", true), adapter.enabledTools(Cancellation.none(), 7, "1", List.of("a")));
     }
 
     /** 补充用例：静态入口（{@code ApprovalToolPolicy.enabledTools}）在 bulk checker 上走批量。 */
     @Test
     void freeFunctionUsesBulkCheckerWhenAvailable() {
         StubChecker.BatchPolicyService svc = new StubChecker.BatchPolicyService();
-        svc.rows = List.of(StubChecker.row(7, "svc", "a", false));
+        svc.rows = List.of(StubChecker.row(7, 1L, "a", false));
         Adapter adapter = new Adapter(svc);
 
         Map<String, Boolean> viaFreeFunction =
-                ToolEnabledChecks.enabledTools(Cancellation.none(), adapter, 7, "svc", List.of("a", "b"));
+                ToolEnabledChecks.enabledTools(Cancellation.none(), adapter, 7, "1", List.of("a", "b"));
         assertEquals(Map.of("a", false, "b", true), viaFreeFunction);
         assertEquals(1, svc.reads, "自由函数把批量能力转发给 Adapter，仍然只读一次");
     }

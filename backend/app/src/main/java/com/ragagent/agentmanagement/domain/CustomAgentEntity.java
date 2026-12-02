@@ -1,5 +1,6 @@
 package com.ragagent.agentmanagement.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -11,7 +12,9 @@ import java.time.OffsetDateTime;
  *
  * <p>持久化行为清单：</p>
  * <ul>
- *   <li>无生命周期钩子：UUID/时间戳由 service 显式赋值。</li>
+ *   <li>{@code id bigint}（雪花 ASSIGN_ID）；自定义 agent 由 MP 自动生成，
+ *       内建 agent 行使用注册表固定的数值 ID（外部键仍是 {@code builtin-*} 字符串）。</li>
+ *   <li>无生命周期钩子：主键/时间戳由 service 显式赋值（自定义插入语句需显式 IdWorker）。</li>
  *   <li>软删除：显式 {@code deleted_at IS NULL} 查询条件（不用 @TableLogic）。</li>
  *   <li>排序：列表查询显式 {@code created_at DESC}。</li>
  *   <li>业务键为 (id, tenant_id)；本表 id 物理主键。</li>
@@ -24,14 +27,14 @@ import java.time.OffsetDateTime;
 @TableName(value = "custom_agents", autoResultMap = true)
 public class CustomAgentEntity {
 
-    @TableId
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
     private String name;
     private String description;
     private String avatar;
     private boolean isBuiltin;
     private Long tenantId;
-    private String createdBy;
+    private Long createdBy;
     @TableField(typeHandler = JsonbRawStringTypeHandler.class)
     private String config;
     private OffsetDateTime createdAt;
@@ -42,8 +45,8 @@ public class CustomAgentEntity {
     @TableField(exist = false)
     private String creatorName;
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getDescription() { return description; }
@@ -54,8 +57,8 @@ public class CustomAgentEntity {
     public void setBuiltin(boolean isBuiltin) { this.isBuiltin = isBuiltin; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long tenantId) { this.tenantId = tenantId; }
-    public String getCreatedBy() { return createdBy; }
-    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
+    public Long getCreatedBy() { return createdBy; }
+    public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
     public String getConfig() { return config; }
     public void setConfig(String config) { this.config = config; }
     public OffsetDateTime getCreatedAt() { return createdAt; }

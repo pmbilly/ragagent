@@ -62,13 +62,13 @@ class McpUsageInputTest {
     @Test
     void buildsWhitelistedPayloadInGoFieldOrder() throws Exception {
         String json = McpUsageInstructionsGenerator.buildMCPUsageInput(
-                service("svc"), snapshot(List.of(tool("t1", "d1"))), List.of());
+                service("1"), snapshot(List.of(tool("t1", "d1"))), List.of());
 
         JsonNode node = JSON.readTree(json);
         assertEquals(List.of("name", "server_name", "server_description", "server_instructions", "tools"),
                 List.copyOf(iterableToList(node.fieldNames())),
                 "字段序 = Go 匿名 struct 声明序");
-        assertEquals("svc", node.get("name").asText());
+        assertEquals("1", node.get("name").asText());
         assertEquals("srv", node.get("server_name").asText());
         assertEquals("desc", node.get("server_description").asText());
         assertEquals("instructions", node.get("server_instructions").asText());
@@ -87,7 +87,7 @@ class McpUsageInputTest {
         disabled.setEnabled(false);
 
         String json = McpUsageInstructionsGenerator.buildMCPUsageInput(
-                service("svc"), snapshot(List.of(tool("t1", "d1"), tool("t2", "d2"))),
+                service("1"), snapshot(List.of(tool("t1", "d1"), tool("t2", "d2"))),
                 List.of(disabled));
 
         assertTrue(json.contains("\"t1\""), json);
@@ -97,7 +97,7 @@ class McpUsageInputTest {
     @Test
     void rejectsWhenNoEnabledTools() {
         BizException e = assertThrows(BizException.class, () -> McpUsageInstructionsGenerator.buildMCPUsageInput(
-                service("svc"), snapshot(List.of()), List.of()));
+                service("1"), snapshot(List.of()), List.of()));
         assertEquals(McpCode.USAGE_NO_ENABLED_TOOLS.code(), e.appError().businessCode());
     }
 
@@ -107,7 +107,7 @@ class McpUsageInputTest {
         for (int i = 0; i < 120; i++) {
             tools.add(tool("tool-" + i, ""));
         }
-        String json = McpUsageInstructionsGenerator.buildMCPUsageInput(service("svc"), snapshot(tools), List.of());
+        String json = McpUsageInstructionsGenerator.buildMCPUsageInput(service("1"), snapshot(tools), List.of());
 
         JsonNode node = JSON.readTree(json);
         assertEquals(100, node.get("tools").size(), "工具条数上限 100");
@@ -117,7 +117,7 @@ class McpUsageInputTest {
     @Test
     void omittedToolsKeyAbsentWhenNothingOmitted() throws Exception {
         String json = McpUsageInstructionsGenerator.buildMCPUsageInput(
-                service("svc"), snapshot(List.of(tool("t1", "d1"))), List.of());
+                service("1"), snapshot(List.of(tool("t1", "d1"))), List.of());
         assertFalse(json.contains("omitted_tools"), "omitempty：没有省略时不出该键：" + json);
     }
 
@@ -129,7 +129,7 @@ class McpUsageInputTest {
         for (int i = 0; i < 20; i++) {
             tools.add(tool("t" + i, big));
         }
-        String json = McpUsageInstructionsGenerator.buildMCPUsageInput(service("svc"), snapshot(tools), List.of());
+        String json = McpUsageInstructionsGenerator.buildMCPUsageInput(service("1"), snapshot(tools), List.of());
 
         JsonNode node = JSON.readTree(json);
         assertTrue(node.get("tools").size() <= 12, "字符预算必须挡住超量工具");

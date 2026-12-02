@@ -13,7 +13,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
@@ -59,9 +58,6 @@ public class SyncLogRepository {
         if (log == null) {
             throw new DataSourceException("sync log is nil");
         }
-        if (log.getId().isEmpty()) {
-            log.setId(UUID.randomUUID().toString());
-        }
         if (ZeroTimeSerializer.isZeroValue(log.getStartedAt())) {
             log.setStartedAt(OffsetDateTime.now(ZoneOffset.UTC));
         }
@@ -84,7 +80,7 @@ public class SyncLogRepository {
         if (log == null) {
             throw new DataSourceException("sync log is nil");
         }
-        if (log.getId().isEmpty()) {
+        if (log.getId() == null) {
             throw new DataSourceException("sync log id is empty");
         }
         LambdaUpdateWrapper<SyncLog> w = new LambdaUpdateWrapper<SyncLog>().eq(SyncLog::getId, log.getId());
@@ -94,7 +90,7 @@ public class SyncLogRepository {
         if (!ZeroTimeSerializer.isZeroValue(log.getCreatedAt())) {
             w.set(SyncLog::getCreatedAt, log.getCreatedAt());
         }
-        if (nonEmpty(log.getDataSourceId())) {
+        if (log.getDataSourceId() != null) {
             w.set(SyncLog::getDataSourceId, log.getDataSourceId());
         }
         if (log.getTenantId() != null && log.getTenantId() != 0L) {
@@ -147,7 +143,7 @@ public class SyncLogRepository {
         if (log == null) {
             throw new DataSourceException("sync log is nil");
         }
-        if (log.getId().isEmpty()) {
+        if (log.getId() == null) {
             throw new DataSourceException("sync log id is empty");
         }
         LambdaUpdateWrapper<SyncLog> w = new LambdaUpdateWrapper<SyncLog>().eq(SyncLog::getId, log.getId());
@@ -177,8 +173,8 @@ public class SyncLogRepository {
      * <p>非终态的判据是 {@code status IN ('running', 'pending')}——{@code "pending"}
      * 没有出现在任何常量里（{@link DataSourceConstants} 里已注明），保持内联字面量。</p>
      */
-    public void cancelPendingByDataSource(String dsId) {
-        if (dsId == null || dsId.isEmpty()) {
+    public void cancelPendingByDataSource(Long dsId) {
+        if (dsId == null) {
             throw new DataSourceException("data source id is empty");
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
@@ -212,8 +208,8 @@ public class SyncLogRepository {
      * @throws DataSourceException         id 为空
      * @throws DataSourceException.NotFoundException 未命中
      */
-    public SyncLog findById(String id) {
-        if (id == null || id.isEmpty()) {
+    public SyncLog findById(Long id) {
+        if (id == null) {
             throw new DataSourceException("id is empty");
         }
         SyncLog log = mapper.selectByIdOrNull(id);
@@ -229,8 +225,8 @@ public class SyncLogRepository {
      *
      * <p>无行时回**空列表**。</p>
      */
-    public List<SyncLog> findByDataSource(String dsId, int limit, int offset) {
-        if (dsId == null || dsId.isEmpty()) {
+    public List<SyncLog> findByDataSource(Long dsId, int limit, int offset) {
+        if (dsId == null) {
             throw new DataSourceException("data source id is empty");
         }
         int effectiveLimit = limit <= 0 ? DataSourceConstants.DEFAULT_SYNC_LOG_PAGE_SIZE : limit;
@@ -245,8 +241,8 @@ public class SyncLogRepository {
      * <p>⚠️ <b>未命中回 {@code null}（不是错误）</b>。
      * 调用方（UI 的"最后同步状态"）把 {@code null} 当成"从没同步过"。</p>
      */
-    public SyncLog findLatest(String dsId) {
-        if (dsId == null || dsId.isEmpty()) {
+    public SyncLog findLatest(Long dsId) {
+        if (dsId == null) {
             throw new DataSourceException("data source id is empty");
         }
         return mapper.selectLatest(dsId);
@@ -257,8 +253,8 @@ public class SyncLogRepository {
      *
      * @return 是否存在 running 状态的日志
      */
-    public boolean hasRunningSync(String dsId) {
-        if (dsId == null || dsId.isEmpty()) {
+    public boolean hasRunningSync(Long dsId) {
+        if (dsId == null) {
             throw new DataSourceException("data source id is empty");
         }
         return mapper.countByStatus(dsId, DataSourceConstants.SYNC_LOG_STATUS_RUNNING) > 0;

@@ -14,13 +14,13 @@ import java.time.OffsetDateTime;
  *
  * <p>可见性：{@code tenantId == null} 是**平台内置层**（官方预置，全员可见、只读），
  * 其余行只对本空间可见可写。软删（{@code deletedAt}）保留行以便审计追溯；
- * slug 唯一性由部分索引按命名空间约束未删行。</p>
+ * slug 唯一性由部分索引按命名空间约束未删行。主键为雪花 bigint，slug 仍是稳定自然键。</p>
  */
 @TableName("skills")
 public class SkillEntity {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
     /** null = 平台内置（只读）；非空 = 所属空间。 */
     private Long tenantId;
     private String slug;
@@ -28,13 +28,13 @@ public class SkillEntity {
     private String description;
     private String content;
     private Integer version;
-    private String createdBy;
+    private Long createdBy;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
     private OffsetDateTime deletedAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
@@ -54,8 +54,8 @@ public class SkillEntity {
     public Integer getVersion() { return version; }
     public void setVersion(Integer v) { version = v; }
 
-    public String getCreatedBy() { return createdBy; }
-    public void setCreatedBy(String v) { createdBy = v; }
+    public Long getCreatedBy() { return createdBy; }
+    public void setCreatedBy(Long v) { createdBy = v; }
 
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(OffsetDateTime v) { createdAt = v; }

@@ -76,7 +76,8 @@ public class Tenant {
 
     @TableField(typeHandler = SecretJsonTypeHandler.class)
     private JsonNode storageEngineConfig;
-    /** 可空：null 时整键省略 */
+    /** 可空：null 时整键省略；列是 bigint，字符串外部 ID 经 TypeHandler 绑定。 */
+    @TableField(typeHandler = StringToLongTypeHandler.class)
     private String defaultStorageBackendId;
 
     @TableField(typeHandler = PgJsonTypeHandler.class)

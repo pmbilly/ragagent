@@ -1,14 +1,16 @@
 package com.ragagent.agentmanagement.skill;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.agentengine.api.Skill;
 import com.ragagent.agentengine.api.SkillValidationException;
+import com.ragagent.agentmanagement.api.BuiltinAgentIds;
 import com.ragagent.agentmanagement.skill.mapper.SkillMapper;
+import com.ragagent.framework.persistence.IdCodec;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -135,12 +137,13 @@ public record SkillRow(
 
     /** 详情：仅可见范围（他空间的技能等同不存在 → 404）。 */
     public Optional<SkillRow> findVisibleById(String id, Long tenantId) {
-        if (id == null || id.isBlank()) {
+        Long numericId = parseIdOrNull(id);
+        if (numericId == null) {
             return Optional.empty();
         }
         LambdaQueryWrapper<SkillEntity> q = new LambdaQueryWrapper<SkillEntity>()
                 .isNull(SkillEntity::getDeletedAt)
-                .eq(SkillEntity::getId, id);
+                .eq(SkillEntity::getId, numericId);
         visibleScope(q, tenantId);
         return Optional.ofNullable(mapper.selectOne(q)).map(SkillCatalogService::toRow);
     }
@@ -168,14 +171,14 @@ public record SkillRow(
 
         OffsetDateTime now = OffsetDateTime.now();
         SkillEntity row = new SkillEntity();
-        row.setId(UUID.randomUUID().toString());
+        row.setId(IdWorker.getId());
         row.setTenantId(tenantId);
         row.setSlug(cleanSlug);
         row.setName(cleanName);
         row.setDescription(cleanDesc);
         row.setContent(content);
         row.setVersion(1);
-        row.setCreatedBy(createdBy == null ? "" : createdBy);
+        row.setCreatedBy(parseUserIdOrNull(createdBy));
         row.setCreatedAt(now);
         row.setUpdatedAt(now);
         mapper.insert(row);
@@ -196,7 +199,7 @@ public record SkillRow(
         String cleanDesc = requireDescription(description);
         String cleanBody = requireBody(body);
         requireNameFree(cleanName,
-                findVisibleByNameOrSlug(cleanName, null, current.id(), tenantId));
+                findVisibleByNameOrSlug(cleanName, null, IdCodec.required(current.id(), "id"), tenantId));
         requireRenameAllowed(current.name(), cleanName,
                 listReferences(current.slug(), current.name(), tenantId));
 
@@ -205,7 +208,7 @@ public record SkillRow(
         requireRuntimeIdentity(cleanName, parsed);
 
         SkillEntity row = new SkillEntity();
-        row.setId(current.id());
+        row.setId(IdCodec.required(current.id(), "id"));
         row.setName(cleanName);
         row.setDescription(cleanDesc);
         row.setContent(content);
@@ -221,7 +224,7 @@ public record SkillRow(
     public boolean softDelete(SkillRow current, Long tenantId) {
         requireTenantWritable(current, tenantId);
         SkillEntity update = new SkillEntity();
-        update.setId(current.id());
+        update.setId(IdCodec.required(current.id(), "id"));
         update.setDeletedAt(OffsetDateTime.now());
         update.setUpdatedAt(OffsetDateTime.now());
         mapper.updateById(update);
@@ -252,7 +255,7 @@ public record SkillRow(
         if (tenantId == null) {
             return List.of();
         }
-        String sql = "SELECT id, name,"
+        String sql = "SELECT id, name, is_builtin,"
                 + " (config ->> 'skillsSelectionMode') = 'all' AS all_mode"
                 + " FROM custom_agents"
                 + " WHERE deleted_at IS NULL AND (tenant_id = ? OR is_builtin) AND ("
@@ -262,8 +265,20 @@ public record SkillRow(
                 + " )"
                 + " ORDER BY name";
         return jdbc.query(sql, (rs, i) -> new SkillReference(
-                        rs.getString("id"), rs.getString("name"), rs.getBoolean("all_mode")),
+                        externalAgentId(rs.getLong("id"), rs.getBoolean("is_builtin")),
+                        rs.getString("name"), rs.getBoolean("all_mode")),
                 tenantId, name == null ? "" : name, slug == null ? "" : slug);
+    }
+
+    /** 内建行回 {@code builtin-*} 键，自定义行回十进制字符串。 */
+    private static String externalAgentId(long id, boolean builtin) {
+        if (builtin) {
+            String key = BuiltinAgentIds.externalId(id);
+            if (key != null) {
+                return key;
+            }
+        }
+        return Long.toString(id);
     }
 
     // ── 纯逻辑（可单测）────────────────────────────────────────────────────
@@ -407,7 +422,7 @@ public record SkillRow(
      * 可见范围内按 name / slug 命中（两参数二选一），可排除自身 id。
      * 用于命名冲突判定：既挡同空间重名，也挡与平台内置层重名。
      */
-    private List<SkillRow> findVisibleByNameOrSlug(String name, String slug, String excludeId, Long tenantId) {
+    private List<SkillRow> findVisibleByNameOrSlug(String name, String slug, Long excludeId, Long tenantId) {
         LambdaQueryWrapper<SkillEntity> q = new LambdaQueryWrapper<SkillEntity>()
                 .isNull(SkillEntity::getDeletedAt);
         if (name != null) {
@@ -423,7 +438,32 @@ public record SkillRow(
     }
 
     private static SkillRow toRow(SkillEntity e) {
-        return new SkillRow(e.getId(), e.getTenantId(), e.getSlug(), e.getName(), e.getDescription(),
-                e.getContent(), e.getVersion(), e.getCreatedBy(), e.getCreatedAt(), e.getUpdatedAt());
+        return new SkillRow(IdCodec.format(e.getId()), e.getTenantId(), e.getSlug(), e.getName(),
+                e.getDescription(), e.getContent(), e.getVersion(), IdCodec.format(e.getCreatedBy()),
+                e.getCreatedAt(), e.getUpdatedAt());
+    }
+
+    /** 外部字符串 ID → bigint；空/非法回 {@code null}（详情按"不存在"处理）。 */
+    private static Long parseIdOrNull(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "id");
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** 创建人外部主体 → bigint；非数字主体写 NULL。 */
+    private static Long parseUserIdOrNull(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(userId, "createdBy");
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 }

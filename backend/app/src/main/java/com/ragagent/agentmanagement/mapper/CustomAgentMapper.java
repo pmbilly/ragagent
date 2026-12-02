@@ -23,14 +23,14 @@ public interface CustomAgentMapper extends BaseMapper<CustomAgentEntity> {
     /** id + tenant + 软删过滤。 */
     @Select("SELECT " + COLS + " FROM custom_agents "
             + "WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL LIMIT 1")
-    CustomAgentEntity getByIdAndTenant(@Param("id") String id, @Param("tenantId") long tenantId);
+    CustomAgentEntity getByIdAndTenant(@Param("id") Long id, @Param("tenantId") long tenantId);
 
     /** 按租户列出，created_at DESC。 */
     @Select("SELECT " + COLS + " FROM custom_agents "
             + "WHERE tenant_id = #{tenantId} AND deleted_at IS NULL ORDER BY created_at DESC")
     List<CustomAgentEntity> listByTenant(@Param("tenantId") long tenantId);
 
-    /** 全列插入。 */
+    /** 全列插入。自定义 {@code @Insert} 不套 ASSIGN_ID，调用方必须显式给雪花 ID。 */
     @Insert("INSERT INTO custom_agents (id, name, description, avatar, is_builtin, tenant_id, "
             + "created_by, config, created_at, updated_at, deleted_at) VALUES "
             + "(#{e.id}, #{e.name}, #{e.description}, #{e.avatar}, #{e.isBuiltin}, #{e.tenantId}, "
@@ -49,5 +49,5 @@ public interface CustomAgentMapper extends BaseMapper<CustomAgentEntity> {
     /** 软删：UPDATE deleted_at。 */
     @Update("UPDATE custom_agents SET deleted_at = NOW() "
             + "WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL")
-    int softDelete(@Param("id") String id, @Param("tenantId") long tenantId);
+    int softDelete(@Param("id") Long id, @Param("tenantId") long tenantId);
 }

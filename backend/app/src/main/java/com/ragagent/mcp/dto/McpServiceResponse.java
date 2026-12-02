@@ -1,5 +1,6 @@
 package com.ragagent.mcp.dto;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.mcp.domain.McpAdvancedConfig;
 import com.ragagent.mcp.domain.McpConfigFingerprint;
 import com.ragagent.mcp.domain.McpMetadataSummary;
@@ -71,7 +72,7 @@ public class McpServiceResponse {
             return null;
         }
         McpServiceResponse resp = new McpServiceResponse();
-        resp.id = nullToEmpty(svc.getId());
+        resp.id = IdCodec.format(svc.getId());
         resp.tenantId = svc.getTenantId() == null ? 0L : svc.getTenantId();
         resp.name = nullToEmpty(svc.getName());
         // description 恒为字符串（NULL 读出按 "" 处理，无省略语义）
@@ -135,7 +136,7 @@ public class McpServiceResponse {
      * <p>长度不一致或 summaries 为 null 时整体跳过（防御性）。</p>
      */
     public static void attachCatalogs(List<McpServiceResponse> resp, List<McpService> services,
-                                      Map<String, McpMetadataSummary> summaries) {
+                                      Map<Long, McpMetadataSummary> summaries) {
         if (resp == null || services == null || summaries == null
                 || resp.size() != services.size()) {
             return;

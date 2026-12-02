@@ -402,7 +402,7 @@ class DingtalkAdapterTest {
     @DisplayName("工厂：webhook 无 stop、websocket（Go 默认）建长连接并给 stop、未知模式报错；下载白名单按后缀")
     void factoryAndHelpers() {
         ImChannelEntity channel = new ImChannelEntity();
-        channel.setId("ch-1");
+        channel.setId(1L);
         channel.setMode("webhook");
         channel.setCredentials("{\"client_id\":\"ding_client\",\"client_secret\":\"sec\","
                 + "\"card_template_id\":\"tpl\"}");
@@ -413,7 +413,7 @@ class DingtalkAdapterTest {
 
         // websocket 模式：HTTP 适配器照建 + WS 长连接 + stop 句柄
         ImChannelEntity ws = new ImChannelEntity();
-        ws.setId("ch-2");
+        ws.setId(2L);
         ws.setMode("websocket");
         ws.setCredentials("{\"client_id\":\"c\",\"client_secret\":\"s\"}");
         var wsReg = new DingtalkAdapterFactory(null, apiBase).create(ws, (m, c) -> { });
@@ -422,7 +422,7 @@ class DingtalkAdapterTest {
         wsReg.stop();
 
         ImChannelEntity bad = new ImChannelEntity();
-        bad.setId("ch-3");
+        bad.setId(3L);
         bad.setMode("pigeon");
         bad.setCredentials("{}");
         assertThrows(IllegalArgumentException.class,

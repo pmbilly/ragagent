@@ -1,5 +1,6 @@
 package com.ragagent.agentmanagement.service;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentmanagement.api.AgentChannelCleaner;
@@ -14,6 +15,7 @@ import com.ragagent.agentmanagement.service.builtin.BuiltinAgentRegistry;
 import com.ragagent.auth.api.AuthUserView;
 import com.ragagent.auth.api.UserLookupPort;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import java.time.OffsetDateTime;
@@ -21,8 +23,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
@@ -74,6 +76,39 @@ public class CustomAgentService implements AgentSuggestionPort {
         return tid == null ? 0 : tid;
     }
 
+    /** 外部 agent 键（内建键或数字字符串）→ 内部 bigint 主键。 */
+    static Long internalAgentId(String id) {
+        Long builtin = BuiltinAgentRegistry.numericId(id);
+        return builtin != null ? builtin : IdCodec.required(id, "agentId");
+    }
+
+    /** 当前登录用户的 bigint ID；合成/非数字主体写 NULL（不落库）。 */
+    static Long currentUserNumericId() {
+        String uid = TenantContext.currentUserId();
+        if (uid == null || uid.isEmpty() || AgentSuggestedQuestions.isSyntheticUserId(uid)) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(uid, "userId");
+        } catch (BizException e) {
+            return null;
+        }
+    }
+
+    /** 内部行 → 外部 agent 键：内建行回 {@code builtin-*}，自定义行回十进制字符串。 */
+    public static String externalAgentId(CustomAgentEntity row) {
+        if (row == null) {
+            return "";
+        }
+        if (row.isBuiltin() && row.getId() != null) {
+            String key = BuiltinAgentRegistry.externalId(row.getId());
+            if (key != null) {
+                return key;
+            }
+        }
+        return IdCodec.format(row.getId());
+    }
+
     /**
      * 归属校验（写路由共用）：行存在且非 Admin+ 且非创建者 → 403；
      * 行不存在时放行，由后续 handler 出 404。
@@ -85,11 +120,11 @@ public class CustomAgentService implements AgentSuggestionPort {
         if (admin) {
             return;
         }
-        CustomAgentEntity row = agentRepo.getByIdAndTenant(id, tenantId());
+        CustomAgentEntity row = agentRepo.getByIdAndTenant(internalAgentId(id), tenantId());
         if (row != null) {
-            String creator = row.getCreatedBy() == null ? "" : row.getCreatedBy();
-            String uid = TenantContext.currentUserId() == null ? "" : TenantContext.currentUserId();
-            if (creator.isEmpty() || !creator.equals(uid)) {
+            Long creator = row.getCreatedBy();
+            Long uid = currentUserNumericId();
+            if (creator == null || !Objects.equals(creator, uid)) {
                 throw BizException.of(AgentManagementCode.OWNERSHIP_REQUIRED, 403);
             }
         }
@@ -113,16 +148,17 @@ public class CustomAgentService implements AgentSuggestionPort {
         List<CustomAgentResult> prepared = new ArrayList<>();
         for (CustomAgentEntity row : all) {
             ObjectNode cfg = AgentConfigJson.ensureDefaults(AgentSuggestedQuestions.parse(row.getConfig()));
-            if (BuiltinAgentRegistry.isBuiltinAgentId(row.getId())) {
-                builtinInDb.add(row.getId());
-                agentRead.applyLocalization(row.getId(), row, locale);
+            if (row.isBuiltin()) {
+                String externalId = externalAgentId(row);
+                builtinInDb.add(externalId);
+                agentRead.applyLocalization(externalId, row, locale);
             }
             prepared.add(new CustomAgentResult(row, cfg));
         }
         List<CustomAgentResult> result = new ArrayList<>();
         for (String builtinId : registry.orderedIds()) {
             if (builtinInDb.contains(builtinId)) {
-                prepared.stream().filter(r -> r.row().getId().equals(builtinId))
+                prepared.stream().filter(r -> externalAgentId(r.row()).equals(builtinId))
                         .findFirst().ifPresent(result::add);
             } else {
                 ObjectNode built = registry.builtinAgentConfig(builtinId, locale);
@@ -132,27 +168,27 @@ public class CustomAgentService implements AgentSuggestionPort {
             }
         }
         for (CustomAgentResult r : prepared) {
-            if (!BuiltinAgentRegistry.isBuiltinAgentId(r.row().getId())) {
+            if (!r.row().isBuiltin()) {
                 result.add(r);
             }
         }
 
-        // creator=mine/others 筛选（内建恒保留；CreatedBy=="" 的行被丢弃）
+        // creator=mine/others 筛选（内建恒保留；created_by 缺失的行被丢弃）
         if ("mine".equals(creatorFilter) || "others".equals(creatorFilter)) {
-            String caller = TenantContext.currentUserId() == null ? "" : TenantContext.currentUserId();
+            Long caller = currentUserNumericId();
             List<CustomAgentResult> filtered = new ArrayList<>();
             for (CustomAgentResult r : result) {
                 if (r.row().isBuiltin()) {
                     filtered.add(r);
                     continue;
                 }
-                String by = r.row().getCreatedBy() == null ? "" : r.row().getCreatedBy();
-                if (by.isEmpty()) {
+                Long by = r.row().getCreatedBy();
+                if (by == null) {
                     continue;
                 }
-                if ("mine".equals(creatorFilter) && by.equals(caller)) {
+                if ("mine".equals(creatorFilter) && Objects.equals(by, caller)) {
                     filtered.add(r);
-                } else if ("others".equals(creatorFilter) && !by.equals(caller)) {
+                } else if ("others".equals(creatorFilter) && !Objects.equals(by, caller)) {
                     filtered.add(r);
                 }
             }
@@ -170,9 +206,8 @@ public class CustomAgentService implements AgentSuggestionPort {
     private void enrichCreatorNames(List<CustomAgentResult> agents) {
         Set<String> ids = new HashSet<>();
         for (CustomAgentResult r : agents) {
-            if (!r.row().isBuiltin() && r.row().getCreatedBy() != null
-                    && !r.row().getCreatedBy().isEmpty()) {
-                ids.add(r.row().getCreatedBy());
+            if (!r.row().isBuiltin() && r.row().getCreatedBy() != null) {
+                ids.add(IdCodec.format(r.row().getCreatedBy()));
             }
         }
         if (ids.isEmpty()) {
@@ -185,11 +220,10 @@ public class CustomAgentService implements AgentSuggestionPort {
             return; // 查询失败静默跳过回填
         }
         for (CustomAgentResult r : agents) {
-            if (r.row().isBuiltin() || r.row().getCreatedBy() == null
-                    || r.row().getCreatedBy().isEmpty()) {
+            if (r.row().isBuiltin() || r.row().getCreatedBy() == null) {
                 continue;
             }
-            AuthUserView u = users.get(r.row().getCreatedBy());
+            AuthUserView u = users.get(IdCodec.format(r.row().getCreatedBy()));
             if (u == null) {
                 continue;
             }
@@ -207,17 +241,12 @@ public class CustomAgentService implements AgentSuggestionPort {
             throw BizException.of(AgentManagementCode.AGENT_NAME_REQUIRED, 400);
         }
         CustomAgentEntity agent = new CustomAgentEntity();
-        agent.setId(UUID.randomUUID().toString());
+        agent.setId(IdWorker.getId());
         agent.setName(name);
         agent.setDescription(description == null ? "" : description);
         agent.setAvatar(avatar == null ? "" : avatar);
         agent.setTenantId(tenantId());
-        String uid = TenantContext.currentUserId();
-        if (uid != null && !AgentSuggestedQuestions.isSyntheticUserId(uid)) {
-            agent.setCreatedBy(uid);
-        } else {
-            agent.setCreatedBy("");
-        }
+        agent.setCreatedBy(currentUserNumericId());
         OffsetDateTime now = OffsetDateTime.now();
         agent.setCreatedAt(now);
         agent.setUpdatedAt(now);
@@ -245,7 +274,7 @@ public class CustomAgentService implements AgentSuggestionPort {
         if (BuiltinAgentRegistry.isBuiltinAgentId(id)) {
             return updateBuiltinAgent(id, config, tenant);
         }
-        CustomAgentEntity existing = agentRepo.getByIdAndTenant(id, tenant);
+        CustomAgentEntity existing = agentRepo.getByIdAndTenant(internalAgentId(id), tenant);
         if (existing == null) {
             throw BizException.of(AgentManagementCode.AGENT_NOT_FOUND, 404);
         }
@@ -268,7 +297,7 @@ public class CustomAgentService implements AgentSuggestionPort {
         if (entry == null) {
             throw BizException.of(AgentManagementCode.AGENT_NOT_FOUND, 404);
         }
-        CustomAgentEntity existing = agentRepo.getByIdAndTenant(id, tenant);
+        CustomAgentEntity existing = agentRepo.getByIdAndTenant(BuiltinAgentRegistry.numericId(id), tenant);
         if (existing != null) {
             existing.setUpdatedAt(OffsetDateTime.now());
             CustomAgentResult r = persistWithDefaults(existing, config, false);
@@ -278,13 +307,13 @@ public class CustomAgentService implements AgentSuggestionPort {
         // 无 DB 行 → 创建（基础信息取 YAML default locale，config 来自请求）
         String[] dflt = registry.resolveI18n(entry, "");
         CustomAgentEntity created = new CustomAgentEntity();
-        created.setId(id);
+        created.setId(BuiltinAgentRegistry.numericId(id));
         created.setName(dflt[0]);
         created.setDescription(dflt[1]);
         created.setAvatar(entry.avatar());
         created.setBuiltin(true);
         created.setTenantId(tenant);
-        created.setCreatedBy("");
+        created.setCreatedBy(null);
         created.setCreatedAt(OffsetDateTime.now());
         created.setUpdatedAt(OffsetDateTime.now());
         CustomAgentResult r = persistWithDefaults(created, config, true);
@@ -317,14 +346,14 @@ public class CustomAgentService implements AgentSuggestionPort {
             throw BizException.of(AgentManagementCode.BUILTIN_DELETE_DENIED, 403);
         }
         long tenant = tenantId();
-        CustomAgentEntity existing = agentRepo.getByIdAndTenant(id, tenant);
+        CustomAgentEntity existing = agentRepo.getByIdAndTenant(internalAgentId(id), tenant);
         if (existing == null) {
             throw BizException.of(AgentManagementCode.AGENT_NOT_FOUND, 404);
         }
         if (existing.isBuiltin()) {
             throw BizException.of(AgentManagementCode.BUILTIN_DELETE_DENIED, 403);
         }
-        agentRepo.softDelete(id, tenant);
+        agentRepo.softDelete(internalAgentId(id), tenant);
 
         // 软删该 agent 的全部 IM 渠道并停止运行中的适配器，
         // 避免概览列表与运行中的适配器比 agent 活得更久。
@@ -341,7 +370,7 @@ public class CustomAgentService implements AgentSuggestionPort {
         }
         CustomAgentResult source = getAgentById(id, locale);
         CustomAgentEntity created = new CustomAgentEntity();
-        created.setId(UUID.randomUUID().toString());
+        created.setId(IdWorker.getId());
         created.setName(source.row().getName() + " (副本)");
         created.setDescription(source.row().getDescription());
         created.setAvatar(source.row().getAvatar());
@@ -350,12 +379,7 @@ public class CustomAgentService implements AgentSuggestionPort {
         created.setConfig(source.config().toString());
         created.setCreatedAt(OffsetDateTime.now());
         created.setUpdatedAt(OffsetDateTime.now());
-        String uid = TenantContext.currentUserId();
-        if (uid != null && !AgentSuggestedQuestions.isSyntheticUserId(uid)) {
-            created.setCreatedBy(uid);
-        } else {
-            created.setCreatedBy("");
-        }
+        created.setCreatedBy(currentUserNumericId());
         ObjectNode cfg = (ObjectNode) source.config().deepCopy();
         AgentConfigJson.ensureDefaults(cfg);
         agentRepo.insertAgent(created);

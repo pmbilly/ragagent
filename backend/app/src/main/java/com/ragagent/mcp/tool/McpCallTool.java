@@ -9,6 +9,7 @@ import com.ragagent.agentengine.api.ToolSchemas;
 import com.ragagent.agentengine.spi.McpToolSession;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ToolJson;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.modelruntime.api.ToolResult;
 import java.util.ArrayList;
 import java.util.List;
@@ -92,7 +93,7 @@ public class McpCallTool extends BaseTool {
                             + "discover_mcp_tools source summaries (or list_servers), then list_tools and describe "
                             + "the exact tool. Wait for describe and copy its tool_ref verbatim before retrying");
         }
-        McpCatalog.SnapshotResult snap = catalog.snapshot(known.service.getId(), false);
+        McpCatalog.SnapshotResult snap = catalog.snapshot(IdCodec.format(known.service.getId()), false);
         if (snap.error() != null) {
             return new ResolveResult(null, null, snap.error());
         }
@@ -107,7 +108,7 @@ public class McpCallTool extends BaseTool {
                         return new ResolveResult(null, null, String.format(
                                 "tool schema has not been described; use discover_mcp_tools(mode=\"describe\", "
                                         + "serverId=%s, tool_name=%s) before calling",
-                                ToolJson.quoted(tool.service.getId()),
+                                ToolJson.quoted(IdCodec.format(tool.service.getId())),
                                 ToolJson.quoted(tool.mcpTool.getName())));
                     }
                     return new ResolveResult(tool, decoded.arguments(), null);

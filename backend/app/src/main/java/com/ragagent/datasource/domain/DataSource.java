@@ -5,6 +5,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.ragagent.datasource.domain.support.DataSourceIdStringSerializer;
+import com.ragagent.datasource.domain.support.DataSourceNullIdStringSerializer;
 import com.ragagent.datasource.domain.sync.SyncCursor;
 import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.datasource.domain.sync.SyncResult;
@@ -42,8 +45,8 @@ import java.time.OffsetDateTime;
  *
  * <h2>落库行为清单</h2>
  * <ol>
- *   <li><b>插入钩子</b>：id 为空时生成 UUID——
- *       {@code DataSourceRepository.create} 里显式执行。</li>
+ *   <li><b>插入钩子</b>：{@code id bigint}（雪花 ASSIGN_ID，BaseMapper 自动回填）；
+ *       {@code knowledge_base_id} 为 bigint 引用，JSON 边界输出十进制字符串。</li>
  *   <li><b>关联预加载</b>：无。{@code TotalItemsSynced} / {@code LatestSyncLog}
  *       是"查询时另行填充"的两个非表字段，仓库层不碰它们
  *       （service 层逐个 data source 补）。</li>
@@ -92,8 +95,9 @@ import java.time.OffsetDateTime;
 public class DataSource {
 
     /** 唯一标识。为空时由仓储生成 UUID。 */
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id = "";
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
+    private Long id;
 
     /** 多工作区隔离用的租户 ID。 */
     @TableField("tenant_id")
@@ -101,7 +105,8 @@ public class DataSource {
 
     /** 目标知识库 ID。 */
     @TableField("knowledge_base_id")
-    private String knowledgeBaseId = "";
+    @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
+    private Long knowledgeBaseId;
 
     @TableField("name")
     private String name = "";
@@ -184,14 +189,16 @@ public class DataSource {
     @TableField(exist = false)
     private SyncLog latestSyncLog;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v == null ? "" : v; }
+    @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v == null ? 0L : v; }
 
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { knowledgeBaseId = v == null ? "" : v; }
+    @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { knowledgeBaseId = v; }
 
     public String getName() { return name; }
     public void setName(String v) { name = v == null ? "" : v; }

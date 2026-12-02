@@ -10,6 +10,7 @@ import com.ragagent.datasource.domain.sync.DataSourceSyncTaskQueue;
 import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.datasource.repository.DataSourceRepository;
 import com.ragagent.datasource.repository.SyncLogRepository;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -188,7 +189,7 @@ public class Scheduler implements DataSourceSchedulePort {
     public void addOrUpdate(DataSource ds) {
         lock.lock();
         try {
-            ScheduledFuture<?> existing = entries.remove(ds.getId());
+            ScheduledFuture<?> existing = entries.remove(IdCodec.format(ds.getId()));
             if (existing != null) {
                 existing.cancel(false);
             }
@@ -239,7 +240,7 @@ public class Scheduler implements DataSourceSchedulePort {
 
     /** 调用方必须已持锁。 */
     private void addEntryLocked(DataSource ds) {
-        String dsId = ds.getId();
+        String dsId = IdCodec.format(ds.getId());
         long tenantId = ds.getTenantId() == null ? 0L : ds.getTenantId();
 
         // 先自己 parse 一次，为的是拿到统一的错误文本（含原始表达式）；
@@ -276,7 +277,7 @@ public class Scheduler implements DataSourceSchedulePort {
     void triggerSync(String dataSourceId, long tenantId) {
         DataSource ds;
         try {
-            ds = dsRepo.findById(dataSourceId);
+            ds = dsRepo.findById(optionalId(dataSourceId));
         } catch (DataSourceException e) {
             ds = null;
         }
@@ -289,7 +290,7 @@ public class Scheduler implements DataSourceSchedulePort {
         // 第 1 层：与仍在跑的同步防重叠
         boolean running;
         try {
-            running = syncLogRepo.hasRunningSync(dataSourceId);
+            running = syncLogRepo.hasRunningSync(optionalId(dataSourceId));
         } catch (RuntimeException e) {
             running = false; // 查询失败时不视为"有同步在跑"
         }
@@ -299,7 +300,7 @@ public class Scheduler implements DataSourceSchedulePort {
         }
 
         SyncLog syncLog = new SyncLog();
-        syncLog.setDataSourceId(dataSourceId);
+        syncLog.setDataSourceId(optionalId(dataSourceId));
         syncLog.setTenantId(tenantId);
         syncLog.setStatus(DataSourceConstants.SYNC_LOG_STATUS_RUNNING);
         syncLog.setStartedAt(OffsetDateTime.now(ZoneOffset.UTC));
@@ -311,7 +312,7 @@ public class Scheduler implements DataSourceSchedulePort {
         }
 
         DataSourceSyncPayload payload = new DataSourceSyncPayload(
-                null, "schedule", dataSourceId, tenantId, syncLog.getId(), false, 0);
+                null, "schedule", dataSourceId, tenantId, IdCodec.format(syncLog.getId()), false, 0);
         // 第 2 层：确定性 TaskID —— 同一分钟内的所有实例产出同一个 ID
         String taskId = "dssync:" + dataSourceId + ":"
                 + TASK_ID_MINUTE.format(
@@ -347,5 +348,17 @@ public class Scheduler implements DataSourceSchedulePort {
         }
 
         log.info("[Scheduler] sync task enqueued for ds={} syncLog={}", dataSourceId, syncLog.getId());
+    }
+
+    /** 外部 ID → bigint；空/非法返回 null。 */
+    private static Long optionalId(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "id");
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 }

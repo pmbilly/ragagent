@@ -136,7 +136,7 @@ class McpSseTransportTest {
     @DisplayName("endpoint 帧 + POST 请求 + 流内响应：完整握手与 tools/list")
     void fullFlow() throws Exception {
         McpService service = new McpService();
-        service.setId("sse-svc");
+        service.setId(5L);
         service.setName("sse");
         service.setEnabled(true);
         service.setUrl(url() + "/sse");

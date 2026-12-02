@@ -21,7 +21,7 @@ class EmbedChatPayloadPatchTest {
 
     private EmbedChannelEntity channel(boolean allowWebSearch, boolean allowFileUpload) {
         EmbedChannelEntity ch = new EmbedChannelEntity();
-        ch.setId("chan-1");
+        ch.setId(1L);
         ch.setAgentId("agent-1");
         ch.setAllowWebSearch(allowWebSearch);
         ch.setAllowFileUpload(allowFileUpload);

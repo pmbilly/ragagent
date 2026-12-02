@@ -25,25 +25,25 @@ public interface OAuthRepository {
     // ── OAuth 客户端（每服务一个） ──────────────────────────────────────
 
     /** 未注册返回 {@code null}。 */
-    McpOAuthClient getClient(long tenantId, String serviceId);
+    McpOAuthClient getClient(long tenantId, Long serviceId);
 
     void saveClient(McpOAuthClient client);
 
-    void deleteClient(long tenantId, String serviceId);
+    void deleteClient(long tenantId, Long serviceId);
 
     // ── OAuth token（每 principal + 服务一个） ────────────────────────────
 
-    McpOAuthToken getTokenForPrincipal(long tenantId, TenantContext.Principal principal, String serviceId);
+    McpOAuthToken getTokenForPrincipal(long tenantId, TenantContext.Principal principal, Long serviceId);
 
     void saveTokenForPrincipal(McpOAuthToken token);
 
-    void deleteTokenForPrincipal(long tenantId, TenantContext.Principal principal, String serviceId);
+    void deleteTokenForPrincipal(long tenantId, TenantContext.Principal principal, Long serviceId);
 
     /** CAS 抢占；返回 {@code true} 仅当这一条 UPDATE 恰好影响了 1 行。 */
     boolean tryAcquireTokenRefreshLease(long tenantId, TenantContext.Principal principal,
-                                        String serviceId, String leaseId, OffsetDateTime leaseUntil);
+                                        Long serviceId, String leaseId, OffsetDateTime leaseUntil);
 
     /** 非持有者释放是 no-op。 */
     void releaseTokenRefreshLease(long tenantId, TenantContext.Principal principal,
-                                  String serviceId, String leaseId);
+                                  Long serviceId, String leaseId);
 }

@@ -4,6 +4,7 @@ import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.runtime.ImCredentials;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.service.im.ImChannelLifecycleService;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -43,9 +44,9 @@ public class WechatAdapterFactory implements ImChannelLifecycleService.AdapterFa
 
         WechatAdapter adapter = new WechatAdapter(botToken, ilinkBotId, baseUrl, ssrfGuard);
         WechatLongPollClient client = new WechatLongPollClient(botToken, ilinkBotId, baseUrl,
-                channel.getId(),
+                IdCodec.format(channel.getId()),
                 (msg, cid) -> msgHandler.accept(msg, cid));
-        Thread thread = new Thread(client::start, "im-wechat-poll-" + channel.getId());
+        Thread thread = new Thread(client::start, "im-wechat-poll-" + IdCodec.format(channel.getId()));
         thread.setDaemon(true);
         thread.start();
         return new ImChannelLifecycleService.AdapterRegistration(adapter, client::stop);

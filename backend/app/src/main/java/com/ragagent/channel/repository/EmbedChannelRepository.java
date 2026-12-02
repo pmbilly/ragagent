@@ -39,13 +39,13 @@ public class EmbedChannelRepository {
         return mapper.updateSsoSecrets(tenantId, channel) > 0;
     }
 
-    public void softDelete(long tenantId, String id, OffsetDateTime now) {
+    public void softDelete(long tenantId, Long id, OffsetDateTime now) {
         mapper.softDelete(tenantId, id, now);
     }
 
     /** 按 id 取（不含租户过滤；调用方自行校验归属）。 */
     @IgnoreTenant(purpose = "Embed 渠道按 id 解析：票据/预览/nginx 子请求（上下文尚未建立，归属由调用方校验）")
-    public EmbedChannelEntity getById(String id) {
+    public EmbedChannelEntity getById(Long id) {
         return mapper.getById(id);
     }
 }

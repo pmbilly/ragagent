@@ -26,7 +26,7 @@ public class ChannelSessionRepository {
         return mapper.findThreadSession(platform, chatId, threadId, tenantId, agentId);
     }
 
-    public ChannelSessionEntity findBySessionId(String sessionId) {
+    public ChannelSessionEntity findBySessionId(Long sessionId) {
         return mapper.findBySessionId(sessionId);
     }
 
@@ -34,11 +34,11 @@ public class ChannelSessionRepository {
         return mapper.insert(entity, now);
     }
 
-    public int softDelete(String id, OffsetDateTime now) {
+    public int softDelete(Long id, OffsetDateTime now) {
         return mapper.softDelete(id, now);
     }
 
-    public List<String> findUserSessionIds(String platform, String userId, String chatId,
+    public List<Long> findUserSessionIds(String platform, String userId, String chatId,
             long tenantId, String agentId) {
         return mapper.findUserSessionIds(platform, userId, chatId, tenantId, agentId);
     }

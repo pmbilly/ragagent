@@ -4,6 +4,7 @@ import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.runtime.ImCredentials;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.service.im.ImChannelLifecycleService;
+import com.ragagent.framework.persistence.IdCodec;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import org.springframework.stereotype.Component;
@@ -31,8 +32,8 @@ public class SlackAdapterFactory implements ImChannelLifecycleService.AdapterFac
                         null);
             case "websocket": {
                 SlackSocketModeClient client = new SlackSocketModeClient(
-                        ImCredentials.getString(creds, "app_token"), channel.getId(), msgHandler);
-                Thread thread = new Thread(client::start, "im-slack-ws-" + channel.getId());
+                        ImCredentials.getString(creds, "app_token"), IdCodec.format(channel.getId()), msgHandler);
+                Thread thread = new Thread(client::start, "im-slack-ws-" + IdCodec.format(channel.getId()));
                 thread.setDaemon(true);
                 thread.start();
                 // Socket Mode 的入站走 WS，出站仍是 REST（同 webhook 的 api 面）——

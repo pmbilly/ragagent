@@ -35,7 +35,7 @@ public class AgentReadService {
             throw BizException.of(AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400);
         }
         long tenant = currentTenantId();
-        CustomAgentEntity row = agentRepo.getByIdAndTenant(id, tenant);
+        CustomAgentEntity row = agentRepo.getByIdAndTenant(CustomAgentService.internalAgentId(id), tenant);
         if (row != null) {
             ObjectNode cfg = AgentConfigJson.ensureDefaults(AgentSuggestedQuestions.parse(row.getConfig()));
             if (BuiltinAgentRegistry.isBuiltinAgentId(id)) {
@@ -55,7 +55,7 @@ public class AgentReadService {
     /** 响应层组合：row + 已 defaults 的 config 树。 */
     CustomAgentResult virtualAgent(ObjectNode built, String id, long tenant, boolean builtin) {
         CustomAgentEntity virtual = new CustomAgentEntity();
-        virtual.setId(id);
+        virtual.setId(BuiltinAgentRegistry.numericId(id));
         virtual.setName(built.path("name").asText(""));
         virtual.setDescription(built.path("description").asText(""));
         virtual.setAvatar(built.path("avatar").asText(""));

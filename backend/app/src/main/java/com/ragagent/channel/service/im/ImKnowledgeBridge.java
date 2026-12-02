@@ -3,6 +3,7 @@ package com.ragagent.channel.service.im;
 import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.runtime.ImCommandSet;
 import com.ragagent.channel.runtime.ImFormat;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
 import com.ragagent.knowledge.api.error.DuplicateKnowledgeException;
@@ -69,13 +70,13 @@ final class ImKnowledgeBridge {
      */
     void ingestAttachmentToKnowledgeBase(ImChannelEntity channel,
             ImAttachmentPreparer.Prepared prepared) {
-        String kbId = channel.getKnowledgeBaseId();
-        if (kbId == null || kbId.isEmpty() || prepared == null || prepared.raw() == null) {
+        String kbId = IdCodec.format(channel.getKnowledgeBaseId());
+        if (kbId.isEmpty() || prepared == null || prepared.raw() == null) {
             return;
         }
         ImAttachmentPreparer.RawFile raw = prepared.raw();
         long tenantId = channel.getTenantId();
-        Thread.ofVirtual().name("im-kb-ingest-" + channel.getId()).start(() -> {
+        Thread.ofVirtual().name("im-kb-ingest-" + IdCodec.format(channel.getId())).start(() -> {
             // 后台线程无认证上下文：显式绑渠道租户（知识库写入要求租户在上下文）
             TenantContext.set(tenantId, new TenantContext.Principal(
                     TenantContext.PrincipalTypes.IM_USER, "system-" + tenantId), "viewer",

@@ -187,7 +187,7 @@ class OAuthHandlerTest {
         // 期望值不匹配 → CSRF 哨兵文案
         handler.setExpectedState("expected");
         OAuthProtocolException mismatch = assertThrows(OAuthProtocolException.class,
-                () -> handler.processAuthorizationResponse(McpContext.none(), "code", "other", "v1"));
+                () -> handler.processAuthorizationResponse(McpContext.none(), "code", "2", "v1"));
         assertEquals(OAuthHandler.INVALID_STATE_MESSAGE, mismatch.getMessage());
 
         // 匹配 → 校验通过，且交换后期望值被清空（同一 handler 不能复用）
@@ -322,7 +322,7 @@ class OAuthHandlerTest {
         FakeOAuthRepository repo = new FakeOAuthRepository();
         var principal = new TenantContext.Principal(
                 McpPrincipal.WEB_USER, "u1");
-        DbTokenStore store = new DbTokenStore(repo, 1, principal, "svc");
+        DbTokenStore store = new DbTokenStore(repo, 1, principal, 1L);
         store.saveToken(McpContext.none(), new OAuthToken("tok", "", "bearer", null));
 
         OAuthHandler handler = newHandler(Map.of("client_id", "c1", "tokenStore", store));
@@ -342,7 +342,7 @@ class OAuthHandlerTest {
                         new DbTokenStore(new FakeOAuthRepository(), 1,
                                 new TenantContext.Principal(
                                         McpPrincipal.WEB_USER, "u1"),
-                                "svc")));
+                                1L)));
         OAuthHandler handler = new OAuthHandler(cfg);
         handler.setBaseUrl(server.url());
         return handler;

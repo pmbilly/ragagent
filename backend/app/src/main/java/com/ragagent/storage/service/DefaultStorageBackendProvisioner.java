@@ -1,8 +1,10 @@
 package com.ragagent.storage.service;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.StorageEngineConfig;
 import com.ragagent.storage.api.StorageBackendProvisioner;
 import com.ragagent.storage.config.StorageProviderEnv;
@@ -60,15 +62,18 @@ public class DefaultStorageBackendProvisioner implements StorageBackendProvision
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         backend.setCreatedAt(now);
         backend.setUpdatedAt(now);
+        backend.setId(IdWorker.getId());
         // 落库走唯一读写口：凭据在此加密（"私钥落库即密文"）
         repository.create(backend, backend.getConfig() == null
                 ? "{}" : codec.encode(backend.getConfig()));
-        return backend.getId();
+        return IdCodec.format(backend.getId());
     }
 
     @Override
     public void deleteForTenant(long tenantId, String backendId) {
-        repository.delete(tenantId, backendId);
+        if (backendId != null && !backendId.isBlank()) {
+            repository.delete(tenantId, IdCodec.required(backendId, "id"));
+        }
     }
 
     @Override
@@ -92,7 +97,7 @@ public class DefaultStorageBackendProvisioner implements StorageBackendProvision
         }
 
         StorageBackend backend = new StorageBackend();
-        backend.setId(java.util.UUID.randomUUID().toString());
+        backend.setId(IdWorker.getId());
         backend.setTenantId(tenantId);
         backend.setName("Legacy " + provider.toUpperCase(java.util.Locale.ROOT));
         backend.setProvider(provider);
@@ -105,7 +110,7 @@ public class DefaultStorageBackendProvisioner implements StorageBackendProvision
         backend.setCreatedAt(now);
         backend.setUpdatedAt(now);
         repository.create(backend, codec.encode(row));
-        return backend.getId();
+        return IdCodec.format(backend.getId());
     }
 
     private static String legacyProvider(StorageEngineConfig config) {
@@ -146,7 +151,7 @@ public class DefaultStorageBackendProvisioner implements StorageBackendProvision
             return null;
         }
         StorageBackend b = new StorageBackend();
-        b.setId(java.util.UUID.randomUUID().toString());
+        b.setId(IdWorker.getId());
         b.setTenantId(tenantId);
         b.setName("System " + provider.toUpperCase(java.util.Locale.ROOT));
         b.setProvider(provider);

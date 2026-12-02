@@ -52,7 +52,7 @@ public interface DataSourceMapper extends BaseMapper<DataSource> {
                     typeHandler = PgJsonTypeHandler.class),
     })
     @Select("SELECT * FROM data_sources WHERE id = #{id} AND deleted_at IS NULL ORDER BY id LIMIT 1")
-    DataSource selectByIdOrNull(@Param("id") String id);
+    DataSource selectByIdOrNull(@Param("id") Long id);
 
     /**
      * 按知识库取全部未删除行，{@code created_at DESC}。
@@ -69,7 +69,7 @@ public interface DataSourceMapper extends BaseMapper<DataSource> {
     })
     @Select("SELECT * FROM data_sources WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL "
             + "ORDER BY created_at DESC")
-    java.util.List<DataSource> selectByKnowledgeBase(@Param("kbId") String kbId);
+    java.util.List<DataSource> selectByKnowledgeBase(@Param("kbId") Long kbId);
 
     /**
      * 供调度器使用：
@@ -101,7 +101,7 @@ public interface DataSourceMapper extends BaseMapper<DataSource> {
      */
     @Update("UPDATE data_sources SET sync_deletions = #{syncDeletions} "
             + "WHERE id = #{id} AND deleted_at IS NULL")
-    int updateSyncDeletions(@Param("id") String id, @Param("syncDeletions") boolean syncDeletions);
+    int updateSyncDeletions(@Param("id") Long id, @Param("syncDeletions") boolean syncDeletions);
 
     /**
      * 软删：等价于
@@ -109,5 +109,5 @@ public interface DataSourceMapper extends BaseMapper<DataSource> {
      * **不是**物理删，且**不碰** {@code updated_at}。
      */
     @Update("UPDATE data_sources SET deleted_at = #{now} WHERE id = #{id} AND deleted_at IS NULL")
-    int softDeleteById(@Param("id") String id, @Param("now") OffsetDateTime now);
+    int softDeleteById(@Param("id") Long id, @Param("now") OffsetDateTime now);
 }

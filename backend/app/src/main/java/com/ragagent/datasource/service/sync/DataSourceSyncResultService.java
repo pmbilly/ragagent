@@ -10,6 +10,7 @@ import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.datasource.domain.sync.SyncResult;
 import com.ragagent.datasource.repository.DataSourceRepository;
 import com.ragagent.datasource.repository.SyncLogRepository;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -97,10 +98,10 @@ public final class DataSourceSyncResultService {
         } else if (DataSourceConstants.SYNC_LOG_STATUS_PARTIAL.equals(status)) {
             outcome = AuditOutcome.PARTIAL;
         }
-        auditWriter.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(), action,
-                "data_source", ds.getId(), outcome,
+        auditWriter.recordKbActivity(ds.getTenantId(), IdCodec.format(ds.getKnowledgeBaseId()), action,
+                "data_source", IdCodec.format(ds.getId()), outcome,
                 DataSourceSyncAuditWriter.mapOf("name", ds.getName(), "type", ds.getType(),
-                        "syncLogId", syncLog.getId(),
+                        "syncLogId", IdCodec.format(syncLog.getId()),
                         "total", result.getTotal(), "created", result.getCreated(),
                         "updated", result.getUpdated(), "deleted", result.getDeleted(),
                         "skipped", result.getSkipped(), "failed", result.getFailed()),

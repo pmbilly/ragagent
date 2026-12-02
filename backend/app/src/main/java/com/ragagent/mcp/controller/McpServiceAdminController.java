@@ -5,6 +5,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.ToolJson;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.web.ApiResponse;
@@ -161,7 +162,7 @@ public class McpServiceAdminController {
         String serviceId = McpControllerSupport.sanitize(id);
 
         McpService service = new McpService();
-        service.setId(serviceId);
+        service.setId(IdCodec.required(serviceId, "id"));
         service.setTenantId(tenantId);
 
         // 记录哪些字段被显式更新
@@ -396,7 +397,7 @@ public class McpServiceAdminController {
         if (services.isEmpty()) {
             return resp;
         }
-        Map<String, McpMetadataSummary> summaries;
+        Map<Long, McpMetadataSummary> summaries;
         try {
             summaries = mcpServiceService.listMCPMetadataSummaries(tenantId, services);
         } catch (RuntimeException e) {

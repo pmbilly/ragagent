@@ -1,5 +1,6 @@
 package com.ragagent.mcp.service;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.mcp.approval.Cancellation;
 import com.ragagent.mcp.approval.ToolApprovalException;
 import com.ragagent.mcp.approval.ToolBulkEnabledChecker;
@@ -74,7 +75,7 @@ public class Adapter implements ToolPolicyChecker, ToolBulkEnabledChecker {
             if (row == null || row.getTenantId() == null || row.getTenantId() != tenantId) {
                 continue;
             }
-            if (!serviceId.equals(row.getServiceId())) {
+            if (!serviceId.equals(IdCodec.format(row.getServiceId()))) {
                 continue;
             }
             if (result.containsKey(row.getToolName())) {

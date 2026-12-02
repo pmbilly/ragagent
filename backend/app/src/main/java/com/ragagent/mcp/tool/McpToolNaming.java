@@ -1,5 +1,6 @@
 package com.ragagent.mcp.tool;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.Hashes;
 import com.ragagent.modelruntime.api.ToolDefinitions;
 
@@ -20,7 +21,7 @@ final class McpToolNaming {
      */
     static String mcpToolRef(McpToolWrapper tool) {
         String schema = tool.parametersJson();
-        String joined = tool.service.getId() + "\0" + tool.mcpTool.getName() + "\0" + schema;
+        String joined = IdCodec.format(tool.service.getId()) + "\0" + tool.mcpTool.getName() + "\0" + schema;
         return "mcpt_" + Hashes.sha256Hex(joined);
     }
 
@@ -55,7 +56,7 @@ final class McpToolNaming {
             s.serverName = tool.service.getName();
         }
         s.toolRef = mcpToolRef(tool);
-        s.serverId = tool.service.getId();
+        s.serverId = IdCodec.format(tool.service.getId());
         s.name = tool.mcpTool.getName();
         s.description = shortMcpDescription(tool.mcpTool.getDescription());
         return s;
@@ -67,7 +68,7 @@ final class McpToolNaming {
      * 保留 ASCII 提示段方便模型阅读。
      */
     static String mcpRegisteredName(McpToolWrapper tool) {
-        String sum = Hashes.sha256Hex(tool.service.getId() + "\0" + tool.mcpTool.getName());
+        String sum = Hashes.sha256Hex(IdCodec.format(tool.service.getId()) + "\0" + tool.mcpTool.getName());
         String hint = sanitizeName(tool.service.getName()) + "_" + sanitizeName(tool.mcpTool.getName());
         final int suffixChars = 16;
         final int maxHint = ToolDefinitions.MAX_FUNCTION_NAME_LENGTH

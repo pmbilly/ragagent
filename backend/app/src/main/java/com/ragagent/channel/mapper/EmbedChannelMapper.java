@@ -19,7 +19,7 @@ public interface EmbedChannelMapper extends BaseMapper<EmbedChannelEntity> {
 
     /** 按 id 查：软删行不可见。 */
     @Select("SELECT * FROM embed_channels WHERE id = #{id} AND deleted_at IS NULL")
-    EmbedChannelEntity getById(@Param("id") String id);
+    EmbedChannelEntity getById(@Param("id") Long id);
 
     /** 按 agent 列出：created_at DESC。 */
     @Select("SELECT * FROM embed_channels WHERE tenant_id = #{tenantId} AND agent_id = #{agentId} "
@@ -82,11 +82,11 @@ public interface EmbedChannelMapper extends BaseMapper<EmbedChannelEntity> {
     /** 硬删（service 的删除路径走 softDelete）。 */
     @Delete("DELETE FROM embed_channels WHERE tenant_id = #{tenantId} AND id = #{id} "
             + "AND deleted_at IS NULL")
-    int deleteHard(@Param("tenantId") long tenantId, @Param("id") String id);
+    int deleteHard(@Param("tenantId") long tenantId, @Param("id") Long id);
 
     /** 软删（deleted_at = now）。 */
     @Update("UPDATE embed_channels SET deleted_at = #{now} WHERE tenant_id = #{tenantId} "
             + "AND id = #{id} AND deleted_at IS NULL")
-    int softDelete(@Param("tenantId") long tenantId, @Param("id") String id,
+    int softDelete(@Param("tenantId") long tenantId, @Param("id") Long id,
             @Param("now") OffsetDateTime now);
 }

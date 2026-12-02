@@ -26,7 +26,7 @@ class ImChannelServiceTest {
 
     private static ImChannelEntity channel(long tenantId) {
         ImChannelEntity ch = new ImChannelEntity();
-        ch.setId("ch1");
+        ch.setId(1L);
         ch.setTenantId(tenantId);
         return ch;
     }

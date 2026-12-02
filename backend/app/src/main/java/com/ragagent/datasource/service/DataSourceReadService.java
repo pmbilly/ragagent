@@ -6,6 +6,7 @@ import com.ragagent.datasource.dto.DataSourceRequest;
 import com.ragagent.datasource.dto.DataSourceResponse;
 import com.ragagent.datasource.dto.ResourceResponse;
 import com.ragagent.datasource.dto.SyncLogResponse;
+import com.ragagent.framework.persistence.IdCodec;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -37,9 +38,9 @@ public class DataSourceReadService {
 
     public DataSourceResponse update(String id, DataSourceRequest request, long tenantId, String kbId) {
         DataSource ds = toEntity(request);
-        ds.setId(id);
+        ds.setId(IdCodec.required(id, "id"));
         ds.setTenantId(tenantId);
-        ds.setKnowledgeBaseId(kbId);
+        ds.setKnowledgeBaseId(IdCodec.optional(kbId, "knowledgeBaseId"));
         return DataSourceResponse.from(dataSourceService.updateDataSource(ds));
     }
 
@@ -47,7 +48,7 @@ public class DataSourceReadService {
         var ds = dataSourceService.getDataSource(id);
         return ds == null ? null
                 : new DataSourceOwnership(
-                        ds.getId(), ds.getKnowledgeBaseId());
+                        IdCodec.format(ds.getId()), IdCodec.format(ds.getKnowledgeBaseId()));
     }
 
     public boolean updateCredentials(String id, Map<String, Object> credentials) {
@@ -83,7 +84,7 @@ public class DataSourceReadService {
         DataSource ds = new DataSource();
         ds.setName(request.name());
         ds.setType(request.type());
-        ds.setKnowledgeBaseId(request.knowledgeBaseId());
+        ds.setKnowledgeBaseId(IdCodec.optional(request.knowledgeBaseId(), "knowledgeBaseId"));
         ds.setConfig(request.config());
         ds.setSyncSchedule(request.syncSchedule());
         ds.setSyncMode(request.syncMode());

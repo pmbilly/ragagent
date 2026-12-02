@@ -17,6 +17,7 @@ import com.ragagent.channel.service.embed.EmbedChannelService;
 import com.ragagent.channel.support.EmbedChatBody;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
@@ -286,13 +287,13 @@ public class EmbedInteractionController {
         if (sess == null) {
             throw BizException.of(ChannelCode.SESSION_NOT_FOUND, 404);
         }
-        String marker = EmbedChannelService.embedSessionDescription(ch.getId());
+        String marker = EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId()));
         if (sess.tenantId() == null || sess.tenantId().longValue() != tenantId
                 || !marker.equals(sess.description())) {
             throw BizException.of(ChannelCode.SESSION_NOT_ALLOWED, 403);
         }
         if (sess.userId() == null || sess.userId().trim().isEmpty()) {
-            sessionGate.attachOwner(tenantId, ch.getId(), sessionId);
+            sessionGate.attachOwner(tenantId, IdCodec.format(ch.getId()), sessionId);
         }
         String sig = EmbedChannelSupport.trim(EmbedChannelSupport.request0().getHeader("X-Embed-Session"));
         if (!EmbedTokens.verifyHandle(ch, sessionId, sig)) {
@@ -308,9 +309,9 @@ public class EmbedInteractionController {
         requireSessionOwnership(sess, visitor);
         TenantContext.set(tenantId,
                 new TenantContext.Principal(TenantContext.PrincipalTypes.EMBED_SESSION,
-                        tenantId + ":" + ch.getId() + ":" + sessionId),
+                        tenantId + ":" + IdCodec.format(ch.getId()) + ":" + sessionId),
                 TenantRole.VIEWER.value(),
-                false, "embed-" + ch.getId(), false);
+                false, "embed-" + IdCodec.format(ch.getId()), false);
         if (!visitor.isEmpty()) {
             TenantContext.setEmbedVisitorId(visitor);
         }

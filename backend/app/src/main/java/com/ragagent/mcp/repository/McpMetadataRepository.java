@@ -36,7 +36,7 @@ public class McpMetadataRepository {
     }
 
     /** 不存在返回 null */
-    public McpMetadata getMetadata(long tenant, String service, String principal) {
+    public McpMetadata getMetadata(long tenant, Long service, String principal) {
         return mapper.getMetadata(tenant, service, principal == null ? "" : principal);
     }
 

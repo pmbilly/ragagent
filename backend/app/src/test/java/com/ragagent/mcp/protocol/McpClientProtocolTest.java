@@ -50,7 +50,7 @@ class McpClientProtocolTest {
 
     private static McpService service(String url) {
         McpService service = new McpService();
-        service.setId("svc-1");
+        service.setId(1L);
         service.setName("stub");
         service.setEnabled(true);
         service.setUrl(url);

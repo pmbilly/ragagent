@@ -432,7 +432,7 @@ class FeishuAdapterTest {
         assertEquals(120, FeishuAdapter.cardSummaryPreview("字".repeat(300)).length());
 
         ImChannelEntity channel = new ImChannelEntity();
-        channel.setId("ch-1");
+        channel.setId(1L);
         channel.setMode("webhook");
         channel.setCredentials("{\"app_id\":\"cli\",\"app_secret\":\"s\","
                 + "\"verification_token\":\"vt\",\"encrypt_key\":\"ek\"}");
@@ -444,7 +444,7 @@ class FeishuAdapterTest {
         // websocket 长连接已落地 → 给 stop 句柄（api_base_url 指向不可达端口，
         // 长连接线程失败即退避，stop 后立刻退出）
         ImChannelEntity ws = new ImChannelEntity();
-        ws.setId("ch-2");
+        ws.setId(2L);
         ws.setMode("websocket");
         ws.setCredentials("{\"app_id\":\"cli\",\"app_secret\":\"s\","
                 + "\"api_base_url\":\"http://127.0.0.1:1\"}");
@@ -454,7 +454,7 @@ class FeishuAdapterTest {
         wsReg.stop();
 
         ImChannelEntity bad = new ImChannelEntity();
-        bad.setId("ch-3");
+        bad.setId(3L);
         bad.setMode("pigeon");
         bad.setCredentials("{}");
         assertThrows(IllegalArgumentException.class,

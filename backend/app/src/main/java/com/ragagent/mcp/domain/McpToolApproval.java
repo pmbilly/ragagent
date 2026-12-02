@@ -3,6 +3,7 @@ package com.ragagent.mcp.domain;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import java.time.OffsetDateTime;
 
 /**
@@ -20,10 +21,12 @@ import java.time.OffsetDateTime;
 @TableName("mcp_tool_approvals")
 public class McpToolApproval {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = McpIdStringSerializer.class)
+    private Long id;
     private Long tenantId;
-    private String serviceId;
+    @JsonSerialize(using = McpIdStringSerializer.class)
+    private Long serviceId;
     private String toolName;
     private boolean requireApproval;
     /** 控制该工具是否暴露给 Agent；缺行视为 enabled */
@@ -31,12 +34,12 @@ public class McpToolApproval {
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
-    public String getServiceId() { return serviceId; }
-    public void setServiceId(String v) { serviceId = v; }
+    public Long getServiceId() { return serviceId; }
+    public void setServiceId(Long v) { serviceId = v; }
     public String getToolName() { return toolName; }
     public void setToolName(String v) { toolName = v; }
     public boolean isRequireApproval() { return requireApproval; }

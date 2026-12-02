@@ -35,7 +35,7 @@ class McpPreloadTenantScopeTest {
         McpCatalog catalog = catalog(seen);
 
         Thread worker = Thread.ofVirtual().start(
-                () -> McpTooling.preloadSnapshot(catalog, caller, "svc-1"));
+                () -> McpTooling.preloadSnapshot(catalog, caller, "1"));
         worker.join();
 
         assertThat(seen).containsExactly(TENANT);
@@ -48,7 +48,7 @@ class McpPreloadTenantScopeTest {
         CopyOnWriteArrayList<Long> seen = new CopyOnWriteArrayList<>();
         McpCatalog catalog = catalog(seen);
 
-        Thread worker = Thread.ofVirtual().start(() -> catalog.snapshot("svc-1", false));
+        Thread worker = Thread.ofVirtual().start(() -> catalog.snapshot("1", false));
         worker.join();
 
         assertThat(seen).containsExactly((Long) null);
@@ -56,7 +56,7 @@ class McpPreloadTenantScopeTest {
 
     private static McpCatalog catalog(CopyOnWriteArrayList<Long> seen) {
         McpService service = new McpService();
-        service.setId("svc-1");
+        service.setId(1L);
         service.setTenantId(TENANT);
         service.setName("svc");
         service.setEnabled(true);

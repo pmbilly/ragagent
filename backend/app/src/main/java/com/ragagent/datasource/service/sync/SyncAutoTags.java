@@ -1,6 +1,7 @@
 package com.ragagent.datasource.service.sync;
 
 import com.ragagent.datasource.domain.DataSource;
+import com.ragagent.framework.persistence.IdCodec;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -19,7 +20,7 @@ final class SyncAutoTags {
     static List<String> resolve(AutoTagProvider autoTagProvider, DataSource ds) {
         List<String> autoTagIds = new ArrayList<>();
         try {
-            String tagId = autoTagProvider.findOrCreateTagId(ds.getKnowledgeBaseId(), ds.getName());
+            String tagId = autoTagProvider.findOrCreateTagId(IdCodec.format(ds.getKnowledgeBaseId()), ds.getName());
             if (tagId != null) {
                 autoTagIds.add(tagId);
                 log.info("[datasource] using auto-tag \"{}\" (id={}) for data source sync",

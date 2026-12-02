@@ -4,6 +4,7 @@ import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.runtime.ImCredentials;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.service.im.ImChannelLifecycleService;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -41,7 +42,7 @@ public class DingtalkAdapterFactory implements ImChannelLifecycleService.Adapter
                 ImCredentials.getString(creds, "client_id"),
                 ImCredentials.getString(creds, "client_secret"),
                 ImCredentials.getString(creds, "card_template_id"),
-                apiBaseUrl, ssrfGuard, channel.getId());
+                apiBaseUrl, ssrfGuard, IdCodec.format(channel.getId()));
 
         String mode = ImCredentials.resolveMode(channel, "websocket");
         switch (mode) {
@@ -53,9 +54,9 @@ public class DingtalkAdapterFactory implements ImChannelLifecycleService.Adapter
                 DingtalkStreamClient stream = new DingtalkStreamClient(
                         ImCredentials.getString(creds, "client_id"),
                         ImCredentials.getString(creds, "client_secret"),
-                        apiBaseUrl, ssrfGuard, channel.getId(),
+                        apiBaseUrl, ssrfGuard, IdCodec.format(channel.getId()),
                         (msg, cid) -> msgHandler.accept(msg, cid));
-                Thread thread = new Thread(stream::start, "im-dingtalk-ws-" + channel.getId());
+                Thread thread = new Thread(stream::start, "im-dingtalk-ws-" + IdCodec.format(channel.getId()));
                 thread.setDaemon(true);
                 thread.start();
                 return new ImChannelLifecycleService.AdapterRegistration(adapter, stream::stop);

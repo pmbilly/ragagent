@@ -112,9 +112,9 @@ class StreamingDataSourceSyncRunnerTest {
 
     private static DataSource dataSource() {
         DataSource ds = new DataSource();
-        ds.setId("ds-1");
+        ds.setId(1L);
         ds.setTenantId(1L);
-        ds.setKnowledgeBaseId("kb-1");
+        ds.setKnowledgeBaseId(2L);
         ds.setName("src");
         ds.setType("rss");
         ds.setSyncMode(DataSourceConstants.SYNC_MODE_INCREMENTAL);
@@ -123,7 +123,7 @@ class StreamingDataSourceSyncRunnerTest {
 
     private static SyncLog syncLog() {
         SyncLog log = new SyncLog();
-        log.setId("log-1");
+        log.setId(1L);
         return log;
     }
 

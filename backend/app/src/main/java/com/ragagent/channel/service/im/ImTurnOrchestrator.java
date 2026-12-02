@@ -25,6 +25,7 @@ import com.ragagent.channel.runtime.QaQueue;
 import com.ragagent.channel.runtime.ReplyMessage;
 import com.ragagent.framework.event.EventBusFactory;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.redis.RedisPubSub;
 import com.ragagent.framework.stream.StreamManager;
 import com.ragagent.framework.tenant.TenantContext;
@@ -147,7 +148,7 @@ public class ImTurnOrchestrator {
         if (st != null) {
             return st.channel().getTenantId();
         }
-        ImChannelEntity ch = channels.getByIdAny(channelId);
+        ImChannelEntity ch = channels.getByIdAny(optionalId(channelId));
         if (ch == null) {
             throw new IllegalStateException("channel not found: " + channelId);
         }
@@ -196,7 +197,7 @@ public class ImTurnOrchestrator {
         ChannelState state = channelStates.get(channelId);
         Adapter adapter = state == null ? null : state.adapter();
         if (adapter == null) {
-            ImChannelEntity ch = channels.getById(channelId);
+            ImChannelEntity ch = channels.getById(optionalId(channelId));
             if (ch == null) {
                 throw new IllegalStateException("channel not found: " + channelId);
             }
@@ -251,16 +252,16 @@ public class ImTurnOrchestrator {
             return;
         }
 
-        SessionView session = sessionQaPort.getSession(channelSession.getSessionId());
+        SessionView session = sessionQaPort.getSession(IdCodec.format(channelSession.getSessionId()));
         if (session == null) {
             // 会话被删：回收陈旧映射并重解析
             channelSessions.softDelete(channelSession.getId(), OffsetDateTime.now());
             channelSession = resolveSession(msg, tenantId, agentId, channelId,
                     channel.getSessionMode());
-            session = sessionQaPort.getSession(channelSession.getSessionId());
+            session = sessionQaPort.getSession(IdCodec.format(channelSession.getSessionId()));
             if (session == null) {
                 throw new IllegalStateException(
-                        "get session (retry): " + channelSession.getSessionId());
+                        "get session (retry): " + IdCodec.format(channelSession.getSessionId()));
             }
         }
 
@@ -418,5 +419,17 @@ public class ImTurnOrchestrator {
     /** 队列 worker 入口（构造期 lambda 读字段，避免 qaQueue↔qaRunner 构造环）。 */
     private void executeQueuedTask(ImQaTask task) {
         qaRunner.executeQARequest(task);
+    }
+
+    /** 外部渠道 ID → bigint；空/非法返回 null。 */
+    private static Long optionalId(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "channelId");
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 }

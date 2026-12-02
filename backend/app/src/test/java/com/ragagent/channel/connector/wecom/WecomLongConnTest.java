@@ -213,7 +213,7 @@ class WecomLongConnTest {
     @DisplayName("工厂：websocket（Go 默认）建长连接适配器并给 stop；ws_endpoint 非 wss 照 Go 报错")
     void factoryModes() {
         ImChannelEntity channel = new ImChannelEntity();
-        channel.setId("ch-ws");
+        channel.setId(11L);
         channel.setMode("websocket");
         channel.setCredentials("{\"bot_id\":\"B1\",\"bot_secret\":\"S1\","
                 + "\"ws_endpoint\":\"wss://127.0.0.1:1/\",\"bot_name\":\"RagAgent Bot\"}");
@@ -227,7 +227,7 @@ class WecomLongConnTest {
         reg.stop().run(); // 停掉后台重连线程（端点不可达，只会在退避里打转）
 
         ImChannelEntity bad = new ImChannelEntity();
-        bad.setId("ch-bad");
+        bad.setId(99L);
         bad.setMode("websocket");
         bad.setCredentials("{\"bot_id\":\"B\",\"bot_secret\":\"S\",\"ws_endpoint\":\"https://x/\"}");
         assertThrows(IllegalArgumentException.class,

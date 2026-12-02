@@ -85,7 +85,7 @@ import org.springframework.scheduling.Trigger;
 class DataSourceServiceTest {
 
     private static final long TENANT = 10002L;
-    private static final String KB_ID = "11111111-1111-1111-1111-111111111111";
+    private static final String KB_ID = "1";
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -344,7 +344,7 @@ class DataSourceServiceTest {
     private DataSource newDataSource(String type, String status, String syncMode) {
         DataSource ds = new DataSource();
         ds.setTenantId(TENANT);
-        ds.setKnowledgeBaseId(KB_ID);
+        ds.setKnowledgeBaseId(Long.valueOf(KB_ID));
         ds.setName("src");
         ds.setType(type);
         ds.setSyncMode(syncMode == null ? DataSourceConstants.SYNC_MODE_INCREMENTAL : syncMode);
@@ -380,11 +380,12 @@ class DataSourceServiceTest {
         return it;
     }
 
-    private DataSourceSyncPayload payload(String dsId, String syncLogId, boolean forceFull) {
-        return new DataSourceSyncPayload(null, "manual", dsId, TENANT, syncLogId, forceFull, 0);
+    private DataSourceSyncPayload payload(Long dsId, Long syncLogId, boolean forceFull) {
+        return new DataSourceSyncPayload(null, "manual", String.valueOf(dsId), TENANT,
+                String.valueOf(syncLogId), forceFull, 0);
     }
 
-    private SyncLog runningLog(String dsId) {
+    private SyncLog runningLog(Long dsId) {
         SyncLog log = new SyncLog();
         log.setDataSourceId(dsId);
         log.setTenantId(TENANT);
@@ -408,7 +409,7 @@ class DataSourceServiceTest {
         bridge.kb = null;
         DataSource ds = new DataSource();
         ds.setTenantId(TENANT);
-        ds.setKnowledgeBaseId(KB_ID);
+        ds.setKnowledgeBaseId(Long.valueOf(KB_ID));
         ds.setType(DataSourceConstants.CONNECTOR_TYPE_RSS);
 
         assertThatThrownBy(() -> service.createDataSource(ds))
@@ -421,7 +422,7 @@ class DataSourceServiceTest {
         bridge.kb.setTenantId(TENANT + 1);
         DataSource ds = new DataSource();
         ds.setTenantId(TENANT);
-        ds.setKnowledgeBaseId(KB_ID);
+        ds.setKnowledgeBaseId(Long.valueOf(KB_ID));
         ds.setType(DataSourceConstants.CONNECTOR_TYPE_RSS);
 
         assertThatThrownBy(() -> service.createDataSource(ds))
@@ -432,7 +433,7 @@ class DataSourceServiceTest {
     void createRejectsUnknownConnectorType() {
         DataSource ds = new DataSource();
         ds.setTenantId(TENANT);
-        ds.setKnowledgeBaseId(KB_ID);
+        ds.setKnowledgeBaseId(Long.valueOf(KB_ID));
         ds.setType("no-such-connector");
 
         assertThatThrownBy(() -> service.createDataSource(ds))
@@ -445,13 +446,13 @@ class DataSourceServiceTest {
     void createAppliesGormInsertDefaults() {
         DataSource ds = new DataSource();
         ds.setTenantId(TENANT);
-        ds.setKnowledgeBaseId(KB_ID);
+        ds.setKnowledgeBaseId(Long.valueOf(KB_ID));
         ds.setType(DataSourceConstants.CONNECTOR_TYPE_RSS);
         ds.setName("rss-src");
 
         DataSource created = service.createDataSource(ds);
 
-        assertThat(created.getId()).isNotEmpty();
+        assertThat(created.getId()).isNotNull();
         assertThat(created.getSyncMode()).isEqualTo("incremental");
         assertThat(created.getStatus()).isEqualTo("active");
         assertThat(created.getConflictStrategy()).isEqualTo("overwrite");
@@ -473,7 +474,7 @@ class DataSourceServiceTest {
 
         DataSource req = new DataSource();
         req.setId(ds.getId());
-        req.setKnowledgeBaseId("22222222-2222-2222-2222-222222222222");
+        req.setKnowledgeBaseId(2L);
 
         assertThatThrownBy(() -> service.updateDataSource(req))
                 .hasMessage("changing knowledge base is not allowed");
@@ -490,7 +491,7 @@ class DataSourceServiceTest {
 
         DataSource updated = service.updateDataSource(req);
 
-        assertThat(updated.getKnowledgeBaseId()).isEqualTo(KB_ID);
+        assertThat(updated.getKnowledgeBaseId()).isEqualTo(Long.valueOf(KB_ID));
         assertThat(updated.getTenantId()).isEqualTo(TENANT);
         assertThat(updated.getName()).isEqualTo("renamed");
     }
@@ -535,7 +536,7 @@ class DataSourceServiceTest {
 
         Map<String, Object> creds = new LinkedHashMap<>();
         creds.put("apiToken", "secret-token");
-        DataSource updated = service.updateDataSourceCredentials(ds.getId(), creds);
+        DataSource updated = service.updateDataSourceCredentials(String.valueOf(ds.getId()), creds);
 
         DataSourceConfig parsed = updated.parseConfig();
         assertThat(parsed.getCredentials()).containsEntry("apiToken", "secret-token");
@@ -555,8 +556,8 @@ class DataSourceServiceTest {
     void clearCredentialsIsIdempotent() {
         DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_NOTION, null, null);
 
-        service.clearDataSourceCredentials(ds.getId());
-        service.clearDataSourceCredentials(ds.getId());
+        service.clearDataSourceCredentials(String.valueOf(ds.getId()));
+        service.clearDataSourceCredentials(String.valueOf(ds.getId()));
 
         DataSourceConfig parsed = dsRepo.findById(ds.getId()).parseConfig();
         assertThat(parsed.getCredentials()).isNull();
@@ -565,9 +566,9 @@ class DataSourceServiceTest {
     @Test
     void clearCredentialsWipesConfiguredMap() {
         DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_NOTION, null, null);
-        service.updateDataSourceCredentials(ds.getId(), Map.of("apiToken", "t"));
+        service.updateDataSourceCredentials(String.valueOf(ds.getId()), Map.of("apiToken", "t"));
 
-        service.clearDataSourceCredentials(ds.getId());
+        service.clearDataSourceCredentials(String.valueOf(ds.getId()));
 
         DataSourceConfig parsed = dsRepo.findById(ds.getId()).parseConfig();
         assertThat(parsed.getCredentials()).isNull();
@@ -582,7 +583,7 @@ class DataSourceServiceTest {
         DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_RSS, null, null);
         connector.validateFailure = new ConnectorException.InvalidCredentials("bad token");
 
-        assertThatThrownBy(() -> service.validateConnection(ds.getId()))
+        assertThatThrownBy(() -> service.validateConnection(String.valueOf(ds.getId())))
                 .hasMessage("invalid credentials: bad token");
 
         DataSource after = dsRepo.findById(ds.getId());
@@ -604,7 +605,7 @@ class DataSourceServiceTest {
                 DataSourceConstants.DATA_SOURCE_STATUS_ERROR, null);
         jdbc.update("UPDATE data_sources SET error_message = ? WHERE id = ?", "old failure", ds.getId());
 
-        service.validateConnection(ds.getId());
+        service.validateConnection(String.valueOf(ds.getId()));
 
         DataSource after = dsRepo.findById(ds.getId());
         assertThat(after.getStatus()).isEqualTo(DataSourceConstants.DATA_SOURCE_STATUS_ACTIVE);
@@ -618,7 +619,7 @@ class DataSourceServiceTest {
         service.validateCredentials(DataSourceConstants.CONNECTOR_TYPE_RSS, creds);
 
         assertThat(connector.validateCalls).isEqualTo(1);
-        assertThat(dsRepo.findByKnowledgeBase(KB_ID)).isEmpty();
+        assertThat(dsRepo.findByKnowledgeBase(Long.valueOf(KB_ID))).isEmpty();
     }
 
     // ══════════════════════════ 资源枚举 ══════════════════════════
@@ -637,7 +638,7 @@ class DataSourceServiceTest {
         DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_RSS, null, null);
         connector.ancestors = List.of("a", "b");
 
-        assertThat(service.resolveResourceAncestors(ds.getId(), List.of("r1"))).containsExactly("a", "b");
+        assertThat(service.resolveResourceAncestors(String.valueOf(ds.getId()), List.of("r1"))).containsExactly("a", "b");
     }
 
     // ══════════════════════════ ManualSync ══════════════════════════
@@ -646,7 +647,7 @@ class DataSourceServiceTest {
     void manualSyncRejectsNotActiveStatus() {
         DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_RSS, "deleted", null);
 
-        assertThatThrownBy(() -> service.manualSync(ds.getId()))
+        assertThatThrownBy(() -> service.manualSync(String.valueOf(ds.getId())))
                 .hasMessage("data source is not active");
     }
 
@@ -656,7 +657,7 @@ class DataSourceServiceTest {
                 DataSourceConstants.DATA_SOURCE_STATUS_ERROR,
                 DataSourceConstants.DATA_SOURCE_STATUS_PAUSED)) {
             DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_RSS, status, null);
-            SyncLog log = service.manualSync(ds.getId());
+            SyncLog log = service.manualSync(String.valueOf(ds.getId()));
             assertThat(log.getStatus()).isEqualTo(DataSourceConstants.SYNC_LOG_STATUS_RUNNING);
             assertThat(log.getStartedAt()).isNotNull();
         }
@@ -666,12 +667,12 @@ class DataSourceServiceTest {
     void manualSyncEnqueuesWithManualTrigger() {
         DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_RSS, null, null);
 
-        SyncLog log = service.manualSync(ds.getId());
+        SyncLog log = service.manualSync(String.valueOf(ds.getId()));
 
         assertThat(enqueued).hasSize(1);
         assertThat(enqueued.get(0).trigger()).isEqualTo("manual");
-        assertThat(enqueued.get(0).dataSourceId()).isEqualTo(ds.getId());
-        assertThat(enqueued.get(0).syncLogId()).isEqualTo(log.getId());
+        assertThat(enqueued.get(0).dataSourceId()).isEqualTo(String.valueOf(ds.getId()));
+        assertThat(enqueued.get(0).syncLogId()).isEqualTo(String.valueOf(log.getId()));
         assertThat(enqueued.get(0).forceFull()).isFalse();
     }
 
@@ -681,7 +682,7 @@ class DataSourceServiceTest {
         DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_RSS, null, null);
         enqueueFailure = new DataSourceSyncEnqueueException("queue down");
 
-        assertThatThrownBy(() -> service.manualSync(ds.getId())).hasMessage("queue down");
+        assertThatThrownBy(() -> service.manualSync(String.valueOf(ds.getId()))).hasMessage("queue down");
 
         List<SyncLog> logs = syncLogRepo.findByDataSource(ds.getId(), 10, 0);
         assertThat(logs).hasSize(1);
@@ -701,7 +702,7 @@ class DataSourceServiceTest {
                 DataSourceConstants.DATA_SOURCE_STATUS_PAUSED, null);
         enqueueFailure = new DataSourceSyncEnqueueException("queue down");
 
-        assertThatThrownBy(() -> service.manualSync(ds.getId()));
+        assertThatThrownBy(() -> service.manualSync(String.valueOf(ds.getId())));
 
         DataSource after = dsRepo.findById(ds.getId());
         assertThat(after.getStatus()).isEqualTo(DataSourceConstants.DATA_SOURCE_STATUS_PAUSED);
@@ -713,11 +714,11 @@ class DataSourceServiceTest {
     void pauseAndResumeFlipStatus() {
         DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_RSS, null, null);
 
-        service.pauseDataSource(ds.getId());
+        service.pauseDataSource(String.valueOf(ds.getId()));
         assertThat(dsRepo.findById(ds.getId()).getStatus())
                 .isEqualTo(DataSourceConstants.DATA_SOURCE_STATUS_PAUSED);
 
-        service.resumeDataSource(ds.getId());
+        service.resumeDataSource(String.valueOf(ds.getId()));
         assertThat(dsRepo.findById(ds.getId()).getStatus())
                 .isEqualTo(DataSourceConstants.DATA_SOURCE_STATUS_ACTIVE);
     }
@@ -728,7 +729,7 @@ class DataSourceServiceTest {
         DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_RSS, null, null);
         SyncLog running = runningLog(ds.getId());
 
-        service.deleteDataSource(ds.getId());
+        service.deleteDataSource(String.valueOf(ds.getId()));
 
         assertThatThrownBy(() -> dsRepo.findById(ds.getId()))
                 .isInstanceOf(DataSourceException.NotFoundException.class);
@@ -740,9 +741,9 @@ class DataSourceServiceTest {
 
     @Test
     void handleCancelsWhenDataSourceIsGone() {
-        SyncLog log = runningLog("ghost-ds");
+        SyncLog log = runningLog(999L);
 
-        handler.handle(payload("ghost-ds", log.getId(), false));
+        handler.handle(payload(999L, log.getId(), false));
 
         SyncLog after = syncLogRepo.findById(log.getId());
         assertThat(after.getStatus()).isEqualTo(DataSourceConstants.SYNC_LOG_STATUS_CANCELED);
@@ -1098,8 +1099,8 @@ class DataSourceServiceTest {
         for (int i = 0; i < 3; i++) {
             runningLog(ds.getId());
         }
-        assertThat(service.getSyncLogs(ds.getId(), 2, 0)).hasSize(2);
-        assertThat(service.getSyncLogs(ds.getId(), 2, 2)).hasSize(1);
+        assertThat(service.getSyncLogs(String.valueOf(ds.getId()), 2, 0)).hasSize(2);
+        assertThat(service.getSyncLogs(String.valueOf(ds.getId()), 2, 2)).hasSize(1);
     }
 
     /** 未知 id 的日志：仓储抛 NotFound（handler 映射成 404 sync log not found）。 */
@@ -1114,7 +1115,7 @@ class DataSourceServiceTest {
     void createWithScheduleRegistersCron() {
         DataSource ds = new DataSource();
         ds.setTenantId(TENANT);
-        ds.setKnowledgeBaseId(KB_ID);
+        ds.setKnowledgeBaseId(Long.valueOf(KB_ID));
         ds.setType(DataSourceConstants.CONNECTOR_TYPE_RSS);
         ds.setName("scheduled");
         ds.setSyncSchedule("0 0 * * * *");

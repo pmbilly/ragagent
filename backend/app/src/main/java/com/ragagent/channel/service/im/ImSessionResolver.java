@@ -1,5 +1,6 @@
 package com.ragagent.channel.service.im;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.channel.api.SessionQaPort;
 import com.ragagent.channel.api.SessionView;
 import com.ragagent.channel.domain.ChannelSessionEntity;
@@ -7,8 +8,8 @@ import com.ragagent.channel.repository.ChannelSessionRepository;
 import com.ragagent.channel.runtime.ImFormat;
 import com.ragagent.channel.runtime.ImTypes;
 import com.ragagent.channel.runtime.IncomingMessage;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.OffsetDateTime;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,7 +51,8 @@ final class ImSessionResolver {
         SessionView created = createImSession(tenantId,
                 ImFormat.imInitialSessionTitle(msg, ImFormat::buildUserSessionTitle),
                 "Auto-created from " + msg.platform + " IM integration");
-        ChannelSessionEntity fresh = newMapping(msg, tenantId, agentId, imChannelId, created.getId());
+        ChannelSessionEntity fresh = newMapping(msg, tenantId, agentId, imChannelId,
+                IdCodec.required(created.getId(), "sessionId"));
         fresh.setChatId(msg.chatId);
         return insertMapping(fresh, created);
     }
@@ -74,7 +76,8 @@ final class ImSessionResolver {
         SessionView created = createImSession(tenantId,
                 ImFormat.imInitialSessionTitle(msg, ImFormat::buildThreadSessionTitle),
                 "Thread-based session from " + msg.platform + " IM");
-        ChannelSessionEntity fresh = newMapping(msg, tenantId, agentId, imChannelId, created.getId());
+        ChannelSessionEntity fresh = newMapping(msg, tenantId, agentId, imChannelId,
+                IdCodec.required(created.getId(), "sessionId"));
         fresh.setChatId(msg.chatId);
         fresh.setThreadId(threadId);
         return insertMapping(fresh, created);
@@ -91,9 +94,9 @@ final class ImSessionResolver {
 
 
     static ChannelSessionEntity newMapping(IncomingMessage msg, long tenantId,
-            String agentId, String imChannelId, String sessionId) {
+            String agentId, String imChannelId, Long sessionId) {
         ChannelSessionEntity e = new ChannelSessionEntity();
-        e.setId(UUID.randomUUID().toString());
+        e.setId(IdWorker.getId());
         e.setPlatform(msg.platform);
         // 缺省字段落空串而非 NULL（沿用既有落库语义）
         e.setUserId(msg.userId == null ? "" : msg.userId);
@@ -102,7 +105,7 @@ final class ImSessionResolver {
         e.setSessionId(sessionId);
         e.setTenantId(tenantId);
         e.setAgentId(agentId == null ? "" : agentId);
-        e.setImChannelId(imChannelId == null ? "" : imChannelId);
+        e.setImChannelId(optionalId(imChannelId));
         e.setStatus("active");
         e.setMetadata("{}");
         return e;
@@ -128,6 +131,18 @@ final class ImSessionResolver {
                 throw new IllegalStateException("create channel session: " + e.getMessage(), e);
             }
             return existing;
+        }
+    }
+
+    /** 外部 id → bigint；空/非法回 null（缺省列落 SQL NULL）。 */
+    private static Long optionalId(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "imChannelId");
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 }

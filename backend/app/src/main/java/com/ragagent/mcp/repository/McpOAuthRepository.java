@@ -8,7 +8,6 @@ import com.ragagent.mcp.mapper.McpOAuthClientMapper;
 import com.ragagent.mcp.mapper.McpOAuthTokenMapper;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
@@ -41,16 +40,13 @@ public class McpOAuthRepository {
     // ── OAuth 客户端（每服务一个） ──────────────────────────────────────
 
     /** 未注册返回 null */
-    public McpOAuthClient getClient(long tenantId, String serviceId) {
+    public McpOAuthClient getClient(long tenantId, Long serviceId) {
         return clientMapper.find(tenantId, serviceId);
     }
 
     /** upsert，恒刷新 updated_at */
     public void saveClient(McpOAuthClient client) {
         client.setUpdatedAt(now());
-        if (client.getId() == null || client.getId().isEmpty()) {
-            client.setId(UUID.randomUUID().toString());
-        }
         if (client.getCreatedAt() == null) {
             client.setCreatedAt(client.getUpdatedAt());
         }
@@ -64,21 +60,21 @@ public class McpOAuthRepository {
         }
     }
 
-    public void deleteClient(long tenantId, String serviceId) {
+    public void deleteClient(long tenantId, Long serviceId) {
         clientMapper.deleteForService(tenantId, serviceId);
     }
 
     // ── OAuth token（每 principal + 服务一个） ────────────────────────────
 
     /** 历史 (tenant, user, service) 入口，等价于 web_user principal */
-    public McpOAuthToken getToken(long tenantId, String userId, String serviceId) {
+    public McpOAuthToken getToken(long tenantId, String userId, Long serviceId) {
         return getTokenForPrincipal(tenantId,
                 new TenantContext.Principal(McpPrincipal.WEB_USER, userId), serviceId);
     }
 
     /** principal 无效返回 null */
     public McpOAuthToken getTokenForPrincipal(long tenantId, TenantContext.Principal principal,
-                                              String serviceId) {
+                                              Long serviceId) {
         TenantContext.Principal p = McpPrincipal.normalize(principal);
         if (!McpPrincipal.valid(p)) {
             return null;
@@ -109,9 +105,6 @@ public class McpOAuthRepository {
                     token.getPrincipalType(), token.getPrincipalId())));
         }
         token.setUpdatedAt(now());
-        if (token.getId() == null || token.getId().isEmpty()) {
-            token.setId(UUID.randomUUID().toString());
-        }
         if (token.getCreatedAt() == null) {
             token.setCreatedAt(token.getUpdatedAt());
         }
@@ -124,13 +117,13 @@ public class McpOAuthRepository {
         }
     }
 
-    public void deleteToken(long tenantId, String userId, String serviceId) {
+    public void deleteToken(long tenantId, String userId, Long serviceId) {
         deleteTokenForPrincipal(tenantId, new TenantContext.Principal(McpPrincipal.WEB_USER, userId),
                 serviceId);
     }
 
     /** principal 无效 → 静默 no-op */
-    public void deleteTokenForPrincipal(long tenantId, TenantContext.Principal principal, String serviceId) {
+    public void deleteTokenForPrincipal(long tenantId, TenantContext.Principal principal, Long serviceId) {
         TenantContext.Principal p = McpPrincipal.normalize(principal);
         if (!McpPrincipal.valid(p)) {
             return;
@@ -143,7 +136,7 @@ public class McpOAuthRepository {
      * 受影响行数为 1 才算抢到（0 = 行不存在 / 未过期 / principal 无效）。
      */
     public boolean tryAcquireTokenRefreshLease(long tenantId, TenantContext.Principal principal,
-                                               String serviceId, String leaseId,
+                                               Long serviceId, String leaseId,
                                                OffsetDateTime leaseUntil) {
         TenantContext.Principal p = McpPrincipal.normalize(principal);
         if (!McpPrincipal.valid(p) || isBlank(leaseId)) {
@@ -155,7 +148,7 @@ public class McpOAuthRepository {
 
     /** 非持有者释放是 no-op */
     public void releaseTokenRefreshLease(long tenantId, TenantContext.Principal principal,
-                                         String serviceId, String leaseId) {
+                                         Long serviceId, String leaseId) {
         TenantContext.Principal p = McpPrincipal.normalize(principal);
         if (!McpPrincipal.valid(p) || isBlank(leaseId)) {
             return;

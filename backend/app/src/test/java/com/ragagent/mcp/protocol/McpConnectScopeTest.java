@@ -81,7 +81,7 @@ class McpConnectScopeTest {
         com.ragagent.mcp.oauth.store.OAuthRepository repo =
                 org.mockito.Mockito.mock(com.ragagent.mcp.oauth.store.OAuthRepository.class);
         org.mockito.Mockito.when(repo.getClient(org.mockito.ArgumentMatchers.anyLong(),
-                        org.mockito.ArgumentMatchers.anyString()))
+                        org.mockito.ArgumentMatchers.anyLong()))
                 .thenAnswer(inv -> {
                     seen.add(TenantContext.currentTenantId());
                     return null;
@@ -102,7 +102,7 @@ class McpConnectScopeTest {
 
     private static McpService service(long tenantId) {
         McpService service = new McpService();
-        service.setId("svc-1");
+        service.setId(1L);
         service.setTenantId(tenantId);
         service.setName("svc");
         service.setUrl("https://mcp.example.test/sse");

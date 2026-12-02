@@ -1,5 +1,6 @@
 package com.ragagent.mcp.protocol;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
@@ -502,9 +503,9 @@ public final class McpClientManager {
     /** 缓存键：OAuth 服务按 principal 隔离，其余按 serviceId。 */
     static String cacheKey(McpService service, TenantContext.Principal principal) {
         if (McpClientFactory.isOAuth(service)) {
-            return service.getId() + KEY_SEPARATOR + storageId(principal);
+            return IdCodec.format(service.getId()) + KEY_SEPARATOR + storageId(principal);
         }
-        return service.getId();
+        return IdCodec.format(service.getId());
     }
 
     private static boolean matchesService(String key, String serviceId) {

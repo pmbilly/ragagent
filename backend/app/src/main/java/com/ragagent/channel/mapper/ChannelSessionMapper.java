@@ -41,7 +41,7 @@ public interface ChannelSessionMapper {
     @Select("SELECT " + COLS + " FROM im_channel_sessions "
             + "WHERE session_id = #{sessionId} AND deleted_at IS NULL "
             + "ORDER BY created_at ASC LIMIT 1")
-    ChannelSessionEntity findBySessionId(@Param("sessionId") String sessionId);
+    ChannelSessionEntity findBySessionId(@Param("sessionId") Long sessionId);
 
     /** 入库前置字段由 service 层备齐（ID 空时 UUID、status 空兜底 active）。 */
     @Insert("INSERT INTO im_channel_sessions (id, platform, user_id, chat_id, thread_id, "
@@ -56,13 +56,13 @@ public interface ChannelSessionMapper {
     /** /clear 命令：软删当前映射（下条消息解析出新会话；CommandActionClear）。 */
     @Update("UPDATE im_channel_sessions SET deleted_at = #{now} "
             + "WHERE id = #{id} AND deleted_at IS NULL")
-    int softDelete(@Param("id") String id, @Param("now") OffsetDateTime now);
+    int softDelete(@Param("id") Long id, @Param("now") OffsetDateTime now);
 
     /** 同一会话的历史映射（/clear 落 LLM 上下文清理时查来源）。 */
     @Select("SELECT id FROM im_channel_sessions "
             + "WHERE platform = #{platform} AND user_id = #{userId} AND chat_id = #{chatId} "
             + "AND tenant_id = #{tenantId} AND agent_id = #{agentId} AND deleted_at IS NULL")
-    List<String> findUserSessionIds(@Param("platform") String platform,
+    List<Long> findUserSessionIds(@Param("platform") String platform,
             @Param("userId") String userId, @Param("chatId") String chatId,
             @Param("tenantId") long tenantId, @Param("agentId") String agentId);
 }

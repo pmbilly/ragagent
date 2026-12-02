@@ -35,7 +35,7 @@ public interface McpOAuthClientMapper extends BaseMapper<McpOAuthClient> {
     })
     @Select("SELECT * FROM mcp_oauth_clients "
             + "WHERE tenant_id = #{tenantId} AND service_id = #{serviceId} LIMIT 1")
-    McpOAuthClient find(@Param("tenantId") long tenantId, @Param("serviceId") String serviceId);
+    McpOAuthClient find(@Param("tenantId") long tenantId, @Param("serviceId") Long serviceId);
 
     /** ON CONFLICT ... DO UPDATE SET client_id, client_secret, redirect_uri, updated_at */
     @Update("UPDATE mcp_oauth_clients SET client_id = #{clientId}, "
@@ -45,5 +45,5 @@ public interface McpOAuthClientMapper extends BaseMapper<McpOAuthClient> {
     int updateExisting(McpOAuthClient client);
 
     @Delete("DELETE FROM mcp_oauth_clients WHERE tenant_id = #{tenantId} AND service_id = #{serviceId}")
-    int deleteForService(@Param("tenantId") long tenantId, @Param("serviceId") String serviceId);
+    int deleteForService(@Param("tenantId") long tenantId, @Param("serviceId") Long serviceId);
 }

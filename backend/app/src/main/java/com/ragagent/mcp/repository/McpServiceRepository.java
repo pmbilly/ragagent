@@ -16,7 +16,7 @@ public class McpServiceRepository {
         this.mapper = mapper;
     }
 
-    public McpService getByIdForTenant(long tenantId, String id) {
+    public McpService getByIdForTenant(long tenantId, Long id) {
         return mapper.getByIdForTenant(tenantId, id);
     }
 
@@ -28,7 +28,7 @@ public class McpServiceRepository {
         return mapper.listEnabledForTenant(tenantId);
     }
 
-    public List<McpService> listByIdsForTenant(long tenantId, List<String> ids) {
+    public List<McpService> listByIdsForTenant(long tenantId, List<Long> ids) {
         return mapper.listByIdsForTenant(tenantId, ids);
     }
 
@@ -41,7 +41,7 @@ public class McpServiceRepository {
         return mapper.updatePartial(service);
     }
 
-    public int softDelete(long tenantId, String id, OffsetDateTime now) {
+    public int softDelete(long tenantId, Long id, OffsetDateTime now) {
         return mapper.softDelete(tenantId, id, now);
     }
 }

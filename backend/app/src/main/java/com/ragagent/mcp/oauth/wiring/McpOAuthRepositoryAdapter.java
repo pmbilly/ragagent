@@ -23,7 +23,7 @@ public class McpOAuthRepositoryAdapter implements OAuthRepository {
     }
 
     @Override
-    public McpOAuthClient getClient(long tenantId, String serviceId) {
+    public McpOAuthClient getClient(long tenantId, Long serviceId) {
         return delegate.getClient(tenantId, serviceId);
     }
 
@@ -33,13 +33,13 @@ public class McpOAuthRepositoryAdapter implements OAuthRepository {
     }
 
     @Override
-    public void deleteClient(long tenantId, String serviceId) {
+    public void deleteClient(long tenantId, Long serviceId) {
         delegate.deleteClient(tenantId, serviceId);
     }
 
     @Override
     public McpOAuthToken getTokenForPrincipal(long tenantId, TenantContext.Principal principal,
-                                              String serviceId) {
+                                              Long serviceId) {
         return delegate.getTokenForPrincipal(tenantId, principal, serviceId);
     }
 
@@ -50,20 +50,20 @@ public class McpOAuthRepositoryAdapter implements OAuthRepository {
 
     @Override
     public void deleteTokenForPrincipal(long tenantId, TenantContext.Principal principal,
-                                        String serviceId) {
+                                        Long serviceId) {
         delegate.deleteTokenForPrincipal(tenantId, principal, serviceId);
     }
 
     @Override
     public boolean tryAcquireTokenRefreshLease(long tenantId, TenantContext.Principal principal,
-                                               String serviceId, String leaseId,
+                                               Long serviceId, String leaseId,
                                                OffsetDateTime leaseUntil) {
         return delegate.tryAcquireTokenRefreshLease(tenantId, principal, serviceId, leaseId, leaseUntil);
     }
 
     @Override
     public void releaseTokenRefreshLease(long tenantId, TenantContext.Principal principal,
-                                         String serviceId, String leaseId) {
+                                         Long serviceId, String leaseId) {
         delegate.releaseTokenRefreshLease(tenantId, principal, serviceId, leaseId);
     }
 }

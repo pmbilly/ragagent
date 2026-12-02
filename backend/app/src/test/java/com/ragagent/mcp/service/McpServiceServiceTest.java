@@ -1,7 +1,6 @@
 package com.ragagent.mcp.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -76,9 +75,8 @@ class McpServiceServiceTest {
         SsrfGuard.restoreWhitelist(whitelistSnapshot);
     }
 
-    private String seed(String apiKey, String token) {
+    private Long seed(String apiKey, String token) {
         McpService s = new McpService();
-        s.setId("svc-test");
         s.setTenantId(1L);
         s.setName("test");
         s.setDescription("before");
@@ -95,11 +93,11 @@ class McpServiceServiceTest {
         return s.getId();
     }
 
-    private McpService stored(String id) {
+    private McpService stored(Long id) {
         return mcpServiceMapper.getByIdForTenant(1L, id);
     }
 
-    private static McpService update(String id, String name, String description, Boolean enabled) {
+    private static McpService update(Long id, String name, String description, Boolean enabled) {
         McpService u = new McpService();
         u.setId(id);
         u.setTenantId(1L);
@@ -139,7 +137,7 @@ class McpServiceServiceTest {
                                            boolean updateEnabled, Map<String, Boolean> updateFields,
                                            String wantName, String wantDescription,
                                            boolean wantEnabled) {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
 
         svc.updateMCPService(update(id, updateName, updateDescription, updateEnabled), updateFields);
 
@@ -151,7 +149,7 @@ class McpServiceServiceTest {
 
     @Test
     void appliesNonScalarUpdateWithoutName() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
         McpService before = stored(id);
         before.setUrl("https://example.com/before");
         mcpServiceMapper.updatePartial(before);
@@ -172,7 +170,7 @@ class McpServiceServiceTest {
 
     @Test
     void doesNotTouchSecretsEvenIfPassed() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
 
         McpService hostile = new McpService();
         hostile.setId(id);
@@ -197,7 +195,7 @@ class McpServiceServiceTest {
 
     @Test
     void customHeadersPreserveOnNil() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
         McpService before = stored(id);
         before.getAuthConfig().setCustomHeaders(new LinkedHashMap<>(Map.of("X-Tenant", "acme")));
         mcpServiceMapper.updatePartial(before);
@@ -214,7 +212,7 @@ class McpServiceServiceTest {
 
     @Test
     void customHeadersReplaceOnNonNil() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
         McpService before = stored(id);
         before.getAuthConfig().setCustomHeaders(new LinkedHashMap<>(Map.of("X-Tenant", "acme")));
         mcpServiceMapper.updatePartial(before);
@@ -234,14 +232,14 @@ class McpServiceServiceTest {
 
     @Test
     void disablingServiceClosesActiveConnection() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
         svc.updateMCPService(update(id, null, "before", false), fields("enabled"));
-        verify(clientManager, times(1)).closeClient(id);
+        verify(clientManager, times(1)).closeClient(String.valueOf(id));
     }
 
     @Test
     void urlChangeClosesActiveConnection() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
         McpService before = stored(id);
         before.setUrl("https://example.com/before");
         mcpServiceMapper.updatePartial(before);
@@ -252,61 +250,61 @@ class McpServiceServiceTest {
         u.setUrl("https://example.com/after");
         svc.updateMCPService(u, null);
 
-        verify(clientManager, times(1)).closeClient(id);
+        verify(clientManager, times(1)).closeClient(String.valueOf(id));
     }
 
     // ── UpdateMCPCredentials ────────────────────────────────────────────
 
     @Test
     void updateCredentialsWritesApiKey() {
-        String id = seed("", "");
+        Long id = seed("", "");
 
-        McpService got = svc.updateMCPCredentials(1L, id, "fresh-api-key", null);
+        McpService got = svc.updateMCPCredentials(1L, String.valueOf(id), "fresh-api-key", null);
 
         assertNotNull(got.getAuthConfig());
         assertEquals("fresh-api-key", got.getAuthConfig().getApiKey());
         assertEquals("", got.getAuthConfig().getToken(), "未触碰的字段保持原样");
         assertEquals("fresh-api-key", stored(id).getAuthConfig().getApiKey(), "已落库");
-        verify(clientManager, times(1)).closeClient(id);
+        verify(clientManager, times(1)).closeClient(String.valueOf(id));
     }
 
     @Test
     void updateCredentialsNilPointerIsNoop() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
 
-        McpService got = svc.updateMCPCredentials(1L, id, null, null);
+        McpService got = svc.updateMCPCredentials(1L, String.valueOf(id), null, null);
 
         assertEquals("stored-api", got.getAuthConfig().getApiKey());
         assertEquals("stored-token", got.getAuthConfig().getToken());
-        verify(clientManager, never()).closeClient(id);
+        verify(clientManager, never()).closeClient(String.valueOf(id));
     }
 
     @Test
     void updateCredentialsEmptyStringIsNoop() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
 
-        McpService got = svc.updateMCPCredentials(1L, id, "", "");
+        McpService got = svc.updateMCPCredentials(1L, String.valueOf(id), "", "");
 
         assertEquals("stored-api", got.getAuthConfig().getApiKey(),
                 "空串按空操作处理；清空走 ClearMCPCredential");
         assertEquals("stored-token", got.getAuthConfig().getToken());
-        verify(clientManager, never()).closeClient(id);
+        verify(clientManager, never()).closeClient(String.valueOf(id));
     }
 
     @Test
     void updateCredentialsSameValueIsNoop() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
 
-        svc.updateMCPCredentials(1L, id, "stored-api", "stored-token");
+        svc.updateMCPCredentials(1L, String.valueOf(id), "stored-api", "stored-token");
 
-        verify(clientManager, never()).closeClient(id);
+        verify(clientManager, never()).closeClient(String.valueOf(id));
     }
 
     @Test
     void updateCredentialsReplacesExisting() {
-        String id = seed("old-api", "old-token");
+        Long id = seed("old-api", "old-token");
 
-        McpService got = svc.updateMCPCredentials(1L, id, "new-api", "new-tok");
+        McpService got = svc.updateMCPCredentials(1L, String.valueOf(id), "new-api", "new-tok");
 
         assertEquals("new-api", got.getAuthConfig().getApiKey());
         assertEquals("new-tok", got.getAuthConfig().getToken());
@@ -314,14 +312,14 @@ class McpServiceServiceTest {
 
     @Test
     void updateCredentialsRejectsBuiltin() {
-        String id = seed("stored-api", "");
+        Long id = seed("stored-api", "");
         // is_builtin 不在 Update 的列集里，只能直接改库
         markBuiltin(id);
 
         BizException e = assertThrows(BizException.class,
-                () -> svc.updateMCPCredentials(1L, id, "anything", null));
+                () -> svc.updateMCPCredentials(1L, String.valueOf(id), "anything", null));
         assertEquals(McpCode.BUILTIN_CREDENTIALS_DENIED.code(), e.appError().businessCode());
-        verify(clientManager, never()).closeClient(id);
+        verify(clientManager, never()).closeClient(String.valueOf(id));
     }
 
     @Test
@@ -334,21 +332,21 @@ class McpServiceServiceTest {
 
     @Test
     void clearCredentialClearsApiKey() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
 
-        svc.clearMCPCredential(1L, id, "apiKey");
+        svc.clearMCPCredential(1L, String.valueOf(id), "apiKey");
 
         McpService got = stored(id);
         assertEquals("", got.getAuthConfig().getApiKey());
         assertEquals("stored-token", got.getAuthConfig().getToken(), "另一个字段不动");
-        verify(clientManager, times(1)).closeClient(id);
+        verify(clientManager, times(1)).closeClient(String.valueOf(id));
     }
 
     @Test
     void clearCredentialClearsToken() {
-        String id = seed("stored-api", "stored-token");
+        Long id = seed("stored-api", "stored-token");
 
-        svc.clearMCPCredential(1L, id, "token");
+        svc.clearMCPCredential(1L, String.valueOf(id), "token");
 
         McpService got = stored(id);
         assertEquals("stored-api", got.getAuthConfig().getApiKey());
@@ -357,36 +355,36 @@ class McpServiceServiceTest {
 
     @Test
     void clearCredentialIdempotentOnEmpty() {
-        String id = seed("stored-api", "");
+        Long id = seed("stored-api", "");
 
-        svc.clearMCPCredential(1L, id, "token");
+        svc.clearMCPCredential(1L, String.valueOf(id), "token");
 
         McpService got = stored(id);
         assertEquals("stored-api", got.getAuthConfig().getApiKey());
         assertEquals("", got.getAuthConfig().getToken());
-        verify(clientManager, never()).closeClient(id);
+        verify(clientManager, never()).closeClient(String.valueOf(id));
     }
 
     @Test
     void clearCredentialUnknownFieldErrors() {
-        String id = seed("stored-api", "");
+        Long id = seed("stored-api", "");
 
         BizException e = assertThrows(BizException.class,
-                () -> svc.clearMCPCredential(1L, id, "bogus"));
+                () -> svc.clearMCPCredential(1L, String.valueOf(id), "bogus"));
         assertEquals(McpCode.UNKNOWN_CREDENTIAL_FIELD.code(), e.appError().businessCode());
     }
 
     @Test
     void clearCredentialRejectsBuiltin() {
-        String id = seed("stored-api", "");
+        Long id = seed("stored-api", "");
         markBuiltin(id);
 
         BizException e = assertThrows(BizException.class,
-                () -> svc.clearMCPCredential(1L, id, "apiKey"));
+                () -> svc.clearMCPCredential(1L, String.valueOf(id), "apiKey"));
         assertEquals(McpCode.BUILTIN_CREDENTIALS_DENIED.code(), e.appError().businessCode());
     }
 
-    private void markBuiltin(String id) {
+    private void markBuiltin(Long id) {
         jdbc.update("UPDATE mcp_services SET is_builtin = TRUE WHERE id = ?", id);
     }
 
@@ -394,9 +392,9 @@ class McpServiceServiceTest {
 
     @Test
     void getReturnsRawCredentials() {
-        String id = seed("real-api", "real-token");
+        Long id = seed("real-api", "real-token");
 
-        McpService got = svc.getMCPServiceById(1L, id);
+        McpService got = svc.getMCPServiceById(1L, String.valueOf(id));
 
         assertNotNull(got.getAuthConfig());
         assertEquals("real-api", got.getAuthConfig().getApiKey(),
@@ -417,8 +415,8 @@ class McpServiceServiceTest {
 
     @Test
     void getByIdHidesOtherTenantsRows() {
-        String id = seed("real-api", "real-token");
-        assertThrows(BizException.class, () -> svc.getMCPServiceById(2L, id));
+        Long id = seed("real-api", "real-token");
+        assertThrows(BizException.class, () -> svc.getMCPServiceById(2L, String.valueOf(id)));
     }
 
     @Test
@@ -445,6 +443,6 @@ class McpServiceServiceTest {
         assertEquals(3, ok.getAdvancedConfig().getRetryCount());
         assertEquals(1, ok.getAdvancedConfig().getRetryDelay());
         assertNotNull(ok.getId());
-        assertFalse(ok.getId().isEmpty());
+        assertTrue(ok.getId() > 0);
     }
 }

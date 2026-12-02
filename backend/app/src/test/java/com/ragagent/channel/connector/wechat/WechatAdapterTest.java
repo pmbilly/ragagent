@@ -316,7 +316,7 @@ class WechatAdapterTest {
     @DisplayName("工厂：缺凭据报 Go 文案；齐备则建长轮询并给 stop（不读 mode，照 Go）")
     void factoryWiresLongPoll() throws Exception {
         ImChannelEntity bad = new ImChannelEntity();
-        bad.setId("ch-bad");
+        bad.setId(99L);
         bad.setCredentials("{\"bot_token\":\"tk\"}");
         assertEquals("wechat credentials require bot_token and ilink_bot_id",
                 assertThrows(IllegalArgumentException.class,
@@ -334,7 +334,7 @@ class WechatAdapterTest {
                     .getBytes(StandardCharsets.UTF_8);
         };
         ImChannelEntity channel = new ImChannelEntity();
-        channel.setId("ch-1");
+        channel.setId(1L);
         channel.setMode("anything");   // 不读 mode
         channel.setCredentials("{\"bot_token\":\"tk\",\"ilink_bot_id\":\"bot-9\"}");
         var reg = new WechatAdapterFactory(null, apiBase).create(channel, (m, c) -> { });

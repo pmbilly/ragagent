@@ -265,7 +265,7 @@ class WecomWebhookAdapterTest {
     @DisplayName("工厂：webhook 建适配器；websocket（Go 默认）明确报未落地；未知模式照 Go 报错")
     void factoryModes() {
         ImChannelEntity webhook = new ImChannelEntity();
-        webhook.setId("ch-1");
+        webhook.setId(1L);
         webhook.setMode("webhook");
         webhook.setCredentials("{\"corp_id\":\"ww\",\"agent_secret\":\"s\",\"token\":\"t\","
                 + "\"encoding_aes_key\":\"" + AES_KEY + "\",\"corp_agent_id\":1000002}");
@@ -277,7 +277,7 @@ class WecomWebhookAdapterTest {
 
         // websocket（默认模式）已落地为长连接适配器：建得出来且带 stop
         ImChannelEntity ws = new ImChannelEntity();
-        ws.setId("ch-2");
+        ws.setId(2L);
         ws.setMode("websocket");
         ws.setCredentials("{\"bot_id\":\"B1\",\"bot_secret\":\"S1\","
                 + "\"ws_endpoint\":\"wss://127.0.0.1:1/\"}");
@@ -288,7 +288,7 @@ class WecomWebhookAdapterTest {
         wsReg.stop().run();
 
         ImChannelEntity unknown = new ImChannelEntity();
-        unknown.setId("ch-3");
+        unknown.setId(3L);
         unknown.setMode("pigeon");
         unknown.setCredentials("{}");
         assertThrows(IllegalArgumentException.class,

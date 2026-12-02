@@ -10,6 +10,7 @@ import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
 import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.datasource.repository.DataSourceRepository;
 import com.ragagent.datasource.repository.SyncLogRepository;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import java.lang.reflect.Method;
 import java.time.OffsetDateTime;
@@ -77,13 +78,13 @@ public final class DataSourceSyncContextLoader {
 
     private DataSource loadDataSource(DataSourceSyncPayload payload) {
         try {
-            return dsRepo.findById(payload.dataSourceId());
+            return dsRepo.findById(optionalId(payload.dataSourceId()));
         } catch (RuntimeException e) {
             log.debug("[datasource] data source not found (likely deleted), cancelling sync: ds={}",
                     payload.dataSourceId(), e);
             SyncLog syncLog = null;
             try {
-                syncLog = syncLogRepo.findById(payload.syncLogId());
+                syncLog = syncLogRepo.findById(optionalId(payload.syncLogId()));
             } catch (RuntimeException ignored) {
                 // 日志查不到就不改状态，安静返回
             }
@@ -99,7 +100,7 @@ public final class DataSourceSyncContextLoader {
 
     private SyncLog loadSyncLog(DataSourceSyncPayload payload) {
         try {
-            return syncLogRepo.findById(payload.syncLogId());
+            return syncLogRepo.findById(optionalId(payload.syncLogId()));
         } catch (RuntimeException e) {
             log.error("[datasource] failed to get sync log", e);
             return null;
@@ -108,10 +109,10 @@ public final class DataSourceSyncContextLoader {
 
     private KnowledgeBaseRowView requireKnowledgeBase(DataSource ds, SyncLog syncLog,
             DataSourceSyncPayload payload) {
-        KnowledgeBaseRowView kb = knowledge.findKnowledgeBase(ds.getKnowledgeBaseId());
+        KnowledgeBaseRowView kb = knowledge.findKnowledgeBase(IdCodec.format(ds.getKnowledgeBaseId()));
         if (kb == null) {
             log.debug("[datasource] knowledge base not found (likely deleted), cancelling sync: "
-                    + "kb={} ds={}", ds.getKnowledgeBaseId(), payload.dataSourceId());
+                    + "kb={} ds={}", IdCodec.format(ds.getKnowledgeBaseId()), payload.dataSourceId());
             syncLog.setStatus(DataSourceConstants.SYNC_LOG_STATUS_CANCELED);
             syncLog.setFinishedAt(OffsetDateTime.now(ZoneOffset.UTC));
             syncLog.setErrorMessage("knowledge base has been deleted");
@@ -179,6 +180,18 @@ public final class DataSourceSyncContextLoader {
         } catch (ReflectiveOperationException e) {
             // KB 没有 VLM 配置入口 → 等价于"没开多模态"（连接器因此不抽图片）
             return false;
+        }
+    }
+
+    /** 外部 ID → bigint；空/非法返回 null。 */
+    private static Long optionalId(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "id");
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 }

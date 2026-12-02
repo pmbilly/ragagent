@@ -262,7 +262,7 @@ class SessionRepositoryTest {
         jdbc.update("INSERT INTO im_channel_sessions "
                         + "(id, platform, user_id, chat_id, session_id, tenant_id, status, deleted_at) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
-                "ics-1", "feishu", "im-user", "chat-1", s.getId(), TENANT, "active");
+                1L, "feishu", "im-user", "chat-1", s.getId(), TENANT, "active");
 
         assertThat(repo.getImPlatform(TENANT, s.getId())).isEqualTo("feishu");
     }
@@ -273,7 +273,7 @@ class SessionRepositoryTest {
         jdbc.update("INSERT INTO im_channel_sessions "
                         + "(id, platform, user_id, chat_id, session_id, tenant_id, status) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                "ics-1", "feishu", "im-user", "chat-1", s.getId(), TENANT, "active");
+                1L, "feishu", "im-user", "chat-1", s.getId(), TENANT, "active");
 
         assertThat(repo.getImPlatform(99999L, s.getId())).isEmpty();
     }

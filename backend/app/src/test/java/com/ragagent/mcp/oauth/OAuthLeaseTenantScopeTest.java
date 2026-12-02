@@ -47,10 +47,10 @@ class OAuthLeaseTenantScopeTest {
         row.setAccessToken("access-1");
         row.setRefreshToken("refresh-1");
         row.setExpiresAt(OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(5));
-        when(repo.getTokenForPrincipal(anyLong(), any(), anyString())).thenReturn(row);
+        when(repo.getTokenForPrincipal(anyLong(), any(), anyLong())).thenReturn(row);
 
         List<Long> seen = new CopyOnWriteArrayList<>();
-        when(repo.tryAcquireTokenRefreshLease(anyLong(), any(), anyString(), anyString(), any()))
+        when(repo.tryAcquireTokenRefreshLease(anyLong(), any(), anyLong(), anyString(), any()))
                 .thenAnswer(invocation -> {
                     seen.add(TenantContext.currentTenantId());
                     return true;
@@ -58,14 +58,14 @@ class OAuthLeaseTenantScopeTest {
         doAnswer(invocation -> {
             seen.add(TenantContext.currentTenantId());
             return null;
-        }).when(repo).releaseTokenRefreshLease(anyLong(), any(), anyString(), anyString());
+        }).when(repo).releaseTokenRefreshLease(anyLong(), any(), anyLong(), anyString());
 
         OAuthHandler handler = mock(OAuthHandler.class);
         when(handler.refreshToken(any(), eq("refresh-1")))
                 .thenThrow(new RuntimeException("boom"));
         OAuthRuntime runtime = new OAuthRuntime(repo, TENANT,
                 new TenantContext.Principal(TenantContext.PrincipalTypes.WEB_USER, "u-1"),
-                "svc-1", "https://mcp.example.test", new OAuthConfig());
+                1L, "https://mcp.example.test", new OAuthConfig());
 
         TenantContextSnapshot caller = TenantContextSnapshot.capture();
         assertThatThrownBy(() -> TenantScope.run(caller.withTenantId(TENANT),

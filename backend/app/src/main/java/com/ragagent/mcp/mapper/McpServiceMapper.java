@@ -54,7 +54,7 @@ public interface McpServiceMapper extends BaseMapper<McpService> {
     @Select("SELECT * FROM mcp_services WHERE id = #{id} "
             + "AND (tenant_id = #{tenantId} OR is_builtin = TRUE) "
             + "AND deleted_at IS NULL LIMIT 1")
-    McpService getByIdForTenant(@Param("tenantId") long tenantId, @Param("id") String id);
+    McpService getByIdForTenant(@Param("tenantId") long tenantId, @Param("id") Long id);
 
     /** 租户自有 + 全部内置，created_at DESC */
     @ResultMap("mcpServiceResult")
@@ -75,7 +75,7 @@ public interface McpServiceMapper extends BaseMapper<McpService> {
             + "WHERE (tenant_id = #{tenantId} OR is_builtin = TRUE) AND deleted_at IS NULL "
             + "AND id IN <foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>"
             + "</script>")
-    List<McpService> listByIdsForTenant(@Param("tenantId") long tenantId, @Param("ids") List<String> ids);
+    List<McpService> listByIdsForTenant(@Param("tenantId") long tenantId, @Param("ids") List<Long> ids);
 
     /**
      * **部分列**更新。
@@ -116,6 +116,6 @@ public interface McpServiceMapper extends BaseMapper<McpService> {
     /** 软删除（写 deleted_at），非物理删除 */
     @Update("UPDATE mcp_services SET deleted_at = #{deletedAt} "
             + "WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL")
-    int softDelete(@Param("tenantId") long tenantId, @Param("id") String id,
+    int softDelete(@Param("tenantId") long tenantId, @Param("id") Long id,
                    @Param("deletedAt") java.time.OffsetDateTime deletedAt);
 }

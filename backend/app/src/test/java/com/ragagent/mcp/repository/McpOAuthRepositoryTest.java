@@ -46,14 +46,14 @@ class McpOAuthRepositoryTest {
         TenantContext.Principal api = new TenantContext.Principal(
                 McpPrincipal.API_EXTERNAL_USER, apiExternalId());
 
-        repo.saveTokenForPrincipal(token(7, web, "svc1", "web-token", "web-refresh"));
-        repo.saveTokenForPrincipal(token(7, api, "svc1", "api-token", "api-refresh"));
+        repo.saveTokenForPrincipal(token(7, web, 1L, "web-token", "web-refresh"));
+        repo.saveTokenForPrincipal(token(7, api, 1L, "api-token", "api-refresh"));
 
-        McpOAuthToken webToken = repo.getTokenForPrincipal(7, web, "svc1");
+        McpOAuthToken webToken = repo.getTokenForPrincipal(7, web, 1L);
         assertNotNull(webToken);
         assertEquals("web-token", webToken.getAccessToken());
 
-        McpOAuthToken apiToken = repo.getTokenForPrincipal(7, api, "svc1");
+        McpOAuthToken apiToken = repo.getTokenForPrincipal(7, api, 1L);
         assertNotNull(apiToken);
         assertEquals("api-token", apiToken.getAccessToken(),
                 "同一服务的不同 principal 必须各存各的 token");
@@ -65,7 +65,7 @@ class McpOAuthRepositoryTest {
     }
 
     private static McpOAuthToken token(long tenantId, TenantContext.Principal principal,
-                                       String serviceId, String access, String refresh) {
+                                       Long serviceId, String access, String refresh) {
         McpOAuthToken t = new McpOAuthToken();
         t.setTenantId(tenantId);
         t.setUserId(McpPrincipal.storageId(principal));
@@ -84,7 +84,7 @@ class McpOAuthRepositoryTest {
         McpOAuthToken legacy = new McpOAuthToken();
         legacy.setTenantId(7L);
         legacy.setUserId("u1");
-        legacy.setServiceId("svc1");
+        legacy.setServiceId(1L);
         legacy.setAccessToken("legacy-token");
         legacy.setRefreshToken("legacy-refresh");
         legacy.setTokenType("Bearer");
@@ -92,7 +92,7 @@ class McpOAuthRepositoryTest {
         repo.saveToken(legacy);
 
         McpOAuthToken token = repo.getTokenForPrincipal(7,
-                new TenantContext.Principal(McpPrincipal.WEB_USER, "u1"), "svc1");
+                new TenantContext.Principal(McpPrincipal.WEB_USER, "u1"), 1L);
         assertNotNull(token);
         assertEquals("legacy-token", token.getAccessToken());
     }
@@ -100,23 +100,23 @@ class McpOAuthRepositoryTest {
     @Test
     void refreshLeaseHasSingleOwner() {
         TenantContext.Principal principal = new TenantContext.Principal(McpPrincipal.WEB_USER, "u1");
-        McpOAuthToken t = token(7, principal, "svc1", "access", "refresh");
+        McpOAuthToken t = token(7, principal, 1L, "access", "refresh");
         t.setExpiresAt(OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(1));
         repo.saveTokenForPrincipal(t);
 
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        assertTrue(repo.tryAcquireTokenRefreshLease(7, principal, "svc1", "lease-1",
+        assertTrue(repo.tryAcquireTokenRefreshLease(7, principal, 1L, "lease-1",
                 now.plusMinutes(1)), "过期租约可被抢占");
-        assertFalse(repo.tryAcquireTokenRefreshLease(7, principal, "svc1", "lease-2",
+        assertFalse(repo.tryAcquireTokenRefreshLease(7, principal, 1L, "lease-2",
                 now.plusMinutes(1)), "已被他人持有期间不得再抢");
 
         // 非持有者释放不掉当前持有者的租约
-        repo.releaseTokenRefreshLease(7, principal, "svc1", "lease-2");
-        assertFalse(repo.tryAcquireTokenRefreshLease(7, principal, "svc1", "lease-2",
+        repo.releaseTokenRefreshLease(7, principal, 1L, "lease-2");
+        assertFalse(repo.tryAcquireTokenRefreshLease(7, principal, 1L, "lease-2",
                 now.plusMinutes(1)), "非持有者的释放必须是 no-op");
 
-        repo.releaseTokenRefreshLease(7, principal, "svc1", "lease-1");
-        assertTrue(repo.tryAcquireTokenRefreshLease(7, principal, "svc1", "lease-2",
+        repo.releaseTokenRefreshLease(7, principal, 1L, "lease-1");
+        assertTrue(repo.tryAcquireTokenRefreshLease(7, principal, 1L, "lease-2",
                 now.plusMinutes(1)), "持有者释放后可以重新抢占");
     }
 
@@ -124,7 +124,7 @@ class McpOAuthRepositoryTest {
     void saveTokenForPrincipalRequiresPrincipal() {
         McpOAuthToken t = new McpOAuthToken();
         t.setTenantId(7L);
-        t.setServiceId("svc1");
+        t.setServiceId(1L);
         t.setAccessToken("a");
         try {
             repo.saveTokenForPrincipal(t);

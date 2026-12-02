@@ -1,6 +1,7 @@
 package com.ragagent.storage.adapter;
 
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.storage.api.StorageBackendPort;
 import com.ragagent.storage.api.StorageBackendView;
 import com.ragagent.storage.domain.StorageBackend;
@@ -44,7 +45,9 @@ public class StorageBackendPortAdapter implements StorageBackendPort {
 
     @Override
     public StorageBackendView findById(long tenantId, String id) {
-        return toView(backendRepository.getById(tenantId, id).orElse(null));
+        Long numericId = id == null || id.isBlank() ? null : IdCodec.required(id, "id");
+        return numericId == null ? null
+                : toView(backendRepository.getById(tenantId, numericId).orElse(null));
     }
 
     @Override
@@ -58,7 +61,7 @@ public class StorageBackendPortAdapter implements StorageBackendPort {
             return null;
         }
         StorageBackendView v = new StorageBackendView();
-        v.setId(b.getId());
+        v.setId(IdCodec.format(b.getId()));
         v.setTenantId(b.getTenantId());
         v.setName(b.getName());
         v.setProvider(b.getProvider());
@@ -79,7 +82,8 @@ public class StorageBackendPortAdapter implements StorageBackendPort {
             return null;
         }
         StorageBackend b = new StorageBackend();
-        b.setId(v.getId());
+        b.setId(v.getId() == null || v.getId().isBlank()
+                ? null : IdCodec.required(v.getId(), "id"));
         b.setTenantId(v.getTenantId());
         b.setName(v.getName());
         b.setProvider(v.getProvider());

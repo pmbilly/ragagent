@@ -4,6 +4,7 @@ import com.ragagent.agentengine.api.AgentTool;
 import com.ragagent.agentengine.api.ToolRegistryPort;
 import com.ragagent.agentengine.spi.McpToolSession;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.mcp.approval.ToolApprovalGate;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.domain.McpTool;
@@ -86,7 +87,7 @@ public final class McpExposure {
                     waiter, caller), "");
         }
         if (!live) {
-            McpMetadata snapshot = metadata.get.get(caller.tenantId(), service.getId());
+            McpMetadata snapshot = metadata.get.get(caller.tenantId(), IdCodec.format(service.getId()));
             if (snapshot != null && snapshot.isStale()) {
                 throw new IllegalStateException("MCP directory is stale; refresh Tools in Settings > MCP management");
             }
@@ -102,7 +103,8 @@ public final class McpExposure {
         // instructions 由 loadMcpServiceTools 的 ServerInstructions 提取（见其返回）。
         if (metadata.put != null) {
             try {
-                metadata.put.put(caller.tenantId(), service.getId(), definitions, instructions);
+                metadata.put.put(caller.tenantId(), IdCodec.format(service.getId()), definitions,
+                        instructions);
             } catch (Exception persistErr) {
                 // 持久化失败不阻断注册（warn）
             }
@@ -121,7 +123,7 @@ public final class McpExposure {
             McpOAuthToolBridge.McpOAuthSession oauthSess,
             McpOAuthToolBridge.OAuthWaiter waiter,
             McpOAuthToolBridge.CallerIdentity caller) throws Exception {
-        String serviceId = service.getId();
+        String serviceId = IdCodec.format(service.getId());
         String toolCallId = "mcp-discover-" + serviceId;
         boolean isStdio = "stdio".equals(service.getTransportType());
         McpClient client;
@@ -250,7 +252,7 @@ public final class McpExposure {
             if (mcpTool == null || mcpTool.service == null) {
                 continue;
             }
-            out.computeIfAbsent(mcpTool.service.getId(), k -> new ArrayList<>()).add(tool.getName());
+            out.computeIfAbsent(IdCodec.format(mcpTool.service.getId()), k -> new ArrayList<>()).add(tool.getName());
         }
         for (List<String> names : out.values()) {
             java.util.Collections.sort(names);

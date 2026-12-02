@@ -1,5 +1,6 @@
 package com.ragagent.mcp.dto;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.mcp.domain.McpToolApproval;
 import java.time.OffsetDateTime;
 
@@ -16,9 +17,9 @@ public record McpToolApprovalResponse(
 
     public static McpToolApprovalResponse from(McpToolApproval row) {
         return new McpToolApprovalResponse(
-                row.getId(),
+                IdCodec.format(row.getId()),
                 row.getTenantId(),
-                row.getServiceId(),
+                IdCodec.format(row.getServiceId()),
                 row.getToolName(),
                 row.isRequireApproval(),
                 row.isEnabled(),

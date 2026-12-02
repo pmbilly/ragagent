@@ -1,6 +1,7 @@
 package com.ragagent.mcp.service;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
@@ -36,7 +37,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -110,10 +110,6 @@ public class McpServiceManagement {
         if (service.getAdvancedConfig() == null) {
             service.setAdvancedConfig(McpAdvancedConfig.defaults());
         }
-        if (service.getId() == null || service.getId().isEmpty()) {
-            // ID 为空时生成 UUID
-            service.setId(UUID.randomUUID().toString());
-        }
         OffsetDateTime ts = now();
         service.setCreatedAt(ts);
         service.setUpdatedAt(ts);
@@ -123,16 +119,17 @@ public class McpServiceManagement {
 
     /** **返回未脱敏实体**；不存在 → "MCP service not found" */
     public McpService getMCPServiceById(long tenantId, String id) {
-        McpService service = mcpServiceRepo.getByIdForTenant(tenantId, id);
+        McpService service = findById(tenantId, id);
         if (service == null) {
             throw BizException.of(McpCode.SERVICE_NOT_FOUND, 404);
         }
         return service;
     }
 
-    /** 裸查询：不存在返回 null（内部/可选场景用） */
+    /** 裸查询：不存在/非法 ID 返回 null（内部/可选场景用） */
     public McpService findById(long tenantId, String id) {
-        return mcpServiceRepo.getByIdForTenant(tenantId, id);
+        Long numericId = optionalId(id);
+        return numericId == null ? null : mcpServiceRepo.getByIdForTenant(tenantId, numericId);
     }
 
     /** 同样返回未脱敏实体 */
@@ -140,17 +137,44 @@ public class McpServiceManagement {
         return mcpServiceRepo.listForTenant(tenantId);
     }
 
-    /** 空 ids 直接返回空列表（不查库） */
+    /** 空/非法 ids 直接跳过（不查库） */
     public List<McpService> listMCPServicesByIDs(long tenantId, List<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        return mcpServiceRepo.listByIdsForTenant(tenantId, ids);
+        List<Long> numericIds = new ArrayList<>();
+        for (String id : ids) {
+            Long numeric = optionalId(id);
+            if (numeric != null) {
+                numericIds.add(numeric);
+            }
+        }
+        if (numericIds.isEmpty()) {
+            return List.of();
+        }
+        return mcpServiceRepo.listByIdsForTenant(tenantId, numericIds);
+    }
+
+    /** 外部服务 ID → bigint；空/非法返回 null（查询按不存在处理）。 */
+    private static Long optionalId(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "id");
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** 实体服务 ID → 外部十进制字符串（日志/缓存/关连接）。 */
+    static String externalId(McpService service) {
+        return IdCodec.format(service == null ? null : service.getId());
     }
 
     /** 实现在 McpMetadataService，此处转发以对齐接口形状 */
-    public Map<String, McpMetadataSummary> listMCPMetadataSummaries(long tenantId,
-                                                                    List<McpService> services) {
+    public Map<Long, McpMetadataSummary> listMCPMetadataSummaries(long tenantId,
+                                                                  List<McpService> services) {
         return metadataService.listMCPMetadataSummaries(tenantId, services);
     }
 
@@ -321,14 +345,14 @@ public class McpServiceManagement {
         // 关连接的三种情形（按顺序，互斥）：
         // 1) 服务已被禁用；2) 关键配置变了（要用新配置重连）；3) 刚从禁用切到启用
         if (!existing.isEnabled()) {
-            closeClientQuietly(service.getId());
+            closeClientQuietly(externalId(service));
             log.info("MCP service disabled, connection closed: {} (ID: {})", name, service.getId());
         } else if (configChanged) {
-            closeClientQuietly(service.getId());
+            closeClientQuietly(externalId(service));
             log.info("MCP service config changed, connection closed: {} (ID: {})",
                     name, service.getId());
         } else if (oldEnabled != existing.isEnabled() && existing.isEnabled()) {
-            closeClientQuietly(service.getId());
+            closeClientQuietly(externalId(service));
             log.info("MCP service enabled, existing connection closed: {} (ID: {})",
                     name, service.getId());
         }
@@ -340,15 +364,17 @@ public class McpServiceManagement {
 
     /** builtin 拒绝；先关连接再软删 */
     public void deleteMCPService(long tenantId, String id) {
-        McpService existing = mcpServiceRepo.getByIdForTenant(tenantId, id);
+        Long numericId = optionalId(id);
+        McpService existing = numericId == null ? null
+                : mcpServiceRepo.getByIdForTenant(tenantId, numericId);
         if (existing == null) {
             throw BizException.of(McpCode.SERVICE_LOOKUP_FAILED, 500);
         }
         if (existing.isIsBuiltin()) {
             throw BizException.of(McpCode.BUILTIN_DELETE_DENIED, 500);
         }
-        closeClientQuietly(id);
-        mcpServiceRepo.softDelete(tenantId, id, now());
+        closeClientQuietly(IdCodec.format(numericId));
+        mcpServiceRepo.softDelete(tenantId, numericId, now());
         log.info("MCP service deleted: {} (ID: {})", LogSanitizer.sanitize(existing.getName()), id);
     }
 

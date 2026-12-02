@@ -3,6 +3,7 @@ package com.ragagent.datasource.dto;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.framework.json.ZeroTimes;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.OffsetDateTime;
 
 /** 同步日志响应：字段名/顺序对齐实体既有 JSON。 */
@@ -26,8 +27,8 @@ public record SyncLogResponse(
 
     public static SyncLogResponse from(SyncLog log) {
         return new SyncLogResponse(
-                log.getId(),
-                log.getDataSourceId(),
+                IdCodec.format(log.getId()),
+                IdCodec.format(log.getDataSourceId()),
                 log.getTenantId(),
                 log.getStatus(),
                 ZeroTimes.orNull(log.getStartedAt()),

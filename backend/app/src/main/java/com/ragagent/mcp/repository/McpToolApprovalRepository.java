@@ -1,5 +1,6 @@
 package com.ragagent.mcp.repository;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpToolApproval;
@@ -8,7 +9,6 @@ import com.ragagent.mcp.mapper.McpToolApprovalMapper;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
@@ -40,24 +40,24 @@ public class McpToolApprovalRepository {
     }
 
     /** 按 tool_name 升序；可为空列表 */
-    public List<McpToolApproval> listByService(long tenantId, String serviceId) {
+    public List<McpToolApproval> listByService(long tenantId, Long serviceId) {
         return mapper.listByService(tenantId, serviceId);
     }
 
     /** 缺行 → false */
-    public boolean isRequired(long tenantId, String serviceId, String toolName) {
+    public boolean isRequired(long tenantId, Long serviceId, String toolName) {
         Boolean v = mapper.selectRequireApproval(tenantId, serviceId, toolName);
         return v != null && v;
     }
 
     /** <b>缺行 → true</b>（保留逐工具设置之前的历史行为） */
-    public boolean isEnabled(long tenantId, String serviceId, String toolName) {
+    public boolean isEnabled(long tenantId, Long serviceId, String toolName) {
         Boolean v = mapper.selectEnabled(tenantId, serviceId, toolName);
         return v == null || v;
     }
 
-    public void upsertPolicy(long tenantId, String serviceId, String toolName, McpToolPolicyPatch patch) {
-        if (serviceId == null || serviceId.isEmpty() || toolName == null || toolName.isEmpty()) {
+    public void upsertPolicy(long tenantId, Long serviceId, String toolName, McpToolPolicyPatch patch) {
+        if (serviceId == null || toolName == null || toolName.isEmpty()) {
             throw BizException.of(McpCode.POLICY_IDS_REQUIRED, 400);
         }
         if (patch == null || patch.isEmpty()) {
@@ -75,7 +75,7 @@ public class McpToolApprovalRepository {
         }
         for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
             try {
-                mapper.insertPolicy(UUID.randomUUID().toString(), tenantId, serviceId, toolName,
+                mapper.insertPolicy(IdWorker.getId(), tenantId, serviceId, toolName,
                         insertRequireApproval, insertEnabled, now, now);
                 return;
             } catch (DataIntegrityViolationException e) {

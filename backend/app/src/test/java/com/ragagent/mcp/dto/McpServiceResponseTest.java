@@ -57,7 +57,7 @@ class McpServiceResponseTest {
     void omitsSecrets() throws Exception {
         asAdmin();
         McpService svc = new McpService();
-        svc.setId("svc-1");
+        svc.setId(1L);
         svc.setName("svc");
         McpAuthConfig auth = new McpAuthConfig();
         auth.setApiKey("sk-real-api-key-do-not-leak");
@@ -96,7 +96,7 @@ class McpServiceResponseTest {
     void builtinStripsTenantConfig() throws Exception {
         asAdmin();
         McpService svc = new McpService();
-        svc.setId("builtin-1");
+        svc.setId(9L);
         svc.setIsBuiltin(true);
         svc.setUrl("https://tenant-private.example.com");
         svc.setHeaders(new LinkedHashMap<>(Map.of("X-Tenant-Secret", "shhh")));
@@ -122,7 +122,7 @@ class McpServiceResponseTest {
     void viewerStripsIntegrationDetail() throws Exception {
         asViewer();
         McpService svc = new McpService();
-        svc.setId("svc-2");
+        svc.setId(2L);
         svc.setUrl("https://tenant-private.example.com");
         svc.setHeaders(new LinkedHashMap<>(Map.of("Authorization", "Bearer secret")));
         svc.setEnvVars(new LinkedHashMap<>(Map.of("TOKEN", "secret")));
@@ -151,7 +151,7 @@ class McpServiceResponseTest {
     void adminKeepsIntegrationDetail() {
         asAdmin();
         McpService svc = new McpService();
-        svc.setId("svc-3");
+        svc.setId(3L);
         svc.setUrl("https://tenant-private.example.com");
         svc.setAdvancedConfig(McpAdvancedConfig.defaults());
         McpAuthConfig auth = new McpAuthConfig();
@@ -170,7 +170,7 @@ class McpServiceResponseTest {
     void builtinKeepsAdvancedConfigForAdmin() {
         asAdmin();
         McpService svc = new McpService();
-        svc.setId("builtin-2");
+        svc.setId(10L);
         svc.setIsBuiltin(true);
         svc.setAdvancedConfig(McpAdvancedConfig.defaults());
 
@@ -195,17 +195,17 @@ class McpServiceResponseTest {
     void attachCatalogsMarksStaleWithoutCopyingTools() throws Exception {
         asAdmin();
         McpService svc = new McpService();
-        svc.setId("svc-1");
+        svc.setId(1L);
         svc.setTransportType("sse");
         List<McpService> services = List.of(svc);
         List<McpServiceResponse> resp = McpServiceResponse.listOf(services, true);
 
         McpMetadataSummary summary = new McpMetadataSummary();
-        summary.setServiceId("svc-1");
+        summary.setServiceId(1L);
         summary.setToolCount(3);
         summary.setConfigFingerprint("old");
         summary.setSyncedAt(OffsetDateTime.now(ZoneOffset.UTC));
-        McpServiceResponse.attachCatalogs(resp, services, Map.of("svc-1", summary));
+        McpServiceResponse.attachCatalogs(resp, services, Map.of(1L, summary));
 
         assertNotNull(resp.get(0).getCatalog(), "目录摘要应挂到列表卡片上");
         assertEquals(3, resp.get(0).getCatalog().toolCount());
@@ -222,7 +222,7 @@ class McpServiceResponseTest {
     void oauthNonSecretConfigIsEchoedBack() throws Exception {
         asAdmin();
         McpService svc = new McpService();
-        svc.setId("svc-4");
+        svc.setId(4L);
         McpAuthConfig auth = new McpAuthConfig();
         auth.setAuthType(McpAuthType.OAUTH);
         auth.setScopes(List.of("read", "write"));
@@ -243,7 +243,7 @@ class McpServiceResponseTest {
     void emptyAuthTypeIsOmitted() {
         asAdmin();
         McpService svc = new McpService();
-        svc.setId("svc-5");
+        svc.setId(5L);
         McpAuthConfig auth = new McpAuthConfig();
         auth.setAuthType(McpAuthType.NONE);
         svc.setAuthConfig(auth);
@@ -258,7 +258,7 @@ class McpServiceResponseTest {
     void fieldOrderMatchesGoStruct() throws Exception {
         asAdmin();
         McpService svc = new McpService();
-        svc.setId("svc-6");
+        svc.setId(6L);
         // 时间戳非空才会出现（类级 NON_NULL 是授权剥离的实现，空值一并省略）
         svc.setCreatedAt(OffsetDateTime.now(ZoneOffset.UTC));
         svc.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));

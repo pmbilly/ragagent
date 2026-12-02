@@ -1,5 +1,6 @@
 package com.ragagent.mcp.oauth;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.mcp.domain.McpAuthConfig;
 import com.ragagent.mcp.domain.McpOAuthClient;
@@ -170,7 +171,7 @@ public class OAuthManager {
                     tenantId,
                     McpPrincipal.storageId(normalized),
                     OAuthState.Principal.of(normalized),
-                    service.getId(),
+                    IdCodec.format(service.getId()),
                     verifier,
                     handler.getClientId(),
                     redirectUri,
@@ -191,7 +192,7 @@ public class OAuthManager {
                                                String frontendRedirect) {
         McpService service;
         try {
-            service = serviceMapper.getByIdForTenant(tenantId, serviceId);
+            service = serviceMapper.getByIdForTenant(tenantId, IdCodec.required(serviceId, "serviceId"));
         } catch (RuntimeException e) {
             throw OAuthProtocolException.of("failed to load MCP service: " + e.getMessage(), e);
         }
@@ -250,7 +251,8 @@ public class OAuthManager {
 
         McpService service;
         try {
-            service = serviceMapper.getByIdForTenant(st.tenantId(), st.serviceId());
+            service = serviceMapper.getByIdForTenant(st.tenantId(),
+                    IdCodec.required(st.serviceId(), "serviceId"));
         } catch (RuntimeException e) {
             throw new OAuthCallbackException(frontendRedirect, serviceId,
                     "failed to load MCP service: " + e.getMessage(), e);
@@ -316,7 +318,9 @@ public class OAuthManager {
     public OAuthAuthorizationStatus authorizationStatus(long tenantId,
                                                         TenantContext.Principal principal,
                                                         String serviceId) {
-        var token = repo.getTokenForPrincipal(tenantId, principal, serviceId);
+        Long numericId = optionalId(serviceId);
+        var token = numericId == null ? null
+                : repo.getTokenForPrincipal(tenantId, principal, numericId);
         return OAuthAuthorizationStatus.of(
                 token == null ? null : toOAuthToken(token), OffsetDateTime.now(ZoneOffset.UTC));
     }
@@ -331,7 +335,22 @@ public class OAuthManager {
 
     /** 删除该 principal 在该服务上的 token。 */
     public void revoke(long tenantId, TenantContext.Principal principal, String serviceId) {
-        repo.deleteTokenForPrincipal(tenantId, principal, serviceId);
+        Long numericId = optionalId(serviceId);
+        if (numericId != null) {
+            repo.deleteTokenForPrincipal(tenantId, principal, numericId);
+        }
+    }
+
+    /** 外部服务 ID → bigint；空/非法返回 null（按无 token 处理）。 */
+    private static Long optionalId(String serviceId) {
+        if (serviceId == null || serviceId.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(serviceId, "serviceId");
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     // ── 工具 ───────────────────────────────────────────────────────────

@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.framework.persistence.JsonbRawStringTypeHandler;
 import java.time.OffsetDateTime;
 
@@ -14,7 +15,8 @@ import java.time.OffsetDateTime;
  *
  * <h2>落库行为清单</h2>
  * <ul>
- *   <li>入库时 ID 空则生成 UUID；status 空兜底 "active"。</li>
+ *   <li>{@code id bigint}（自定义 @Insert 需显式 IdWorker）；session_id/im_channel_id 为 bigint；
+ *       status 空兜底 "active"。</li>
  *   <li>软删除走显式 {@code deleted_at IS NULL}（不用 @TableLogic）。</li>
  *   <li>metadata 是 jsonb；Java 侧 raw 文本直通（im_channels 的 credentials 同款）。</li>
  * </ul>
@@ -22,8 +24,9 @@ import java.time.OffsetDateTime;
 @TableName(value = "im_channel_sessions", autoResultMap = true)
 public class ChannelSessionEntity {
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = ChannelIdStringSerializer.class)
+    private Long id;
 
     private String platform;
 
@@ -33,13 +36,15 @@ public class ChannelSessionEntity {
 
     private String threadId;
 
-    private String sessionId;
+    @JsonSerialize(using = ChannelIdStringSerializer.class)
+    private Long sessionId;
 
     private Long tenantId;
 
     private String agentId;
 
-    private String imChannelId;
+    @JsonSerialize(using = ChannelIdStringSerializer.class)
+    private Long imChannelId;
 
     private String status;
 
@@ -53,8 +58,8 @@ public class ChannelSessionEntity {
     @JsonIgnore
     private OffsetDateTime deletedAt;
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getPlatform() { return platform; }
     public void setPlatform(String platform) { this.platform = platform; }
     public String getUserId() { return userId; }
@@ -63,14 +68,14 @@ public class ChannelSessionEntity {
     public void setChatId(String chatId) { this.chatId = chatId; }
     public String getThreadId() { return threadId; }
     public void setThreadId(String threadId) { this.threadId = threadId; }
-    public String getSessionId() { return sessionId; }
-    public void setSessionId(String sessionId) { this.sessionId = sessionId; }
+    public Long getSessionId() { return sessionId; }
+    public void setSessionId(Long sessionId) { this.sessionId = sessionId; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long tenantId) { this.tenantId = tenantId; }
     public String getAgentId() { return agentId; }
     public void setAgentId(String agentId) { this.agentId = agentId; }
-    public String getImChannelId() { return imChannelId; }
-    public void setImChannelId(String imChannelId) { this.imChannelId = imChannelId; }
+    public Long getImChannelId() { return imChannelId; }
+    public void setImChannelId(Long imChannelId) { this.imChannelId = imChannelId; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public String getMetadata() { return metadata; }

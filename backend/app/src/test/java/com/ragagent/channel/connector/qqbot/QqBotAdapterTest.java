@@ -175,7 +175,7 @@ class QqBotAdapterTest {
     @DisplayName("工厂：只支持 websocket（其它模式照 Go 报错）；客户端校验文案逐字")
     void factoryAndValidation() {
         ImChannelEntity channel = new ImChannelEntity();
-        channel.setId("ch-1");
+        channel.setId(1L);
         channel.setMode("webhook");
         channel.setCredentials("{\"app_id\":\"APP\",\"client_secret\":\"S\"}");
         assertThrows(IllegalArgumentException.class,

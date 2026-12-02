@@ -1,9 +1,11 @@
 package com.ragagent.storage.service;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.storage.api.StorageCode;
 import com.ragagent.storage.config.StorageAllowList;
@@ -52,7 +54,20 @@ public class StorageBackendService {
 
     /** 控制器读面：租户内按 id 取后端；不存在返回 {@code null}（控制器转 404）。 */
     public StorageBackend getBackend(long tenantId, String id) {
-        return repo.getById(tenantId, id).orElse(null);
+        Long numericId = idOrNull(id);
+        return numericId == null ? null : repo.getById(tenantId, numericId).orElse(null);
+    }
+
+    /** 外部 ID → bigint；空/非法返回 null（按不存在处理）。 */
+    private static Long idOrNull(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "id");
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** 路径规范化：收敛 ../ 与 ..（近似语义，非完整实现），用于 path_prefix 规范化比较 */
@@ -145,8 +160,8 @@ public class StorageBackendService {
     /** 创建：校验 → endpoint → 连通性测试 → 时间戳 → 落库（唯一冲突 → 409） */
     public void create(StorageBackend b) {
         // 落库前默认值：id 为空生成 UUID、source 缺省 user、status 缺省 active
-        if (b.getId() == null || b.getId().isEmpty()) {
-            b.setId(java.util.UUID.randomUUID().toString());
+        if (b.getId() == null) {
+            b.setId(IdWorker.getId());
         }
         if (b.getSource() == null || b.getSource().isEmpty()) {
             b.setSource(SOURCE_USER);
@@ -246,23 +261,25 @@ public class StorageBackendService {
 
     /** 删除：事务内 get → env → default → KB → 资源 → legacy → 软删 */
     public void delete(long tenantId, String id) {
+        Long numericId = idOrNull(id);
         tx.executeWithoutResult(status -> {
-            StorageBackend backend = repo.getById(tenantId, id).orElse(null);
+            StorageBackend backend = numericId == null ? null
+                    : repo.getById(tenantId, numericId).orElse(null);
             if (backend == null) {
                 throw BizException.of(StorageCode.NOT_FOUND, 404);
             }
             if (SOURCE_ENV.equals(backend.getSource())) {
                 throw BizException.of(StorageCode.ENV_READONLY, 400);
             }
-            if (repo.countDefaultReference(tenantId, id) > 0) {
+            if (repo.countDefaultReference(tenantId, numericId) > 0) {
                 throw BizException.of(StorageCode.CANNOT_DELETE_DEFAULT, 400);
             }
-            int kbCount = repo.countBoundKnowledgeBases(tenantId, id);
+            int kbCount = repo.countBoundKnowledgeBases(tenantId, numericId);
             if (kbCount > 0) {
                 throw BizException.of(StorageCode.HAS_KB_BINDINGS, 400,
                         String.valueOf(kbCount));
             }
-            int resourceCount = repo.countActiveResources(tenantId, id);
+            int resourceCount = repo.countActiveResources(tenantId, numericId);
             if (resourceCount > 0) {
                 throw BizException.of(StorageCode.HAS_ACTIVE_RESOURCES, 400,
                         String.valueOf(resourceCount));
@@ -270,21 +287,23 @@ public class StorageBackendService {
             if (backend.isLegacyAlias()) {
                 throw BizException.of(StorageCode.LEGACY_CANNOT_DELETE, 400);
             }
-            repo.delete(tenantId, id);
+            repo.delete(tenantId, numericId);
         });
     }
 
     /** 设默认：事务内 get → 仅 active → 更新租户默认 */
     public void setDefault(long tenantId, String id) {
+        Long numericId = idOrNull(id);
         tx.executeWithoutResult(status -> {
-            StorageBackend backend = repo.getById(tenantId, id).orElse(null);
+            StorageBackend backend = numericId == null ? null
+                    : repo.getById(tenantId, numericId).orElse(null);
             if (backend == null) {
                 throw BizException.of(StorageCode.NOT_FOUND, 404);
             }
             if (!STATUS_ACTIVE.equals(backend.getStatus())) {
                 throw BizException.of(StorageCode.ONLY_ACTIVE_DEFAULT, 400);
             }
-            repo.setTenantDefaultBackendId(tenantId, id);
+            repo.setTenantDefaultBackendId(tenantId, IdCodec.format(numericId));
         });
     }
 

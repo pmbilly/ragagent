@@ -2,7 +2,6 @@ package com.ragagent.mcp.oauth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -67,7 +66,7 @@ class McpOAuthRuntimeTenantScopeTest {
 
     private static McpOAuthSupportImpl support(CopyOnWriteArrayList<Long> seen) {
         OAuthRepository repo = mock(OAuthRepository.class);
-        when(repo.getClient(anyLong(), anyString())).thenAnswer(invocation -> {
+        when(repo.getClient(anyLong(), anyLong())).thenAnswer(invocation -> {
             seen.add(TenantContext.currentTenantId());
             return null;
         });
@@ -82,7 +81,7 @@ class McpOAuthRuntimeTenantScopeTest {
 
     private static McpService service() {
         McpService service = new McpService();
-        service.setId("svc-1");
+        service.setId(1L);
         service.setTenantId(TENANT);
         service.setName("svc");
         service.setUrl("https://mcp.example.test/sse");

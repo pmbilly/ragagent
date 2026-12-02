@@ -73,7 +73,7 @@ class StubChecker implements ToolPolicyChecker {
         }
     }
 
-    static McpToolApproval row(long tenantId, String serviceId, String toolName, boolean enabled) {
+    static McpToolApproval row(long tenantId, Long serviceId, String toolName, boolean enabled) {
         McpToolApproval row = new McpToolApproval();
         row.setTenantId(tenantId);
         row.setServiceId(serviceId);

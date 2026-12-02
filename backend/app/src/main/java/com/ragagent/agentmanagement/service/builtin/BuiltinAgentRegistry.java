@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.PromptSource;
 import com.ragagent.agentmanagement.api.AgentConfigJson;
+import com.ragagent.agentmanagement.api.BuiltinAgentIds;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.text.RequestLanguages;
 import java.io.InputStream;
@@ -74,10 +75,17 @@ public class BuiltinAgentRegistry {
     }
 
     public static boolean isBuiltinAgentId(String id) {
-        return id != null && (id.equals("builtin-quick-answer") || id.equals("builtin-smart-reasoning")
-                || id.equals("builtin-wiki-researcher") || id.equals("builtin-deep-researcher")
-                || id.equals("builtin-data-analyst") || id.equals("builtin-knowledge-graph-expert")
-                || id.equals("builtin-document-assistant") || id.equals("builtin-wiki-fixer"));
+        return BuiltinAgentIds.isBuiltin(id);
+    }
+
+    /** 内建键 → 固定 bigint 主键；非内建/未知返回 {@code null}。 */
+    public static Long numericId(String builtinId) {
+        return BuiltinAgentIds.numericId(builtinId);
+    }
+
+    /** 固定 bigint 主键 → 内建键；非内建数值返回 {@code null}。 */
+    public static String externalId(Long numericId) {
+        return BuiltinAgentIds.externalId(numericId);
     }
 
     private void load() {

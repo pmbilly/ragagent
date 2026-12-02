@@ -58,7 +58,7 @@ class DataSourceRepositoryTest {
         TestSchema.resetData(jdbc);
     }
 
-    private static DataSource newDataSource(String name, String kbId) {
+    private static DataSource newDataSource(String name, Long kbId) {
         DataSource ds = new DataSource();
         ds.setTenantId(TENANT);
         ds.setKnowledgeBaseId(kbId);
@@ -71,10 +71,10 @@ class DataSourceRepositoryTest {
 
     @Test
     void createFillsIdAndTimestamps() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         repo.create(ds);
 
-        assertThat(ds.getId()).hasSize(36);
+        assertThat(ds.getId()).isNotNull().isPositive();
         assertThat(ds.getCreatedAt()).isNotEqualTo(ZeroTimeSerializer.ZERO_DATE_TIME);
         assertThat(ds.getUpdatedAt()).isNotEqualTo(ZeroTimeSerializer.ZERO_DATE_TIME);
         assertThat(repo.findById(ds.getId()).getName()).isEqualTo("n");
@@ -87,7 +87,7 @@ class DataSourceRepositoryTest {
      */
     @Test
     void createAppliesGormInsertDefaults() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         repo.create(ds);
 
         DataSource stored = repo.findById(ds.getId());
@@ -110,7 +110,7 @@ class DataSourceRepositoryTest {
      */
     @Test
     void createPersistsCallerSuppliedSyncDeletionsFalse() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         ds.setSyncDeletions(false);
         repo.create(ds);
 
@@ -123,7 +123,7 @@ class DataSourceRepositoryTest {
 
     @Test
     void createPersistsSyncDeletionsTrue() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         ds.setSyncDeletions(true);
         repo.create(ds);
         assertThat(repo.findById(ds.getId()).isSyncDeletions()).isTrue();
@@ -132,7 +132,7 @@ class DataSourceRepositoryTest {
     /** 三个 jsonb 列都是**可空且无 DEFAULT**：不设就落 SQL NULL（不是 '{}'）。 */
     @Test
     void createLeavesJsonbColumnsNull() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         repo.create(ds);
 
         assertThat(jdbc.queryForObject("SELECT config FROM data_sources WHERE id = ?",
@@ -156,7 +156,7 @@ class DataSourceRepositoryTest {
      */
     @Test
     void jsonbColumnsRoundTripThroughTheDatabase() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         DataSourceConfig cfg = new DataSourceConfig();
         cfg.setType(DataSourceConstants.CONNECTOR_TYPE_RSS);
         cfg.setSettings(new LinkedHashMap<>(Map.of("feedUrls", "https://example.invalid/feed")));
@@ -198,7 +198,7 @@ class DataSourceRepositoryTest {
      */
     @Test
     void jsonbColumnStoresGoFormattedNumbers() throws Exception {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         SyncCursor cursor = new SyncCursor();
         Map<String, Object> connector = new LinkedHashMap<>();
         connector.put("page", 3.0d);
@@ -219,37 +219,37 @@ class DataSourceRepositoryTest {
 
     @Test
     void findByIdRejectsEmptyIdAndReportsMissing() {
-        assertThatThrownBy(() -> repo.findById(""))
+        assertThatThrownBy(() -> repo.findById(null))
                 .isInstanceOf(DataSourceException.class)
                 .hasMessage("id is empty");
         assertThatThrownBy(() -> repo.findById(null))
                 .isInstanceOf(DataSourceException.class)
                 .hasMessage("id is empty");
 
-        assertThatThrownBy(() -> repo.findById("no-such-id"))
+        assertThatThrownBy(() -> repo.findById(999L))
                 .isInstanceOf(DataSourceException.NotFoundException.class)
                 .hasMessage("data source not found");
     }
 
     @Test
     void findByKnowledgeBaseOrdersByCreatedAtDescAndIsScoped() {
-        DataSource older = newDataSource("older", "kb1");
+        DataSource older = newDataSource("older", 1L);
         older.setCreatedAt(OffsetDateTime.now().minusDays(2));
         repo.create(older);
-        DataSource newer = newDataSource("newer", "kb1");
+        DataSource newer = newDataSource("newer", 1L);
         repo.create(newer);
-        repo.create(newDataSource("other", "kb2"));
+        repo.create(newDataSource("other", 2L));
 
-        List<DataSource> rows = repo.findByKnowledgeBase("kb1");
+        List<DataSource> rows = repo.findByKnowledgeBase(1L);
         assertThat(rows).extracting(DataSource::getName).containsExactly("newer", "older");
 
         // 无行时是**空列表**而不是 null
-        assertThat(repo.findByKnowledgeBase("no-such-kb")).isNotNull().isEmpty();
+        assertThat(repo.findByKnowledgeBase(999L)).isNotNull().isEmpty();
     }
 
     @Test
     void findByKnowledgeBaseRejectsEmptyId() {
-        assertThatThrownBy(() -> repo.findByKnowledgeBase(""))
+        assertThatThrownBy(() -> repo.findByKnowledgeBase(null))
                 .isInstanceOf(DataSourceException.class)
                 .hasMessage("knowledge base id is empty");
     }
@@ -260,14 +260,14 @@ class DataSourceRepositoryTest {
      */
     @Test
     void findActiveNeedsActiveStatusAndNonEmptySchedule() {
-        DataSource scheduled = newDataSource("scheduled", "kb1");
+        DataSource scheduled = newDataSource("scheduled", 1L);
         scheduled.setSyncSchedule("0 */6 * * *");
         repo.create(scheduled);
 
-        DataSource manual = newDataSource("manual", "kb1");
+        DataSource manual = newDataSource("manual", 1L);
         repo.create(manual); // sync_schedule 留空
 
-        DataSource paused = newDataSource("paused", "kb1");
+        DataSource paused = newDataSource("paused", 1L);
         paused.setSyncSchedule("0 */6 * * *");
         paused.setStatus(DataSourceConstants.DATA_SOURCE_STATUS_PAUSED);
         repo.create(paused);
@@ -284,7 +284,7 @@ class DataSourceRepositoryTest {
 
     @Test
     void updateSkipsZeroValues() {
-        DataSource ds = newDataSource("before", "kb1");
+        DataSource ds = newDataSource("before", 1L);
         ds.setErrorMessage("boom");
         ds.setSyncSchedule("0 */6 * * *");
         repo.create(ds);
@@ -305,7 +305,7 @@ class DataSourceRepositoryTest {
     /** {@code updated_at} 是例外：update() 对它**无条件覆盖**。 */
     @Test
     void updateAlwaysRefreshesUpdatedAt() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         ds.setUpdatedAt(OffsetDateTime.now().minusDays(5));
         repo.create(ds);
         OffsetDateTime before = repo.findById(ds.getId()).getUpdatedAt();
@@ -325,7 +325,7 @@ class DataSourceRepositoryTest {
      */
     @Test
     void updateAlwaysWritesSyncDeletionsEvenWhenFalse() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         ds.setSyncDeletions(true);
         repo.create(ds);
         assertThat(repo.findById(ds.getId()).isSyncDeletions()).isTrue();
@@ -352,7 +352,7 @@ class DataSourceRepositoryTest {
     /** 更新 jsonb 列走 3 参 set + typeHandler——退化会报 {@code 0xACED} 魔数（§9）。 */
     @Test
     void updateWritesJsonbColumnsWithTypeHandler() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         repo.create(ds);
 
         DataSourceConfig cfg = new DataSourceConfig();
@@ -377,7 +377,7 @@ class DataSourceRepositoryTest {
      */
     @Test
     void updateSyncStateWritesZeroValuesIncludingEmptyErrorMessage() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         ds.setErrorMessage("boom");
         repo.create(ds);
 
@@ -405,7 +405,7 @@ class DataSourceRepositoryTest {
     /** {@code updateSyncState} 的 {@code last_sync_at} 可以被写成 NULL。 */
     @Test
     void updateSyncStateCanWriteNullLastSyncAt() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         ds.setLastSyncAt(OffsetDateTime.now());
         repo.create(ds);
 
@@ -433,7 +433,7 @@ class DataSourceRepositoryTest {
 
     @Test
     void deleteSoftDeletesAndHidesFromEveryReadPath() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         ds.setSyncSchedule("0 */6 * * *");
         repo.create(ds);
 
@@ -441,7 +441,7 @@ class DataSourceRepositoryTest {
 
         assertThatThrownBy(() -> repo.findById(ds.getId()))
                 .isInstanceOf(DataSourceException.NotFoundException.class);
-        assertThat(repo.findByKnowledgeBase("kb1")).isEmpty();
+        assertThat(repo.findByKnowledgeBase(1L)).isEmpty();
         assertThat(repo.findActive()).isEmpty();
         // 行还在，只是带上了 deleted_at
         assertThat(jdbc.queryForObject(
@@ -452,12 +452,12 @@ class DataSourceRepositoryTest {
     /** 删不存在的 id 是空操作，不是错误。 */
     @Test
     void deleteIsNoOpForUnknownId() {
-        repo.delete("no-such-id");
+        repo.delete(999L);
     }
 
     @Test
     void deleteRejectsEmptyId() {
-        assertThatThrownBy(() -> repo.delete(""))
+        assertThatThrownBy(() -> repo.delete(null))
                 .isInstanceOf(DataSourceException.class)
                 .hasMessage("id is empty");
     }
@@ -465,7 +465,7 @@ class DataSourceRepositoryTest {
     /** 二次删除仍是空操作（{@code deleted_at IS NULL} 让第二次 UPDATE 匹配 0 行）。 */
     @Test
     void deleteIsIdempotent() {
-        DataSource ds = newDataSource("n", "kb1");
+        DataSource ds = newDataSource("n", 1L);
         repo.create(ds);
         repo.delete(ds.getId());
         repo.delete(ds.getId());

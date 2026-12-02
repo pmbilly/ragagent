@@ -4,6 +4,7 @@ package com.ragagent.mcp.tool;
 import com.ragagent.agentengine.api.McpCatalogGuardedTool;
 import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.framework.jsonbind.ToolJson;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.modelruntime.api.ToolResult;
 
 /**
@@ -36,7 +37,7 @@ public class McpRegisteredTool extends McpToolWrapper implements McpCatalogGuard
     public String getDescription() {
         return String.format("[MCP service %s, server_id=%s, tool=%s (external)] %s",
                 ToolJson.quoted(service.getName()),
-                ToolJson.quoted(service.getId()),
+                ToolJson.quoted(IdCodec.format(service.getId())),
                 ToolJson.quoted(mcpTool.getName()),
                 mcpTool.getDescription());
     }
@@ -50,7 +51,7 @@ public class McpRegisteredTool extends McpToolWrapper implements McpCatalogGuard
     /** 调用前复验目录再执行绑定的工具。 */
     @Override
     public ToolResult execute(ToolRequest request) {
-        McpCatalog.SnapshotResult snap = catalog.snapshot(service.getId(), false);
+        McpCatalog.SnapshotResult snap = catalog.snapshot(IdCodec.format(service.getId()), false);
         if (snap.error() != null) {
             return McpJsonCodec.mcpDiscoveryFailure(snap.error(), "unavailable");
         }

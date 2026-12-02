@@ -2,9 +2,11 @@ package com.ragagent.agentmanagement.dto;
 
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.agentmanagement.api.BuiltinAgentIds;
 import com.ragagent.agentmanagement.domain.CustomAgentEntity;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.persistence.IdCodec;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,19 +33,30 @@ public final class AgentResponses {
         // 键序由 AgentView 的 @JsonPropertyOrder 固定；creatorName 空则省略（NON_NULL），
         // deletedAt 恒输出 null —— 三者共同维持手搓 Map 时期的线格式。
         return new AgentView(
-                row.getId(),
+                externalId(row),
                 nz(row.getName()),
                 nz(row.getDescription()),
                 nz(row.getAvatar()),
                 row.isBuiltin(),
                 row.getTenantId() == null ? 0L : row.getTenantId(),
-                nz(row.getCreatedBy()),
+                IdCodec.format(row.getCreatedBy()),
                 agentConfigMap(asTree(config)),
                 row.getCreatedAt() == null ? ZeroTimeSerializer.ZERO_TIME_LITERAL : row.getCreatedAt(),
                 row.getUpdatedAt() == null ? ZeroTimeSerializer.ZERO_TIME_LITERAL : row.getUpdatedAt(),
                 null,
                 row.getCreatorName() == null || row.getCreatorName().isEmpty()
                         ? null : row.getCreatorName());
+    }
+
+    /** 内部行 → 外部 agent 键：内建行回 {@code builtin-*}，自定义行回十进制字符串。 */
+    private static String externalId(CustomAgentEntity row) {
+        if (row.isBuiltin()) {
+            String key = BuiltinAgentIds.externalId(row.getId());
+            if (key != null) {
+                return key;
+            }
+        }
+        return IdCodec.format(row.getId());
     }
 
     /** {@code GET /agents} 的载荷（外壳 {@code data} 的内容；外壳不由本类构造）。 */

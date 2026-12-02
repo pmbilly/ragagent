@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import java.time.OffsetDateTime;
 
 /**
@@ -12,7 +13,7 @@ import java.time.OffsetDateTime;
  *
  * <h2>落库行为清单</h2>
  * <ol>
- *   <li><b>创建钩子</b>：ID 空时 UUID；mode 兜底（webhook:
+ *   <li><b>创建钩子</b>：{@code id bigint}（自定义 @Insert 需显式 IdWorker）；mode 兜底（webhook:
  *       mattermost/yunzhijia，其余 websocket）；output_mode 兜底 stream；session_mode
  *       兜底 user；session_mode 非法（非 user/thread）→ 创建失败 → 500
  *       "failed to create channel"；bot_identity 重算。</li>
@@ -29,8 +30,9 @@ import java.time.OffsetDateTime;
 @TableName(value = "im_channels", autoResultMap = true)
 public class ImChannelEntity {
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = ChannelIdStringSerializer.class)
+    private Long id;
 
     private Long tenantId;
 
@@ -46,7 +48,8 @@ public class ImChannelEntity {
 
     private String outputMode;
 
-    private String knowledgeBaseId;
+    @JsonSerialize(using = ChannelIdStringSerializer.class)
+    private Long knowledgeBaseId;
 
     private String botIdentity;
 
@@ -62,8 +65,8 @@ public class ImChannelEntity {
     @JsonIgnore
     private OffsetDateTime deletedAt;
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long tenantId) { this.tenantId = tenantId; }
     public String getAgentId() { return agentId; }
@@ -78,8 +81,8 @@ public class ImChannelEntity {
     public void setMode(String mode) { this.mode = mode; }
     public String getOutputMode() { return outputMode; }
     public void setOutputMode(String outputMode) { this.outputMode = outputMode; }
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String knowledgeBaseId) { this.knowledgeBaseId = knowledgeBaseId; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long knowledgeBaseId) { this.knowledgeBaseId = knowledgeBaseId; }
     public String getBotIdentity() { return botIdentity; }
     public void setBotIdentity(String botIdentity) { this.botIdentity = botIdentity; }
     public String getSessionMode() { return sessionMode; }

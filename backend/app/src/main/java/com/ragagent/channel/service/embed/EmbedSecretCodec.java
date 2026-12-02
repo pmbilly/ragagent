@@ -2,6 +2,7 @@ package com.ragagent.channel.service.embed;
 
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.support.CustomerIdentityToken;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.CryptoService;
 import com.ragagent.framework.security.LogSanitizer;
 import org.slf4j.Logger;
@@ -53,7 +54,7 @@ public class EmbedSecretCodec {
      * 换票验签用的密钥视图：宽容解密（解不开/明文行按未配置），渠道 id 与旧钥到期时刻随行。
      */
     public CustomerIdentityToken.SecretView viewOf(EmbedChannelEntity channel) {
-        String channelId = channel.getId() == null ? "" : channel.getId();
+        String channelId = IdCodec.format(channel.getId());
         return new CustomerIdentityToken.SecretView(
                 channelId,
                 lenientDecrypt(channelId, channel.getSsoSecret(), "sso_secret"),

@@ -205,7 +205,7 @@ class DingtalkStreamClientTest {
     @DisplayName("工厂：websocket（Go 默认）建长连接 + 给 stop；webhook 无 stop；未知模式报错")
     void factoryWiresStreamMode() throws Exception {
         ImChannelEntity ws = new ImChannelEntity();
-        ws.setId("ch-ws");
+        ws.setId(11L);
         ws.setMode("websocket");
         ws.setCredentials("{\"client_id\":\"cli\",\"client_secret\":\"sec\"}");
         // 接入点指向不可达端口：守护线程连不上会退避重试，stop 后退出（不阻塞测试）
@@ -216,7 +216,7 @@ class DingtalkStreamClientTest {
         reg.stop();
 
         ImChannelEntity hook = new ImChannelEntity();
-        hook.setId("ch-hook");
+        hook.setId(12L);
         hook.setMode("webhook");
         hook.setCredentials("{\"client_id\":\"cli\",\"client_secret\":\"sec\"}");
         var hookReg = new DingtalkAdapterFactory(null, "http://127.0.0.1:1")
@@ -225,7 +225,7 @@ class DingtalkStreamClientTest {
         org.junit.jupiter.api.Assertions.assertNull(hookReg.stop());
 
         ImChannelEntity bad = new ImChannelEntity();
-        bad.setId("ch-bad");
+        bad.setId(99L);
         bad.setMode("pigeon");
         bad.setCredentials("{}");
         assertThrows(IllegalArgumentException.class,

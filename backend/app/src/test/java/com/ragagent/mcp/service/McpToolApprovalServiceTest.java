@@ -42,7 +42,7 @@ class McpToolApprovalServiceTest {
         TestSchema.resetData(jdbc);
 
         McpService service = new McpService();
-        service.setId("svc-1");
+        service.setId(1L);
         service.setTenantId(1L);
         service.setName("weather");
         service.setEnabled(true);
@@ -52,36 +52,36 @@ class McpToolApprovalServiceTest {
 
     @Test
     void setEnabledPreservesApproval() {
-        svc.setRequireApproval(1, "svc-1", "get_forecast", true);
-        svc.setEnabled(1, "svc-1", "get_forecast", false);
+        svc.setRequireApproval(1, "1", "get_forecast", true);
+        svc.setEnabled(1, "1", "get_forecast", false);
 
-        assertTrue(svc.isRequired(1, "svc-1", "get_forecast"));
-        assertFalse(svc.isEnabled(1, "svc-1", "get_forecast"));
+        assertTrue(svc.isRequired(1, "1", "get_forecast"));
+        assertFalse(svc.isEnabled(1, "1", "get_forecast"));
     }
 
     @Test
     void setRequireApprovalPreservesDisabled() {
-        svc.setEnabled(1, "svc-1", "get_forecast", false);
-        svc.setRequireApproval(1, "svc-1", "get_forecast", true);
+        svc.setEnabled(1, "1", "get_forecast", false);
+        svc.setRequireApproval(1, "1", "get_forecast", true);
 
-        assertFalse(svc.isEnabled(1, "svc-1", "get_forecast"));
-        assertTrue(svc.isRequired(1, "svc-1", "get_forecast"));
+        assertFalse(svc.isEnabled(1, "1", "get_forecast"));
+        assertTrue(svc.isRequired(1, "1", "get_forecast"));
     }
 
     @Test
     void setPolicyWritesBothFieldsOnce() {
-        svc.setPolicy(1, "svc-1", "get_forecast", true, false);
+        svc.setPolicy(1, "1", "get_forecast", true, false);
 
-        assertTrue(svc.isRequired(1, "svc-1", "get_forecast"));
-        assertFalse(svc.isEnabled(1, "svc-1", "get_forecast"));
+        assertTrue(svc.isRequired(1, "1", "get_forecast"));
+        assertFalse(svc.isEnabled(1, "1", "get_forecast"));
     }
 
     @Test
     void setPolicyRejectsEmptyPatch() {
         assertThrows(BizException.class,
-                () -> svc.setPolicy(1, "svc-1", "get_forecast", null, null));
+                () -> svc.setPolicy(1, "1", "get_forecast", null, null));
         assertThrows(BizException.class,
-                () -> svc.setPolicy(1, "svc-1", "", true, null));
+                () -> svc.setPolicy(1, "1", "", true, null));
     }
 
     @Test
@@ -96,7 +96,7 @@ class McpToolApprovalServiceTest {
 
     @Test
     void missingPolicyReadsAsEnabledNotRequired() {
-        assertTrue(svc.isEnabled(1, "svc-1", "never-seen"));
-        assertFalse(svc.isRequired(1, "svc-1", "never-seen"));
+        assertTrue(svc.isEnabled(1, "1", "never-seen"));
+        assertFalse(svc.isRequired(1, "1", "never-seen"));
     }
 }

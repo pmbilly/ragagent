@@ -1,5 +1,6 @@
 package com.ragagent.channel.service.im;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentmanagement.api.AgentLookup;
@@ -7,6 +8,7 @@ import com.ragagent.channel.domain.ChannelWithAgent;
 import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.repository.ImChannelRepository;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.Hashes;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -45,8 +47,8 @@ public class ImChannelService {
 
     /** 创建钩子：兜底 + session_mode 校验 + bot_identity。 */
     public void beforeCreate(ImChannelEntity ch) {
-        if (ch.getId() == null || ch.getId().isEmpty()) {
-            ch.setId(java.util.UUID.randomUUID().toString());
+        if (ch.getId() == null) {
+            ch.setId(IdWorker.getId());
         }
         if (ch.getMode() == null || ch.getMode().isEmpty()) {
             ch.setMode("mattermost".equals(ch.getPlatform()) || "yunzhijia".equals(ch.getPlatform())
@@ -222,16 +224,16 @@ public class ImChannelService {
         channel.setCreatedAt(OffsetDateTime.now());
         channel.setUpdatedAt(OffsetDateTime.now());
         repo.insertChannel(channel);
-        notifyRuntime(channel.getId());
+        notifyRuntime(IdCodec.format(channel.getId()));
     }
 
     /** 更新：重复 bot 检查（排除自身）→ 全量保存（过保存钩子）→ 同步运行时。 */
     public void updateChannel(ImChannelEntity channel) {
-        checkDuplicateBot(channel, channel.getId());
+        checkDuplicateBot(channel, IdCodec.format(channel.getId()));
         beforeSave(channel);
         channel.setUpdatedAt(OffsetDateTime.now());
         repo.saveChannel(channel);
-        notifyRuntime(channel.getId());
+        notifyRuntime(IdCodec.format(channel.getId()));
     }
 
     /** update 换绑 agent 的校验段。 */
@@ -256,16 +258,18 @@ public class ImChannelService {
 
     /** 删除：0 行受影响 → ChannelNotFound（handler 落 500）；成功后同步运行时。 */
     public void deleteChannel(String channelId, long tenantId) {
-        int rows = repo.softDelete(channelId, tenantId, OffsetDateTime.now());
+        Long numericId = optionalId(channelId);
+        int rows = numericId == null ? 0 : repo.softDelete(numericId, tenantId, OffsetDateTime.now());
         if (rows == 0) {
             throw new ChannelNotFoundException();
         }
-        notifyRuntime(channelId);
+        notifyRuntime(IdCodec.format(numericId));
     }
 
     /** 切换启用：取一行（无行 → handler 500）→ 取反 → 保存 → 同步运行时。 */
     public ImChannelEntity toggleChannel(String channelId, long tenantId) {
-        ImChannelEntity ch = repo.getByIdAndTenant(channelId, tenantId);
+        Long numericId = optionalId(channelId);
+        ImChannelEntity ch = numericId == null ? null : repo.getByIdAndTenant(numericId, tenantId);
         if (ch == null) {
             throw new ChannelNotFoundException();
         }
@@ -273,7 +277,7 @@ public class ImChannelService {
         beforeSave(ch);
         ch.setUpdatedAt(OffsetDateTime.now());
         repo.saveChannel(ch);
-        notifyRuntime(channelId);
+        notifyRuntime(IdCodec.format(numericId));
         return ch;
     }
 
@@ -290,8 +294,19 @@ public class ImChannelService {
     }
 
     public List<ChannelWithAgent> listChannelsByTenant(long tenantId) {
-        return repo.listByTenantWithAgent(tenantId,
+        List<ChannelWithAgent> rows = repo.listByTenantWithAgent(tenantId,
                 agentLookup.builtinAgentIds());
+        // 内建 Agent 的渠道 agent_id 是 builtin-* 字符串，而 custom_agents.id 已是 bigint，
+        // SQL JOIN 无法直接命中；用 agent 目录端口补回展示名（行为与旧内置行 JOIN 等价）。
+        for (ChannelWithAgent row : rows) {
+            if (row.getAgentName() == null || row.getAgentName().isEmpty()) {
+                AgentLookup.AgentView view = agentLookup.view(row.getAgentId());
+                if (view != null) {
+                    row.setAgentName(view.name());
+                }
+            }
+        }
+        return rows;
     }
 
     // ── IM 回调面 ──
@@ -316,7 +331,8 @@ public class ImChannelService {
      * @return 渠道行（仅 enabled 且 404/503 检查已过的调用点使用）
      */
     public ImChannelEntity ensureChannelForCallback(String channelId) {
-        ImChannelEntity fresh = repo.getById(channelId);
+        Long numericId = optionalId(channelId);
+        ImChannelEntity fresh = numericId == null ? null : repo.getById(numericId);
         if (fresh == null) {
             // 记录不存在 → 404 "channel not found"
             throw new CallbackChannelNotFoundException();
@@ -335,11 +351,11 @@ public class ImChannelService {
         if (botKey == null || botKey.isEmpty()) {
             return;
         }
-        ImChannelEntity existing = repo.findByBotIdentity(botKey, excludeId);
+        ImChannelEntity existing = repo.findByBotIdentity(botKey, optionalId(excludeId));
         if (existing == null) {
             return;
         }
-        throw new DuplicateBotException(quote(existing.getName()), existing.getId());
+        throw new DuplicateBotException(quote(existing.getName()), IdCodec.format(existing.getId()));
     }
 
     /** 引号内转义：控制字符与引号/反斜杠转义；种子全是可打印 ASCII，直包引号即可。 */
@@ -371,6 +387,19 @@ public class ImChannelService {
     }
 
     public ImChannelEntity getChannelByIdAndTenant(String channelId, long tenantId) {
-        return repo.getByIdAndTenant(channelId, tenantId);
+        Long numericId = optionalId(channelId);
+        return numericId == null ? null : repo.getByIdAndTenant(numericId, tenantId);
+    }
+
+    /** 外部渠道 ID → bigint；空/非法返回 null（按不存在处理）。 */
+    private static Long optionalId(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "channelId");
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 }

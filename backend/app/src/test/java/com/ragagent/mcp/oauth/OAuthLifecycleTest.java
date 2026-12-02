@@ -45,7 +45,8 @@ import org.junit.jupiter.api.Test;
 class OAuthLifecycleTest {
 
     private static final long TENANT_ID = 7L;
-    private static final String SERVICE_ID = "svc-1";
+    private static final String SERVICE_ID = "1";
+    private static final Long SERVICE_KEY = 1L;
     private static final TenantContext.Principal PRINCIPAL =
             new TenantContext.Principal(McpPrincipal.WEB_USER, "user-1");
 
@@ -86,7 +87,7 @@ class OAuthLifecycleTest {
         row.setPrincipalType(PRINCIPAL.type());
         row.setPrincipalId(PRINCIPAL.id());
         row.setUserId(McpPrincipal.storageId(PRINCIPAL));
-        row.setServiceId(SERVICE_ID);
+        row.setServiceId(SERVICE_KEY);
         row.setAccessToken("old-access");
         row.setRefreshToken("old-refresh");
         row.setTokenType("Bearer");
@@ -99,8 +100,8 @@ class OAuthLifecycleTest {
         OAuthConfig cfg = new OAuthConfig()
                 .clientId("client-1")
                 .authServerMetadataUrl(metadataUrl)
-                .tokenStore(new DbTokenStore(repo, TENANT_ID, PRINCIPAL, SERVICE_ID));
-        return new OAuthRuntime(repo, TENANT_ID, PRINCIPAL, SERVICE_ID, server.url(), cfg);
+                .tokenStore(new DbTokenStore(repo, TENANT_ID, PRINCIPAL, SERVICE_KEY));
+        return new OAuthRuntime(repo, TENANT_ID, PRINCIPAL, SERVICE_KEY, server.url(), cfg);
     }
 
     // ── 用例 ───────────────────────────────────────────────────────────
@@ -121,7 +122,7 @@ class OAuthLifecycleTest {
         assertEquals("refresh_token", server.lastTokenForm().get("grant_type"));
         assertEquals("old-refresh", server.lastTokenForm().get("refresh_token"));
 
-        McpOAuthToken row = repo.peek(PRINCIPAL, TENANT_ID, SERVICE_ID);
+        McpOAuthToken row = repo.peek(PRINCIPAL, TENANT_ID, SERVICE_KEY);
         assertNotNull(row);
         assertEquals("new-access", row.getAccessToken());
         assertEquals("rotated-refresh", row.getRefreshToken());
@@ -141,7 +142,7 @@ class OAuthLifecycleTest {
 
         assertEquals("the refresh token or OAuth client is no longer valid", err.reason());
         assertEquals(1, server.tokenRequests());
-        assertNull(repo.peek(PRINCIPAL, TENANT_ID, SERVICE_ID), "永久失败的 token 必须被删除");
+        assertNull(repo.peek(PRINCIPAL, TENANT_ID, SERVICE_KEY), "永久失败的 token 必须被删除");
     }
 
     /** 临时刷新失败时保留 token。 */
@@ -154,7 +155,7 @@ class OAuthLifecycleTest {
                 () -> runtime.ensureFresh(McpContext.none(), false, null));
 
         assertEquals(1, server.tokenRequests());
-        McpOAuthToken row = repo.peek(PRINCIPAL, TENANT_ID, SERVICE_ID);
+        McpOAuthToken row = repo.peek(PRINCIPAL, TENANT_ID, SERVICE_KEY);
         assertNotNull(row, "临时失败的 token 必须保留");
         assertEquals("old-refresh", row.getRefreshToken());
     }
@@ -194,7 +195,7 @@ class OAuthLifecycleTest {
 
         assertEquals(1, server.tokenRequests(), "轮换型 refresh token 只能被消费一次");
         assertEquals("rotated-refresh",
-                repo.peek(PRINCIPAL, TENANT_ID, SERVICE_ID).getRefreshToken());
+                repo.peek(PRINCIPAL, TENANT_ID, SERVICE_KEY).getRefreshToken());
     }
 
     /**
@@ -207,7 +208,7 @@ class OAuthLifecycleTest {
         row.setTenantId(TENANT_ID);
         row.setPrincipalType(PRINCIPAL.type());
         row.setPrincipalId(PRINCIPAL.id());
-        row.setServiceId(SERVICE_ID);
+        row.setServiceId(SERVICE_KEY);
         row.setAccessToken("access");
         // 10 秒后过期 —— 落在 30s 的 skew 窗口内，但还没真的过期
         row.setExpiresAt(OffsetDateTime.now(ZoneOffset.UTC).plusSeconds(10));
@@ -215,11 +216,11 @@ class OAuthLifecycleTest {
 
         OAuthConfig cfg = new OAuthConfig().clientId("client-1");
         OAuthRuntime noRefreshRuntime = new OAuthRuntime(
-                fresh, TENANT_ID, PRINCIPAL, SERVICE_ID, server.url(), cfg);
+                fresh, TENANT_ID, PRINCIPAL, SERVICE_KEY, server.url(), cfg);
 
         noRefreshRuntime.ensureFresh(McpContext.none(), false, null);
 
-        assertNotNull(fresh.peek(PRINCIPAL, TENANT_ID, SERVICE_ID),
+        assertNotNull(fresh.peek(PRINCIPAL, TENANT_ID, SERVICE_KEY),
                 "不可刷新的行必须保留（skew 不得提前判死）");
         assertEquals(0, server.tokenRequests(), "没有任何 refresh 请求");
     }
@@ -247,7 +248,7 @@ class OAuthLifecycleTest {
     void missingTokenRowRequiresReauthorization() {
         FakeOAuthRepository empty = new FakeOAuthRepository();
         OAuthRuntime emptyRuntime = new OAuthRuntime(
-                empty, TENANT_ID, PRINCIPAL, SERVICE_ID, server.url(),
+                empty, TENANT_ID, PRINCIPAL, SERVICE_KEY, server.url(),
                 new OAuthConfig().clientId("client-1"));
 
         OAuthReauthorizationRequiredException err = assertThrows(

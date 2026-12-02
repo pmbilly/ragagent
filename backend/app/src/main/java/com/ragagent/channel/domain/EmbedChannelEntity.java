@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.framework.persistence.JsonbRawStringTypeHandler;
 import java.time.OffsetDateTime;
 
@@ -13,7 +14,7 @@ import java.time.OffsetDateTime;
  *
  * <h2>落库行为清单</h2>
  * <ol>
- *   <li><b>创建钩子</b>：ID 为空生成 UUID、AgentID 兜底
+ *   <li><b>创建钩子</b>：{@code id bigint} 由 service 显式 IdWorker 生成、AgentID 兜底
  *       builtin-quick-answer、rate limit 兜底 30/10000、widget/header 兜底——
  *       Java 侧在 service 层显式赋值（service.Create 全部先规范化再落库）。</li>
  *   <li><b>default:true 的零值布尔列落库时被省略 → 取 DB 默认</b>（golden 钉死：
@@ -31,8 +32,9 @@ import java.time.OffsetDateTime;
 @TableName(value = "embed_channels", autoResultMap = true)
 public class EmbedChannelEntity {
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = ChannelIdStringSerializer.class)
+    private Long id;
 
     private Long tenantId;
 
@@ -99,8 +101,8 @@ public class EmbedChannelEntity {
 
     private OffsetDateTime deletedAt;
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long tenantId) { this.tenantId = tenantId; }
     public String getAgentId() { return agentId; }

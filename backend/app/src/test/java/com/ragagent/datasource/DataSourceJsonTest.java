@@ -104,9 +104,9 @@ class DataSourceJsonTest {
     @Test
     void dataSourceFullMatchesGo() throws Exception {
         DataSource ds = new DataSource();
-        ds.setId("d1");
+        ds.setId(1L);
         ds.setTenantId(7L);
-        ds.setKnowledgeBaseId("kb1");
+        ds.setKnowledgeBaseId(2L);
         ds.setName("n");
         ds.setType("feishu");
         ds.setConfig(json("{\"type\":\"feishu\"}"));
@@ -124,11 +124,11 @@ class DataSourceJsonTest {
         ds.setUpdatedAt(ten());
         ds.setTotalItemsSynced(42L);
         SyncLog latest = new SyncLog();
-        latest.setId("l1");
+        latest.setId(3L);
         ds.setLatestSyncLog(latest);
 
         assertThat(write(ds)).isEqualTo(
-                "{\"id\":\"d1\",\"tenantId\":7,\"knowledgeBaseId\":\"kb1\",\"name\":\"n\","
+                "{\"id\":\"1\",\"tenantId\":7,\"knowledgeBaseId\":\"2\",\"name\":\"n\","
                         + "\"type\":\"feishu\",\"config\":{\"type\":\"feishu\"},"
                         + "\"syncSchedule\":\"0 */6 * * *\",\"syncMode\":\"full\",\"status\":\"paused\","
                         + "\"conflictStrategy\":\"skip\",\"syncDeletions\":true,"
@@ -139,7 +139,7 @@ class DataSourceJsonTest {
                         + "\"createdAt\":\"2026-09-18T10:00:00+08:00\","
                         + "\"updatedAt\":\"2026-09-18T10:00:00+08:00\",\"deletedAt\":null,"
                         + "\"totalItemsSynced\":42,\"latestSyncLog\":"
-                        + "{\"id\":\"l1\",\"dataSourceId\":\"\",\"tenantId\":0,\"status\":\"\","
+                        + "{\"id\":\"3\",\"dataSourceId\":\"\",\"tenantId\":0,\"status\":\"\","
                         + "\"startedAt\":\"0001-01-01T00:00:00Z\",\"finishedAt\":null,\"itemsTotal\":0,"
                         + "\"itemsCreated\":0,\"itemsUpdated\":0,\"itemsDeleted\":0,\"itemsSkipped\":0,"
                         + "\"itemsFailed\":0,\"errorMessage\":\"\",\"result\":null,"
@@ -172,8 +172,8 @@ class DataSourceJsonTest {
     @Test
     void syncLogFullMatchesGo() throws Exception {
         SyncLog log = new SyncLog();
-        log.setId("l1");
-        log.setDataSourceId("d1");
+        log.setId(1L);
+        log.setDataSourceId(2L);
         log.setTenantId(7L);
         log.setStatus("success");
         log.setStartedAt(ten());
@@ -190,7 +190,7 @@ class DataSourceJsonTest {
         log.setUpdatedAt(ten());
 
         assertThat(write(log)).isEqualTo(
-                "{\"id\":\"l1\",\"dataSourceId\":\"d1\",\"tenantId\":7,\"status\":\"success\","
+                "{\"id\":\"1\",\"dataSourceId\":\"2\",\"tenantId\":7,\"status\":\"success\","
                         + "\"startedAt\":\"2026-09-18T10:00:00+08:00\","
                         + "\"finishedAt\":\"2026-09-18T10:00:05+08:00\","
                         + "\"itemsTotal\":1,\"itemsCreated\":2,\"itemsUpdated\":3,"
@@ -781,8 +781,8 @@ class DataSourceJsonTest {
         JsonRoundTrip.assertRoundTrips(item, FetchedItem.class, "FetchedItem(full)");
 
         SyncLog log = new SyncLog();
-        log.setId("l");
-        log.setDataSourceId("d");
+        log.setId(1L);
+        log.setDataSourceId(2L);
         log.setTenantId(1L);
         log.setStatus("success");
         log.setStartedAt(ten());
@@ -800,9 +800,9 @@ class DataSourceJsonTest {
         JsonRoundTrip.assertRoundTrips(log, SyncLog.class, "SyncLog(full)");
 
         DataSource ds = new DataSource();
-        ds.setId("d");
+        ds.setId(1L);
         ds.setTenantId(1L);
-        ds.setKnowledgeBaseId("kb");
+        ds.setKnowledgeBaseId(2L);
         ds.setName("n");
         ds.setType("rss");
         ds.setConfig(jsonUnchecked("{\"type\":\"rss\"}"));

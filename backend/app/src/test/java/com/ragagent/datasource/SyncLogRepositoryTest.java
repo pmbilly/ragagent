@@ -17,7 +17,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,7 +53,7 @@ class SyncLogRepositoryTest {
     private DataSourceRepository dataSourceRepo;
 
     /** 每条 sync_log 都要有父数据源（真库里有外键；测试库不建，但语义上要有）。 */
-    private String dataSourceId;
+    private Long dataSourceId;
 
     @BeforeEach
     void seed() {
@@ -62,7 +61,7 @@ class SyncLogRepositoryTest {
         TestSchema.resetData(jdbc);
         DataSource ds = new DataSource();
         ds.setTenantId(TENANT);
-        ds.setKnowledgeBaseId("kb1");
+        ds.setKnowledgeBaseId(1L);
         ds.setName("ds");
         ds.setType(DataSourceConstants.CONNECTOR_TYPE_RSS);
         dataSourceRepo.create(ds);
@@ -85,7 +84,7 @@ class SyncLogRepositoryTest {
         SyncLog log = newLog(DataSourceConstants.SYNC_LOG_STATUS_RUNNING);
         repo.create(log);
 
-        assertThat(log.getId()).hasSize(36);
+        assertThat(log.getId()).isNotNull().isPositive();
         assertThat(log.getStartedAt()).isNotEqualTo(ZeroTimeSerializer.ZERO_DATE_TIME);
         assertThat(log.getCreatedAt()).isNotEqualTo(ZeroTimeSerializer.ZERO_DATE_TIME);
         assertThat(log.getUpdatedAt()).isNotEqualTo(ZeroTimeSerializer.ZERO_DATE_TIME);
@@ -154,10 +153,10 @@ class SyncLogRepositoryTest {
 
     @Test
     void findByIdRejectsEmptyIdAndReportsMissing() {
-        assertThatThrownBy(() -> repo.findById(""))
+        assertThatThrownBy(() -> repo.findById(null))
                 .isInstanceOf(DataSourceException.class)
                 .hasMessage("id is empty");
-        assertThatThrownBy(() -> repo.findById("no-such-id"))
+        assertThatThrownBy(() -> repo.findById(999L))
                 .isInstanceOf(DataSourceException.NotFoundException.class)
                 .hasMessage("sync log not found");
     }
@@ -195,12 +194,12 @@ class SyncLogRepositoryTest {
     @Test
     void findByDataSourceIsEmptyListWhenNothingMatches() {
         assertThat(repo.findByDataSource(dataSourceId, 10, 0)).isNotNull().isEmpty();
-        assertThat(repo.findByDataSource("no-such-ds", 10, 0)).isNotNull().isEmpty();
+        assertThat(repo.findByDataSource(999L, 10, 0)).isNotNull().isEmpty();
     }
 
     @Test
     void findByDataSourceRejectsEmptyId() {
-        assertThatThrownBy(() -> repo.findByDataSource("", 10, 0))
+        assertThatThrownBy(() -> repo.findByDataSource(null, 10, 0))
                 .isInstanceOf(DataSourceException.class)
                 .hasMessage("data source id is empty");
     }
@@ -210,11 +209,11 @@ class SyncLogRepositoryTest {
     void findLatestBreaksTiesOnId() {
         OffsetDateTime same = OffsetDateTime.now(ZoneOffset.UTC);
         SyncLog a = newLog(DataSourceConstants.SYNC_LOG_STATUS_SUCCESS);
-        a.setId("aaaaaaaa-0000-0000-0000-000000000000");
+        a.setId(1L);
         a.setStartedAt(same);
         repo.create(a);
         SyncLog b = newLog(DataSourceConstants.SYNC_LOG_STATUS_SUCCESS);
-        b.setId("bbbbbbbb-0000-0000-0000-000000000000");
+        b.setId(2L);
         b.setStartedAt(same);
         repo.create(b);
 
@@ -234,10 +233,10 @@ class SyncLogRepositoryTest {
 
     @Test
     void hasRunningSyncRejectsEmptyId() {
-        assertThatThrownBy(() -> repo.hasRunningSync(""))
+        assertThatThrownBy(() -> repo.hasRunningSync(null))
                 .isInstanceOf(DataSourceException.class)
                 .hasMessage("data source id is empty");
-        assertThatThrownBy(() -> repo.findLatest(""))
+        assertThatThrownBy(() -> repo.findLatest(null))
                 .isInstanceOf(DataSourceException.class)
                 .hasMessage("data source id is empty");
     }
@@ -385,7 +384,7 @@ class SyncLogRepositoryTest {
 
     @Test
     void cancelPendingRejectsEmptyId() {
-        assertThatThrownBy(() -> repo.cancelPendingByDataSource(""))
+        assertThatThrownBy(() -> repo.cancelPendingByDataSource(null))
                 .isInstanceOf(DataSourceException.class)
                 .hasMessage("data source id is empty");
     }
@@ -443,7 +442,7 @@ class SyncLogRepositoryTest {
     void cleanupOldLogsIsGlobal() {
         DataSource other = new DataSource();
         other.setTenantId(99999L);
-        other.setKnowledgeBaseId("kb2");
+        other.setKnowledgeBaseId(2L);
         other.setName("other");
         other.setType(DataSourceConstants.CONNECTOR_TYPE_RSS);
         dataSourceRepo.create(other);
@@ -461,11 +460,11 @@ class SyncLogRepositoryTest {
                 Integer.class, otherOld.getId())).isZero();
     }
 
-    /** 保证测试用的 UUID 是合法形态。 */
+    /** 主键由 ASSIGN_ID 生成（雪花 bigint）。 */
     @Test
-    void generatedIdsAreUuidShaped() {
+    void generatedIdsAreSnowflakeShaped() {
         SyncLog log = newLog(DataSourceConstants.SYNC_LOG_STATUS_RUNNING);
         repo.create(log);
-        assertThat(UUID.fromString(log.getId())).isNotNull();
+        assertThat(log.getId()).isNotNull().isPositive();
     }
 }

@@ -38,13 +38,13 @@ class OAuthPrincipalTest {
         FakeOAuthRepository repo = new FakeOAuthRepository();
         TenantContext.Principal principal =
                 new TenantContext.Principal(McpPrincipal.API_EXTERNAL_USER, "7:external-42");
-        DbTokenStore store = new DbTokenStore(repo, 7, principal, "svc-1");
+        DbTokenStore store = new DbTokenStore(repo, 7, principal, 1L);
 
         OffsetDateTime expiresAt = OffsetDateTime.now(ZoneOffset.UTC).plusHours(1).withNano(0);
         store.saveToken(McpContext.none(),
                 new OAuthToken("access", "refresh", "Bearer", expiresAt));
 
-        McpOAuthToken row = repo.getTokenForPrincipal(7, principal, "svc-1");
+        McpOAuthToken row = repo.getTokenForPrincipal(7, principal, 1L);
         assertNotNull(row);
         assertEquals(McpPrincipal.API_EXTERNAL_USER, row.getPrincipalType());
         assertEquals("7:external-42", row.getPrincipalId());
@@ -65,16 +65,16 @@ class OAuthPrincipalTest {
         TenantContext.Principal bob =
                 new TenantContext.Principal(McpPrincipal.API_EXTERNAL_USER, "7:bob");
 
-        new DbTokenStore(repo, 7, alice, "svc-1").saveToken(McpContext.none(),
+        new DbTokenStore(repo, 7, alice, 1L).saveToken(McpContext.none(),
                 new OAuthToken("alice-token", "alice-refresh", "Bearer",
                         OffsetDateTime.now(ZoneOffset.UTC).plusHours(1)));
-        new DbTokenStore(repo, 7, bob, "svc-1").saveToken(McpContext.none(),
+        new DbTokenStore(repo, 7, bob, 1L).saveToken(McpContext.none(),
                 new OAuthToken("bob-token", "bob-refresh", "Bearer",
                         OffsetDateTime.now(ZoneOffset.UTC).plusHours(1)));
 
-        assertEquals("alice-token", new DbTokenStore(repo, 7, alice, "svc-1")
+        assertEquals("alice-token", new DbTokenStore(repo, 7, alice, 1L)
                 .getToken(McpContext.none()).accessToken());
-        assertEquals("bob-token", new DbTokenStore(repo, 7, bob, "svc-1")
+        assertEquals("bob-token", new DbTokenStore(repo, 7, bob, 1L)
                 .getToken(McpContext.none()).accessToken());
     }
 
@@ -87,7 +87,7 @@ class OAuthPrincipalTest {
         FakeOAuthRepository repo = new FakeOAuthRepository();
         TenantContext.Principal principal =
                 new TenantContext.Principal(McpPrincipal.WEB_USER, "user-1");
-        ManagedTokenStore store = new ManagedTokenStore(repo, 7, principal, "svc-1");
+        ManagedTokenStore store = new ManagedTokenStore(repo, 7, principal, 1L);
 
         store.saveToken(McpContext.none(), new OAuthToken("access", "refresh", "Bearer",
                 OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(1)));
@@ -95,7 +95,7 @@ class OAuthPrincipalTest {
         OAuthToken token = store.getToken(McpContext.none());
         assertNull(token.expiresAt(), "依赖库绝不能与 RagAgent 的协调刷新抢跑");
 
-        McpOAuthToken row = repo.getTokenForPrincipal(7, principal, "svc-1");
+        McpOAuthToken row = repo.getTokenForPrincipal(7, principal, 1L);
         assertNotNull(row);
         assertNotNull(row.getExpiresAt(), "数据库必须保留真实过期时间供预检使用");
     }
@@ -105,7 +105,7 @@ class OAuthPrincipalTest {
     void missingTokenRaisesNoToken() {
         FakeOAuthRepository repo = new FakeOAuthRepository();
         DbTokenStore store = new DbTokenStore(repo, 7,
-                new TenantContext.Principal(McpPrincipal.WEB_USER, "user-1"), "svc-1");
+                new TenantContext.Principal(McpPrincipal.WEB_USER, "user-1"), 1L);
         OAuthNoTokenException e = org.junit.jupiter.api.Assertions.assertThrows(
                 OAuthNoTokenException.class, () -> store.getToken(McpContext.none()));
         assertEquals("no token available", e.getMessage());
@@ -121,7 +121,7 @@ class OAuthPrincipalTest {
     @Test
     void oauthCacheKeyUsesPrincipalForOAuthServices() throws Exception {
         McpService service = new McpService();
-        service.setId("svc-1");
+        service.setId(1L);
         McpAuthConfig authConfig = new McpAuthConfig();
         authConfig.setAuthType(McpAuthType.OAUTH);
         service.setAuthConfig(authConfig);
@@ -136,7 +136,7 @@ class OAuthPrincipalTest {
         assertTrue(cacheKey(service, alice).contains(McpPrincipal.storageId(alice)));
 
         authConfig.setAuthType(McpAuthType.API_KEY);
-        assertEquals("svc-1", cacheKey(service, alice));
+        assertEquals("1", cacheKey(service, alice));
         assertEquals(cacheKey(service, alice), cacheKey(service, bob),
                 "非 OAuth 服务不按 principal 隔离");
     }

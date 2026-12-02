@@ -726,7 +726,7 @@ class EmbedContractTest {
     /** 对照脚本 sig()：HMAC-SHA256(token, "cid|sid") base64url 无填充。 */
     private static String sig(String publishToken, String channelId, String sessionId) {
         EmbedChannelEntity tmp = new EmbedChannelEntity();
-        tmp.setId(channelId);
+        tmp.setId(Long.valueOf(channelId));
         tmp.setPublishToken(publishToken);
         return EmbedTokens.signHandle(tmp, sessionId);
     }

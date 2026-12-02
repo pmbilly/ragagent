@@ -28,13 +28,13 @@ public final class FakeOAuthRepository implements OAuthRepository {
     private final Map<String, McpOAuthClient> clients = new HashMap<>();
     private final Map<String, McpOAuthToken> tokens = new HashMap<>();
 
-    static String tokenKey(long tenantId, TenantContext.Principal principal, String serviceId) {
+    static String tokenKey(long tenantId, TenantContext.Principal principal, Long serviceId) {
         TenantContext.Principal p = McpPrincipal.normalize(principal);
-        return tenantId + "|" + McpPrincipal.storageId(p) + "|" + serviceId;
+        return tenantId + "|" + McpPrincipal.storageId(p) + "|" + (serviceId == null ? "" : serviceId);
     }
 
-    static String clientKey(long tenantId, String serviceId) {
-        return tenantId + "|" + serviceId;
+    static String clientKey(long tenantId, Long serviceId) {
+        return tenantId + "|" + (serviceId == null ? "" : serviceId);
     }
 
     /** 测试可见：直接塞一行。 */
@@ -48,7 +48,7 @@ public final class FakeOAuthRepository implements OAuthRepository {
     }
 
     /** 测试可见：直接读一行（不克隆，供断言）。 */
-    McpOAuthToken peek(TenantContext.Principal principal, long tenantId, String serviceId) {
+    McpOAuthToken peek(TenantContext.Principal principal, long tenantId, Long serviceId) {
         lock.lock();
         try {
             return tokens.get(tokenKey(tenantId, principal, serviceId));
@@ -58,7 +58,7 @@ public final class FakeOAuthRepository implements OAuthRepository {
     }
 
     @Override
-    public McpOAuthClient getClient(long tenantId, String serviceId) {
+    public McpOAuthClient getClient(long tenantId, Long serviceId) {
         lock.lock();
         try {
             return clients.get(clientKey(tenantId, serviceId));
@@ -78,7 +78,7 @@ public final class FakeOAuthRepository implements OAuthRepository {
     }
 
     @Override
-    public void deleteClient(long tenantId, String serviceId) {
+    public void deleteClient(long tenantId, Long serviceId) {
         lock.lock();
         try {
             clients.remove(clientKey(tenantId, serviceId));
@@ -89,7 +89,7 @@ public final class FakeOAuthRepository implements OAuthRepository {
 
     @Override
     public McpOAuthToken getTokenForPrincipal(long tenantId, TenantContext.Principal principal,
-                                              String serviceId) {
+                                              Long serviceId) {
         lock.lock();
         try {
             return cloneToken(tokens.get(tokenKey(tenantId, principal, serviceId)));
@@ -114,7 +114,7 @@ public final class FakeOAuthRepository implements OAuthRepository {
 
     @Override
     public void deleteTokenForPrincipal(long tenantId, TenantContext.Principal principal,
-                                        String serviceId) {
+                                        Long serviceId) {
         lock.lock();
         try {
             tokens.remove(tokenKey(tenantId, principal, serviceId));
@@ -125,7 +125,7 @@ public final class FakeOAuthRepository implements OAuthRepository {
 
     @Override
     public boolean tryAcquireTokenRefreshLease(long tenantId, TenantContext.Principal principal,
-                                               String serviceId, String leaseId,
+                                               Long serviceId, String leaseId,
                                                OffsetDateTime leaseUntil) {
         lock.lock();
         try {
@@ -146,7 +146,7 @@ public final class FakeOAuthRepository implements OAuthRepository {
 
     @Override
     public void releaseTokenRefreshLease(long tenantId, TenantContext.Principal principal,
-                                         String serviceId, String leaseId) {
+                                         Long serviceId, String leaseId) {
         lock.lock();
         try {
             McpOAuthToken row = tokens.get(tokenKey(tenantId, principal, serviceId));

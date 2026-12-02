@@ -48,7 +48,7 @@ class ImChannelTenantScopeTest {
 
     private static ImChannelEntity channel(Long tenantId) {
         ImChannelEntity channel = new ImChannelEntity();
-        channel.setId("ch-1");
+        channel.setId(1L);
         channel.setTenantId(tenantId);
         return channel;
     }

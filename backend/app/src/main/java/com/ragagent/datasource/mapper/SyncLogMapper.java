@@ -41,7 +41,7 @@ public interface SyncLogMapper extends BaseMapper<SyncLog> {
             @Result(column = "result", property = "result", typeHandler = PgJsonTypeHandler.class),
     })
     @Select("SELECT * FROM sync_logs WHERE id = #{id} ORDER BY id LIMIT 1")
-    SyncLog selectByIdOrNull(@Param("id") String id);
+    SyncLog selectByIdOrNull(@Param("id") Long id);
 
     /**
      * 某数据源的同步日志分页，{@code started_at DESC}。
@@ -54,7 +54,7 @@ public interface SyncLogMapper extends BaseMapper<SyncLog> {
     })
     @Select("SELECT * FROM sync_logs WHERE data_source_id = #{dsId} "
             + "ORDER BY started_at DESC LIMIT #{limit} OFFSET #{offset}")
-    List<SyncLog> selectByDataSource(@Param("dsId") String dsId,
+    List<SyncLog> selectByDataSource(@Param("dsId") Long dsId,
                                      @Param("limit") int limit,
                                      @Param("offset") int offset);
 
@@ -71,7 +71,7 @@ public interface SyncLogMapper extends BaseMapper<SyncLog> {
     })
     @Select("SELECT * FROM sync_logs WHERE data_source_id = #{dsId} "
             + "ORDER BY started_at DESC, id ASC LIMIT 1")
-    SyncLog selectLatest(@Param("dsId") String dsId);
+    SyncLog selectLatest(@Param("dsId") Long dsId);
 
     /**
      * 统计某数据源处于给定状态的日志条数。
@@ -79,7 +79,7 @@ public interface SyncLogMapper extends BaseMapper<SyncLog> {
      * <p>仓储把它折成 {@code count > 0}。</p>
      */
     @Select("SELECT COUNT(*) FROM sync_logs WHERE data_source_id = #{dsId} AND status = #{status}")
-    long countByStatus(@Param("dsId") String dsId, @Param("status") String status);
+    long countByStatus(@Param("dsId") Long dsId, @Param("status") String status);
 
     /**
      * 同步结束后回写结果列。
@@ -110,7 +110,7 @@ public interface SyncLogMapper extends BaseMapper<SyncLog> {
     @Update("UPDATE sync_logs SET status = #{status}, finished_at = #{now}, "
             + "error_message = #{errorMessage}, updated_at = #{now} "
             + "WHERE data_source_id = #{dsId} AND status IN (#{running}, #{pending})")
-    int cancelPending(@Param("dsId") String dsId,
+    int cancelPending(@Param("dsId") Long dsId,
                       @Param("status") String status,
                       @Param("running") String running,
                       @Param("pending") String pending,

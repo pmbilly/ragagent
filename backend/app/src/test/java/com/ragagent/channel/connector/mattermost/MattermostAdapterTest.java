@@ -334,7 +334,7 @@ class MattermostAdapterTest {
     @DisplayName("工厂：默认 webhook；非 webhook 报错；outgoing_token 必填；site_url 校验")
     void factoryModes() {
         ImChannelEntity channel = new ImChannelEntity();
-        channel.setId("ch-1");
+        channel.setId(1L);
         channel.setCredentials("{\"site_url\":\"" + apiBase + "\",\"bot_token\":\"tk\","
                 + "\"outgoing_token\":\"ot\",\"post_to_main\":true}");
         // 未设 mode → 默认 webhook
@@ -345,7 +345,7 @@ class MattermostAdapterTest {
         reg.stop();
 
         ImChannelEntity ws = new ImChannelEntity();
-        ws.setId("ch-2");
+        ws.setId(2L);
         ws.setMode("websocket");
         ws.setCredentials("{\"site_url\":\"" + apiBase + "\",\"bot_token\":\"tk\","
                 + "\"outgoing_token\":\"ot\"}");
@@ -355,7 +355,7 @@ class MattermostAdapterTest {
                         .getMessage());
 
         ImChannelEntity noToken = new ImChannelEntity();
-        noToken.setId("ch-3");
+        noToken.setId(3L);
         noToken.setCredentials("{\"site_url\":\"" + apiBase + "\",\"bot_token\":\"tk\"}");
         assertEquals("mattermost outgoing_token is required",
                 assertThrows(IllegalArgumentException.class,

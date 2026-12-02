@@ -8,6 +8,7 @@ import com.ragagent.channel.runtime.ImRedisKeys;
 import com.ragagent.channel.runtime.ImRedisStore;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.runtime.QaQueue;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.redis.RedisPubSub;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
@@ -91,10 +92,10 @@ final class ImChannelRuntime {
         if (factory == null) {
             return null;
         }
-        ImTurnOrchestrator.ChannelState state = channelStates.get(channel.getId());
+        ImTurnOrchestrator.ChannelState state = channelStates.get(IdCodec.format(channel.getId()));
         if (state == null) {
             startChannel(channel);
-            state = channelStates.get(channel.getId());
+            state = channelStates.get(IdCodec.format(channel.getId()));
         }
         return state == null ? null : state.adapter();
     }
@@ -104,16 +105,16 @@ final class ImChannelRuntime {
         ImChannelLifecycleService.AdapterFactory factory = adapterFactories.get(channel.getPlatform());
         if (factory == null) {
             log.warn("[IM] no adapter factory for platform {} (channel {})",
-                    channel.getPlatform(), channel.getId());
+                    channel.getPlatform(), IdCodec.format(channel.getId()));
             return;
         }
         // 独占长连接（websocket 模式）：多实例下只许一个实例持有连接（跨实例选主）
         boolean leaderHeld = false;
         if (redisStore != null && isExclusiveChannel(channel)) {
-            if (!redisStore.tryAcquireLeader(leaderKey(channel.getId()), instanceId,
+            if (!redisStore.tryAcquireLeader(leaderKey(IdCodec.format(channel.getId())), instanceId,
                     LEADER_TTL_SECONDS)) {
-                log.info("[IM] Channel {} owned by another instance, will retry", channel.getId());
-                scheduleLeaderRetry(channel.getId());
+                log.info("[IM] Channel {} owned by another instance, will retry", IdCodec.format(channel.getId()));
+                scheduleLeaderRetry(IdCodec.format(channel.getId()));
                 return;
             }
             leaderHeld = true;
@@ -126,18 +127,18 @@ final class ImChannelRuntime {
             // 工厂失败（凭据不全 / 出站校验不过 / 平台未实现该模式）时渠道起不来，
             // 适配器不入运行态——回调路径因此走 "adapter not active"
             // （503 "channel not available"），而不是把异常冒成 500。
-            log.warn("[IM] Channel start failed: id={} platform={} mode={}", channel.getId(), channel.getPlatform(), channel.getMode(), e);
+            log.warn("[IM] Channel start failed: id={} platform={} mode={}", IdCodec.format(channel.getId()), channel.getPlatform(), channel.getMode(), e);
             if (leaderHeld) {
-                releaseLeader(channel.getId()); // 启动失败回滚选主
+                releaseLeader(IdCodec.format(channel.getId())); // 启动失败回滚选主
             }
             return;
         }
         stopRef.set(reg.stop());
-        channelStates.put(channel.getId(), new ImTurnOrchestrator.ChannelState(channel, reg.adapter(), stopRef));
-        log.info("[IM] Channel started: id={} platform={} mode={}", channel.getId(),
+        channelStates.put(IdCodec.format(channel.getId()), new ImTurnOrchestrator.ChannelState(channel, reg.adapter(), stopRef));
+        log.info("[IM] Channel started: id={} platform={} mode={}", IdCodec.format(channel.getId()),
                 channel.getPlatform(), channel.getMode());
         if (leaderHeld) {
-            startLeaderRenewLoop(channel.getId());
+            startLeaderRenewLoop(IdCodec.format(channel.getId()));
         }
     }
 
@@ -166,8 +167,8 @@ final class ImChannelRuntime {
         java.time.OffsetDateTime now = java.time.OffsetDateTime.now();
         for (ImChannelEntity ch : found) {
             channels.softDelete(ch.getId(), tenantId, now);
-            stopChannel(ch.getId());
-            publishChannelConfigChange(ch.getId());
+            stopChannel(IdCodec.format(ch.getId()));
+            publishChannelConfigChange(IdCodec.format(ch.getId()));
         }
     }
 
@@ -235,7 +236,7 @@ final class ImChannelRuntime {
      * 停旧启新（长连接必须主动建立）；webhook 型保持惰性启动（回调到达时才建适配器）。
      */
     private void reloadChannelFromDb(String channelId) {
-        ImChannelEntity fresh = channels.getByIdAny(channelId);
+        ImChannelEntity fresh = channels.getByIdAny(optionalId(channelId));
         if (fresh == null || !fresh.isEnabled()) {
             stopChannel(channelId);
             return;
@@ -246,7 +247,7 @@ final class ImChannelRuntime {
 
     /** 配置刷新的执行段：起停与适配器重建都必须在渠道租户内。 */
     private void reloadChannelInScope(ImChannelEntity fresh) {
-        String channelId = fresh.getId();
+        String channelId = IdCodec.format(fresh.getId());
         // 长连接持有的是创建时那份凭据：配置变更后必须 stop + start 才生效。
         // 选主在 startChannel 内（未接 IM Redis 时按单实例直接起）。
         if (isExclusiveChannel(fresh)) {
@@ -349,7 +350,7 @@ final class ImChannelRuntime {
                     scheduleLeaderRetry(channelId);
                     return;
                 }
-                ImChannelEntity fresh = channels.getById(channelId);
+                ImChannelEntity fresh = channels.getById(optionalId(channelId));
                 if (fresh == null || !fresh.isEnabled()) {
                     log.info("[IM] Channel {} deleted/disabled; leader stepping down", channelId);
                     stopChannel(channelId);
@@ -374,7 +375,7 @@ final class ImChannelRuntime {
                         Thread.currentThread().interrupt();
                         return;
                     }
-                    ImChannelEntity fresh = channels.getById(channelId);
+                    ImChannelEntity fresh = channels.getById(optionalId(channelId));
                     if (fresh == null || !fresh.isEnabled()) {
                         return;
                     }
@@ -407,6 +408,18 @@ final class ImChannelRuntime {
     private void releaseLeader(String channelId) {
         if (redisStore != null) {
             redisStore.releaseLeader(leaderKey(channelId), instanceId);
+        }
+    }
+
+    /** 外部渠道 ID → bigint；空/非法返回 null。 */
+    private static Long optionalId(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return IdCodec.optional(id, "channelId");
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 }

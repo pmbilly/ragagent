@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.storage.domain.StorageBackend;
 import com.ragagent.storage.dto.StorageBackendResponse;
 import com.ragagent.storage.dto.StorageConfig;
@@ -51,7 +52,7 @@ public class StorageBackendReadService {
     public StorageBackendResponse updateResponse(long tenantId, String id, String name,
             String provider, StorageConfig config, String status) {
         StorageBackend backend = carrier(tenantId, name, provider, config, status);
-        backend.setId(id);
+        backend.setId(IdCodec.required(id, "id"));
         service.update(backend);
         StorageBackend refreshed = service.getBackend(tenantId, id);
         return refreshed == null ? null : response(refreshed);
@@ -95,7 +96,7 @@ public class StorageBackendReadService {
 
     private StorageBackendResponse response(StorageBackend backend) {
         StorageBackendResponse r = new StorageBackendResponse();
-        r.id = backend.getId();
+        r.id = IdCodec.format(backend.getId());
         r.tenantId = backend.getTenantId() == null ? 0 : backend.getTenantId();
         r.name = backend.getName();
         r.provider = backend.getProvider();

@@ -153,7 +153,7 @@ class McpStubABTest {
     @Test
     void javaSideRequestBodiesMatchAgentPromptGolden() throws Exception {
         McpService service = new McpService();
-        service.setId("stub-svc");
+        service.setId(1L);
         service.setName("Stub Service");
         service.setEnabled(true);
         service.setTransportType("http-streamable");

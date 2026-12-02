@@ -15,7 +15,7 @@ public class CustomAgentRepository {
         this.mapper = mapper;
     }
 
-    public CustomAgentEntity getByIdAndTenant(String id, long tenantId) {
+    public CustomAgentEntity getByIdAndTenant(Long id, long tenantId) {
         return mapper.getByIdAndTenant(id, tenantId);
     }
 
@@ -31,7 +31,7 @@ public class CustomAgentRepository {
         return mapper.updateAgent(entity);
     }
 
-    public int softDelete(String id, long tenantId) {
+    public int softDelete(Long id, long tenantId) {
         return mapper.softDelete(id, tenantId);
     }
 }

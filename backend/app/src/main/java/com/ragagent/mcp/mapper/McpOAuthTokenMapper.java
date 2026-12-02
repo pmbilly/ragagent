@@ -50,7 +50,7 @@ public interface McpOAuthTokenMapper extends BaseMapper<McpOAuthToken> {
     McpOAuthToken findForPrincipal(@Param("tenantId") long tenantId,
                                    @Param("principalType") String principalType,
                                    @Param("principalId") String principalId,
-                                   @Param("serviceId") String serviceId);
+                                   @Param("serviceId") Long serviceId);
 
     /**
      * ON CONFLICT ... DO UPDATE SET user_id, access_token, refresh_token,
@@ -70,7 +70,7 @@ public interface McpOAuthTokenMapper extends BaseMapper<McpOAuthToken> {
     int deleteForPrincipal(@Param("tenantId") long tenantId,
                            @Param("principalType") String principalType,
                            @Param("principalId") String principalId,
-                           @Param("serviceId") String serviceId);
+                           @Param("serviceId") Long serviceId);
 
     /**
      * CAS 抢占，返回受影响行数。
@@ -84,7 +84,7 @@ public interface McpOAuthTokenMapper extends BaseMapper<McpOAuthToken> {
     int tryAcquireLease(@Param("tenantId") long tenantId,
                         @Param("principalType") String principalType,
                         @Param("principalId") String principalId,
-                        @Param("serviceId") String serviceId,
+                        @Param("serviceId") Long serviceId,
                         @Param("leaseId") String leaseId,
                         @Param("leaseUntil") java.time.OffsetDateTime leaseUntil,
                         @Param("now") java.time.OffsetDateTime now);
@@ -100,6 +100,6 @@ public interface McpOAuthTokenMapper extends BaseMapper<McpOAuthToken> {
     int releaseLease(@Param("tenantId") long tenantId,
                      @Param("principalType") String principalType,
                      @Param("principalId") String principalId,
-                     @Param("serviceId") String serviceId,
+                     @Param("serviceId") Long serviceId,
                      @Param("leaseId") String leaseId);
 }

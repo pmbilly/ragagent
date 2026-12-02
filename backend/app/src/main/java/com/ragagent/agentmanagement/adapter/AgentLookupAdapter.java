@@ -10,9 +10,11 @@ import com.ragagent.agentmanagement.mapper.CustomAgentMapper;
 import com.ragagent.agentmanagement.service.CustomAgentService;
 import com.ragagent.agentmanagement.service.builtin.BuiltinAgentRegistry;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.stereotype.Component;
 
 /**
@@ -44,15 +46,22 @@ public class AgentLookupAdapter implements AgentLookup {
         if (id.isEmpty()) {
             return false;
         }
+        if (BuiltinAgentRegistry.isBuiltinAgentId(id)) {
+            return true;
+        }
+        Long numeric = numericId(id);
+        if (numeric == null) {
+            return false;
+        }
         try {
-            if (agentMapper.getByIdAndTenant(id, tenantId) != null) {
+            if (agentMapper.getByIdAndTenant(numeric, tenantId) != null) {
                 return true;
             }
         } catch (RuntimeException e) {
             // 查询异常＝不可用 ⇒ 与"未知 agent"同归 false（调用方按各自错误语义收口）
             return false;
         }
-        return BuiltinAgentRegistry.isBuiltinAgentId(id);
+        return false;
     }
 
     @Override
@@ -61,11 +70,28 @@ public class AgentLookupAdapter implements AgentLookup {
         if (id.isEmpty()) {
             return false;
         }
+        Long numeric = numericId(id);
+        if (numeric == null) {
+            return false;
+        }
         try {
-            CustomAgentEntity row = agentMapper.getByIdAndTenant(id, tenantId);
-            return row != null && row.getTenantId() != null && row.getTenantId() == tenantId;
+            CustomAgentEntity row = agentMapper.getByIdAndTenant(numeric, tenantId);
+            return row != null && Objects.equals(row.getTenantId(), tenantId);
         } catch (RuntimeException e) {
             return false;
+        }
+    }
+
+    /** 外部键 → 内部 bigint；非数字且非内建返回 null（查询按"未知"处理，不抛错）。 */
+    private static Long numericId(String id) {
+        Long builtin = BuiltinAgentRegistry.numericId(id);
+        if (builtin != null) {
+            return builtin;
+        }
+        try {
+            return IdCodec.optional(id, "agentId");
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 
@@ -76,8 +102,8 @@ public class AgentLookupAdapter implements AgentLookup {
             if (row == null) {
                 return null;
             }
-            return new AgentView(row.getId(), row.getName(), row.getDescription(), row.getAvatar(),
-                    row.getConfig(), row.getTenantId());
+            return new AgentView(CustomAgentService.externalAgentId(row), row.getName(),
+                    row.getDescription(), row.getAvatar(), row.getConfig(), row.getTenantId());
         } catch (RuntimeException e) {
             return null;
         }

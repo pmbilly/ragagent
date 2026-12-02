@@ -30,7 +30,7 @@ public final class TestSchema {
                 "retriever_engines VARCHAR NOT NULL DEFAULT '[]', business VARCHAR NOT NULL DEFAULT ''," +
                 "storage_quota BIGINT NOT NULL DEFAULT 10737418240, storage_used BIGINT NOT NULL DEFAULT 0," +
                 "agent_config VARCHAR, context_config VARCHAR, conversation_config VARCHAR, web_search_config VARCHAR, parser_engine_config VARCHAR, credentials VARCHAR," +
-                "storage_engine_config VARCHAR, default_storage_backend_id VARCHAR(36)," +
+                "storage_engine_config VARCHAR, default_storage_backend_id BIGINT," +
                 "chat_history_config VARCHAR, retrieval_config VARCHAR, memory_config VARCHAR," +
                 "api_principal_config VARCHAR," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
@@ -91,15 +91,15 @@ public final class TestSchema {
         // custom_agents：协作面全列定义——
         // 共享智能体响应要序列化 description/avatar/is_builtin/created_by/时间戳。
         jdbc.execute("CREATE TABLE IF NOT EXISTS custom_agents (" +
-                "id VARCHAR(36) PRIMARY KEY, name VARCHAR(255) NOT NULL, description TEXT," +
+                "id BIGINT PRIMARY KEY, name VARCHAR(255) NOT NULL, description TEXT," +
                 "avatar VARCHAR(64) DEFAULT '', is_builtin BOOLEAN NOT NULL DEFAULT FALSE, runnable_by_viewer BOOLEAN NOT NULL DEFAULT TRUE," +
-                "tenant_id BIGINT NOT NULL, created_by VARCHAR(36) DEFAULT ''," +
+                "tenant_id BIGINT NOT NULL, created_by BIGINT," +
                 "config VARCHAR, created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         // ── 知识库 ──
         jdbc.execute("CREATE TABLE IF NOT EXISTS storage_backends (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL, name VARCHAR NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL, name VARCHAR NOT NULL," +
                 "provider VARCHAR(32) NOT NULL, config VARCHAR NOT NULL DEFAULT '{}'," +
                 "source VARCHAR(16) NOT NULL DEFAULT 'user', status VARCHAR(16) NOT NULL DEFAULT 'active'," +
                 "legacy_alias BOOLEAN NOT NULL DEFAULT FALSE," +
@@ -195,7 +195,7 @@ public final class TestSchema {
                 "CONSTRAINT uq_kpspan_attempt_span UNIQUE (knowledge_id, attempt, span_id))");
         // ── MCP（列名/约束以迁移 000001/000042/000062/000064/000074/000091/000092 为准） ──
         jdbc.execute("CREATE TABLE IF NOT EXISTS mcp_services (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL, name VARCHAR(255) NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL, name VARCHAR(255) NOT NULL," +
                 "description TEXT, enabled BOOLEAN NOT NULL DEFAULT TRUE," +
                 "transport_type VARCHAR(50) NOT NULL, url VARCHAR(512)," +
                 "headers VARCHAR, auth_config VARCHAR, advanced_config VARCHAR," +
@@ -206,8 +206,8 @@ public final class TestSchema {
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS mcp_oauth_clients (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL," +
-                "service_id VARCHAR(36) NOT NULL, client_id VARCHAR(512) NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL," +
+                "service_id BIGINT NOT NULL, client_id VARCHAR(512) NOT NULL," +
                 "client_secret TEXT, redirect_uri VARCHAR(1024)," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
@@ -215,9 +215,9 @@ public final class TestSchema {
         // user_id 放宽到 VARCHAR(512)、principal_type/principal_id 为实体演进后的形态
         // （迁移 000064 补列）
         jdbc.execute("CREATE TABLE IF NOT EXISTS mcp_oauth_tokens (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL," +
                 "user_id VARCHAR(512) NOT NULL, principal_type VARCHAR(32) NOT NULL," +
-                "principal_id VARCHAR(512) NOT NULL, service_id VARCHAR(36) NOT NULL," +
+                "principal_id VARCHAR(512) NOT NULL, service_id BIGINT NOT NULL," +
                 "access_token TEXT, refresh_token TEXT, token_type VARCHAR(32)," +
                 "expires_at TIMESTAMP WITH TIME ZONE," +
                 "refresh_lease_id VARCHAR(36), refresh_lease_until TIMESTAMP WITH TIME ZONE," +
@@ -226,7 +226,7 @@ public final class TestSchema {
                 "CONSTRAINT mcp_oauth_tokens_tenant_principal_svc " +
                 "UNIQUE (tenant_id, principal_type, principal_id, service_id))");
         jdbc.execute("CREATE TABLE IF NOT EXISTS mcp_metadata (" +
-                "tenant_id BIGINT NOT NULL, service_id VARCHAR(36) NOT NULL," +
+                "tenant_id BIGINT NOT NULL, service_id BIGINT NOT NULL," +
                 "principal VARCHAR(255) NOT NULL DEFAULT ''," +
                 "config_fingerprint VARCHAR(64) NOT NULL, tools VARCHAR NOT NULL," +
                 "instructions TEXT NOT NULL DEFAULT '', server_name TEXT NOT NULL DEFAULT ''," +
@@ -234,8 +234,8 @@ public final class TestSchema {
                 "synced_at TIMESTAMP WITH TIME ZONE NOT NULL," +
                 "PRIMARY KEY (tenant_id, service_id, principal))");
         jdbc.execute("CREATE TABLE IF NOT EXISTS mcp_tool_approvals (" +
-                "id VARCHAR(36) PRIMARY KEY, tenant_id BIGINT NOT NULL," +
-                "service_id VARCHAR(36) NOT NULL, tool_name VARCHAR(512) NOT NULL," +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL," +
+                "service_id BIGINT NOT NULL, tool_name VARCHAR(512) NOT NULL," +
                 "require_approval BOOLEAN NOT NULL DEFAULT FALSE," +
                 "enabled BOOLEAN NOT NULL DEFAULT TRUE," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
@@ -522,16 +522,16 @@ public final class TestSchema {
         // 但 sessions 的两条查询要用到它（GetIMPlatform 的 JOIN、QueryPaged 的 LEFT JOIN），
         // 所以先把表建出来。
         jdbc.execute("CREATE TABLE IF NOT EXISTS im_channel_sessions (" +
-                "id VARCHAR(36) PRIMARY KEY," +
+                "id BIGINT PRIMARY KEY," +
                 "platform VARCHAR(20) NOT NULL," +
                 "user_id VARCHAR(128) NOT NULL," +
                 "chat_id VARCHAR(128) NOT NULL DEFAULT ''," +
-                "session_id VARCHAR(36) NOT NULL," +
+                "session_id BIGINT NOT NULL," +
                 "tenant_id BIGINT NOT NULL," +
                 "agent_id VARCHAR(36) DEFAULT ''," +
                 "status VARCHAR(20) NOT NULL DEFAULT 'active'," +
                 "metadata VARCHAR DEFAULT '{}'," +
-                "im_channel_id VARCHAR(36) DEFAULT ''," +
+                "im_channel_id BIGINT," +
                 "thread_id VARCHAR(128) NOT NULL DEFAULT ''," +
                 "created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP," +
@@ -636,9 +636,9 @@ public final class TestSchema {
      */
     private static void createDatasourceTables(JdbcTemplate jdbc) {
         jdbc.execute("CREATE TABLE IF NOT EXISTS data_sources (" +
-                "id VARCHAR(36) NOT NULL PRIMARY KEY," +
+                "id BIGINT NOT NULL PRIMARY KEY," +
                 "tenant_id BIGINT NOT NULL," +
-                "knowledge_base_id VARCHAR(36) NOT NULL," +
+                "knowledge_base_id BIGINT NOT NULL," +
                 "name VARCHAR(255) NOT NULL," +
                 "type VARCHAR(50) NOT NULL," +
                 "config VARCHAR," +
@@ -657,8 +657,8 @@ public final class TestSchema {
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
 
         jdbc.execute("CREATE TABLE IF NOT EXISTS sync_logs (" +
-                "id VARCHAR(36) NOT NULL PRIMARY KEY," +
-                "data_source_id VARCHAR(36) NOT NULL," +
+                "id BIGINT NOT NULL PRIMARY KEY," +
+                "data_source_id BIGINT NOT NULL," +
                 "tenant_id BIGINT NOT NULL," +
                 "status VARCHAR(32) NOT NULL," +
                 "started_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
@@ -869,7 +869,7 @@ public final class TestSchema {
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         // embed_channels（迁移 000060 全列）
         jdbc.execute("CREATE TABLE IF NOT EXISTS embed_channels (" +
-                "id VARCHAR(36) PRIMARY KEY," +
+                "id BIGINT PRIMARY KEY," +
                 "tenant_id BIGINT NOT NULL," +
                 "agent_id VARCHAR(36) NOT NULL DEFAULT 'builtin-quick-answer'," +
                 "name VARCHAR(255) NOT NULL DEFAULT ''," +
@@ -899,7 +899,7 @@ public final class TestSchema {
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         // im_channels（迁移 000021 + 000023 kb_id + 000024 bot_identity + 000028 session_mode）
         jdbc.execute("CREATE TABLE IF NOT EXISTS im_channels (" +
-                "id VARCHAR(36) PRIMARY KEY," +
+                "id BIGINT PRIMARY KEY," +
                 "tenant_id BIGINT NOT NULL," +
                 "agent_id VARCHAR(36) NOT NULL," +
                 "platform VARCHAR(20) NOT NULL," +
@@ -907,7 +907,7 @@ public final class TestSchema {
                 "enabled BOOLEAN NOT NULL DEFAULT TRUE," +
                 "mode VARCHAR(20) NOT NULL DEFAULT 'websocket'," +
                 "output_mode VARCHAR(20) NOT NULL DEFAULT 'stream'," +
-                "knowledge_base_id VARCHAR(36) DEFAULT ''," +
+                "knowledge_base_id BIGINT," +
                 "bot_identity VARCHAR(255) NOT NULL DEFAULT ''," +
                 "session_mode VARCHAR(20) NOT NULL DEFAULT 'user'," +
                 "credentials VARCHAR NOT NULL DEFAULT '{}'," +
@@ -917,12 +917,12 @@ public final class TestSchema {
 
         // skills（迁移 V1 末尾追加；tenant_id NULL = 平台内置层，全员可见只读）
         jdbc.execute("CREATE TABLE IF NOT EXISTS skills (" +
-                "id VARCHAR(64) PRIMARY KEY, slug VARCHAR(64) NOT NULL, name VARCHAR(128) NOT NULL," +
+                "id BIGINT PRIMARY KEY, slug VARCHAR(64) NOT NULL, name VARCHAR(128) NOT NULL," +
                 "description VARCHAR NOT NULL DEFAULT '', content VARCHAR NOT NULL," +
-                "version INTEGER NOT NULL DEFAULT 1, created_by VARCHAR(64) NOT NULL DEFAULT ''," +
+                "version INTEGER NOT NULL DEFAULT 1, created_by BIGINT," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
-                "deleted_at TIMESTAMP WITH TIME ZONE, tenant_id INTEGER)");
+                "deleted_at TIMESTAMP WITH TIME ZONE, tenant_id BIGINT)");
     }
 
     /**

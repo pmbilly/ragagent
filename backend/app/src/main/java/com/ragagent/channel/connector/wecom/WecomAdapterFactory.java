@@ -4,6 +4,7 @@ import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.runtime.ImCredentials;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.service.im.ImChannelLifecycleService;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -58,10 +59,10 @@ public class WecomAdapterFactory implements ImChannelLifecycleService.AdapterFac
                         ImCredentials.getString(creds, "bot_secret"),
                         ImCredentials.getString(creds, "ws_endpoint"),
                         ImCredentials.getString(creds, "bot_name"),
-                        channel.getId(),
+                        IdCodec.format(channel.getId()),
                         msgHandler,
                         ssrfGuard);
-                Thread thread = new Thread(client::start, "im-wecom-ws-" + channel.getId());
+                Thread thread = new Thread(client::start, "im-wecom-ws-" + IdCodec.format(channel.getId()));
                 thread.setDaemon(true);
                 thread.start();
                 // 先关 socket 再给取消信号（才能同步停投递）

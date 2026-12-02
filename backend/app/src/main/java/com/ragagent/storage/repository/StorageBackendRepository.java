@@ -42,7 +42,7 @@ public class StorageBackendRepository {
         @Override
         public StorageBackend mapRow(ResultSet rs, int rowNum) throws SQLException {
             StorageBackend b = new StorageBackend();
-            b.setId(rs.getString("id"));
+            b.setId(rs.getLong("id"));
             b.setTenantId(rs.getLong("tenant_id"));
             b.setName(rs.getString("name"));
             b.setProvider(rs.getString("provider"));
@@ -65,7 +65,7 @@ public class StorageBackendRepository {
     }
 
     /** 按 ID 查：不存在返回 empty（不算错误） */
-    public Optional<StorageBackend> getById(long tenantId, String id) {
+    public Optional<StorageBackend> getById(long tenantId, Long id) {
         return jdbc.sql("SELECT " + COLS + " FROM storage_backends "
                         + "WHERE tenant_id = ? AND id = ? AND deleted_at IS NULL")
                 .params(tenantId, id)
@@ -125,7 +125,7 @@ public class StorageBackendRepository {
     }
 
     /** 更新：仅更新 name/config/status/updated_at 四列 */
-    public void update(long tenantId, String id, String name, String configJson,
+    public void update(long tenantId, Long id, String name, String configJson,
             String status, OffsetDateTime now) {
         String cast = postgres ? "?::jsonb" : "?";
         jdbc.sql("UPDATE storage_backends SET name = ?, config = " + cast + ", status = ?, updated_at = ? "
@@ -135,14 +135,14 @@ public class StorageBackendRepository {
     }
 
     /** 删除：软删（置 deleted_at） */
-    public void delete(long tenantId, String id) {
+    public void delete(long tenantId, Long id) {
         jdbc.sql("UPDATE storage_backends SET deleted_at = NOW() "
                         + "WHERE tenant_id = ? AND id = ? AND deleted_at IS NULL")
                 .params(tenantId, id)
                 .update();
     }
 
-    public int countDefaultReference(long tenantId, String id) {
+    public int countDefaultReference(long tenantId, Long id) {
         Integer n = jdbc.sql("SELECT COUNT(*) FROM tenants WHERE id = ? AND default_storage_backend_id = ?")
                 .params(tenantId, id)
                 .query(Integer.class)
@@ -150,7 +150,7 @@ public class StorageBackendRepository {
         return n == null ? 0 : n;
     }
 
-    public int countBoundKnowledgeBases(long tenantId, String id) {
+    public int countBoundKnowledgeBases(long tenantId, Long id) {
         Integer n = jdbc.sql("SELECT COUNT(*) FROM knowledge_bases "
                         + "WHERE tenant_id = ? AND storage_backend_id = ? AND deleted_at IS NULL")
                 .params(tenantId, id)
@@ -159,7 +159,7 @@ public class StorageBackendRepository {
         return n == null ? 0 : n;
     }
 
-    public int countActiveResources(long tenantId, String id) {
+    public int countActiveResources(long tenantId, Long id) {
         // 资源表名 "resources"（StoredResource 的表名映射，不是按类名推断的字面量）
         Integer n = jdbc.sql("SELECT COUNT(*) FROM resources "
                         + "WHERE tenant_id = ? AND storage_backend_id = ? AND state = 'active'")
@@ -170,16 +170,18 @@ public class StorageBackendRepository {
     }
 
     public String tenantDefaultBackendId(long tenantId) {
-        return jdbc.sql("SELECT default_storage_backend_id FROM tenants WHERE id = ?")
+        Long id = jdbc.sql("SELECT default_storage_backend_id FROM tenants WHERE id = ?")
                 .param(tenantId)
-                .query(String.class)
+                .query(Long.class)
                 .optional()
                 .orElse(null);
+        return id == null ? null : Long.toString(id);
     }
 
     public void setTenantDefaultBackendId(long tenantId, String id) {
+        Long numericId = id == null || id.isBlank() ? null : Long.parseLong(id.trim());
         jdbc.sql("UPDATE tenants SET default_storage_backend_id = ? WHERE id = ?")
-                .params(id, tenantId)
+                .params(numericId, tenantId)
                 .update();
     }
 

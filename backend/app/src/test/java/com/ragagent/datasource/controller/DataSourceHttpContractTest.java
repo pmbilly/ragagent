@@ -124,7 +124,7 @@ class DataSourceHttpContractTest {
      * 夹具里就会混进真实 UUID 与逐次变化的真实时间戳（第三次踩同一个坑，见 §13.13）。
      */
     private static final Pattern UUID_VALUE = Pattern.compile(
-            "\"([A-Za-z_]+)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+            "\"([A-Za-z_]+)\":\"[1-9][0-9]*\"");
     /** 只匹配**真实**时间戳（年份 2xxx），以免把零值时间 {@code 0001-01-01T00:00:00Z} 也抹掉。 */
     private static final Pattern TS_VALUE = Pattern.compile(
             "\"([A-Za-z_]+)\":\"[2-9]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
@@ -900,7 +900,7 @@ class DataSourceHttpContractTest {
         MvcResult r = createDataSource();
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         Matcher m = Pattern.compile(
-                "\"id\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\"")
+                "\"id\":\"([1-9][0-9]*)\"")
                 .matcher(raw(r));
         assertThat(m.find()).isTrue();
         return m.group(1);
@@ -910,7 +910,7 @@ class DataSourceHttpContractTest {
         String body = raw(result);
         assertEquals(200, result.getResponse().getStatus(), body);
         Matcher m = Pattern.compile(
-                "\"id\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\"")
+                "\"id\":\"([1-9][0-9]*)\"")
                 .matcher(body);
         assertThat(m.find()).isTrue();
         return m.group(1);

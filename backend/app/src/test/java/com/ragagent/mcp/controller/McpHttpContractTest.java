@@ -52,7 +52,7 @@ class McpHttpContractTest {
     private static final long TENANT = 10002L;
 
     private static final Pattern ID_UUID = Pattern.compile(
-            "\"id\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\"");
+            "\"id\":\"([1-9][0-9]*)\"");
 
     @Autowired
     private MockMvc mockMvc;

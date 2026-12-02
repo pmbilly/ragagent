@@ -92,7 +92,7 @@ class GateCrossInstanceTest {
 
         Decision d = gateB.requestAndWait(Cancellation.none(), PendingRequest.builder()
                 .tenantId(1).eventBus(bus).sessionId("s").assistantMessageId("m")
-                .serviceId("svc").mcpToolName("t").args("{}").build());
+                .serviceId("1").mcpToolName("t").args("{}").build());
 
         assertTrue(d.approved());
         assertNotNull(d.modifiedArgs());
@@ -126,7 +126,7 @@ class GateCrossInstanceTest {
 
         Decision d = gateB.requestAndWait(Cancellation.none(), PendingRequest.builder()
                 .tenantId(1).userId("alice").eventBus(bus).sessionId("s").assistantMessageId("m")
-                .serviceId("svc").mcpToolName("t").args("{}").build());
+                .serviceId("1").mcpToolName("t").args("{}").build());
 
         awaitFlag(done, Duration.ofSeconds(5));
         assertFalse(d.approved());
@@ -200,7 +200,7 @@ class GateCrossInstanceTest {
 
         Decision d = gateB.requestAndWait(Cancellation.none(), PendingRequest.builder()
                 .tenantId(1).eventBus(bus).sessionId("s").assistantMessageId("m")
-                .serviceId("svc").mcpToolName("t").args("{}").build());
+                .serviceId("1").mcpToolName("t").args("{}").build());
 
         awaitFlag(callerDone, Duration.ofSeconds(5));
         assertTrue(d.approved());
