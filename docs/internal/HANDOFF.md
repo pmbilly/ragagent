@@ -144,6 +144,18 @@
 
 ---
 
+## 🚩 2026-12-03 V1 基线重建执行完成（v0.12.1，未推送）
+
+**当前状态**：分支 `v0.12.1`，方案 [schema-baseline-v1-unification-2026-12-02.md](plans/schema-baseline-v1-unification-2026-12-02.md) Task 0~14 已执行（未推送）。`migrations/versioned` 只有一份新 `V1__baseline.sql`：57 张表一次建齐——51 个 `bigint` 代理键、6 个复合键、`models`/`skills` 主键 `bigint`（`models.code varchar(64)` 为稳定自然键）、48 个 `tenant_id bigint`、全部时间列 `timestamptz`、28 张软删表 `deleted_at`、57 表 RLS `ENABLE`+`FORCE`。Java 域内对象 ID 为 `Long`，HTTP/JSON/SSE/引擎/外部协议仍为十进制字符串（`IdCodec`）；`builtin-*` 内建键与 `models.code` 保留字符串。新 V1 不可原地升级，旧 dev 卷必须用 `scripts/db-reset-dev.sh` 重建（详见 `deploy/db/README.md`）。
+
+**Task 14 收尾**：`TestSchema` 全部代理键 `BIGINT PRIMARY KEY`（`passports`/`customers` 从 `varchar(36)` 改 `bigint`，`temporary_documents` 时间列改 `timestamptz`）；新增 `TestIds`（`next()`/`nextString()`）与 `framework.persistence.Ids`（service 层雪花 ID 门面，A17 维持零基线）；`check-schema-parity.py` 绿；OpenAPI 快照重录（ID 字段类型仍为 `string`，仅新增空串默认）；`agent-45b` 金片仅迁移 ID 字面量并更新 `.sha256`；架构 `module-package-map.md` 重生成。
+
+**验证**：`mvn -B clean verify` **BUILD SUCCESS**（5548 tests / 0 failures / 0 errors / 2 skipped：model-runtime 远程 API 真连 1 + SchemaBaseline 待 PG IT；framework 240 · model-runtime 299 · retrieval-engine 155 · agent-engine 168 · app 4686）；`RAGAGENT_PG_IT=true mvn -Pit -pl backend/app verify` **BUILD SUCCESS**（surefire 4686 + failsafe 35，0 failures / 0 errors / 0 skipped；`SchemaBaselineContractTest` 在真实 PG 通过）；`cd frontend && npm run type-check && npm test` 通过；`bash scripts/run-guards.sh` 61/61 全绿。
+
+**后续**：进入 [data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（同一域顺序：ID 迁移 → 注解 SQL 迁 XML）。
+
+---
+
 ## 🚩 2026-11-23 交接更新（历史，供回溯）
 
 **当前状态**：分支 `v0.11.x`，tag `v0.11.2` 后 **21 个提交未推送**。终态 verify **4292/0/0 + 50 守卫全绿**；前端 **819 测试全绿 + type-check 0 错**。
@@ -254,6 +266,7 @@
 
 | 批 | 内容 | 方案文档 | 状态 |
 |---|---|---|---|
+| **SB-V1** | **新 V1 基线重建与主键/时间/软删统一**：57 表单一 V1；代理键 `bigint`（雪花 `ASSIGN_ID`）、`models.code` 稳定自然键、`timestamptz`、28 表软删、RLS 随 V1；Task 7~12 按域迁移 Java 对象 ID 为 `Long`，Task 13 统一 JSON/引擎边界为数字字符串，Task 14 收口 TestSchema/全量测试/契约/文档 | [schema-baseline-v1-unification-2026-12-02.md](plans/schema-baseline-v1-unification-2026-12-02.md) | ✅ 2026-12-03（未推送；见 2026-12-03 交接更新） |
 | **EI-B5~B15** | **错误码 i18n 逐域迁移**：B5 knowledge 管理/访问/FAQ（206 点）→ B6 分块/wiki/索引/存储（剩余 ~147 点）→ B7 session 154 → B8 model/vectorstore/retrieval → B9 model-runtime/Agent 内部 → B10 mcp 110 → B11 datasource/channel/storage/websearch 124 → B12 其余清零 95 → B13 非 BizException 出口（Filter 26/SSE 14/后台 12/Validation 56，清单见 baseline/error-outlets.md）→ B14 对外十位码统一切换（前后端同批+金片 676 文件）→ B15 删旧设施+人工校对。**B0~B13 已收官**（基线核销 + 基建 + auth 162 码 + knowledge 140 码 + 分块/wiki 92 码 + session 101 码 + model-runtime 18 码 + model/vector/retrieval 63 码 + mcp 77 码 + datasource/channel/storage/websearch 135 码 + 其余六域 96 码） | [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md)（方案+台账 §11.0）· [error-i18n-baseline/](plans/error-i18n-baseline/)（清单/账本/术语表） | **B0~B15 工程完成 ✅ 2026-11-28**（B14 `d03d4e159` / B15 `79173b53c` 已提交；人工校对与外部迁移未完成） |
 | **FS-S0** | 前端 workspace 化（根 package.json `workspaces:["apps/*","packages/*"]` + 锁文件重算，独立提交可回滚） | [frontend-split-prework-2026-11-23.md](plans/frontend-split-prework-2026-11-23.md) §3 | ✅ 2026-11-23 |
 | **FS-S1~S5** | 抽 packages（request → shared-utils → shared-i18n → shared-ui → shared-stores），每步两应用 type-check+构建+测试双锚 | 同上 §3 | S1 ✅ · S2 ✅ · S3 ✅ · S4 ✅；**S5 跳过**（无共享 store）；**S6a/S6b/S6c ✅ · S7 ✅** 2026-11-23（前端拆分 S0~S7 全部完成，剩发版冒烟） |
@@ -505,6 +518,7 @@ app             1489 件（17 个业务域 + config 装配根）
 
 | 批 | 日期 | 内容 | 读数 / 验证 |
 |---|---|---|---|
+| **SB-V1** | 2026-12-03 | **新 V1 基线重建**（方案 [schema-baseline-v1-unification-2026-12-02.md](plans/schema-baseline-v1-unification-2026-12-02.md) Task 0~14）：57 表单一 V1；51 个 `bigint` 代理键 + 6 复合键；`models/skills` bigint、`models.code` 自然键；48 个 `tenant_id bigint`；全时间列 `timestamptz`；28 表 `deleted_at`；57 表 RLS ENABLE+FORCE；Java 对象 ID `Long`、外部协议十进制字符串（`IdCodec`）；Task 14 修 TestSchema（passports/customers bigint、temporary_documents timestamptz）、新增 `TestIds`/`Ids`、重录 OpenAPI 与 wiki ID 金片 | 见 2026-12-03 交接更新：`mvn -B clean verify` / PG IT / 前端 / 守卫 全绿 |
 | **EI-B15** | 2026-11-28 | **删旧设施与残余出口归位**（已提交 `79173b53c`）：24 个枚举去 `legacyResponseCode`；删 `ErrorCode`/`ErrorResponseCodeMapper`；`AppError`/`BizException` 纯文案工厂与 4 参构造删除；14 个残余出口改业务码（System 设置 2、VectorStore 7、检索连接测试 1、RBAC 兜底走 FrameworkCode）；资源 935 键 × 7 语种；新增 `DomainCodeMessagesTest`（全码 × 七语种渲染） | 全量 verify **5453/0/0/2**（framework 194 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4437）· 守卫 **55/55** · 前端 **837/0 + type-check** · 测试数 -5/+1 已解释（删 5 个纯文案旁路/空测试，增 1 完整性测试） |
 | **EI-B14** | 2026-11-28 | **对外十位码统一切换**（已提交 `d03d4e159`）：`ErrorResponseCodeMapper` 改为业务码直接对外（未登记纯文案仍按 HTTP 回落通用段）；路由 403 信封携带 `ConfigCode`（1001004065/066/067）；租户自建关闭 2005 → `TenantCode.CREATION_DISABLED`；前端 5 处旧码分支（2005/2200/2201/2300/2400/2401）换十位码；epoch 掩码排除 `code`。金片由真实响应重录 **1130 份**，新增 `scripts/audit-golden-refresh.py` 语义审计（仅 code/掩码动态值，message/details/事件结构不变）；`sys-info.json` 去 `dbVersion` 经 `check-contract-sync --write` 签字；15 个测试类的内联旧码断言改钉业务码（framework 4 + retrieval 1 + agent 1 + app 15 类） | 全量 verify **5457/0/0/2** · 守卫 **55/55** · 前端 **837/0 + type-check** · 金片语义审计 1130 通过 · 金片签名基线与前端 api 层已核对 |
 | **EI-B14-0** | 2026-11-27 | **金片刷新基建统一**（未提交）：`GoldenContract` 成为唯一开关（`-Dcontract.refresh=true|all`）与唯一读/比较入口（`text`/`check`），重录写掩码后实际响应原字节并打印 `REFRESH <name>`；两侧先语义归一、再同掩码、再 `deep` 比较。8 个自维护 `REFRESH_FIXTURES` 的类全部改走共享开关；29 个契约测试类、约 460 处内联 `assertEquals(golden(...), raw(...))` 收口到 `GoldenContract.check`；24 个类里已无调用的本地 `golden()`/`GOLDEN_SEMANTIC_MAPPER` 删除；`OpenApiExportTest` 同开关。刷新演练重写 **861** 份金片、309 条测试全绿后整批还原 | 全量 verify **5457/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4439）· 守卫 **55/55** · 契约定向 309/309 · 金片 1366 未动 · 工作区 34 个测试文件待提交 |
