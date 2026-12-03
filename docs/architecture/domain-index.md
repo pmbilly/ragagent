@@ -9,7 +9,7 @@
 
 | 种类 | 域数 | 文件 | 控制器 | 说明 |
 |---|---:|---:|---:|---|
-| **产品能力** | 6 | 1166 | 30 | 直接产生用户价值、按产品需求演进的业务能力。 |
+| **产品能力** | 6 | 1168 | 30 | 直接产生用户价值、按产品需求演进的业务能力。 |
 | **集成适配** | 5 | 734 | 18 | 对接外部系统/渠道，变更主要由第三方 API 与协议驱动。 |
 | **控制面** | 3 | 267 | 15 | 租户、身份、系统设置与审计，变更主要由安全合规驱动。 |
 | **能力配置** | 2 | 90 | 5 | 模型/检索等运行时能力的配置面，本身不实现运行时。 |
@@ -23,7 +23,7 @@
 | `session` | 产品能力 | 259 | 8 | — | `views/chat` |
 | `memory` | 产品能力 | 121 | 1 | — | `views/settings/MemorySettings.vue · views/settings/MemoryWorkspaceSettings.vue` |
 | `agenttools` | 产品能力 | 68 | — | — | `views/chat（工具结果渲染）` |
-| `agentmanagement` | 产品能力 | 51 | 2 | — | `views/agent` |
+| `agentmanagement` | 产品能力 | 53 | 2 | — | `views/agent` |
 | `favorite` | 产品能力 | 20 | 1 | — | `views/agent · views/knowledge（列表置顶/收藏）` |
 | `channel` | 集成适配 | 187 | 5 | — | `views/embed · views/settings（挂件渠道与 IM 渠道面板，合并批不改前端）` |
 | `mcp` | 集成适配 | 183 | 5 | — | `views/settings/McpSettings.vue` |

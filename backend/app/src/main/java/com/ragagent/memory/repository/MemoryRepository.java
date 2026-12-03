@@ -205,6 +205,16 @@ public class MemoryRepository {
         subjectMapper.markForcedConsolidated(scope.tenantId(), scope.subjectId(), now);
     }
 
+    /** 删除本 scope 的全部向量行（客户擦除用；条目由 {@link #deleteAll} 另行清）。 */
+    public int deleteEmbeddings(MemoryScope scope) {
+        return embeddingMapper.deleteAllInScope(scope.tenantId(), scope.subjectId());
+    }
+
+    /** 删除主体行（客户擦除的最后一步）。 */
+    public int deleteSubject(MemoryScope scope) {
+        return subjectMapper.deleteByScope(scope.tenantId(), scope.subjectId());
+    }
+
     /** 实现随协作者 {@link MemoryItemStore}。 */
         public void createItem(MemoryItem item) {
         itemStore.createItem(item);

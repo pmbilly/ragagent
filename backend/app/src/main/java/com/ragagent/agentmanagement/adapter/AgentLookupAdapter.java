@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentmanagement.api.AgentConfigJson;
 import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.agentmanagement.domain.CustomAgentEntity;
-import com.ragagent.agentmanagement.mapper.CustomAgentMapper;
+import com.ragagent.agentmanagement.repository.CustomAgentRepository;
 import com.ragagent.agentmanagement.service.CustomAgentService;
 import com.ragagent.agentmanagement.service.builtin.BuiltinAgentRegistry;
 import com.ragagent.framework.jsonbind.JsonMappers;
@@ -29,13 +29,13 @@ public class AgentLookupAdapter implements AgentLookup {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    private final CustomAgentMapper agentMapper;
+    private final CustomAgentRepository agentRepository;
     private final CustomAgentService agentService;
     private final BuiltinAgentRegistry registry;
 
-    public AgentLookupAdapter(CustomAgentMapper agentMapper, CustomAgentService agentService,
+    public AgentLookupAdapter(CustomAgentRepository agentRepository, CustomAgentService agentService,
             BuiltinAgentRegistry registry) {
-        this.agentMapper = agentMapper;
+        this.agentRepository = agentRepository;
         this.agentService = agentService;
         this.registry = registry;
     }
@@ -54,7 +54,7 @@ public class AgentLookupAdapter implements AgentLookup {
             return false;
         }
         try {
-            if (agentMapper.getByIdAndTenant(numeric, tenantId) != null) {
+            if (agentRepository.getByIdAndTenant(numeric, tenantId) != null) {
                 return true;
             }
         } catch (RuntimeException e) {
@@ -75,7 +75,7 @@ public class AgentLookupAdapter implements AgentLookup {
             return false;
         }
         try {
-            CustomAgentEntity row = agentMapper.getByIdAndTenant(numeric, tenantId);
+            CustomAgentEntity row = agentRepository.getByIdAndTenant(numeric, tenantId);
             return row != null && Objects.equals(row.getTenantId(), tenantId);
         } catch (RuntimeException e) {
             return false;

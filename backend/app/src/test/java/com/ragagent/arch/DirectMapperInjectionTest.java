@@ -24,19 +24,8 @@ import org.junit.jupiter.api.Test;
  */
 class DirectMapperInjectionTest {
 
-    /** 存量直注 Mapper 的非 Repository 类 → 去向（Task 12 清零）。 */
-    private static final Map<String, String> BASELINE = Map.ofEntries(
-            Map.entry("com.ragagent.memory.adapter.CustomerMemoryErasureAdapter", "客户记忆擦除适配器，Task 12 改端口"),
-            Map.entry("com.ragagent.memory.adapter.CustomerMemoryStatsAdapter", "客户记忆统计适配器，Task 12 改端口"),
-            Map.entry("com.ragagent.auth.adapter.AdminUserAdapter", "管理端用户适配器，Task 12 收口"),
-            Map.entry("com.ragagent.mcp.oauth.OAuthManager", "OAuth 管理器直注 Mapper，Task 12 收口"),
-            Map.entry("com.ragagent.mcp.oauth.wiring.McpOAuthWiring", "OAuth 装配直注 Mapper，Task 12 收口"),
-            Map.entry("com.ragagent.knowledge.adapter.KnowledgeBaseLookupAdapter", "知识库查找适配器，Task 12 收口"),
-            Map.entry("com.ragagent.model.adapter.ModelCatalogAdapter", "模型目录适配器，Task 12 收口"),
-            Map.entry("com.ragagent.agentmanagement.adapter.AgentLookupAdapter", "Agent 查找适配器，Task 12 收口"),
-            Map.entry("com.ragagent.agentmanagement.skill.SkillCatalogService", "技能目录服务，Task 11/12 收口"),
-            Map.entry("com.ragagent.session.adapter.CustomerActivityAdapter", "客户活动适配器，Task 12 收口"),
-            Map.entry("com.ragagent.session.adapter.CustomerSessionErasureAdapter", "客户会话擦除适配器，Task 12 收口"));
+    /** 存量直注 Mapper 的非 Repository 类 → 去向（Task 12 已清零；只许减不许增）。 */
+    private static final Map<String, String> BASELINE = Map.of();
 
     @Test
     @DisplayName("Mapper 只被所属域 Repository/Mapper 基础设施依赖（双向棘轮）")
@@ -59,12 +48,12 @@ class DirectMapperInjectionTest {
                 .as("Mapper 直注面：基线 %s，实测 %s；新增直注先改 Repository/端口，再同步收紧基线",
                         BASELINE.keySet(), actual)
                 .isEqualTo(BASELINE.keySet());
-        assertThat(actual)
-                .as("检测面为空：Mapper 判定或依赖导入失效时会静默通过")
-                .isNotEmpty();
-        assertThat(actual)
-                .as("探针：OAuthManager 直注 Mapper 必须被识别（当前应命中基线）")
-                .contains("com.ragagent.mcp.oauth.OAuthManager");
+        long detectedMappers = ArchitectureRulesTest.MAIN.stream()
+                .filter(DirectMapperInjectionTest::isMapper)
+                .count();
+        assertThat(detectedMappers)
+                .as("探针：Mapper 反射判定失效时零直注会静默通过")
+                .isGreaterThan(20);
 
         Set<String> stale = new TreeSet<>(BASELINE.keySet());
         stale.removeAll(actual);

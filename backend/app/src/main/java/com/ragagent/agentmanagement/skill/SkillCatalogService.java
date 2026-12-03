@@ -1,13 +1,12 @@
 package com.ragagent.agentmanagement.skill;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.agentengine.api.Skill;
 import com.ragagent.agentengine.api.SkillValidationException;
 import com.ragagent.agentmanagement.api.BuiltinAgentIds;
-import com.ragagent.agentmanagement.mapper.CustomAgentMapper;
 import com.ragagent.agentmanagement.mapper.row.SkillReferenceRow;
-import com.ragagent.agentmanagement.skill.mapper.SkillMapper;
+import com.ragagent.agentmanagement.repository.CustomAgentRepository;
+import com.ragagent.agentmanagement.skill.repository.SkillRepository;
 import com.ragagent.framework.persistence.IdCodec;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -24,7 +23,7 @@ import org.springframework.stereotype.Service;
  *
  * <p><b>可见性</b>：平台内置层（{@code tenant_id IS NULL}，官方预置，全员可见**只读**）
  * + 当前空间的技能。选任一处越权都会造成隔离缺陷，故所有读路径都必须带租户上下文，
- * 「平台层 or 本空间」这个范围由 {@link #visibleScope} 单点表达。</p>
+ * 「平台层 or 本空间」这个范围由 {@link SkillRepository} 单点表达。</p>
  *
  * <p><b>写入</b>：技能 = 组装好的 SKILL.md（frontmatter + 正文），写入前用
  * {@link Skill#parseSkillFile(String)} 自校验（与运行期同一套解析，避免"存得下、跑不了"）。
@@ -98,12 +97,13 @@ public record SkillRow(
     /** 正文大小上限（SKILL.md 原文语义，256KB 足够放很长的指令）。 */
     static final int MAX_CONTENT_BYTES = 256 * 1024;
 
-    private final SkillMapper mapper;
-    private final CustomAgentMapper agentMapper;
+    private final SkillRepository skillRepository;
+    private final CustomAgentRepository agentRepository;
 
-    public SkillCatalogService(SkillMapper mapper, CustomAgentMapper agentMapper) {
-        this.mapper = mapper;
-        this.agentMapper = agentMapper;
+    public SkillCatalogService(SkillRepository skillRepository,
+            CustomAgentRepository agentRepository) {
+        this.skillRepository = skillRepository;
+        this.agentRepository = agentRepository;
     }
 
     /** 目录/详情投影（不含 deletedAt；content 是完整 SKILL.md 原文）。 */
@@ -130,11 +130,8 @@ public record SkillRow(
      * 绝不意味着"看全部"，否则会跨空间泄露。</p>
      */
     public List<SkillRow> listVisible(Long tenantId) {
-        LambdaQueryWrapper<SkillEntity> q = new LambdaQueryWrapper<SkillEntity>()
-                .isNull(SkillEntity::getDeletedAt)
-                .orderByAsc(SkillEntity::getSlug);
-        visibleScope(q, tenantId);
-        return mapper.selectList(q).stream().map(SkillCatalogService::toRow).toList();
+        return skillRepository.listVisible(tenantId).stream()
+                .map(SkillCatalogService::toRow).toList();
     }
 
     /** 详情：仅可见范围（他空间的技能等同不存在 → 404）。 */
@@ -143,11 +140,8 @@ public record SkillRow(
         if (numericId == null) {
             return Optional.empty();
         }
-        LambdaQueryWrapper<SkillEntity> q = new LambdaQueryWrapper<SkillEntity>()
-                .isNull(SkillEntity::getDeletedAt)
-                .eq(SkillEntity::getId, numericId);
-        visibleScope(q, tenantId);
-        return Optional.ofNullable(mapper.selectOne(q)).map(SkillCatalogService::toRow);
+        return Optional.ofNullable(skillRepository.findVisibleById(numericId, tenantId))
+                .map(SkillCatalogService::toRow);
     }
 
     // ── 写 ────────────────────────────────────────────────────────────────
@@ -183,7 +177,7 @@ public record SkillRow(
         row.setCreatedBy(parseUserIdOrNull(createdBy));
         row.setCreatedAt(now);
         row.setUpdatedAt(now);
-        mapper.insert(row);
+        skillRepository.insert(row);
         log.info("[skills] created skill {} (slug={}, tenant={})", cleanName, cleanSlug, tenantId);
         return toRow(row);
     }
@@ -216,7 +210,7 @@ public record SkillRow(
         row.setContent(content);
         row.setVersion((current.version() == null ? 1 : current.version()) + 1);
         row.setUpdatedAt(OffsetDateTime.now());
-        mapper.updateById(row);
+        skillRepository.updateById(row);
         log.info("[skills] updated skill {} (slug={}, tenant={}, v{})",
                 cleanName, current.slug(), tenantId, row.getVersion());
         return findVisibleById(current.id(), tenantId).orElseThrow();
@@ -229,7 +223,7 @@ public record SkillRow(
         update.setId(IdCodec.required(current.id(), "id"));
         update.setDeletedAt(OffsetDateTime.now());
         update.setUpdatedAt(OffsetDateTime.now());
-        mapper.updateById(update);
+        skillRepository.updateById(update);
         log.info("[skills] deleted skill {} (slug={}, tenant={})", current.name(), current.slug(), tenantId);
         return true;
     }
@@ -258,7 +252,7 @@ public record SkillRow(
             return List.of();
         }
         List<SkillReference> out = new ArrayList<>();
-        for (SkillReferenceRow row : agentMapper.listSkillReferences(
+        for (SkillReferenceRow row : agentRepository.listSkillReferences(
                 tenantId, name == null ? "" : name, slug == null ? "" : slug)) {
             out.add(new SkillReference(externalAgentId(row.getId(), row.isBuiltin()),
                     row.getName(), row.isAllMode()));
@@ -280,14 +274,6 @@ public record SkillRow(
     // ── 纯逻辑（可单测）────────────────────────────────────────────────────
 
     /** 「平台内置层 or 本空间」这个可见范围的单点表达（读路径必须都经过它）。 */
-    static void visibleScope(LambdaQueryWrapper<SkillEntity> q, Long tenantId) {
-        if (tenantId == null) {
-            q.isNull(SkillEntity::getTenantId);
-            return;
-        }
-        q.and(w -> w.isNull(SkillEntity::getTenantId).or().eq(SkillEntity::getTenantId, tenantId));
-    }
-
     /** 新建必须有空间上下文（缺了会把租户技能写成平台内置行 = 越权）。 */
     static void requireTenantScope(Long tenantId) {
         if (tenantId == null) {
@@ -419,18 +405,8 @@ public record SkillRow(
      * 用于命名冲突判定：既挡同空间重名，也挡与平台内置层重名。
      */
     private List<SkillRow> findVisibleByNameOrSlug(String name, String slug, Long excludeId, Long tenantId) {
-        LambdaQueryWrapper<SkillEntity> q = new LambdaQueryWrapper<SkillEntity>()
-                .isNull(SkillEntity::getDeletedAt);
-        if (name != null) {
-            q.eq(SkillEntity::getName, name);
-        } else {
-            q.eq(SkillEntity::getSlug, slug);
-        }
-        if (excludeId != null) {
-            q.ne(SkillEntity::getId, excludeId);
-        }
-        visibleScope(q, tenantId);
-        return mapper.selectList(q).stream().map(SkillCatalogService::toRow).toList();
+        return skillRepository.findVisibleByNameOrSlug(name, slug, excludeId, tenantId).stream()
+                .map(SkillCatalogService::toRow).toList();
     }
 
     private static SkillRow toRow(SkillEntity e) {

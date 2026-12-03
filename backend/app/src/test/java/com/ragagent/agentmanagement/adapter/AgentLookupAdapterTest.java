@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.agentmanagement.domain.CustomAgentEntity;
 import com.ragagent.agentmanagement.mapper.CustomAgentMapper;
+import com.ragagent.agentmanagement.repository.CustomAgentRepository;
 import com.ragagent.framework.json.JsonValues;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,7 +37,7 @@ class AgentLookupAdapterTest {
     @DisplayName("hasAgentRow：行在且租户匹配 ⇒ true；内建 id 无行 ⇒ false（与 isAgentOwned 分道）")
     void hasAgentRowSemantics() {
         CustomAgentMapper mapper = mock(CustomAgentMapper.class);
-        AgentLookupAdapter adapter = new AgentLookupAdapter(mapper, null, null);
+        AgentLookupAdapter adapter = new AgentLookupAdapter(new CustomAgentRepository(mapper), null, null);
 
         when(mapper.getByIdAndTenant(101L, 13L)).thenReturn(row(101L, 13L));
         assertTrue(adapter.hasAgentRow(13L, "101"));

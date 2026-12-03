@@ -1,25 +1,21 @@
 package com.ragagent.auth.adapter;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ragagent.auth.api.AdminUserCommandPort;
 import com.ragagent.auth.api.AdminUserPort;
 import com.ragagent.auth.api.AdminUserView;
 import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.api.AuthUserErrors;
 import com.ragagent.auth.api.CreateUserResult;
-import com.ragagent.auth.domain.AuthToken;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.tenant.TenantRowView;
-import com.ragagent.auth.mapper.AuthTokenMapper;
-import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.auth.repository.AuthTokenRepository;
+import com.ragagent.auth.repository.UserRepository;
 import com.ragagent.auth.service.account.PasswordPolicy;
 import com.ragagent.auth.service.tenant.TenantMemberService;
 import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.persistence.IdCodec;
-import com.ragagent.framework.persistence.PageRequests;
 import com.ragagent.framework.security.LogSanitizer;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -58,18 +54,18 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
 
     static final String PASSWORD_SPECIAL_CHARS = "!@#$%^&*()_+-=[]{}|;:,.<>?";
 
-    private final UserMapper userMapper;
-    private final AuthTokenMapper authTokenMapper;
+    private final UserRepository userRepository;
+    private final AuthTokenRepository authTokenRepository;
     private final TenantService tenantService;
     private final TenantMemberService memberService;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public AdminUserAdapter(UserMapper userMapper,
-                            AuthTokenMapper authTokenMapper,
+    public AdminUserAdapter(UserRepository userRepository,
+                            AuthTokenRepository authTokenRepository,
                             TenantService tenantService,
                             TenantMemberService memberService) {
-        this.userMapper = userMapper;
-        this.authTokenMapper = authTokenMapper;
+        this.userRepository = userRepository;
+        this.authTokenRepository = authTokenRepository;
         this.tenantService = tenantService;
         this.memberService = memberService;
     }
@@ -118,8 +114,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
         }
         try {
             Long userId = IdCodec.required(id, "id");
-            return userMapper.selectOne(new LambdaQueryWrapper<User>()
-                    .eq(User::getId, userId).isNull(User::getDeletedAt).last("LIMIT 1"));
+            return userRepository.findById(userId);
         } catch (BizException e) {
             return null;
         }
@@ -130,8 +125,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
     }
 
     User byEmailEntity(String email) {
-        return userMapper.selectOne(new LambdaQueryWrapper<User>()
-                .eq(User::getEmail, email).isNull(User::getDeletedAt).last("LIMIT 1"));
+        return userRepository.findByEmail(email);
     }
 
     /** 真实写分支（幂等分支由 controller 处理）。 */
@@ -139,7 +133,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
         User entity = toEntity(user);
         entity.setIsSystemAdmin(true);
         entity.setUpdatedAt(OffsetDateTime.now());
-        userMapper.updateById(entity);
+        userRepository.updateById(entity);
         copyInto(user, entity);
         return toView(entity);
     }
@@ -164,30 +158,22 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
             throw BizException.of(AuthCode.ADMIN_LAST_ADMIN_REVOKE_DENIED, 400);
         }
         user.setIsSystemAdmin(false);
-        userMapper.updateById(user);
+        userRepository.updateById(user);
         return toView(user);
     }
 
     public PageResult<AdminUserView> listSystemAdmins(int offset, int limit) {
-        Long total = countSystemAdmins();
-        // offset/limit 语义的 API：atOffset 表达任意偏移，LIMIT/OFFSET 交给分页插件
-        List<User> users = userMapper.selectList(PageRequests.atOffset(offset, limit),
-                new LambdaQueryWrapper<User>()
-                        .eq(User::isIsSystemAdmin, true)
-                        .isNull(User::getDeletedAt)
-                        .orderByDesc(User::getCreatedAt)
-                        .orderByAsc(User::getId));
+        long total = userRepository.countSystemAdmins();
+        List<User> users = userRepository.listSystemAdmins(offset, limit);
         List<AdminUserView> views = new ArrayList<>(users.size());
         for (User u : users) {
             views.add(toView(u));
         }
-        return PageResult.of(views, total == null ? 0 : total);
+        return PageResult.of(views, total);
     }
 
     private Long countSystemAdmins() {
-        return userMapper.selectCount(new LambdaQueryWrapper<User>()
-                .eq(User::isIsSystemAdmin, true)
-                .isNull(User::getDeletedAt));
+        return userRepository.countSystemAdmins();
     }
 
     // ── reset-password ────────────────────────────────────────────────────
@@ -200,15 +186,13 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
         }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setUpdatedAt(OffsetDateTime.now());
-        userMapper.updateById(user);
+        userRepository.updateById(user);
         revokeTokensByUserId(userId);
     }
 
     private void revokeTokensByUserId(String userId) {
         try {
-            authTokenMapper.update(null, new LambdaUpdateWrapper<AuthToken>()
-                    .eq(AuthToken::getUserId, userId)
-                    .set(AuthToken::isIsRevoked, true));
+            authTokenRepository.revokeActiveByUserId(IdCodec.required(userId, "user_id"));
         } catch (RuntimeException e) {
             log.warn("Failed to revoke tokens for user {}", userId, e);
         }
@@ -265,8 +249,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
     }
 
     User byUsernameEntity(String username) {
-        return userMapper.selectOne(new LambdaQueryWrapper<User>()
-                .eq(User::getUsername, username).isNull(User::getDeletedAt).last("LIMIT 1"));
+        return userRepository.findByUsername(username);
     }
 
     /** create_personal 租户：建空间 + Owner 成员；失败回滚。 */
@@ -296,7 +279,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
             user.setTenantId(createdTenant.getId());
         }
         try {
-            userMapper.insert(user);
+            userRepository.insert(user);
         } catch (RuntimeException e) {
             if (createdTenant != null) {
                 try {
@@ -312,7 +295,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
                 memberService.addMember(IdCodec.format(user.getId()), createdTenant.getId(), "owner", "");
             } catch (RuntimeException e) {
                 log.warn("Failed to create owner membership for user {} tenant {}", user.getId(), createdTenant.getId(), e);
-                userMapper.deleteById(user.getId());
+                userRepository.deleteById(user.getId());
                 tenantService.deleteTenant(createdTenant.getId());
                 throw new IllegalStateException("failed to finalise workspace ownership");
             }

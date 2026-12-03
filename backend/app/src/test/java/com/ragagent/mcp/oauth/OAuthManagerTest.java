@@ -23,6 +23,7 @@ import com.ragagent.mcp.oauth.error.OAuthProtocolException;
 import com.ragagent.mcp.oauth.model.OAuthAuthorizationStatus;
 import com.ragagent.mcp.oauth.store.OAuthStateStore;
 import com.ragagent.mcp.protocol.McpServiceUrls;
+import com.ragagent.mcp.repository.McpServiceRepository;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
@@ -72,7 +73,7 @@ class OAuthManagerTest {
         service = oauthService(server.url(), server.url("/metadata"));
         when(serviceMapper.getByIdForTenant(TENANT_ID, SERVICE_KEY)).thenReturn(service);
 
-        manager = new OAuthManager(repo, serviceMapper, new OAuthStateStore(null));
+        manager = new OAuthManager(repo, new McpServiceRepository(serviceMapper), new OAuthStateStore(null));
     }
 
     @AfterEach

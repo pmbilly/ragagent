@@ -255,6 +255,10 @@
   "com.ragagent.websearch.mapper.WebSearchProviderMapper#update"
  ],
  "wrapperFiles": {
+  "backend/app/src/main/java/com/ragagent/agentmanagement/skill/repository/SkillRepository.java": {
+   "tenantIdTokens": 0,
+   "lambdaConditions": 3
+  },
   "backend/app/src/main/java/com/ragagent/audit/repository/AuditLogRepository.java": {
    "tenantIdTokens": 0,
    "lambdaConditions": 2
@@ -301,7 +305,7 @@
   },
   "backend/app/src/main/java/com/ragagent/model/repository/ModelRepository.java": {
    "tenantIdTokens": 0,
-   "lambdaConditions": 5
+   "lambdaConditions": 6
   },
   "backend/app/src/main/java/com/ragagent/session/repository/MessageRepository.java": {
    "tenantIdTokens": 1,

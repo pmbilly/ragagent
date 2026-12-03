@@ -2,7 +2,7 @@ package com.ragagent.model.adapter;
 
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.model.domain.Model;
-import com.ragagent.model.mapper.ModelMapper;
+import com.ragagent.model.repository.ModelRepository;
 import com.ragagent.model.service.ModelRowViews;
 import com.ragagent.model.service.ModelService;
 import com.ragagent.modelruntime.api.ModelRowView;
@@ -21,11 +21,11 @@ import org.springframework.stereotype.Component;
 public class ModelCatalogAdapter implements ModelCatalogReader {
 
     private final ModelService modelService;
-    private final ModelMapper modelMapper;
+    private final ModelRepository modelRepository;
 
-    public ModelCatalogAdapter(ModelService modelService, ModelMapper modelMapper) {
+    public ModelCatalogAdapter(ModelService modelService, ModelRepository modelRepository) {
         this.modelService = modelService;
-        this.modelMapper = modelMapper;
+        this.modelRepository = modelRepository;
     }
 
     @Override
@@ -162,10 +162,7 @@ public class ModelCatalogAdapter implements ModelCatalogReader {
         if (id == null) {
             return null;
         }
-        Model row = modelMapper.selectOne(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Model>()
-                .eq(Model::getId, id)
-                .eq(Model::getTenantId, tenantId)
-                .last("LIMIT 1"));
+        Model row = modelRepository.findByTenantAndId(tenantId, id);
         return ModelRowViews.of(row);
     }
 

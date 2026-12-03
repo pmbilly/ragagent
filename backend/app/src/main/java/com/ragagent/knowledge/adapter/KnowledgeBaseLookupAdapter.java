@@ -1,39 +1,32 @@
 package com.ragagent.knowledge.adapter;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.KnowledgeView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
-import com.ragagent.knowledge.mapper.KnowledgeMapper;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
-import org.springframework.beans.factory.ObjectProvider;
+import com.ragagent.knowledge.repository.KnowledgeRepository;
 import org.springframework.stereotype.Component;
 
 /**
  * {@link KnowledgeBaseLookup} 的 knowledge 侧实现。
  *
- * <p><b>本类为何仍持有一个可选 mapper</b>：{@code ObjectProvider<KnowledgeMapper>} 是
- * **刻意的装配裁剪容忍**——某些装配/测试裁剪下知识表 mapper 不存在，此时保守返回（与迁移前一致）；
- * 而 {@code KnowledgeRepository} 是无条件 Bean、构造期就要求 mapper，换成它会让"缺 mapper"从
- * "保守返回"变成"上下文启动失败"。故保留该可选依赖（与 禁 {@code @Lazy} 规避环无关），
- * 其余行读取已改走 {@code KnowledgeBaseRepository}。</p>
- *
- * <p>过滤条件与迁移前的 wiki 侧直查<b>逐字一致</b>（软删过滤、{@code LIMIT 1}、
- * 解析状态判定、仓储缺位保守返回），保证这次端口化只是"换依赖方向"而非改行为。</p>
+ * <p>全部行读取经 {@link KnowledgeBaseRepository} / {@link KnowledgeRepository}：
+ * 过滤条件与迁移前的 wiki 侧直查逐字一致（软删过滤、{@code LIMIT 1}、解析状态判定）。
+ * 装配裁剪下缺 mapper 时上下文会整体启动失败，不再由本类静默降级。</p>
  */
 @Component
 public class KnowledgeBaseLookupAdapter implements KnowledgeBaseLookup {
 
     private final KnowledgeBaseRepository kbRepository;
-    private final ObjectProvider<KnowledgeMapper> knowledgeMapper;
+    private final KnowledgeRepository knowledgeRepository;
 
     public KnowledgeBaseLookupAdapter(KnowledgeBaseRepository kbRepository,
-                                      ObjectProvider<KnowledgeMapper> knowledgeMapper) {
+                                      KnowledgeRepository knowledgeRepository) {
         this.kbRepository = kbRepository;
-        this.knowledgeMapper = knowledgeMapper;
+        this.knowledgeRepository = knowledgeRepository;
     }
 
     @Override
@@ -50,29 +43,20 @@ public class KnowledgeBaseLookupAdapter implements KnowledgeBaseLookup {
 
     @Override
     public KnowledgeView knowledgeById(String knowledgeId) {
-        KnowledgeMapper mapper = knowledgeMapper.getIfAvailable();
-        if (mapper == null || knowledgeId == null || knowledgeId.isEmpty()) {
+        if (knowledgeId == null || knowledgeId.isEmpty()) {
             return null;
         }
-        Knowledge kn = mapper.selectOne(new LambdaQueryWrapper<Knowledge>()
-                .eq(Knowledge::getId, IdCodec.required(knowledgeId, "knowledge_id"))
-                .isNull(Knowledge::getDeletedAt)
-                .last("LIMIT 1"));
+        Knowledge kn = knowledgeRepository.findByIdOnly(
+                IdCodec.required(knowledgeId, "knowledge_id"));
         return kn == null ? null : new KnowledgeView(IdCodec.format(kn.getId()), kn.getTitle());
     }
 
     @Override
     public boolean knowledgeGone(String knowledgeId) {
-        KnowledgeMapper mapper = knowledgeMapper.getIfAvailable();
-        if (mapper == null) {
-            // 无知识仓储可查（装配裁剪）—— 无法判定，保守地当作"还在"（与迁移前一致）。
-            return false;
-        }
         Knowledge kn;
         try {
-            kn = mapper.selectOne(new LambdaQueryWrapper<Knowledge>()
-                    .eq(Knowledge::getId, IdCodec.required(knowledgeId, "knowledge_id"))
-                    .isNull(Knowledge::getDeletedAt));
+            kn = knowledgeRepository.findByIdOnly(
+                    IdCodec.required(knowledgeId, "knowledge_id"));
         } catch (Exception e) {
             return true;
         }
@@ -85,14 +69,8 @@ public class KnowledgeBaseLookupAdapter implements KnowledgeBaseLookup {
 
     @Override
     public boolean knowledgeExists(String knowledgeId) {
-        KnowledgeMapper mapper = knowledgeMapper.getIfAvailable();
-        if (mapper == null) {
-            return false;
-        }
-        Knowledge k = mapper.selectOne(new LambdaQueryWrapper<Knowledge>()
-                .eq(Knowledge::getId, IdCodec.required(knowledgeId, "knowledge_id"))
-                .isNull(Knowledge::getDeletedAt)
-                .last("LIMIT 1"));
+        Knowledge k = knowledgeRepository.findByIdOnly(
+                IdCodec.required(knowledgeId, "knowledge_id"));
         return k != null;
     }
 

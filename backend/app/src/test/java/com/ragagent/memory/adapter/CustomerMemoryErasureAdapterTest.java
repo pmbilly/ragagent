@@ -11,8 +11,6 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.memory.domain.scope.MemoryScope;
-import com.ragagent.memory.mapper.MemoryItemEmbeddingMapper;
-import com.ragagent.memory.mapper.MemorySubjectMapper;
 import com.ragagent.memory.repository.MemoryRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,7 +21,8 @@ import org.mockito.ArgumentCaptor;
  * P0-3：客户记忆擦除的租户一致性。
  *
  * <p>显式 {@code tenantId} 不等于上下文——TenantLine 会追加 `tenant_id = 上下文`；
- * 两者不一致时 5 条删除会静默不中，必须在数据库访问前失败。</p>
+ * 两者不一致时删除全部静默不中，必须在数据库访问前失败。表访问全部经
+ * {@link MemoryRepository}（适配器不持 Mapper）。</p>
  */
 class CustomerMemoryErasureAdapterTest {
 
@@ -31,10 +30,7 @@ class CustomerMemoryErasureAdapterTest {
     private static final long OTHER = 910002L;
 
     private final MemoryRepository repository = mock(MemoryRepository.class);
-    private final MemorySubjectMapper subjectMapper = mock(MemorySubjectMapper.class);
-    private final MemoryItemEmbeddingMapper embeddingMapper = mock(MemoryItemEmbeddingMapper.class);
-    private final CustomerMemoryErasureAdapter adapter =
-            new CustomerMemoryErasureAdapter(repository, subjectMapper, embeddingMapper);
+    private final CustomerMemoryErasureAdapter adapter = new CustomerMemoryErasureAdapter(repository);
 
     @AfterEach
     void clear() {
@@ -53,10 +49,10 @@ class CustomerMemoryErasureAdapterTest {
         verify(repository).deleteAll(scope.capture());
         assertThat(scope.getValue().tenantId()).isEqualTo(TENANT);
         assertThat(scope.getValue().subjectId()).isEqualTo("customer:c-1");
-        verify(embeddingMapper).deleteAllInScope(eq(TENANT), eq("customer:c-1"));
+        verify(repository).deleteEmbeddings(scope.getValue());
         verify(repository).deleteAllTopics(scope.getValue());
         verify(repository).deleteAllDocAffinity(scope.getValue());
-        verify(subjectMapper).deleteByScope(eq(TENANT), eq("customer:c-1"));
+        verify(repository).deleteSubject(scope.getValue());
         assertThat(deleted).isEqualTo(3);
     }
 
@@ -69,7 +65,7 @@ class CustomerMemoryErasureAdapterTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("tenant mismatch");
 
-        verifyNoInteractions(repository, embeddingMapper, subjectMapper);
+        verifyNoInteractions(repository);
     }
 
     @Test
@@ -80,5 +76,6 @@ class CustomerMemoryErasureAdapterTest {
 
         assertThat(adapter.eraseAll(TENANT, "c-1")).isZero();
         verify(repository).deleteAll(any(MemoryScope.class));
+        verify(repository).deleteSubject(eq(new MemoryScope(TENANT, "customer:c-1")));
     }
 }

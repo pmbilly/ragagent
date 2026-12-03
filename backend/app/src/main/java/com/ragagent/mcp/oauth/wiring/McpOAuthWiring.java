@@ -1,6 +1,5 @@
 package com.ragagent.mcp.oauth.wiring;
 
-import com.ragagent.mcp.mapper.McpServiceMapper;
 import com.ragagent.mcp.oauth.OAuthManager;
 import com.ragagent.mcp.oauth.store.OAuthRepository;
 import com.ragagent.mcp.oauth.store.OAuthStateRedis;
@@ -8,6 +7,7 @@ import com.ragagent.mcp.oauth.store.OAuthStateStore;
 import com.ragagent.mcp.oauth.store.SpringOAuthStateRedis;
 import com.ragagent.mcp.protocol.McpOAuthPort;
 import com.ragagent.mcp.repository.McpOAuthRepository;
+import com.ragagent.mcp.repository.McpServiceRepository;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -31,7 +31,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
  * }</pre>
  *
  * <h3>刻意不依赖 McpServiceManagement</h3>
- * <p>{@code OAuthManager} 用 {@link McpServiceMapper} 而非 {@code McpServiceManagement}
+ * <p>{@code OAuthManager} 用 {@link McpServiceRepository} 而非 {@code McpServiceManagement}
  * 加载服务——后者依赖 {@code Optional<McpOAuthPort>}，直接依赖会形成 Spring 循环。
  * 查询语义相同（租户自有 + 内置 + 未软删）。</p>
  */
@@ -64,9 +64,9 @@ public class McpOAuthWiring {
 
     /** OAuth 管理器 bean。 */
     @Bean
-    public OAuthManager oauthManager(OAuthRepository repository, McpServiceMapper serviceMapper,
+    public OAuthManager oauthManager(OAuthRepository repository, McpServiceRepository serviceRepository,
                                      OAuthStateStore stateStore) {
-        return new OAuthManager(repository, serviceMapper, stateStore);
+        return new OAuthManager(repository, serviceRepository, stateStore);
     }
 
     /**

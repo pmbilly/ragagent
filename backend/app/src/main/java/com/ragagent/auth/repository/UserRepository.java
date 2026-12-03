@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.UserMapper;
 import com.ragagent.framework.persistence.IgnoreTenant;
+import com.ragagent.framework.persistence.PageRequests;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -88,6 +89,26 @@ public class UserRepository {
     @IgnoreTenant(purpose = "注册写全局身份")
     public void insert(User user) {
         mapper.insert(user);
+    }
+
+    /** 管理端：系统管理员总数（全局身份表，不走租户过滤）。 */
+    @IgnoreTenant(purpose = "管理端系统管理员计数")
+    public long countSystemAdmins() {
+        Long total = mapper.selectCount(new LambdaQueryWrapper<User>()
+                .eq(User::isIsSystemAdmin, true)
+                .isNull(User::getDeletedAt));
+        return total == null ? 0 : total;
+    }
+
+    /** 管理端：系统管理员分页列表（created_at DESC, id ASC）。 */
+    @IgnoreTenant(purpose = "管理端系统管理员列表")
+    public List<User> listSystemAdmins(int offset, int limit) {
+        return mapper.selectList(PageRequests.atOffset(offset, limit),
+                new LambdaQueryWrapper<User>()
+                        .eq(User::isIsSystemAdmin, true)
+                        .isNull(User::getDeletedAt)
+                        .orderByDesc(User::getCreatedAt)
+                        .orderByAsc(User::getId));
     }
 
     /**

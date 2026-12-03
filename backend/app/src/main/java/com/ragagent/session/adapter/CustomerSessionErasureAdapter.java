@@ -2,7 +2,7 @@ package com.ragagent.session.adapter;
 
 import com.ragagent.customer.api.CustomerSessionErasurePort;
 import com.ragagent.framework.persistence.IdCodec;
-import com.ragagent.session.mapper.SessionMapper;
+import com.ragagent.session.repository.SessionRepository;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -17,22 +17,22 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 public class CustomerSessionErasureAdapter implements CustomerSessionErasurePort {
 
-    private final SessionMapper sessionMapper;
+    private final SessionRepository sessionRepository;
 
-    public CustomerSessionErasureAdapter(SessionMapper sessionMapper) {
-        this.sessionMapper = sessionMapper;
+    public CustomerSessionErasureAdapter(SessionRepository sessionRepository) {
+        this.sessionRepository = sessionRepository;
     }
 
     @Override
     @Transactional
     public int deleteSessions(long tenantId, String customerId) {
         long cid = IdCodec.required(customerId, "customer_id");
-        List<Long> sessionIds = sessionMapper.selectIdsByCustomer(tenantId, cid);
+        List<Long> sessionIds = sessionRepository.selectIdsByCustomer(tenantId, cid);
         if (sessionIds.isEmpty()) {
             return 0;
         }
         OffsetDateTime now = OffsetDateTime.now();
-        sessionMapper.softDeleteMessagesBySessions(sessionIds, now);
-        return sessionMapper.softDeleteByCustomer(tenantId, cid, now);
+        sessionRepository.softDeleteMessagesBySessions(sessionIds, now);
+        return sessionRepository.softDeleteByCustomer(tenantId, cid, now);
     }
 }

@@ -36,6 +36,7 @@ import com.ragagent.mcp.oauth.OAuthServerStub;
 import com.ragagent.mcp.oauth.store.OAuthStateStore;
 import com.ragagent.mcp.protocol.McpClientManager;
 import com.ragagent.mcp.protocol.McpServiceUrls;
+import com.ragagent.mcp.repository.McpServiceRepository;
 import com.ragagent.mcp.service.McpServiceManagement;
 import java.util.List;
 import java.util.Map;
@@ -97,7 +98,7 @@ class McpOAuthControllerTest {
         service = oauthService(server.url(), server.url("/metadata"));
         McpServiceMapper serviceMapper = mock(McpServiceMapper.class);
         when(serviceMapper.getByIdForTenant(TENANT_ID, 1L)).thenReturn(service);
-        manager = new OAuthManager(repo, serviceMapper, new OAuthStateStore(null));
+        manager = new OAuthManager(repo, new McpServiceRepository(serviceMapper), new OAuthStateStore(null));
 
         svc = mock(McpServiceManagement.class);
         // 用 doXxx().when(...) 而不是 when(...)：when(...) 会真的调用 mock 方法，

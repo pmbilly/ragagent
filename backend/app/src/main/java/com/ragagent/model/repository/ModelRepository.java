@@ -31,6 +31,14 @@ public class ModelRepository {
         return mapper.selectById(id);
     }
 
+    /** 按租户 + id 取一行（**不过滤软删**；管理端模型目录的逐行读取）。 */
+    public Model findByTenantAndId(long tenantId, Long id) {
+        return mapper.selectOne(new LambdaQueryWrapper<Model>()
+                .eq(Model::getId, id)
+                .eq(Model::getTenantId, tenantId)
+                .last("LIMIT 1"));
+    }
+
     /** 按稳定自然键取（**不过滤软删**；内置模型对账的幂等锚点）。 */
     public Model byCodeIncludingDeleted(long tenantId, String code) {
         return mapper.selectOne(new LambdaQueryWrapper<Model>()

@@ -7,7 +7,6 @@ import com.ragagent.mcp.domain.McpOAuthClient;
 import com.ragagent.mcp.domain.McpOAuthToken;
 import com.ragagent.mcp.domain.McpPrincipal;
 import com.ragagent.mcp.domain.McpService;
-import com.ragagent.mcp.mapper.McpServiceMapper;
 import com.ragagent.mcp.oauth.error.OAuthCallbackException;
 import com.ragagent.mcp.oauth.error.OAuthProtocolException;
 import com.ragagent.mcp.oauth.model.OAuthAttempt;
@@ -20,6 +19,7 @@ import com.ragagent.mcp.oauth.store.OAuthRepository;
 import com.ragagent.mcp.oauth.store.OAuthStateStore;
 import com.ragagent.mcp.protocol.McpContext;
 import com.ragagent.mcp.protocol.McpServiceUrls;
+import com.ragagent.mcp.repository.McpServiceRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -33,7 +33,7 @@ import java.util.List;
  * 落库并<b>复用</b>（避免每次授权都走一轮 RFC 7591 注册）。</p>
  *
  * <p><b>依赖说明</b>：服务加载直接依赖
- * {@link McpServiceMapper#getByIdForTenant}（同一个查询：租户自有 + 内置 + 未软删）。
+ * {@link McpServiceRepository#getByIdForTenant}（同一个查询：租户自有 + 内置 + 未软删）。
  * 刻意<b>不</b>依赖 {@code McpServiceManagement}——那会在 Spring 里形成
  * "McpServiceManagement → Optional&lt;McpOAuthPort&gt; → OAuthManager → McpServiceManagement"
  * 的循环依赖。</p>
@@ -53,13 +53,13 @@ public class OAuthManager {
     public static final Duration HTTP_TIMEOUT = Duration.ofSeconds(30);
 
     private final OAuthRepository repo;
-    private final McpServiceMapper serviceMapper;
+    private final McpServiceRepository serviceRepository;
     private final OAuthStateStore states;
 
-    public OAuthManager(OAuthRepository repo, McpServiceMapper serviceMapper,
+    public OAuthManager(OAuthRepository repo, McpServiceRepository serviceRepository,
                         OAuthStateStore states) {
         this.repo = repo;
-        this.serviceMapper = serviceMapper;
+        this.serviceRepository = serviceRepository;
         this.states = states;
     }
 
@@ -192,7 +192,7 @@ public class OAuthManager {
                                                String frontendRedirect) {
         McpService service;
         try {
-            service = serviceMapper.getByIdForTenant(tenantId, IdCodec.required(serviceId, "serviceId"));
+            service = serviceRepository.getByIdForTenant(tenantId, IdCodec.required(serviceId, "serviceId"));
         } catch (RuntimeException e) {
             throw OAuthProtocolException.of("failed to load MCP service: " + e.getMessage(), e);
         }
@@ -251,7 +251,7 @@ public class OAuthManager {
 
         McpService service;
         try {
-            service = serviceMapper.getByIdForTenant(st.tenantId(),
+            service = serviceRepository.getByIdForTenant(st.tenantId(),
                     IdCodec.required(st.serviceId(), "serviceId"));
         } catch (RuntimeException e) {
             throw new OAuthCallbackException(frontendRedirect, serviceId,

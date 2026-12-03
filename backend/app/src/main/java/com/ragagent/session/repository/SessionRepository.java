@@ -11,6 +11,7 @@ import com.ragagent.session.domain.conversation.EmbedVisitorSessionRow;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.dto.SessionListItem;
 import com.ragagent.session.dto.SessionListQuery;
+import com.ragagent.session.mapper.CustomerActivityRow;
 import com.ragagent.session.mapper.SessionMapper;
 import com.ragagent.session.support.SessionNotFoundException;
 import com.ragagent.session.support.SessionOwnerIds;
@@ -206,6 +207,27 @@ public class SessionRepository {
     public boolean assistantInOwnedSession(long sessionId, long tenantId, String userId,
             long messageId) {
         return mapper.countAssistantInOwnedSession(sessionId, tenantId, userId, messageId) == 1;
+    }
+
+    /** 客户活动聚合行（一条 SQL 取一页客户的会话/消息统计）。 */
+    public List<CustomerActivityRow> selectActivityByCustomers(long tenantId,
+            List<Long> customerIds) {
+        return mapper.selectActivityByCustomers(tenantId, customerIds);
+    }
+
+    /** 客户名下会话 id 集合（擦除用）。 */
+    public List<Long> selectIdsByCustomer(long tenantId, long customerId) {
+        return mapper.selectIdsByCustomer(tenantId, customerId);
+    }
+
+    /** 按会话集合软删消息（擦除用）。 */
+    public int softDeleteMessagesBySessions(List<Long> sessionIds, OffsetDateTime now) {
+        return mapper.softDeleteMessagesBySessions(sessionIds, now);
+    }
+
+    /** 按客户软删会话（擦除用）。 */
+    public int softDeleteByCustomer(long tenantId, long customerId, OffsetDateTime now) {
+        return mapper.softDeleteByCustomer(tenantId, customerId, now);
     }
 
     public List<Session> getByTenantId(String userId) {

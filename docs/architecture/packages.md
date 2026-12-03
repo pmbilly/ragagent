@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-425 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+426 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -35,6 +35,7 @@
 | `:app` | `com.ragagent.agentmanagement.service.config` | 智能体配置面： 占位符（AgentPlaceholders）、类型预设（AgentTypePresets）。 |
 | `:app` | `com.ragagent.agentmanagement.skill` | 技能管理面（app 侧）：skills 表 CRUD、frontmatter 组装与 SkillCatalog 持久化实现。 |
 | `:app` | `com.ragagent.agentmanagement.skill.mapper` | 技能 · 映射：SkillMapper。 |
+| `:app` | `com.ragagent.agentmanagement.skill.repository` | 技能 · 仓储：com.ragagent.agentmanagement.skill.repository.SkillRepository。 |
 | `:app` | `com.ragagent.agenttools` | Agent 工具实现面：把工具调用翻译为业务域公开用例，并把结果格式化为模型可读输出。 |
 | `:app` | `com.ragagent.agenttools.api` | Agent 工具域对外契约。 |
 | `:app` | `com.ragagent.agenttools.datasource` | agent 数据分析工具族：data_analysis / data_schema 两工具 + DuckDB 生产实现 （AnalysisDuckDbJdbc）与数据分析会话桥（DataAnalysisSessionBridge）。 |
