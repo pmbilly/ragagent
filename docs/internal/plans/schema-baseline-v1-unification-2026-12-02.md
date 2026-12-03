@@ -94,6 +94,8 @@
 
 因此本方案把“统一软删”定义为：**统一列、统一类型、统一部分唯一索引、统一 Repository 过滤、统一守卫**，不引入 `@TableLogic`。这是对蓝图 5.11 第 4 条的显式偏离，登记在本节，评审时确认。
 
+**2026-12-03 评审结论**：D2 已批准，本节即正式 ADR；蓝图 5.11 第 4 条已回写偏离说明。D1 同时批准为“按域渐进迁 PG”：只把被数据访问治理迁移 SQL 覆盖的 H2 Mapper/Repository 用例改 Testcontainers PostgreSQL，其余域继续使用 `TestSchema`；`check-schema-parity.py` 仍保留。因此 Task 14 的“改 TestSchema 与全量测试适配”按非迁移域执行，不再以“去 H2”为目标。D3（受控 SQL 工具生产 fail-closed）属数据访问治理 Task 11，不在本方案重复。
+
 ### 2.5 ID 类型决策：为什么 Java 域内必须是 `Long`
 
 `@TableId` 在 MyBatis-Plus 3.5.17 中只有 `value` / `type` 两个属性，没有 `typeHandler`；`TableInfoHelper.initTableIdWithAnnotation` 明确警告：主键字段上的 `@TableField` 不生效。因此：

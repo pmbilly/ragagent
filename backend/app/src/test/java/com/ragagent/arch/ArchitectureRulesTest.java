@@ -305,7 +305,7 @@ class ArchitectureRulesTest {
      * <p>方言探测类副本已归一到 {@code DatabaseDialects.isPostgres}（原
      * detectPostgres 八处复制清零，相应白名单条目随之摘除）。</p>
      */
-    private static final Map<String, String> JDBC_BASELINE = Map.ofEntries(
+    static final Map<String, String> JDBC_BASELINE = Map.ofEntries(
             Map.entry("com.ragagent.framework.persistence.DatabaseDialects", "方言探测（收敛点）"),
             Map.entry("com.ragagent.framework.persistence.TenantAwareDataSource",
                     "PG 专有 SQL（app.tenant_id 的 set_config 绑定/清理，连接借出/归还钩子）"),

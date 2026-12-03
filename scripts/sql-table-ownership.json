@@ -1,0 +1,529 @@
+{
+ "generatedAt": "2026-12-03",
+ "note": "表属主单一来源。crossDomain 是双向棘轮基线：新跨域即红，清理后必须删除条目。",
+ "owners": {
+  "knowledge": [
+   "knowledge_bases",
+   "knowledges",
+   "chunks",
+   "chunk_revisions",
+   "knowledge_tags",
+   "knowledge_tag_relations",
+   "knowledge_processing_spans",
+   "user_kb_pins",
+   "wiki_pages",
+   "wiki_folders",
+   "wiki_page_revisions",
+   "wiki_page_issues",
+   "task_pending_ops",
+   "task_dead_letters"
+  ],
+  "memory": [
+   "memory_items",
+   "memory_item_embeddings",
+   "memory_subjects",
+   "memory_topic_stats",
+   "memory_doc_affinity",
+   "memory_extraction_sessions",
+   "memory_tombstones"
+  ],
+  "mcp": [
+   "mcp_metadata",
+   "mcp_oauth_clients",
+   "mcp_oauth_tokens",
+   "mcp_services",
+   "mcp_tool_approvals"
+  ],
+  "channel": [
+   "im_channels",
+   "im_channel_sessions",
+   "embed_channels"
+  ],
+  "session": [
+   "sessions",
+   "messages",
+   "message_suggestion_sets",
+   "message_suggestion_events",
+   "temporary_documents"
+  ],
+  "auth": [
+   "tenants",
+   "tenant_members",
+   "tenant_invitations",
+   "tenant_api_keys",
+   "users",
+   "auth_tokens",
+   "system_settings"
+  ],
+  "customer": [
+   "customers",
+   "passports"
+  ],
+  "datasource": [
+   "data_sources",
+   "sync_logs"
+  ],
+  "vectorstore": [
+   "vector_stores"
+  ],
+  "websearch": [
+   "web_search_providers"
+  ],
+  "storage": [
+   "resources",
+   "resource_bindings",
+   "resource_access_grants",
+   "storage_backends"
+  ],
+  "favorite": [
+   "user_resource_favorites"
+  ],
+  "agentmanagement": [
+   "custom_agents",
+   "skills"
+  ],
+  "model": [
+   "models"
+  ],
+  "audit": [
+   "audit_logs"
+  ],
+  "retrieval": [
+   "embeddings"
+  ]
+ },
+ "sharedCatalog": [
+  "models",
+  "skills",
+  "mcp_services",
+  "custom_agents"
+ ],
+ "globalTables": [
+  "users",
+  "auth_tokens",
+  "passports",
+  "system_settings"
+ ],
+ "jdbcSources": [
+  {
+   "class": "com.ragagent.framework.persistence.DatabaseDialects",
+   "file": "backend/framework/src/main/java/com/ragagent/framework/persistence/DatabaseDialects.java",
+   "domain": "framework",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.framework.persistence.TenantAwareDataSource",
+   "file": "backend/framework/src/main/java/com/ragagent/framework/persistence/TenantAwareDataSource.java",
+   "domain": "framework",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.config.StartupTaskRecovery",
+   "file": "backend/app/src/main/java/com/ragagent/config/StartupTaskRecovery.java",
+   "domain": "config",
+   "tables": [
+    "sync_logs"
+   ]
+  },
+  {
+   "class": "com.ragagent.config.TenantDataSourceWiring",
+   "file": "backend/app/src/main/java/com/ragagent/config/TenantDataSourceWiring.java",
+   "domain": "config",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.knowledge.recovery.KnowledgeStartupRecovery",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/recovery/KnowledgeStartupRecovery.java",
+   "domain": "knowledge",
+   "tables": [
+    "knowledges",
+    "task_pending_ops"
+   ]
+  },
+  {
+   "class": "com.ragagent.agentmanagement.skill.SkillCatalogService",
+   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/skill/SkillCatalogService.java",
+   "domain": "agentmanagement",
+   "tables": [
+    "custom_agents"
+   ]
+  },
+  {
+   "class": "com.ragagent.agenttools.datasource.AnalysisDuckDbJdbc",
+   "file": "backend/app/src/main/java/com/ragagent/agenttools/datasource/AnalysisDuckDbJdbc.java",
+   "domain": "agenttools",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.knowledge.repository.KnowledgeSpanRepository",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/repository/KnowledgeSpanRepository.java",
+   "domain": "knowledge",
+   "tables": [
+    "knowledge_processing_spans",
+    "knowledges"
+   ]
+  },
+  {
+   "class": "com.ragagent.knowledge.service.HousekeepingService",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/service/HousekeepingService.java",
+   "domain": "knowledge",
+   "tables": [
+    "knowledge_processing_spans",
+    "knowledges",
+    "task_pending_ops"
+   ]
+  },
+  {
+   "class": "com.ragagent.auth.adapter.TenantStorageQuotaAdapter",
+   "file": "backend/app/src/main/java/com/ragagent/auth/adapter/TenantStorageQuotaAdapter.java",
+   "domain": "auth",
+   "tables": [
+    "tenants"
+   ]
+  },
+  {
+   "class": "com.ragagent.retrieval.engine.VectorStoreEngineCatalog",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreEngineCatalog.java",
+   "domain": "retrieval",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.retrieval.engine.pgvector.PgVectorEngineRepository",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/pgvector/PgVectorEngineRepository.java",
+   "domain": "retrieval",
+   "tables": [
+    "embeddings"
+   ]
+  },
+  {
+   "class": "com.ragagent.retrieval.engine.pgvector.PgVectorRetrieveRepository",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/pgvector/PgVectorRetrieveRepository.java",
+   "domain": "retrieval",
+   "tables": [
+    "embeddings"
+   ]
+  },
+  {
+   "class": "com.ragagent.retrieval.engine.VectorStoreService",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreService.java",
+   "domain": "retrieval",
+   "tables": [
+    "embeddings",
+    "knowledge_bases"
+   ]
+  },
+  {
+   "class": "com.ragagent.retrieval.engine.doris.DorisRetrieveRepository",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/doris/DorisRetrieveRepository.java",
+   "domain": "retrieval",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.retrieval.engine.doris.JdbcDorisSqlExecutor",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/doris/JdbcDorisSqlExecutor.java",
+   "domain": "retrieval",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.retrieval.engine.sqlite.SqliteRetrieveRepository",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/sqlite/SqliteRetrieveRepository.java",
+   "domain": "retrieval",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.retrieval.engine.sqlite.SqliteSearchOps",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/sqlite/SqliteSearchOps.java",
+   "domain": "retrieval",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.retrieval.engine.sqlite.SqliteWriteOps",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/sqlite/SqliteWriteOps.java",
+   "domain": "retrieval",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.session.qa.tool.AgentToolDataBackends",
+   "file": "backend/app/src/main/java/com/ragagent/session/qa/tool/AgentToolDataBackends.java",
+   "domain": "session",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.session.qa.tool.AgentToolKbBackends",
+   "file": "backend/app/src/main/java/com/ragagent/session/qa/tool/AgentToolKbBackends.java",
+   "domain": "session",
+   "tables": [
+    "chunks",
+    "knowledge_tag_relations",
+    "knowledges"
+   ]
+  },
+  {
+   "class": "com.ragagent.session.qa.agent.AgentWebPages",
+   "file": "backend/app/src/main/java/com/ragagent/session/qa/agent/AgentWebPages.java",
+   "domain": "session",
+   "tables": [
+    "messages",
+    "resource_bindings",
+    "sessions"
+   ]
+  },
+  {
+   "class": "com.ragagent.auth.system.service.SystemInfoService",
+   "file": "backend/app/src/main/java/com/ragagent/auth/system/service/SystemInfoService.java",
+   "domain": "auth",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.vectorstore.service.VectorStoreConfigService",
+   "file": "backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java",
+   "domain": "vectorstore",
+   "tables": [
+    "knowledge_bases",
+    "vector_stores"
+   ]
+  },
+  {
+   "class": "com.ragagent.memory.repository.MemoryVectorStore",
+   "file": "backend/app/src/main/java/com/ragagent/memory/repository/MemoryVectorStore.java",
+   "domain": "memory",
+   "tables": []
+  },
+  {
+   "class": "com.ragagent.storage.repository.ResourceRepository",
+   "file": "backend/app/src/main/java/com/ragagent/storage/repository/ResourceRepository.java",
+   "domain": "storage",
+   "tables": [
+    "knowledge_bases",
+    "knowledges",
+    "resource_access_grants",
+    "resource_bindings",
+    "resources"
+   ]
+  },
+  {
+   "class": "com.ragagent.storage.repository.StorageBackendRepository",
+   "file": "backend/app/src/main/java/com/ragagent/storage/repository/StorageBackendRepository.java",
+   "domain": "storage",
+   "tables": [
+    "knowledge_bases",
+    "resources",
+    "storage_backends",
+    "tenants"
+   ]
+  }
+ ],
+ "toolClasses": [
+  "com.ragagent.agenttools.sql.DatabaseQueryTool",
+  "com.ragagent.session.qa.tool.AgentToolDataBackends"
+ ],
+ "crossDomain": [
+  {
+   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findKbs",
+   "domain": "agentmanagement",
+   "table": "knowledge_bases",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 2",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findTags",
+   "domain": "agentmanagement",
+   "table": "knowledge_tags",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 2",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listKnowledgeIdsByTagIds",
+   "domain": "agentmanagement",
+   "table": "knowledge_tag_relations",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 2",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listKnowledgeIdsByTagIds",
+   "domain": "agentmanagement",
+   "table": "knowledges",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 2",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecentDocumentChunksWithQuestions",
+   "domain": "agentmanagement",
+   "table": "chunks",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 2",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecommendedFaqChunks",
+   "domain": "agentmanagement",
+   "table": "chunks",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 2",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.channel.mapper.ImChannelMapper#listByTenantWithAgent",
+   "domain": "channel",
+   "table": "custom_agents",
+   "owner": "agentmanagement",
+   "status": "legacy",
+   "resolution": "Task 5",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.config.StartupTaskRecovery",
+   "domain": "config",
+   "table": "sync_logs",
+   "owner": "datasource",
+   "status": "legacy",
+   "resolution": "Task 11",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  },
+  {
+   "source": "com.ragagent.model.mapper.ModelUsageMapper#listCustomAgentRows",
+   "domain": "model",
+   "table": "custom_agents",
+   "owner": "agentmanagement",
+   "status": "legacy",
+   "resolution": "Task 2",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.model.mapper.ModelUsageMapper#listKnowledgeBaseRows",
+   "domain": "model",
+   "table": "knowledge_bases",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 2",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.retrieval.engine.VectorStoreService",
+   "domain": "retrieval",
+   "table": "knowledge_bases",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 2",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  },
+  {
+   "source": "com.ragagent.session.mapper.SessionMapper#countPaged",
+   "domain": "session",
+   "table": "im_channel_sessions",
+   "owner": "channel",
+   "status": "legacy",
+   "resolution": "Task 5",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.session.mapper.SessionMapper#queryPaged",
+   "domain": "session",
+   "table": "im_channel_sessions",
+   "owner": "channel",
+   "status": "legacy",
+   "resolution": "Task 5",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.session.mapper.SessionMapper#selectImPlatform",
+   "domain": "session",
+   "table": "im_channel_sessions",
+   "owner": "channel",
+   "status": "legacy",
+   "resolution": "Task 5",
+   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
+  },
+  {
+   "source": "com.ragagent.session.qa.agent.AgentWebPages",
+   "domain": "session",
+   "table": "resource_bindings",
+   "owner": "storage",
+   "status": "legacy",
+   "resolution": "Task 11",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  },
+  {
+   "source": "com.ragagent.session.qa.tool.AgentToolKbBackends",
+   "domain": "session",
+   "table": "chunks",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 11",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  },
+  {
+   "source": "com.ragagent.session.qa.tool.AgentToolKbBackends",
+   "domain": "session",
+   "table": "knowledge_tag_relations",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 11",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  },
+  {
+   "source": "com.ragagent.session.qa.tool.AgentToolKbBackends",
+   "domain": "session",
+   "table": "knowledges",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 11",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  },
+  {
+   "source": "com.ragagent.storage.repository.ResourceRepository",
+   "domain": "storage",
+   "table": "knowledge_bases",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 11",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  },
+  {
+   "source": "com.ragagent.storage.repository.ResourceRepository",
+   "domain": "storage",
+   "table": "knowledges",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 11",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  },
+  {
+   "source": "com.ragagent.storage.repository.StorageBackendRepository",
+   "domain": "storage",
+   "table": "knowledge_bases",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 11",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  },
+  {
+   "source": "com.ragagent.storage.repository.StorageBackendRepository",
+   "domain": "storage",
+   "table": "tenants",
+   "owner": "auth",
+   "status": "legacy",
+   "resolution": "Task 11",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  },
+  {
+   "source": "com.ragagent.vectorstore.service.VectorStoreConfigService",
+   "domain": "vectorstore",
+   "table": "knowledge_bases",
+   "owner": "knowledge",
+   "status": "legacy",
+   "resolution": "Task 11",
+   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
+  }
+ ]
+}

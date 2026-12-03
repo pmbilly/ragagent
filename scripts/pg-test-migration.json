@@ -1,0 +1,496 @@
+{
+ "generatedAt": "2026-12-03",
+ "note": "D1 决策：按域渐进把受影响 H2 Mapper/Repository 测试迁 Testcontainers PostgreSQL；未覆盖被迁移 SQL 的用例保留 H2。",
+ "candidates": [
+  {
+   "file": "backend/app/src/test/java/com/ragagent/arch/ArchitectureRulesTest.java",
+   "domain": "arch",
+   "task": "Task 0",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/audit/AuditLogRepositoryTest.java",
+   "domain": "audit",
+   "task": "Task 11",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/audit/AuditLogRetentionTenantLineTest.java",
+   "domain": "audit",
+   "task": "Task 11",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/auth/AuthContractTest.java",
+   "domain": "auth",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/auth/AuthRegisterContractTest.java",
+   "domain": "auth",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyControllerTest.java",
+   "domain": "auth",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java",
+   "domain": "auth",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/auth/controller/tenant/TenantCatalogContractTest.java",
+   "domain": "auth",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/auth/controller/tenant/TenantMemberContractTest.java",
+   "domain": "auth",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/auth/system/SystemContractTest.java",
+   "domain": "auth",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/channel/EmbedChannelPersistenceTest.java",
+   "domain": "channel",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/customer/CustomerRepositoryTest.java",
+   "domain": "customer",
+   "task": "Task 3",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/datasource/DataSourceRepositoryTest.java",
+   "domain": "datasource",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/datasource/SyncLogRepositoryTest.java",
+   "domain": "datasource",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/datasource/controller/DataSourceHttpContractTest.java",
+   "domain": "datasource",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/datasource/service/DataSourceServiceTest.java",
+   "domain": "datasource",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/datasource/task/SchedulerTest.java",
+   "domain": "datasource",
+   "task": "Task 4",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/favorite/FavoriteContractTest.java",
+   "domain": "favorite",
+   "task": "Task 1",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/framework/web/ValidationContractTest.java",
+   "domain": "framework",
+   "task": "Task 11",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/ChunkerPreviewContractTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/KnowledgeContractTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/UserKbPinTenantIsolationTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/controller/ChunkContractTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/controller/FaqContractTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/controller/KnowledgeOperationsContractTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/controller/KnowledgeSearchMoveContractTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/repository/ChunkRepositorySoftDeleteTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/repository/ChunkRepositoryTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/repository/KnowledgeSpanRepositoryTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/repository/KnowledgeTagRelationTenantTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/service/ChunkEditServiceTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/service/KnowledgeVectorRoutingTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/service/chunk/ChunkQuestionServiceTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/wiki/WikiContractTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/wiki/controller/WikiHttpContractTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/TaskQueueRepositoryTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiLintServiceTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageServiceTest.java",
+   "domain": "knowledge",
+   "task": "Task 7/8",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/mcp/McpContractTest.java",
+   "domain": "mcp",
+   "task": "Task 6",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/mcp/controller/McpHttpContractTest.java",
+   "domain": "mcp",
+   "task": "Task 6",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/mcp/repository/McpMetadataRepositoryTest.java",
+   "domain": "mcp",
+   "task": "Task 6",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/mcp/repository/McpOAuthRepositoryTest.java",
+   "domain": "mcp",
+   "task": "Task 6",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/mcp/repository/McpToolApprovalRepositoryTest.java",
+   "domain": "mcp",
+   "task": "Task 6",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/mcp/service/McpMetadataServiceTest.java",
+   "domain": "mcp",
+   "task": "Task 6",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/mcp/service/McpServiceServiceTest.java",
+   "domain": "mcp",
+   "task": "Task 6",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/mcp/service/McpToolApprovalServiceTest.java",
+   "domain": "mcp",
+   "task": "Task 6",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/memory/MemoryExtractionRepositoryTest.java",
+   "domain": "memory",
+   "task": "Task 9/10",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/memory/MemoryLifecycleTest.java",
+   "domain": "memory",
+   "task": "Task 9/10",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/memory/MemoryRepositoryTest.java",
+   "domain": "memory",
+   "task": "Task 9/10",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
+   "domain": "memory",
+   "task": "Task 9/10",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/memory/controller/MemoryHttpContractTest.java",
+   "domain": "memory",
+   "task": "Task 9/10",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/memory/service/MemoryServiceOrchestrationTest.java",
+   "domain": "memory",
+   "task": "Task 9/10",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/model/ModelContractTest.java",
+   "domain": "model",
+   "task": "Task 2",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/model/ModelDebugContractTest.java",
+   "domain": "model",
+   "task": "Task 2",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/retrieval/engine/PgVectorEngineRepositoryTest.java",
+   "domain": "retrieval",
+   "task": "Task 11",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/session/MessageRepositoryTest.java",
+   "domain": "session",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/session/MessageSuggestionRepositoryTest.java",
+   "domain": "session",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/session/SessionQueryPagedTest.java",
+   "domain": "session",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/session/SessionRepositoryTest.java",
+   "domain": "session",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/session/controller/AttachmentContractTest.java",
+   "domain": "session",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/session/controller/MessageHttpContractTest.java",
+   "domain": "session",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/session/controller/MessageSuggestionContractTest.java",
+   "domain": "session",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/session/controller/SessionG6ContractTest.java",
+   "domain": "session",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/session/controller/SessionHttpContractTest.java",
+   "domain": "session",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/session/controller/SteerContractTest.java",
+   "domain": "session",
+   "task": "Task 5",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+   "domain": "storage",
+   "task": "Task 11",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+   "domain": "storage",
+   "task": "Task 11",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/vectorstore/VectorStoreContractTest.java",
+   "domain": "vectorstore",
+   "task": "Task 3",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  },
+  {
+   "file": "backend/app/src/test/java/com/ragagent/websearch/controller/WebSearchProviderContractTest.java",
+   "domain": "websearch",
+   "task": "Task 3",
+   "decision": "pending-review",
+   "reason": "D1：只迁受影响用例；Task 开始时核对该文件是否覆盖被迁移 SQL"
+  }
+ ]
+}

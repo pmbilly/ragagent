@@ -2,7 +2,7 @@
 
 - 初版日期：2026-12-02
 - v2 修订：2026-12-03
-- 状态：待评审；第 1 节决策门未通过前不得开始代码迁移
+- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0 已执行并提交**
 - 对应蓝图：D5、D14、D22、D25、5.5、5.7、5.11、6、7
 - 关联方案：《新 V1 基线重建与主键/时间/软删统一实施方案》
 - 本方案性质：只规定实施方案；本次修订不修改 Java、SQL、应用配置，也不以文档评审代替项目测试
@@ -37,6 +37,38 @@
 
 - 事务位置严格按蓝图放在 Service，不采用 v1 的 Repository 事务方案。
 - 本专项只完成数据访问治理，不单独宣称蓝图 7 的全部标准已经完成。
+
+### 1.1 评审结论（2026-12-03）
+
+| 决策 | 结论 | 落地 |
+|---|---|---|
+| D1 | **按域渐进迁 PG**：只把被迁移 SQL 直接覆盖的 H2 Mapper/Repository 测试改 Testcontainers PostgreSQL，其余保留 H2；方言分支随域删除 | 任务：`scripts/pg-test-migration.json`（70 个候选文件，默认 pending-review，逐 Task 核定）；基线方案保留 `TestSchema`，Task 14 的 H2 行为说明改为“非迁移域仍用 H2” |
+| D2 | **沿用显式 `deleted_at` + Repository 过滤 + `SoftDeleteFilterGuard`，不启用 `@TableLogic`** | 已在蓝图 5.11 第 4 条登记 ADR 偏离；与基线方案 S4 一致 |
+| D3 | **生产 fail-closed**：缺 `ragagent_tool` 只读账号时工具查询直接失败，不回退主 DataSource；本地回退必须显式 opt-in，不作为生产验收路径 | Task 11 修改 `AgentToolDataBackends`/`TenantDataSourceWiring` 与部署配置 |
+
+### 1.2 Task 0 机器盘点结论（2026-12-03）
+
+- **注解 SQL 实际 299 个方法**。朴素 grep 得 298，漏的是 `UserMapper#insertTenantless` 的全限定写法
+  `@org.apache.ibatis.annotations.Insert`；新守卫必须用反射判定（`MapperSqlAnnotationsTest` 已按此实现，
+  并在测试里钉了全限定探针）。
+- 37 个 Mapper 文件：memory 85 / knowledge 80（wiki 53 + 其余 27）/ mcp 26 / channel 24 / session 22 /
+  auth 14 / datasource 12 / agentmanagement 10 / customer 8 / vectorstore 6 / websearch 6 / favorite 4 / model 2。
+- 形态：`<script>` 64 条、`typeHandler=` 90 处、`ON CONFLICT` 37 条、`FOR UPDATE/SKIP LOCKED` 11 条、
+  `Map<String,Object>` 返回 6 个方法（全在 Task 2 要删除的 `ModelUsageMapper` 与 `AgentQuestionMapper`）。
+- `SharedCatalogStatements` 确认 10 条（Model 3 / Skill 3 / MCP 4）；Model/Skill 是 BaseMapper 内部语句，
+  没有注解 SQL，MCP 4 条进入租户例外批准清单。
+- 跨域 SQL 实测比 v2 清单多两处：`ImChannelMapper#listByTenantWithAgent`（channel → agentmanagement.custom_agents）
+  与 `SessionMapper#selectImPlatform/countPaged/queryPaged`（session → channel.im_channel_sessions）；
+  已登记为 legacy，Task 5 内解决（走属主域 api）。
+- **`check-insert-id.py` 原只扫 `.java`**：注解 SQL 迁 XML 后 R1 主键守卫会静默失明。已扩面到
+  `resources/mapper/**/*.xml`（含 `<include>` 展开）；用“缺 id 的 chunks INSERT”探针验证会红。
+- **ServiceImpl 精确清单**：本专项确认可继承 `ServiceImpl` 的单表聚合根 5 个——
+  `CustomAgentRepository`、`VectorStoreRepository`、`WebSearchProviderRepository`、
+  `ChannelSessionRepository`、`McpToolApprovalRepository`：均单一实体表，整行 INSERT 可等价换成
+  `save`，无复合主键/upsert/行锁/跨表原子写。其余保持 Repository 组合 Mapper：复合主键
+  （`UserResourceFavoriteRepository`）、partial update/软删/upsert/锁（TenantAPIKey、McpMetadata、
+  TaskPendingOps 等）、多表或跨域（Session、Message、WikiPage、Memory、McpOAuth、ImChannel 等）。
+  Task 12 按此清单改造，不机械全量转换。
 
 ## 2. 目标与非目标
 
@@ -244,7 +276,7 @@ Task 0 生成 `data-access-statement-coverage.json`，至少记录：
 ### Task 4：auth / datasource / agentmanagement
 
 - [ ] AgentQuestionMapper 已在 Task 2 删除，不在本任务硬迁 5 个方法。
-- [ ] 迁移 TenantAPIKey、Tenant、DataSource、SyncLog、CustomAgent 的实际剩余语句。
+- [ ] 迁移 TenantAPIKey、Tenant、**User（`insertTenantless` 全限定注解）**、DataSource、SyncLog、CustomAgent 的实际剩余语句。
 - [ ] 平台 Key 的 `tenant_id IS NULL` 只保留在已登记平台系统通道；租户 Key 由 TenantLine 注入。
 - [ ] CustomAgent 只保留当前本租户 CRUD 语义，不新增共享目录 OR 条件。
 - [ ] `TenantStorageQuotaAdapter` 最终调用 TenantRepository/tenant api，不在 Adapter 直接依赖 Mapper。
@@ -255,6 +287,8 @@ Task 0 生成 `data-access-statement-coverage.json`，至少记录：
 
 - [ ] 迁移 Session、Message、MessageSuggestion、IM/Embed/ChannelSession Mapper。
 - [ ] 保留 owner scope、公共 String ID、唯一键、排序和 upsert 语义。
+- [ ] 解决 Task 0 登记的两处跨域读：`ImChannelMapper#listByTenantWithAgent` → agentmanagement `api`；
+      `SessionMapper#selectImPlatform/countPaged/queryPaged` → channel `api`，不把对方表搬进本域 XML。
 - [ ] 按 D1 决定处理 H2；若去 H2，先迁移受影响测试到 PG，再删除方言分支。
 - [ ] 覆盖全部 jsonb 读写、动态分支、空集合、建议集冲突和渠道 CRUD。
 - [ ] 提交 `refactor(session-data): 会话与渠道 Mapper 迁 XML`。

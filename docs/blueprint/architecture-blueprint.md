@@ -427,7 +427,7 @@ spike 中可复用的结论保留：model-runtime 流终态是两帧 done，先�
 | Wrapper 的 `set()` 不套实体 typeHandler，jsonb 列只能手写全字段 UPDATE | MyBatis 通用行为，与 PostgreSQL 无关；且全字段 UPDATE 本可以用 `updateById` | 默认 `updateById`；部分更新用三参 `set` 或 XML |
 | 自定义 `@Select` 不套实体 typeHandler | 注解 SQL 没有复用 resultMap | 实体开 `autoResultMap`，XML 引用同一个 resultMap |
 | null 字段被省略，落到库默认值 | `insertStrategy` 默认 `NOT_NULL` | 全局配置字段策略，个别列显式标注 |
-| jsonb 数组判断写成 `CAST AS VARCHAR` 加 `LIKE` | 为了让同一条 SQL 在 H2 上也能跑 | 测试改用 Testcontainers PostgreSQL，去掉 H2 与 `DatabaseDialects` 的 14 处方言分支 |
+| jsonb 数组判断写成 `CAST AS VARCHAR` 加 `LIKE` | 为了让同一条 SQL 在 H2 上也能跑 | 测试改用 Testcontainers PostgreSQL，去掉 H2 与 `DatabaseDialects` 的 14 处方言分支（2026-12-03 D1：按域渐进，只迁被迁移 SQL 覆盖的 H2 用例，其余暂留） |
 | 返回 `Map<String, Object>`、全字段手写 | 从 Go 版逐行翻译，追求逐字节一致 | 返回实体或投影对象 |
 
 确实需要手写 SQL 的只有这几类：`ON CONFLICT` 写入或更新（MyBatis-Plus 没有 upsert）、`FOR UPDATE` 与 `SKIP LOCKED`、jsonb 运算符查询、pgvector 与 PGroonga 检索、统计聚合。
@@ -437,13 +437,13 @@ spike 中可复用的结论保留：model-runtime 流终态是两帧 done，先�
 1. 写入默认用 `ServiceImpl` 的 `save`、`updateById`、`removeById`。只有上表最后一段列出的场景才手写 SQL，并且一律写在 Mapper XML 中，主码注解 SQL 清零。
 2. 简单查询用 `LambdaQueryWrapper`，只能出现在 Repository 内部。
 3. `JdbcTemplate` 只出现在 retrieval-engine 的 pgvector 检索中。
-4. 租户条件由 `TenantLineInnerInterceptor` 注入，并由行级安全兜底；软删由全局 `@TableLogic` 处理。SQL 中不手写这两类条件。
+4. 租户条件由 `TenantLineInnerInterceptor` 注入，并由行级安全兜底；软删由全局 `@TableLogic` 处理。SQL 中不手写这两类条件。**（2026-12-03 ADR 偏离：不启用 `@TableLogic`，沿用显式 `deleted_at` + Repository 过滤 + `SoftDeleteFilterGuard`，见基线方案 S4 与数据访问治理 D2；手写租户条件仍按本专项清零。）**
 5. 自定义方法的命名表达业务含义，例如 `markParsing`、`claimNextPending`、`archiveExpired`。不用 `updatePartial`、`updateRow`、`updateByIdNonNull`、`setOwnerId`、`findByIdAny` 这类描述 SQL 动作的名字。单表聚合继承来的通用增删改查不在此限。
 6. 出入参用 Entity 或 Condition，不返回 `Map<String, Object>`。
 7. 事务放在 Service 的公开方法上。行锁由 Repository 提供 `lockXxx`，Service 在事务内调用。`MemoryTxTemplate` 这类专为绕开自调用而建的 bean 不再出现。
 8. 跨域读取一律走属主域的 `api`，不跨域 join，不建跨域视图。
 9. 改名：retrieval-engine 的 `XxxRetrieveRepository` 改为 `XxxVectorEngine`，Redis 状态类改为 `XxxCacheRepository`；任务进度类的 Store 随 JobRunr 一起删除。
-10. `DatabaseQueryTool` 执行模型生成的 SQL，改用只读数据库账号，加行级安全与 `statement_timeout`，删除字符串拼接的租户条件。
+10. `DatabaseQueryTool` 执行模型生成的 SQL，改用只读数据库账号，加行级安全与 `statement_timeout`，删除字符串拼接的租户条件。**（2026-12-03 D3：生产缺 `ragagent_tool` 只读账号时 fail-closed，不回退主 DataSource；本地回退必须显式 opt-in。）**
 11. ArchUnit 守四条：Mapper 只被 Repository 引用；主码无 `@Select`、`@Update`、`@Insert`、`@Delete`；`JdbcTemplate` 只在白名单包；跨域不引用对方的 `repository`、`mapper`、`entity`。
 
 **跨域查询 `knowledge_bases` 的去向**：

@@ -88,11 +88,9 @@ class PackageRestructureBoundaryTest {
      */
     private static final long ANNOTATED_SQL_BASELINE = 299L;
 
-    private static final Set<String> SQL_ANNOTATIONS = Set.of(
-            "org.apache.ibatis.annotations.Select",
-            "org.apache.ibatis.annotations.Insert",
-            "org.apache.ibatis.annotations.Update",
-            "org.apache.ibatis.annotations.Delete");
+    /** 与 {@link DataAccessManifests} 共用一份注解口径（全限定写法同样命中）。 */
+    private static final Set<Class<? extends java.lang.annotation.Annotation>> SQL_ANNOTATIONS =
+            DataAccessManifests.SQL_ANNOTATIONS;
 
     @Test
     @DisplayName("R-1：跨域不得直连对方的 repository/mapper/domain/service/controller（棘轮）")

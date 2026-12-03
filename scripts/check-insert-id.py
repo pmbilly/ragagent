@@ -4,14 +4,17 @@
 背景（2026-12-03 实锤）：
   V1 基线把 51 张表的 id 统一成 `bigint NOT NULL` 且**没有 DB 默认值**；应用侧用
   雪花 id 赋值。两条路径会漏 id 且只在真 PG 暴露：
-    R1 自定义 SQL（@Insert / JdbcTemplate）列集漏写 id；
+    R1 自定义 SQL（@Insert / Mapper XML / JdbcTemplate）列集漏写 id；
     R2 实体 @TableId(type = IdType.AUTO) 依赖数据库生成 id（V1 无 identity/sequence）。
   H2 测试库若给 id 配了 IDENTITY，会把这些错误静默吞掉，所以需要静态守卫。
 
 判据（硬零）：
-  R1 扫描 backend/src/main 的 INSERT/MERGE INTO <table> (<列集>)：
+  R1 扫描 backend/*/src/main 的 Java 与 resources/mapper/**/*.xml 中的
+     INSERT/MERGE INTO <table> (<列集>)：
      目标表在 V1 里 id 无 DB 默认，而列集不含 id → 红。
-     列集里出现常量/动态拼接（如 "(" + COLS + ")"）无法静态判定 → 跳过。
+     列集里出现常量/动态拼接（如 "(" + COLS + ")"）无法静态判定 → 跳过；
+     XML 的 <include refid> 会先展开（同文件内），无法解析的保持原样并跳过。
+     注解 SQL 迁 XML 后本守卫必须继续有效——只扫 Java 会让 R1 静默失明。
   R2 扫描 @TableName 实体：@TableId 为 IdType.AUTO 且目标表 id 无 DB 默认 → 红。
 """
 import pathlib
@@ -21,6 +24,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "build/generated-migrations/V1__baseline.sql"
 BACKEND = ROOT / "backend"
+MAPPER_ROOT = ROOT / "backend/app/src/main/resources/mapper"
 
 CONSTRAINT_HEADS = {"primary", "constraint", "foreign", "unique", "key", "check", "index"}
 
@@ -80,6 +84,37 @@ def scan_entities(path: pathlib.Path, text: str, id_tables: dict[str, bool], fin
             "但 V1 该表 id 无 DB 默认")
 
 
+def strip_xml_comments(text: str) -> str:
+    return re.sub(r"<!--.*?-->", "", text, flags=re.S)
+
+
+def expand_includes(body: str, fragments: dict[str, str], depth: int = 0) -> str:
+    """展开同文件 <include refid>；未解析的保留原样（后续动态列集判定会跳过）。"""
+    if depth > 5:
+        return body
+    expanded = re.sub(
+        r'<include\s+refid="([^"]+)"\s*/>',
+        lambda m: fragments.get(m.group(1), m.group(0)),
+        body)
+    return expanded if expanded == body else expand_includes(expanded, fragments, depth + 1)
+
+
+def scan_mapper_xml(id_tables: dict[str, bool], findings: list[str]) -> None:
+    """注解 SQL 迁 XML 后，R1 必须继续扫描 Mapper XML（否则守卫静默失明）。"""
+    if not MAPPER_ROOT.is_dir():
+        return
+    for path in sorted(MAPPER_ROOT.rglob("*.xml")):
+        text = strip_xml_comments(path.read_text(encoding="utf-8", errors="ignore"))
+        fragments = {
+            m.group(1): m.group(2)
+            for m in re.finditer(r'<sql\s+id="([^"]+)"[^>]*>(.*?)</sql>', text, re.S)
+        }
+        for m in re.finditer(r'<insert\s+id="([^"]+)"[^>]*>(.*?)</insert>', text, re.S):
+            body = expand_includes(m.group(2), fragments)
+            if "INSERT INTO" in body or "MERGE INTO" in body:
+                scan_inserts(path, body, id_tables, findings)
+
+
 def main() -> int:
     if not BASELINE.is_file():
         print(f"✗ 找不到 V1 基线：{BASELINE}")
@@ -93,6 +128,7 @@ def main() -> int:
             scan_inserts(path, text, id_tables, findings)
         if "@TableName" in text and "@TableId" in text:
             scan_entities(path, text, id_tables, findings)
+    scan_mapper_xml(id_tables, findings)
     if findings:
         print(f"✗ 主键写入守卫失败：{len(findings)} 处")
         for item in findings:

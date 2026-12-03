@@ -7,6 +7,27 @@
 > **纪律**：只留活信息；历史走归档 + `git log --grep`。
 > **分支**：`v0.11.x`（2026-11-08 自 `v0.10.x` 的 `b419993ac` 切出）。
 
+## 🚩 2026-12-03 数据访问治理专项（分支 `v0.12.2`）
+
+**状态**：Task 0 已完成（决策门 + 机器盘点 + 守卫基线）；Task 1 起进入 XML 迁移。方案：
+[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1/§1.2 执行记录）。
+
+- **决策**：D1 按域渐进迁 PG（`scripts/pg-test-migration.json` 70 个候选用例，逐 Task 核定）；D2 沿用显式
+  `deleted_at`（ADR 已回写蓝图 5.11-4）；D3 生产缺 `ragagent_tool` fail-closed、不回退主库。
+- **机器基线**：注解 SQL **299** 条（朴素 grep 298 漏 `UserMapper#insertTenantless` 的全限定注解）；
+  三份清单 `scripts/data-access-statement-coverage.json`、`scripts/sql-table-ownership.json`、
+  `scripts/tenant-sql-exceptions.json` 为唯一基线，迁移一个域同步收紧一次。
+- **新守卫**：`MapperSqlAnnotationsTest`（语句级，反射判定）、`DirectMapperInjectionTest`（12 个直注基线）、
+  `JdbcTemplateWhitelistTest`（与 A7 共用白名单）、`TenantConditionManifestTest`（注解/XML/Repository/JDBC
+  四路 + 探针）、`SqlTableOwnershipTest`（注解/JDBC/XML 表属主，23 条跨域基线）。
+- **既有守卫续命**：`check-insert-id.py` 已扩到 `resources/mapper/**/*.xml`（含 `<include>` 展开）；
+  不扩则注解 SQL 迁 XML 后主键写入守卫静默失明（探针已验证缺 id 会红）。
+- **计划修正**：跨域 SQL 比方案 v2 多两处——`ImChannelMapper#listByTenantWithAgent`（→
+  agentmanagement.custom_agents）与 `SessionMapper#selectImPlatform/countPaged/queryPaged`
+  （→ channel.im_channel_sessions），Task 5 走属主域 api 解决。`UserMapper` 补入 Task 4。
+- **ServiceImpl 精确清单（5）**：CustomAgent / VectorStore / WebSearchProvider / ChannelSession /
+  McpToolApproval Repository；其余保持 Mapper 组合（复合主键、partial/软删/upsert/锁、多表或跨域）。
+
 ## 🚩 2026-11-28 交接更新（B14 已提交，B15 工程完成待提交；剩余人工校对与外部消费者迁移）
 
 **当前状态**：分支 `v0.11.6`。B14 已提交（`d03d4e159`），**B15 工程部分已提交（`79173b53c`）**（94 文件：24 个枚举去 legacy、删 `ErrorCode`/`ErrorResponseCodeMapper`、14 个残余纯文案出口补码、资源 935 键 × 7 语种、完整性测试）。终态 verify **5453/0/0/2**（framework 194 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4437）· 守卫 **55/55** · 前端 **837/0 + type-check**。**剩余为非工程项**：七语种人工校对（当前为机器初稿）、仓外消费者迁移窗口、发版。
