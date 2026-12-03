@@ -2,7 +2,7 @@
 
 - 初版日期：2026-12-02
 - v2 修订：2026-12-03
-- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0~10 已提交；Task 11 维护/技能/工具库切片已执行待提交；余 storage 端口与 12~14**
+- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0~14 已完成（Task 14 收尾提交待推送）**
 - 对应蓝图：D5、D14、D22、D25、5.5、5.7、5.11、6、7
 - 关联方案：《新 V1 基线重建与主键/时间/软删统一实施方案》
 - 本方案性质：只规定实施方案；本次修订不修改 Java、SQL、应用配置，也不以文档评审代替项目测试
@@ -211,6 +211,23 @@
 - A7/直注/JDBC 租户基线同步收紧；覆盖清单 327；全量 `mvn -B clean verify` 绿。
 - **余量**：storage 的 tenants/knowledge 跨域端口、ResourceRepository/
   StorageBackendRepository/AgentWebPages 的 JDBC 收敛；Task 12~14。
+
+### 1.13 Task 11 余量/12/13/14 记录（2026-12-04，待提交）
+
+- **Task 11 余量**：storage 两仓储 JDBC 迁 XML；`TenantStorageBackendPort`（auth 实现）与
+  `StorageReferenceProvider`（knowledge 实现）落地，storage 跨域直查清零；AgentWebPages 改
+  SessionRepository + ResourceCatalogPort#hasBinding；跨域基线 8→3。
+- **Task 12**：直注 Mapper 基线清零（新增 SkillRepository 等）；删除 `MemoryTxTemplate`，
+  `MemorySubjectLock` 提供带锁原子 SQL，`MemoryLockedOperations` 以 Service 公开方法承载事务；
+  新增回滚/锁持有/并发租约/提交可见测试。
+- **Task 13**：164 个 XML 语句/片段删除租户谓词与 SET 赋值，`legacyStatements` 199→0；
+  `TenantFilterGuard` 与其两份测试删除，插件链缩为「(TenantLine auto) → 分页 → 全表防护 →
+  软删探测」；PG 矩阵改 auto+RLS（IsolationIT 20/20、AutoIT 8/8），新增 storage XML 跨租户
+  CRUD 证据。**保留项**：`wrapperFiles`（Repository Wrapper 条件计数）与 engine JDBC 租户
+  谓词仍按基线记账，未在 Task 13 清零（本专项 Task 13 范围按 legacyStatements 定义）。
+- **Task 14**：删除 `check-mapper-annotations.py`（守卫 61 条）；全量验收
+  `mvn -B clean verify` 4719/0/0/1、`RAGAGENT_PG_IT=true mvn -Pit` 40/0、前端 858/858、
+  schema/RLS/租户分类守卫全绿；文档回写。
 
 ## 2. 目标与非目标
 

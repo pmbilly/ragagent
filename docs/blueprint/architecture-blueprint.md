@@ -271,7 +271,7 @@ contract 解散后的归属：
 5. 【第二阶段】单租户部署开关：关闭租户创建与切换入口。
 6. 【第二阶段】按租户配额与限流：Token 预算、按访客限流（现有按渠道限流保留）、高频问题命中 FAQ 时不调用大模型。
 7. 外部检索引擎 Elasticsearch、Milvus 不受行级安全保护，隔离靠知识库归属校验。这一点在 retrieval-engine 的 `spi` 中显式表达。
-8. 删除 `TenantFilterGuard`、72 条白名单与全部手写 `tenant_id` 条件。
+8. 删除 `TenantFilterGuard`、72 条白名单与全部手写 `tenant_id` 条件。**（2026-12-04 已完成：Task 13）**
 
 ## 5.7.1 表结构
 

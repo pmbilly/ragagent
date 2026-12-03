@@ -9,7 +9,7 @@
 
 ## 🚩 2026-12-03 数据访问治理专项（分支 `v0.12.2`）
 
-**状态**：Task 0~10 已完成；Task 11 维护/技能/工具库切片已提交，余 storage 端口与 12~14。方案：
+**状态**：Task 0~14 已完成（Task 14 收尾提交待推送）；分支 `v0.12.2` 本地 13 个提交。方案：
 [data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1~§1.12 执行记录）。
 
 - **Task 1 试点**：`mybatis-plus.mapper-locations` 主/测试两份配置；favorite 四条语句迁
@@ -68,6 +68,26 @@
   迁 `CustomAgentMapper.xml`；D3 受控 SQL 去主库回退（`allow-main-fallback` 显式 opt-in，
   生产缺 ragagent_tool fail-closed）。A7/直注/JDBC 租户基线同步收紧；
   Housekeeping/Startup/Skill/工具测试与全量 `mvn -B clean verify` 绿。
+
+- **Task 11 余量（storage，`bc2184df7`）**：StorageBackend/Resource 的 JdbcClient 语句迁
+  `mapper/storage/*.xml`（config jsonb 双向 TypeHandler）；新增 `storage.api.TenantStorageBackendPort`
+  （auth 实现）与 `StorageReferenceProvider`（knowledge 实现），storage 不再直查 tenants/
+  knowledge_bases/knowledges；AgentWebPages 去 JdbcTemplate（SessionRepository + ResourceCatalogPort）；
+  跨域基线 8→3（余 session→im_channel_sessions 已批准 legacy）；A7/租户清单同步收紧。
+- **Task 12（`4532f126d`/`b778f531f`/`44379d783`）**：11 个非 Repository 直注 Mapper 全部改走所属域仓储
+  （新增 SkillRepository、UserRepository 管理员方法、SessionRepository 客户活动/擦除、
+  CustomAgentRepository 技能引用），DirectMapperInjection 基线清零；删除 `MemoryTxTemplate`，
+  Memory 锁改由 `MemorySubjectLock` 发 `FOR UPDATE`、事务上移 `MemoryLockedOperations` Service 方法；
+  新增 `MemoryTransactionTest`（多表回滚/锁持有到提交/并发租约单胜者/提交可见）。
+- **Task 13（`fab7ab0d9`）**：164 个 XML statement/fragment 删除手写租户谓词与 SET 赋值，
+  legacy 199→0（仅 10 条 B/D/系统维护批准例外）；删除 `TenantFilterGuard` 及两份测试，
+  插件链改为（可选 TenantLine）→分页→全表防护→软删探测；`RAGAGENT_TENANT_FILTER_GUARD` 与
+  分类脚本 F3 同步退役；PG 矩阵切 auto+RLS（IsolationIT 20 + AutoIT 8，含 storage XML 跨租户
+  CRUD）；全量 verify **4719/0/0/1**。
+- **Task 14（`HEAD`）**：删除 `scripts/check-mapper-annotations.py` 与 run-guards 条目（守卫 61 条）；
+  更新 HANDOFF/方案/README 与 docs 17/18/19/22 的租户隔离口径。验收：`mvn -B clean verify`
+  **4719/0/0/1**、`RAGAGENT_PG_IT=true mvn -Pit -pl backend/app verify` **40/0**、前端
+  type-check + 858/858、schema/RLS/租户分类守卫全绿。
 
 - **决策**：D1 按域渐进迁 PG（`scripts/pg-test-migration.json` 70 个候选用例，逐 Task 核定）；D2 沿用显式
   `deleted_at`（ADR 已回写蓝图 5.11-4）；D3 生产缺 `ragagent_tool` fail-closed、不回退主库。

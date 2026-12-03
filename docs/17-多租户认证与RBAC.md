@@ -80,18 +80,18 @@ sequenceDiagram
 
 > **边界**：`TenantScope` 只搬运 `TenantContext`；`APIKeyScopeContext`、`StorageUrlContext` 等其它 ThreadLocal 各有自己的清理过滤器（`APIKeyScopeCleanupFilter`）或由设置方负责收口（如 `EmbedAuthFilter` finally 里同时清 `TenantContext` 与 `StorageUrlContext`）。
 
-## 17.4 持久层租户隔离：探测而非改写
+## 17.4 持久层租户隔离：TenantLine 注入 + RLS 兜底
 
 `backend/app/src/main/java/com/ragagent/config/MybatisPlusConfig` 装配一条 `MybatisPlusInterceptor` 插件链，顺序按 MyBatis-Plus 官方建议——改造 SQL 的在前、只探测的放最后：
 
 | 插件 | 作用 | 模式/配置键 |
 |---|---|---|
+| `TenantLineInterceptor` | SELECT/INSERT/UPDATE/DELETE 自动注入 `tenant_id`；system 作用域与已登记共享目录读跳过 | `ragagent.persistence.tenant-line=auto`（出厂缺省） |
 | `PaginationInnerInterceptor` | 物理分页 + total 统计，`maxLimit=1000` | — |
 | `FullTableWriteGuard` | 禁止无条件全局 UPDATE/DELETE | 机器强制 |
-| `TenantFilterGuard` | **探测**：注册表的表在 SELECT 主 from-item 上缺 `tenant_id` 谓词即报 | `weknora.persistence.tenant-filter-guard`：`off/alert/enforce`，默认 `enforce` |
-| `SoftDeleteFilterGuard` | **探测**：带 `deleted_at` 的表缺软删谓词即报 | `weknora.persistence.soft-delete-guard`，默认 `enforce` |
+| `SoftDeleteFilterGuard` | **探测**：带 `deleted_at` 的表缺软删谓词即报 | `ragagent.persistence.soft-delete-guard`，默认 `enforce` |
 
-`TenantFilterGuard` 是**探测/拦截器，不是 SQL 自动改写**：它解析 SELECT 语句检查谓词存在性，缺失时按模式处置（`enforce` 抛 `MybatisPlusException`，执行期直接红）。它刻意不采用 `TenantLineInnerInterceptor` 那类 SQL 级自动改写，理由记录在其 javadoc：与"`tenant_id IS NULL` = 平台内置行"的语义冲突、方言 SQL 解析失败即炸、ignore 表清单难维护。表注册表由 `V1__baseline.sql` 推导（带 `tenant_id` 的 48 张表 + `skills`）。租户过滤的**执行**仍由各仓储手写条件；这层守卫保证"漏写一处"在默认配置下活不过一次执行。
+业务 SQL 不再手写 `tenant_id` 条件：A/C 类租户表由 `TenantLineInterceptor` 按请求上下文自动注入，真实 PostgreSQL 的 RLS 兜底；B 类共享目录仅 `SharedCatalogStatements` 登记的语句保留「本租户 + 内置」范围，D 类全局表与系统维护通道按登记例外处理。例外清单与语句级断言在 `scripts/tenant-sql-exceptions.json`，由 `TenantConditionManifestTest` 双向棘轮。
 
 ## 17.5 RBAC：角色下限 + 第二层判定
 

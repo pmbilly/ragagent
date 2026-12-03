@@ -70,7 +70,6 @@ run '业务域索引（docs/architecture/domain-index.md 必须与分类/源码�
 run '业务域 package-info 四要素（种类/入口/契约面/依赖）' python3 scripts/check-package-info-fields.py
 run '能力种类边界（跨 kind 直连禁止；同 kind 允许）' python3 scripts/check-capability-kinds.py
 run '客户/记忆隔离（两域零互相引用）' python3 scripts/check-customer-memory-isolation.py
-run 'Mapper 注解形态（一个方法不得挂两条 SQL 注解）' python3 scripts/check-mapper-annotations.py
 run '前端包边界（共享包不得反向依赖应用）' python3 scripts/check-fe-package-boundary.py
 run '前端 API 路径对账（字面量 vs OpenAPI 快照形状；批量迁径后必跑）' python3 scripts/check-fe-api-paths.py
 run '前端 API 类型收敛（请求/响应只许引用生成类型；动态叶子逐条登记）' python3 scripts/check-api-type-aliases.py
