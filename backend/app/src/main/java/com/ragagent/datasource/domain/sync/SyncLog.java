@@ -73,6 +73,7 @@ public class SyncLog {
     private Long dataSourceId;
 
     @TableField("tenant_id")
+    @Schema(type = "string")
     private Long tenantId = 0L;
 
     /** running / success / partial / failed / canceled。 */

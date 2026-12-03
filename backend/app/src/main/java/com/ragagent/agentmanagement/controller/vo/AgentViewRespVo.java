@@ -2,6 +2,7 @@ package com.ragagent.agentmanagement.controller.vo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Map;
 
 /**
@@ -24,7 +25,7 @@ public record AgentViewRespVo(
         String description,
         String avatar,
         boolean builtin,
-        long tenantId,
+        @Schema(type = "string") long tenantId,
         String createdBy,
         Map<String, Object> config,
         Object createdAt,

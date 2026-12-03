@@ -2,6 +2,7 @@ package com.ragagent.auth.assembler;
 
 import com.ragagent.auth.dto.tenant.TenantInvitationResponse;
 import com.ragagent.auth.dto.tenant.TenantMemberResponse;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -18,11 +19,11 @@ public final class TenantInvitationBoxVos {
 
         /** membership 子对象（键序 joinedAt、role、status、tenantId）。 */
         public record MembershipVo(OffsetDateTime joinedAt, String role, String status,
-                                   Long tenantId) {
+                                   @Schema(type = "string") Long tenantId) {
         }
 
         public static InvitationMembershipVo of(OffsetDateTime joinedAt, String role,
-                String status, Long tenantId, String tenantName) {
+                String status, @Schema(type = "string") Long tenantId, String tenantName) {
             return new InvitationMembershipVo(
                     new MembershipVo(joinedAt, role, status, tenantId),
                     tenantName == null ? "" : tenantName);

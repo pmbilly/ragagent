@@ -8,7 +8,7 @@
 
 | 模块 | 主码包根 | 包数 | Java 文件 | 控制器 |
 |---|---|---:|---:|---:|
-| `:framework` | `framework` | 23 | 211 | 1 |
+| `:framework` | `framework` | 23 | 212 | 1 |
 | `:model-runtime` | `modelruntime` | 24 | 239 | 0 |
 | `:retrieval-engine` | `retrieval` | 20 | 148 | 0 |
 | `:agent-engine` | `agentengine` | 13 | 142 | 0 |

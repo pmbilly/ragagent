@@ -4,13 +4,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.framework.json.ZeroTimes;
 import com.ragagent.framework.persistence.IdCodec;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /** 同步日志响应：字段名/顺序对齐实体既有 JSON。 */
 public record SyncLogResponse(
         String id,
         String dataSourceId,
-        Long tenantId,
+        @Schema(type = "string") Long tenantId,
         String status,
         OffsetDateTime startedAt,
         OffsetDateTime finishedAt,

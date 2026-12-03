@@ -315,7 +315,7 @@ public class SkillController {
         details.put("slug", row.slug());
         details.put("name", row.name());
         if (!row.platform()) {
-            details.put("tenantId", row.tenantId());
+            details.put("tenantId", String.valueOf(row.tenantId()));
         }
         if (!refs.isEmpty()) {
             List<String> names = new ArrayList<>(refs.size());

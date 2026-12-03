@@ -72,7 +72,7 @@ class MemoryEntityJsonTest {
     @Test
     void memorySubjectZeroMatchesGo() throws Exception {
         assertThat(write(new MemorySubject())).isEqualTo(
-                "{\"id\":\"\",\"tenantId\":0,\"subjectId\":\"\",\"enabled\":false,"
+                "{\"id\":\"\",\"tenantId\":\"0\",\"subjectId\":\"\",\"enabled\":false,"
                         + "\"blockText\":\"\",\"blockUpdatedAt\":null,\"itemCount\":0,"
                         + "\"lastExtractedAt\":null,\"extractCursor\":null,\"pendingSessions\":null,"
                         + "\"extractScheduledAt\":null,\"consolidatedAt\":null,"
@@ -95,7 +95,7 @@ class MemoryEntityJsonTest {
         s.setUpdatedAt(ten());
 
         assertThat(write(s)).isEqualTo(
-                "{\"id\":\"9001\",\"tenantId\":7,\"subjectId\":\"web_user:u1\",\"enabled\":true,"
+                "{\"id\":\"9001\",\"tenantId\":\"7\",\"subjectId\":\"web_user:u1\",\"enabled\":true,"
                         + "\"blockText\":\"b\",\"blockUpdatedAt\":null,\"itemCount\":2,"
                         + "\"lastExtractedAt\":null,\"extractCursor\":null,\"pendingSessions\":[\"a\"],"
                         + "\"extractScheduledAt\":null,\"consolidatedAt\":null,"
@@ -115,7 +115,7 @@ class MemoryEntityJsonTest {
     @Test
     void memoryItemZeroMatchesGo() throws Exception {
         assertThat(write(new MemoryItem())).isEqualTo(
-                "{\"id\":\"\",\"tenantId\":0,\"subjectId\":\"\",\"kind\":\"\",\"content\":\"\","
+                "{\"id\":\"\",\"tenantId\":\"0\",\"subjectId\":\"\",\"kind\":\"\",\"content\":\"\","
                         + "\"topic\":\"\",\"normalizedKey\":\"\",\"importance\":0,\"origin\":\"\","
                         + "\"status\":\"\",\"sourceSessionId\":\"\",\"sourceMessageId\":\"\","
                         + "\"validFrom\":\"0001-01-01T00:00:00Z\",\"invalidAt\":null,"
@@ -149,7 +149,7 @@ class MemoryEntityJsonTest {
         i.setUpdatedAt(ten());
 
         assertThat(write(i)).isEqualTo(
-                "{\"id\":\"9001\",\"tenantId\":7,\"subjectId\":\"s\",\"kind\":\"fact\",\"content\":\"c\","
+                "{\"id\":\"9001\",\"tenantId\":\"7\",\"subjectId\":\"s\",\"kind\":\"fact\",\"content\":\"c\","
                         + "\"topic\":\"t\",\"normalizedKey\":\"nk\",\"importance\":3,\"origin\":\"extracted\","
                         + "\"status\":\"active\",\"sourceSessionId\":\"9001\",\"sourceMessageId\":\"9002\","
                         + "\"validFrom\":\"2026-09-18T10:00:00+08:00\",\"invalidAt\":null,"
@@ -181,7 +181,7 @@ class MemoryEntityJsonTest {
     @Test
     void memoryTopicStatZeroMatchesGo() throws Exception {
         assertThat(write(new MemoryTopicStat())).isEqualTo(
-                "{\"id\":\"\",\"tenantId\":0,\"subjectId\":\"\",\"normalizedKey\":\"\",\"topic\":\"\","
+                "{\"id\":\"\",\"tenantId\":\"0\",\"subjectId\":\"\",\"normalizedKey\":\"\",\"topic\":\"\","
                         + "\"aliases\":null,\"hits\":0,\"lastSeenAt\":\"0001-01-01T00:00:00Z\","
                         + "\"promotedAt\":null,\"createdAt\":\"0001-01-01T00:00:00Z\","
                         + "\"updatedAt\":\"0001-01-01T00:00:00Z\"}");
@@ -190,7 +190,7 @@ class MemoryEntityJsonTest {
     @Test
     void memoryDocAffinityZeroEmitsNull() throws Exception {
         assertThat(write(new MemoryDocAffinity())).isEqualTo(
-                "{\"id\":\"\",\"tenantId\":0,\"subjectId\":\"\",\"knowledgeId\":\"\","
+                "{\"id\":\"\",\"tenantId\":\"0\",\"subjectId\":\"\",\"knowledgeId\":\"\","
                         + "\"knowledgeBaseId\":\"\",\"title\":\"\",\"hits\":0,"
                         + "\"lastUsedAt\":null,\"createdAt\":null,\"updatedAt\":null}");
     }
@@ -198,14 +198,14 @@ class MemoryEntityJsonTest {
     @Test
     void memoryTombstoneZeroMatchesGo() throws Exception {
         assertThat(write(new MemoryTombstone())).isEqualTo(
-                "{\"id\":\"\",\"tenantId\":0,\"subjectId\":\"\",\"topic\":\"\",\"fingerprint\":\"\","
+                "{\"id\":\"\",\"tenantId\":\"0\",\"subjectId\":\"\",\"topic\":\"\",\"fingerprint\":\"\","
                         + "\"sourceMessageId\":\"\",\"createdAt\":\"0001-01-01T00:00:00Z\"}");
     }
 
     @Test
     void memoryItemEmbeddingZeroMatchesGo() throws Exception {
         assertThat(write(new MemoryItemEmbedding())).isEqualTo(
-                "{\"itemId\":\"\",\"tenantId\":0,\"subjectId\":\"\",\"modelId\":\"\",\"dims\":0,"
+                "{\"itemId\":\"\",\"tenantId\":\"0\",\"subjectId\":\"\",\"modelId\":\"\",\"dims\":0,"
                         + "\"createdAt\":\"0001-01-01T00:00:00Z\","
                         + "\"updatedAt\":\"0001-01-01T00:00:00Z\"}");
     }

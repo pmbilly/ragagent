@@ -1,5 +1,6 @@
 package com.ragagent.auth.api;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * users.preferences jsonb 列。
@@ -14,6 +15,7 @@ package com.ragagent.auth.api;
  */
 public class UserPreferences {
 
+@Schema(type = "string")
     private Long lastActiveTenantId;
     private Boolean oidcOnlyLogin;
 

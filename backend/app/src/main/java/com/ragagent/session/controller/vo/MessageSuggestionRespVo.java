@@ -1,6 +1,7 @@
 package com.ragagent.session.controller.vo;
 
 import com.ragagent.channel.api.SuggestionItem;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -11,7 +12,7 @@ import java.util.List;
  */
 public record MessageSuggestionRespVo(
         String id,
-        Long tenantId,
+        @Schema(type = "string") Long tenantId,
         String sessionId,
         String assistantMessageId,
         String agentId,

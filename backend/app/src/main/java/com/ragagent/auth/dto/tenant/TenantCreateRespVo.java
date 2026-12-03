@@ -12,7 +12,7 @@ import java.time.OffsetDateTime;
  */
 @Schema(description = "创建租户响应；*Config / retrieverEngines / credentials 为任意 JSON 配置值")
 public record TenantCreateRespVo(
-        Long id,
+        @Schema(type = "string") Long id,
         String name,
         String description,
         String status,

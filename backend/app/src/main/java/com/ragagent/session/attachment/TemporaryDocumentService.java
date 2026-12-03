@@ -193,7 +193,7 @@ public class TemporaryDocumentService {
         String toJson() {
             Map<String, Object> m = new LinkedHashMap<>();
             if (resourceTenantId != 0) {
-                m.put("resourceTenantId", resourceTenantId);
+                m.put("resourceTenantId", Long.toString(resourceTenantId));
             }
             if (!asrModelId.isEmpty()) {
                 m.put("asrModelId", asrModelId);

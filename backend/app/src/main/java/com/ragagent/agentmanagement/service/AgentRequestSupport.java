@@ -25,10 +25,65 @@ public final class AgentRequestSupport {
     private AgentRequestSupport() {
     }
 
-    /** config 字段：null/JSON null/非对象 → 空对象。 */
+    /** config 字段：null/JSON null/非对象 → 空对象；对象内的对象 ID 叶子归一为字符串。 */
     public static ObjectNode normalizeConfig(JsonNode cfg) {
-        return cfg == null || cfg.isNull() || !cfg.isObject()
+        ObjectNode out = cfg == null || cfg.isNull() || !cfg.isObject()
                 ? MAPPER.createObjectNode() : (ObjectNode) cfg;
+        normalizeIdLeaves(out);
+        return out;
+    }
+
+    /**
+     * client config 中的对象 ID 叶子统一转十进制字符串（V1 的 JSON ID 契约）。
+     * 数字叶子先被 JS/JSON 解析过，精度可能已丢；这里只保证落库/回显类型一致。
+     */
+    private static void normalizeIdLeaves(JsonNode node) {
+        if (node == null) {
+            return;
+        }
+        if (node.isObject()) {
+            ObjectNode object = (ObjectNode) node;
+            List<String> names = new ArrayList<>();
+            object.fieldNames().forEachRemaining(names::add);
+            for (String name : names) {
+                JsonNode value = object.get(name);
+                if (isIdKey(name)) {
+                    object.set(name, idAsText(value));
+                } else {
+                    normalizeIdLeaves(value);
+                }
+            }
+        } else if (node.isArray()) {
+            for (JsonNode child : node) {
+                normalizeIdLeaves(child);
+            }
+        }
+    }
+
+    private static boolean isIdKey(String name) {
+        if (name == null || name.equals("seqId") || name.equals("tagId") || name.equals("tagIds") || name.equals("tag_ids")) {
+            return false;
+        }
+        return name.equals("id") || name.equals("knowledgeBases") || name.equals("mcpServices")
+                || name.endsWith("Id") || name.endsWith("Ids")
+                || name.endsWith("_id") || name.endsWith("_ids");
+    }
+
+    private static JsonNode idAsText(JsonNode value) {
+        if (value == null || value.isNull()) {
+            return value;
+        }
+        if (value.isNumber()) {
+            return MAPPER.getNodeFactory().textNode(value.asText());
+        }
+        if (value.isArray()) {
+            var array = MAPPER.createArrayNode();
+            for (JsonNode child : value) {
+                array.add(child.isNumber() ? MAPPER.getNodeFactory().textNode(child.asText()) : child);
+            }
+            return array;
+        }
+        return value;
     }
 
     /** API-Key 受限 scope 的 KB 白名单校验。 */

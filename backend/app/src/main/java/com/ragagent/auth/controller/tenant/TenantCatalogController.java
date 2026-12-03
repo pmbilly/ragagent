@@ -10,6 +10,7 @@ import com.ragagent.auth.dto.tenant.UpdateTenantRequest;
 import com.ragagent.auth.service.tenant.TenantCreationService;
 import com.ragagent.auth.service.tenant.TenantManagementService;
 import com.ragagent.auth.service.tenant.TenantService;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -77,11 +78,12 @@ public class TenantCatalogController {
     @GetMapping("/api/admin/v1/tenants/search")
     public TenantSearchResponse searchTenants(
             @org.springframework.web.bind.annotation.RequestParam(value = "keyword", required = false) String keyword,
-            @org.springframework.web.bind.annotation.RequestParam(value = "tenantId", required = false) Long tenantId,
+            @org.springframework.web.bind.annotation.RequestParam(value = "tenantId", required = false) String tenantId,
             @org.springframework.web.bind.annotation.RequestParam(value = "page", defaultValue = "1") int page,
             @org.springframework.web.bind.annotation.RequestParam(value = "pageSize", defaultValue = "20") int pageSize) {
+        Long parsedTenantId = IdCodec.optional(tenantId, "tenantId");
         var result = tenantService.searchTenants(keyword == null ? "" : keyword,
-                tenantId == null ? 0 : tenantId, page, pageSize);
+                parsedTenantId == null ? 0 : parsedTenantId, page, pageSize);
         return TenantSearchResponse.from(result, page, pageSize);
     }
 

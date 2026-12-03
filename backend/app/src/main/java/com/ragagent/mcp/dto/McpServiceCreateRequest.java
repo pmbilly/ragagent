@@ -5,6 +5,7 @@ import com.ragagent.mcp.domain.McpAdvancedConfig;
 import com.ragagent.mcp.domain.McpAuthConfig;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.domain.McpStdioConfig;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Map;
 
 /**
@@ -18,7 +19,7 @@ import java.util.Map;
  * 就能建出一条对所有工作空间可见的行。该行为按既有契约保留，
  * 已标记为需要产品决策的风险点。</p>
  */
-public record McpServiceCreateRequest( String usageInstructions, String id, Long tenantId, String name, String description, Boolean enabled, String transportType, String url, Map<String, String> headers, McpAuthConfig authConfig, McpAdvancedConfig advancedConfig, McpStdioConfig stdioConfig, Map<String, String> envVars, Boolean builtin) {
+public record McpServiceCreateRequest( String usageInstructions, String id, @Schema(type = "string") Long tenantId, String name, String description, Boolean enabled, String transportType, String url, Map<String, String> headers, McpAuthConfig authConfig, McpAdvancedConfig advancedConfig, McpStdioConfig stdioConfig, Map<String, String> envVars, Boolean builtin) {
 
     /** 转成实体（tenantId 由 handler 覆盖）。 */
     public McpService toService() {

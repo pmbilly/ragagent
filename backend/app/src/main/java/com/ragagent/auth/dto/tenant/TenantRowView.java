@@ -1,7 +1,7 @@
 package com.ragagent.auth.dto.tenant;
 
 import com.ragagent.framework.tenant.APIPrincipalConfig;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 
@@ -23,6 +23,7 @@ import java.time.OffsetDateTime;
  */
 public class TenantRowView {
 
+@Schema(type = "string")
     private Long id;
     private String name;
     private String description;

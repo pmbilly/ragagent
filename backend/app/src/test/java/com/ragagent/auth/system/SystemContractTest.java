@@ -779,7 +779,7 @@ class SystemContractTest {
 
     /** 创建用户的新空间 id 是部署态（dev 序列 vs H2 身份列）→ 掩码 */
     private static String maskTenant(String s) {
-        return s.replaceAll("\"tenantId\":\\d+", "\"tenantId\":<tid>");
+        return s.replaceAll("\"tenantId\":(?:\\d+|\"[^\"]*\")", "\"tenantId\":<tid>");
     }
 
     private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =

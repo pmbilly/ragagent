@@ -1,5 +1,6 @@
 package com.ragagent.favorite.controller.vo;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -9,7 +10,7 @@ import java.time.OffsetDateTime;
  */
 public record FavoriteRespVo(
         String userId,
-        Long tenantId,
+        @Schema(type = "string") Long tenantId,
         String resourceType,
         String resourceId,
         OffsetDateTime createdAt) {

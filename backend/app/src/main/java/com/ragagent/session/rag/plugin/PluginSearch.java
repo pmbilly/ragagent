@@ -162,7 +162,7 @@ public final class PluginSearch implements Plugin {
         f.put("sessionId", chatManage.getSessionId());
         f.put("rewrite_query", chatManage.getQueryPlan().getRewriteQuery());
         f.put("search_targets", chatManage.getSearchTargets().size());
-        f.put("tenantId", chatManage.getTenantId());
+        f.put("tenantId", Long.toString(chatManage.getTenantId()));
         f.put("web_enabled", chatManage.isWebSearchEnabled());
         PipelineLog.info("Search", "input", f);
 

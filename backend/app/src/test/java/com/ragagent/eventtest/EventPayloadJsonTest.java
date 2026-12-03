@@ -387,10 +387,10 @@ class EventPayloadJsonTest {
 
     @Test
     void toolApprovalRequiredDataZero() {
-        // Go: {"pendingId":"","tenantId":0,"sessionId":"","assistantMessageId":"","serviceId":"",
+        // Go: {"pendingId":"","tenantId":"0","sessionId":"","assistantMessageId":"","serviceId":"",
         //      "serviceName":"","mcpToolName":"","registeredToolName":"","description":"",
         //      "timeoutSeconds":0,"requestedAtUnix":0,"toolCallId":""}
-        assertSemantic("{\"pendingId\":\"\",\"tenantId\":0,\"sessionId\":\"\","
+        assertSemantic("{\"pendingId\":\"\",\"tenantId\":\"0\",\"sessionId\":\"\","
                 + "\"assistantMessageId\":\"\",\"serviceId\":\"\",\"serviceName\":\"\","
                 + "\"mcpToolName\":\"\",\"registeredToolName\":\"\",\"description\":\"\","
                 + "\"timeoutSeconds\":0,\"requestedAtUnix\":0,\"toolCallId\":\"\"}",
@@ -399,7 +399,7 @@ class EventPayloadJsonTest {
 
     @Test
     void toolApprovalRequiredDataFull() {
-        // Go: {"pendingId":"p-1","tenantId":42,"sessionId":"s-1","assistantMessageId":"am-1",
+        // Go: {"pendingId":"p-1","tenantId":"42","sessionId":"s-1","assistantMessageId":"am-1",
         //      "serviceId":"svc-1","serviceName":"github","mcpToolName":"create_issue",
         //      "registeredToolName":"mcp__github__create_issue","description":"Create an issue",
         //      "args":{"title":"bug \u003ca\u003e\u0026"},"argsJson":"{\"title\":\"bug\"}",
@@ -408,7 +408,7 @@ class EventPayloadJsonTest {
                 "p-1", 42, "s-1", "am-1", "svc-1", "github", "create_issue",
                 "mcp__github__create_issue", "Create an issue",
                 mapOf("title", "bug <a>&"), "{\"title\":\"bug\"}", 300, 1726700000, "call_9", "r-1");
-        assertSemantic("{\"pendingId\":\"p-1\",\"tenantId\":42,\"sessionId\":\"s-1\","
+        assertSemantic("{\"pendingId\":\"p-1\",\"tenantId\":\"42\",\"sessionId\":\"s-1\","
                 + "\"assistantMessageId\":\"am-1\",\"serviceId\":\"svc-1\",\"serviceName\":\"github\","
                 + "\"mcpToolName\":\"create_issue\",\"registeredToolName\":\"mcp__github__create_issue\","
                 + "\"description\":\"Create an issue\",\"args\":{\"title\":\"bug <a>&\"},"
@@ -422,7 +422,7 @@ class EventPayloadJsonTest {
         // Go: minimal => pending_id 之外全零值，args/args_json/request_id 省略
         ToolApprovalRequiredData d = new ToolApprovalRequiredData("p-2", 0, "", "", "", "", "",
                 "", "", null, "", 0, 0, "", "");
-        assertSemantic("{\"pendingId\":\"p-2\",\"tenantId\":0,\"sessionId\":\"\","
+        assertSemantic("{\"pendingId\":\"p-2\",\"tenantId\":\"0\",\"sessionId\":\"\","
                 + "\"assistantMessageId\":\"\",\"serviceId\":\"\",\"serviceName\":\"\","
                 + "\"mcpToolName\":\"\",\"registeredToolName\":\"\",\"description\":\"\","
                 + "\"timeoutSeconds\":0,\"requestedAtUnix\":0,\"toolCallId\":\"\"}", write(d));
@@ -453,9 +453,9 @@ class EventPayloadJsonTest {
 
     @Test
     void mcpOAuthRequiredDataZero() {
-        // Go: {"pendingId":"","tenantId":0,"sessionId":"","assistantMessageId":"","serviceId":"",
+        // Go: {"pendingId":"","tenantId":"0","sessionId":"","assistantMessageId":"","serviceId":"",
         //      "serviceName":"","mcpToolName":"","timeoutSeconds":0,"requestedAtUnix":0,"toolCallId":""}
-        assertSemantic("{\"pendingId\":\"\",\"tenantId\":0,\"sessionId\":\"\","
+        assertSemantic("{\"pendingId\":\"\",\"tenantId\":\"0\",\"sessionId\":\"\","
                 + "\"assistantMessageId\":\"\",\"serviceId\":\"\",\"serviceName\":\"\","
                 + "\"mcpToolName\":\"\",\"timeoutSeconds\":0,\"requestedAtUnix\":0,\"toolCallId\":\"\"}",
                 write(new MCPOAuthRequiredData()));
@@ -463,12 +463,12 @@ class EventPayloadJsonTest {
 
     @Test
     void mcpOAuthRequiredDataFull() {
-        // Go: {"pendingId":"po-1","tenantId":7,"sessionId":"s-2","assistantMessageId":"am-2",
+        // Go: {"pendingId":"po-1","tenantId":"7","sessionId":"s-2","assistantMessageId":"am-2",
         //      "serviceId":"svc-2","serviceName":"notion","mcpToolName":"search",
         //      "timeoutSeconds":120,"requestedAtUnix":1726700001,"toolCallId":"call_10","requestId":"r-2"}
         MCPOAuthRequiredData d = new MCPOAuthRequiredData("po-1", 7, "s-2", "am-2", "svc-2",
                 "notion", "search", 120, 1726700001, "call_10", "r-2");
-        assertSemantic("{\"pendingId\":\"po-1\",\"tenantId\":7,\"sessionId\":\"s-2\","
+        assertSemantic("{\"pendingId\":\"po-1\",\"tenantId\":\"7\",\"sessionId\":\"s-2\","
                 + "\"assistantMessageId\":\"am-2\",\"serviceId\":\"svc-2\",\"serviceName\":\"notion\","
                 + "\"mcpToolName\":\"search\",\"timeoutSeconds\":120,\"requestedAtUnix\":1726700001,"
                 + "\"toolCallId\":\"call_10\",\"requestId\":\"r-2\"}", write(d));
@@ -478,7 +478,7 @@ class EventPayloadJsonTest {
     void mcpOAuthRequiredDataNoticeOnly() {
         // Go: noticeOnly => timeout_seconds 0 也输出（无 omitempty），request_id 省略
         MCPOAuthRequiredData d = new MCPOAuthRequiredData("", 7, "s", "", "svc", "n", "t", 0, 0, "", "");
-        assertSemantic("{\"pendingId\":\"\",\"tenantId\":7,\"sessionId\":\"s\","
+        assertSemantic("{\"pendingId\":\"\",\"tenantId\":\"7\",\"sessionId\":\"s\","
                 + "\"assistantMessageId\":\"\",\"serviceId\":\"svc\",\"serviceName\":\"n\","
                 + "\"mcpToolName\":\"t\",\"timeoutSeconds\":0,\"requestedAtUnix\":0,\"toolCallId\":\"\"}",
                 write(d));

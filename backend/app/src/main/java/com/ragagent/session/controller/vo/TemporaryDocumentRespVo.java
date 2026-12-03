@@ -1,6 +1,7 @@
 package com.ragagent.session.controller.vo;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -11,7 +12,7 @@ import java.time.OffsetDateTime;
  */
 public record TemporaryDocumentRespVo(
         String id,
-        Long tenantId,
+        @Schema(type = "string") Long tenantId,
         String sessionId,
         String fileName,
         String fileType,

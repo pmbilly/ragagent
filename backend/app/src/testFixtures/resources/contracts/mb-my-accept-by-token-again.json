@@ -1,1 +1,1 @@
-{"code":0,"data":{"membership":{"joinedAt":"<ts>","role":"contributor","status":"active","tenantId":10002},"tenantName":"phase1-test-tenant"},"message":"ok"}
+{"code":0,"data":{"membership":{"joinedAt":"<ts>","role":"contributor","status":"active","tenantId":"10002"},"tenantName":"phase1-test-tenant"},"message":"ok"}

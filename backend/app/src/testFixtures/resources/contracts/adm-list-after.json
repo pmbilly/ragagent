@@ -1,1 +1,1 @@
-{"code":0,"data":{"admins":[{"avatar":"","canAccessAllTenants":false,"createdAt":"<ts>","email":"java-sys-admin@ragagent.test","id":<keyid>,"isActive":true,"isSystemAdmin":true,"preferences":{},"tenantId":10002,"updatedAt":"<ts>","username":"javasysadmin"}],"total":1},"message":"ok"}
+{"code":0,"data":{"admins":[{"avatar":"","canAccessAllTenants":false,"createdAt":"<ts>","email":"java-sys-admin@ragagent.test","id":<keyid>,"isActive":true,"isSystemAdmin":true,"preferences":{},"tenantId":"10002","updatedAt":"<ts>","username":"javasysadmin"}],"total":1},"message":"ok"}

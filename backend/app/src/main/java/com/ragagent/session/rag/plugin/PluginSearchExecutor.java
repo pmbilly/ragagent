@@ -323,7 +323,7 @@ final class PluginSearchExecutor {
 
         if (providerId.isEmpty()) {
             Map<String, Object> f = new LinkedHashMap<>();
-            f.put("tenant_id", chatManage.getTenantId());
+            f.put("tenant_id", Long.toString(chatManage.getTenantId()));
             PipelineLog.warn("Search", "web_config_missing", f);
             return null;
         }
@@ -339,7 +339,7 @@ final class PluginSearchExecutor {
         }
 
         Map<String, Object> f = new LinkedHashMap<>();
-        f.put("tenant_id", chatManage.getTenantId());
+        f.put("tenant_id", Long.toString(chatManage.getTenantId()));
         f.put("provider_id", providerId);
         PipelineLog.info("Search", "web_request", f);
 
@@ -354,7 +354,7 @@ final class PluginSearchExecutor {
         } catch (RuntimeException e) {
             webSpan.finish(null, null, e.getMessage());
             Map<String, Object> w = new LinkedHashMap<>();
-            w.put("tenant_id", chatManage.getTenantId());
+            w.put("tenant_id", Long.toString(chatManage.getTenantId()));
             w.put("error", e.getMessage());
             PipelineLog.warn("Search", "web_search_error", w);
             return null;

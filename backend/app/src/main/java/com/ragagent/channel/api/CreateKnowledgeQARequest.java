@@ -1,6 +1,7 @@
 package com.ragagent.channel.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +13,7 @@ public class CreateKnowledgeQARequest {
     public List<String> knowledgeIds;
     public boolean agentEnabled;
     public String agentId = "";
+@Schema(type = "string")
     public long agentSourceTenantId;
     public boolean webSearchEnabled;
     public String summaryModelId = "";

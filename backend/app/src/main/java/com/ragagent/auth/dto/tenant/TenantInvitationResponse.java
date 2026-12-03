@@ -1,5 +1,6 @@
 package com.ragagent.auth.dto.tenant;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -12,7 +13,7 @@ import java.time.OffsetDateTime;
  */
 public record TenantInvitationResponse(
         String id,
-        long tenantId,
+        @Schema(type = "string") long tenantId,
         String tenantName,
         String inviteeUserId,
         String inviteeEmail,

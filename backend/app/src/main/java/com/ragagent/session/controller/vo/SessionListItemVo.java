@@ -1,6 +1,7 @@
 package com.ragagent.session.controller.vo;
 
 import com.ragagent.channel.api.SessionLastRequestState;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -12,7 +13,7 @@ public record SessionListItemVo(
         String id,
         String title,
         String description,
-        Long tenantId,
+        @Schema(type = "string") Long tenantId,
         String userId,
         boolean pinned,
         OffsetDateTime pinnedAt,

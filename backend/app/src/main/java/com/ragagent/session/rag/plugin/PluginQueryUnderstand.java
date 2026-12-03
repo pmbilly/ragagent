@@ -84,7 +84,7 @@ public final class PluginQueryUnderstand implements Plugin {
 
         Map<String, Object> in = new LinkedHashMap<>();
         in.put("sessionId", chatManage.getSessionId());
-        in.put("tenantId", chatManage.getTenantId());
+        in.put("tenantId", Long.toString(chatManage.getTenantId()));
         in.put("user_query", chatManage.getQuery());
         in.put("has_images", hasImages);
         in.put("enable_rewrite", chatManage.isEnableRewrite());

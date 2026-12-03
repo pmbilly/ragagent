@@ -1,5 +1,6 @@
 package com.ragagent.model.controller.vo;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.Map;
 
@@ -11,7 +12,7 @@ import java.util.Map;
  */
 public record ModelDetailRespVo(
         String id,
-        long tenantId,
+        @Schema(type = "string") long tenantId,
         String name,
         String displayName,
         String type,

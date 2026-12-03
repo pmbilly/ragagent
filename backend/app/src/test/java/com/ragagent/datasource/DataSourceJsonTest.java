@@ -91,7 +91,7 @@ class DataSourceJsonTest {
     @Test
     void dataSourceZeroMatchesGo() throws Exception {
         assertThat(write(new DataSource())).isEqualTo(
-                "{\"id\":\"\",\"tenantId\":0,\"knowledgeBaseId\":\"\",\"name\":\"\",\"type\":\"\","
+                "{\"id\":\"\",\"tenantId\":\"0\",\"knowledgeBaseId\":\"\",\"name\":\"\",\"type\":\"\","
                         + "\"config\":null,\"syncSchedule\":\"\",\"syncMode\":\"\",\"status\":\"\","
                         + "\"conflictStrategy\":\"\",\"syncDeletions\":false,\"lastSyncAt\":null,"
                         + "\"lastSyncCursor\":null,\"lastSyncResult\":null,\"errorMessage\":\"\","
@@ -128,7 +128,7 @@ class DataSourceJsonTest {
         ds.setLatestSyncLog(latest);
 
         assertThat(write(ds)).isEqualTo(
-                "{\"id\":\"1\",\"tenantId\":7,\"knowledgeBaseId\":\"2\",\"name\":\"n\","
+                "{\"id\":\"1\",\"tenantId\":\"7\",\"knowledgeBaseId\":\"2\",\"name\":\"n\","
                         + "\"type\":\"feishu\",\"config\":{\"type\":\"feishu\"},"
                         + "\"syncSchedule\":\"0 */6 * * *\",\"syncMode\":\"full\",\"status\":\"paused\","
                         + "\"conflictStrategy\":\"skip\",\"syncDeletions\":true,"
@@ -139,7 +139,7 @@ class DataSourceJsonTest {
                         + "\"createdAt\":\"2026-09-18T10:00:00+08:00\","
                         + "\"updatedAt\":\"2026-09-18T10:00:00+08:00\",\"deletedAt\":null,"
                         + "\"totalItemsSynced\":42,\"latestSyncLog\":"
-                        + "{\"id\":\"3\",\"dataSourceId\":\"\",\"tenantId\":0,\"status\":\"\","
+                        + "{\"id\":\"3\",\"dataSourceId\":\"\",\"tenantId\":\"0\",\"status\":\"\","
                         + "\"startedAt\":\"0001-01-01T00:00:00Z\",\"finishedAt\":null,\"itemsTotal\":0,"
                         + "\"itemsCreated\":0,\"itemsUpdated\":0,\"itemsDeleted\":0,\"itemsSkipped\":0,"
                         + "\"itemsFailed\":0,\"errorMessage\":\"\",\"result\":null,"
@@ -161,7 +161,7 @@ class DataSourceJsonTest {
     @Test
     void syncLogZeroMatchesGo() throws Exception {
         assertThat(write(new SyncLog())).isEqualTo(
-                "{\"id\":\"\",\"dataSourceId\":\"\",\"tenantId\":0,\"status\":\"\","
+                "{\"id\":\"\",\"dataSourceId\":\"\",\"tenantId\":\"0\",\"status\":\"\","
                         + "\"startedAt\":\"0001-01-01T00:00:00Z\",\"finishedAt\":null,"
                         + "\"itemsTotal\":0,\"itemsCreated\":0,\"itemsUpdated\":0,\"itemsDeleted\":0,"
                         + "\"itemsSkipped\":0,\"itemsFailed\":0,\"errorMessage\":\"\",\"result\":null,"
@@ -190,7 +190,7 @@ class DataSourceJsonTest {
         log.setUpdatedAt(ten());
 
         assertThat(write(log)).isEqualTo(
-                "{\"id\":\"1\",\"dataSourceId\":\"2\",\"tenantId\":7,\"status\":\"success\","
+                "{\"id\":\"1\",\"dataSourceId\":\"2\",\"tenantId\":\"7\",\"status\":\"success\","
                         + "\"startedAt\":\"2026-09-18T10:00:00+08:00\","
                         + "\"finishedAt\":\"2026-09-18T10:00:05+08:00\","
                         + "\"itemsTotal\":1,\"itemsCreated\":2,\"itemsUpdated\":3,"
@@ -507,7 +507,7 @@ class DataSourceJsonTest {
         assertThat(write(new DataSourceSyncPayload(
                 null, null, "", 0L, "", false, 0))).isEqualTo(
                 "{\"initiator\":{\"userId\":\"\",\"role\":\"\"},"
-                        + "\"trigger\":\"\",\"dataSourceId\":\"\",\"tenantId\":0,"
+                        + "\"trigger\":\"\",\"dataSourceId\":\"\",\"tenantId\":\"0\","
                         + "\"syncLogId\":\"\",\"forceFull\":false,\"maxItems\":0}");
     }
 
@@ -517,7 +517,7 @@ class DataSourceJsonTest {
                 new TaskInitiator("user-1", "admin"), "manual", "d1", 7L, "l1", true, 10);
         assertThat(write(p)).isEqualTo(
                 "{\"initiator\":{\"userId\":\"user-1\",\"role\":\"admin\"},"
-                        + "\"trigger\":\"manual\",\"dataSourceId\":\"d1\",\"tenantId\":7,"
+                        + "\"trigger\":\"manual\",\"dataSourceId\":\"d1\",\"tenantId\":\"7\","
                         + "\"syncLogId\":\"l1\",\"forceFull\":true,\"maxItems\":10}");
     }
 

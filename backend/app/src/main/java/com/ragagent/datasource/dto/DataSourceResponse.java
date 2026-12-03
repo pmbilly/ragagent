@@ -7,6 +7,7 @@ import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.framework.json.ZeroTimes;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import com.ragagent.framework.persistence.IdCodec;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.Map;
 
@@ -57,6 +58,7 @@ public class DataSourceResponse {
 
     private String id = "";
 
+@Schema(type = "string")
     private long tenantId;
 
     private String knowledgeBaseId = "";

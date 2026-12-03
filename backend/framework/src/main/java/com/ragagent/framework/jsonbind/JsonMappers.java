@@ -34,7 +34,8 @@ public final class JsonMappers {
         JsonMapper.Builder builder = JsonMapper.builder()
                 .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .addModule(new JavaTimeModule())
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+                .addModule(new LongIdJsonModule());
         // 契约载荷的线格式（键名/省略策略/枚举字面量）由 mixin 模块承载（契约面纯 JDK），
         // 经 ServiceLoader 由各模块自己贡献，避免 platform 认识所有契约类型。
         // 各模块经 META-INF/services 贡献自己的 Module：契约分散到引擎后，
@@ -53,6 +54,7 @@ public final class JsonMappers {
     public static java.util.List<com.fasterxml.jackson.databind.Module> contractModules() {
         java.util.List<com.fasterxml.jackson.databind.Module> all = new java.util.ArrayList<>();
         all.add(new ContractJsonModule());
+        all.add(new LongIdJsonModule());
         all.addAll(PROVIDED_MODULES);
         return java.util.List.copyOf(all);
     }

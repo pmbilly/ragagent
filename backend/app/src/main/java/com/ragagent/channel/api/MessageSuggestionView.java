@@ -1,6 +1,7 @@
 package com.ragagent.channel.api;
 
 import com.ragagent.channel.dto.EmbedSuggestionResult;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -20,6 +21,7 @@ import java.util.List;
 public class MessageSuggestionView implements EmbedSuggestionResult {
 
     private String id;
+    @Schema(type = "string")
     private Long tenantId;
     private String sessionId;
     private String assistantMessageId;

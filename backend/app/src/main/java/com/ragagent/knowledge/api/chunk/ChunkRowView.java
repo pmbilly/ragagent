@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.api.chunk;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 
@@ -21,6 +22,7 @@ public class ChunkRowView {
 
     private String id;
     private Long seqId;
+@Schema(type = "string")
     private Long tenantId;
     private String knowledgeId;
     private String knowledgeBaseId;

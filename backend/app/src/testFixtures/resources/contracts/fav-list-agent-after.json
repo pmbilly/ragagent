@@ -1,1 +1,1 @@
-{"code":0,"data":[{"createdAt":"<ts>","resourceId":"<id>","resourceType":"agent","tenantId":10002,"userId":"<user>"}],"message":"ok"}
+{"code":0,"data":[{"createdAt":"<ts>","resourceId":"<id>","resourceType":"agent","tenantId":"10002","userId":"<user>"}],"message":"ok"}

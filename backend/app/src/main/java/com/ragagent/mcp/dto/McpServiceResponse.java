@@ -6,6 +6,7 @@ import com.ragagent.mcp.domain.McpConfigFingerprint;
 import com.ragagent.mcp.domain.McpMetadataSummary;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.domain.McpStdioConfig;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,6 +37,7 @@ public class McpServiceResponse {
     /** 恒输出（无省略语义） */
     private String usageInstructions = "";
     private String id = "";
+@Schema(type = "string")
     private long tenantId;
     private String name = "";
     private String description = "";

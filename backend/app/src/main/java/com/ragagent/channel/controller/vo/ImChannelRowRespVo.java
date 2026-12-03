@@ -1,6 +1,7 @@
 package com.ragagent.channel.controller.vo;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -10,7 +11,7 @@ import java.time.OffsetDateTime;
  */
 public record ImChannelRowRespVo(
         String id,
-        Long tenantId,
+        @Schema(type = "string") Long tenantId,
         String agentId,
         String platform,
         String name,

@@ -9,6 +9,7 @@ import com.ragagent.channel.service.embed.EmbedChannelService;
 import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.persistence.IdCodec;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +59,7 @@ public final class EmbedChannelRows {
             boolean showSuggestedQuestions,
             boolean showThinking,
             OffsetDateTime ssoSecretPrevExpiresAt,
-            Long tenantId,
+            @Schema(type = "string") Long tenantId,
             OffsetDateTime updatedAt,
             String webhookUrl,
             String welcomeMessage,

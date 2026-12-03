@@ -367,9 +367,9 @@ class MemoryExtractionHelpersTest {
         void omitsBlankChatModelAndLanguage() throws Exception {
             MemoryExtractPayload payload = new MemoryExtractPayload(
                     7, "web_user:u1", "s", "m", "", "");
-            // 实测：{"tenant_id":7,"subject_id":"web_user:u1","session_id":"s","message_id":"m"}
+            // 实测：{"tenant_id":"7","subject_id":"web_user:u1","session_id":"s","message_id":"m"}
             assertThat(mapper.writeValueAsString(payload)).isEqualTo(
-                    "{\"tenant_id\":7,\"subject_id\":\"web_user:u1\",\"session_id\":\"s\","
+                    "{\"tenant_id\":\"7\",\"subject_id\":\"web_user:u1\",\"session_id\":\"s\","
                             + "\"message_id\":\"m\"}");
         }
 
@@ -379,7 +379,7 @@ class MemoryExtractionHelpersTest {
                     7, "web_user:u1", "s", "m", "chat-1", "Chinese (Simplified)");
             // 实测：...{"chat_model_id":"chat-1","language":"Chinese (Simplified)"}
             assertThat(mapper.writeValueAsString(payload)).isEqualTo(
-                    "{\"tenant_id\":7,\"subject_id\":\"web_user:u1\",\"session_id\":\"s\","
+                    "{\"tenant_id\":\"7\",\"subject_id\":\"web_user:u1\",\"session_id\":\"s\","
                             + "\"message_id\":\"m\",\"chat_model_id\":\"chat-1\","
                             + "\"language\":\"Chinese (Simplified)\"}");
             assertThat(payload.scope().valid()).isTrue();
@@ -393,7 +393,7 @@ class MemoryExtractionHelpersTest {
             assertThat(MemoryExtractPayload.fromJson(payload.toJson())).isEqualTo(payload);
             // 解析忽略未知字段；负载加了新键后旧消费者必须还能读。
             MemoryExtractPayload read =
-                    MemoryExtractPayload.fromJson("{\"tenant_id\":1,\"subject_id\":\"a\",\"extra\":1}");
+                    MemoryExtractPayload.fromJson("{\"tenant_id\":\"1\",\"subject_id\":\"a\",\"extra\":1}");
             assertThat(read.subjectId()).isEqualTo("a");
         }
 

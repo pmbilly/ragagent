@@ -7887,8 +7887,8 @@ export interface components {
             negativeQuestions?: string[];
             answers?: string[];
             answerStrategy?: string;
-            /** @default  */
-            tagId: string;
+            /** Format: int64 */
+            tagId?: number;
             tagName?: string;
             enabled?: boolean;
             recommended?: boolean;
@@ -7898,8 +7898,8 @@ export interface components {
             chunkId?: string;
             knowledgeId?: string;
             knowledgeBaseId?: string;
-            /** @default  */
-            tagId: string;
+            /** Format: int64 */
+            tagId?: number;
             tagName?: string;
             enabled?: boolean;
             recommended?: boolean;
@@ -7940,8 +7940,8 @@ export interface components {
         FaqEntryFieldsUpdate: {
             enabled?: boolean;
             recommended?: boolean;
-            /** @default  */
-            tagId: string;
+            /** Format: int64 */
+            tagId?: number;
         };
         ImChannelUpdateRequest: {
             name?: string;
@@ -9656,8 +9656,6 @@ export interface components {
             renderedContent?: string;
             channel?: string;
             agentId?: string;
-            /** @default  */
-            agentTenantId: string;
             modelId?: string;
             executionContext?: components["schemas"]["MessageExecutionContext"];
             knowledgeId?: string;
@@ -9910,8 +9908,8 @@ export interface components {
         };
         AuditLogListRespVo: {
             items?: components["schemas"]["AuditLogItemVo"][];
-            /** Format: int64 */
-            nextCursor?: number;
+            /** @default  */
+            nextCursor: string;
         };
         APIPrincipalConfig: {
             mode?: string;
@@ -10584,8 +10582,8 @@ export interface components {
             index?: number;
             /** Format: int64 */
             seqId?: number;
-            /** @default  */
-            tagId: string;
+            /** Format: int64 */
+            tagId?: number;
             tagName?: string;
             standardQuestion?: string;
         };
@@ -20762,7 +20760,7 @@ export interface operations {
         parameters: {
             query?: {
                 keyword?: string;
-                tenantId?: number;
+                tenantId?: string;
                 page?: number;
                 pageSize?: number;
             };

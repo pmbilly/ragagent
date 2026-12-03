@@ -37,6 +37,7 @@ public class WikiPageIssue {
     @Schema(type = "string")
     private Long id;
 
+    @Schema(type = "string")
     private Long tenantId;
 
     @JsonSerialize(

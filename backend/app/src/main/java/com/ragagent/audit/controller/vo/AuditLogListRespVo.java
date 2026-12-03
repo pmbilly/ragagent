@@ -1,5 +1,6 @@
 package com.ragagent.audit.controller.vo;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 /**
@@ -9,5 +10,5 @@ import java.util.List;
  */
 public record AuditLogListRespVo(
         List<AuditLogItemVo> items,
-        long nextCursor) {
+        @Schema(type = "string") long nextCursor) {
 }

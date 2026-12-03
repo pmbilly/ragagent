@@ -3,7 +3,7 @@
  "message": "ok",
  "data": {
   "id": "<id>",
-  "tenantId": 10002,
+  "tenantId": "10002",
   "name": "x",
   "engineType": "postgres",
   "connectionConfig": {

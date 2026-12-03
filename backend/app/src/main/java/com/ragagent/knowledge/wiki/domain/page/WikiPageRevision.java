@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.knowledge.wiki.api.WikiPageRevisionResult;
 import com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer;
 import com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +43,7 @@ public class WikiPageRevision implements WikiPageRevisionResult {
             using = WikiIdStringSerializer.class)
     private Long id;
 
+    @Schema(type = "string")
     private Long tenantId;
 
     @JsonSerialize(

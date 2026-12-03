@@ -3,6 +3,7 @@ package com.ragagent.auth.system.dto;
 import com.ragagent.auth.api.AdminUserView;
 import com.ragagent.auth.api.DocReaderAdminPort;
 import com.ragagent.auth.api.UserPreferences;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +22,7 @@ public final class SystemDtos {
             String username,
             String email,
             String avatar,
-            long tenantId,
+            @Schema(type = "string") long tenantId,
             boolean isActive,
             boolean canAccessAllTenants,
             boolean isSystemAdmin,

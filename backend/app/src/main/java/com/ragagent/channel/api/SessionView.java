@@ -1,5 +1,6 @@
 package com.ragagent.channel.api;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 
@@ -21,6 +22,7 @@ public class SessionView {
 
     private String description = "";
 
+@Schema(type = "string")
     private Long tenantId;
 
     private String userId = "";
@@ -68,7 +70,7 @@ public class SessionView {
         return tenantId;
     }
 
-    public void setTenantId(Long tenantId) {
+    public void setTenantId(@Schema(type = "string") Long tenantId) {
         this.tenantId = tenantId;
     }
 

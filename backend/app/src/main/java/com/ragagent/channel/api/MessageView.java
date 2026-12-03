@@ -4,8 +4,7 @@ import com.ragagent.agentengine.api.AgentStep;
 import com.ragagent.agentengine.api.MentionedItem;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.MessageArtifact;
-
-
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,6 +58,7 @@ public class MessageView {
 
     private String agentId;
 
+    @Schema(hidden = true)
     private long agentTenantId;
 
     private String modelId;
@@ -223,7 +223,7 @@ public class MessageView {
         return agentTenantId;
     }
 
-    public void setAgentTenantId(long agentTenantId) {
+    public void setAgentTenantId(@Schema(type = "string") long agentTenantId) {
         this.agentTenantId = agentTenantId;
     }
 

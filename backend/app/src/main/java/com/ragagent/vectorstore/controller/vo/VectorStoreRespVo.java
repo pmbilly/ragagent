@@ -2,6 +2,7 @@ package com.ragagent.vectorstore.controller.vo;
 
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -12,7 +13,7 @@ import java.time.OffsetDateTime;
  */
 public record VectorStoreRespVo(
         String id,
-        long tenantId,
+        @Schema(type = "string") long tenantId,
         String name,
         String engineType,
         ConnectionConfig connectionConfig,

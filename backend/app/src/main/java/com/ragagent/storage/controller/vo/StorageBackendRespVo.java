@@ -1,6 +1,7 @@
 package com.ragagent.storage.controller.vo;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -10,7 +11,7 @@ import java.time.OffsetDateTime;
  */
 public record StorageBackendRespVo(
         String id,
-        long tenantId,
+        @Schema(type = "string") long tenantId,
         String name,
         String provider,
         JsonNode config,

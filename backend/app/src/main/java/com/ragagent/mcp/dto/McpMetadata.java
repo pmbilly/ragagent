@@ -27,6 +27,7 @@ import java.util.List;
  */
 public class McpMetadata {
 
+    @Schema(type = "string")
     private Long tenantId;
     @JsonSerialize(using = McpIdStringSerializer.class)
     @Schema(type = "string")

@@ -4,7 +4,7 @@
   "data": {
     "task": {
       "id": "evaluation_10002_1789790692379_7ce63bdd_default",
-      "tenantId": 10002,
+      "tenantId": "10002",
       "datasetId": "default",
       "startTime": "2026-09-19T12:04:52.379688+08:00",
       "status": 0,

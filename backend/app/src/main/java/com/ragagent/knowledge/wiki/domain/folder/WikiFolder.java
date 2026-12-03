@@ -40,6 +40,7 @@ public class WikiFolder {
     @Schema(type = "string")
     private Long id;
 
+    @Schema(type = "string")
     private Long tenantId;
 
     @JsonSerialize(

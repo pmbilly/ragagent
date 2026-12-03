@@ -1,5 +1,6 @@
 package com.ragagent.channel.controller.vo;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -7,7 +8,7 @@ import java.time.OffsetDateTime;
  */
 public record ImChannelOverviewRespVo(
         String id,
-        Long tenantId,
+        @Schema(type = "string") Long tenantId,
         String agentId,
         String agentName,
         String platform,

@@ -1,5 +1,6 @@
 package com.ragagent.memory.controller.vo;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -9,7 +10,7 @@ import java.time.OffsetDateTime;
  */
 public record MemoryItemRespVo(
         String id,
-        Long tenantId,
+        @Schema(type = "string") Long tenantId,
         String subjectId,
         String kind,
         String content,

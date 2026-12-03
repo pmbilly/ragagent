@@ -59,6 +59,7 @@ public class WikiPage implements WikiPageUpdateResult {
     private Long id;
 
     /** 工作空间 ID（多租户隔离） */
+    @Schema(type = "string")
     private Long tenantId;
 
     /** 所属知识库 */

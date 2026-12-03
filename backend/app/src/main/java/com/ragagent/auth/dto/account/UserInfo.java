@@ -3,6 +3,7 @@ package com.ragagent.auth.dto.account;
 import com.ragagent.auth.api.UserPreferences;
 import com.ragagent.auth.domain.User;
 import com.ragagent.framework.persistence.IdCodec;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -18,7 +19,7 @@ public record UserInfo(
         String username,
         String email,
         String avatar,
-        long tenantId,
+        @Schema(type = "string") long tenantId,
         boolean isActive,
         boolean canAccessAllTenants,
         boolean isSystemAdmin,
