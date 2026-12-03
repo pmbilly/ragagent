@@ -30,15 +30,13 @@
 
     <select id="findUserSession" resultMap="channelSessionMap">
         SELECT <include refid="cols"/> FROM im_channel_sessions
-        WHERE platform = #{platform} AND user_id = #{userId} AND chat_id = #{chatId}
-          AND tenant_id = #{tenantId} AND agent_id = #{agentId} AND deleted_at IS NULL
+        WHERE platform = #{platform} AND user_id = #{userId} AND chat_id = #{chatId} AND agent_id = #{agentId} AND deleted_at IS NULL
         ORDER BY created_at ASC LIMIT 1
     </select>
 
     <select id="findThreadSession" resultMap="channelSessionMap">
         SELECT <include refid="cols"/> FROM im_channel_sessions
-        WHERE platform = #{platform} AND chat_id = #{chatId} AND thread_id = #{threadId}
-          AND tenant_id = #{tenantId} AND agent_id = #{agentId} AND deleted_at IS NULL
+        WHERE platform = #{platform} AND chat_id = #{chatId} AND thread_id = #{threadId} AND agent_id = #{agentId} AND deleted_at IS NULL
         ORDER BY created_at ASC LIMIT 1
     </select>
 
@@ -66,8 +64,7 @@
 
     <select id="findUserSessionIds" resultType="long">
         SELECT id FROM im_channel_sessions
-        WHERE platform = #{platform} AND user_id = #{userId} AND chat_id = #{chatId}
-          AND tenant_id = #{tenantId} AND agent_id = #{agentId} AND deleted_at IS NULL
+        WHERE platform = #{platform} AND user_id = #{userId} AND chat_id = #{chatId} AND agent_id = #{agentId} AND deleted_at IS NULL
     </select>
 
 </mapper>

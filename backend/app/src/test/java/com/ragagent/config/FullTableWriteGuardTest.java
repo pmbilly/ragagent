@@ -9,7 +9,6 @@ import com.baomidou.mybatisplus.extension.plugins.inner.InnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.ragagent.framework.persistence.FullTableWriteGuard;
 import com.ragagent.framework.persistence.SoftDeleteFilterGuard;
-import com.ragagent.framework.persistence.TenantFilterGuard;
 import java.util.Collections;
 import org.apache.ibatis.builder.StaticSqlSource;
 import org.apache.ibatis.mapping.MappedStatement;
@@ -114,14 +113,13 @@ class FullTableWriteGuardTest {
     @DisplayName("插件链装配顺序：分页在前、防护殿后、租户/软删探测末位")
     void wiringOrder() {
         var chain = new MybatisPlusConfig()
-                .mybatisPlusInterceptor(TenantFilterGuard.Mode.ALERT, SoftDeleteFilterGuard.Mode.ALERT, "off")
+                .mybatisPlusInterceptor(SoftDeleteFilterGuard.Mode.ALERT, "off")
                 .getInterceptors();
-        assertThat(chain).hasSize(4);
+        assertThat(chain).hasSize(3);
         InnerInterceptor pagination = chain.get(0);
         InnerInterceptor guard = chain.get(1);
         assertThat(pagination).isInstanceOf(PaginationInnerInterceptor.class);
         assertThat(guard).isInstanceOf(FullTableWriteGuard.class);
-        assertThat(chain.get(2)).isInstanceOf(TenantFilterGuard.class);
-        assertThat(chain.get(3)).isInstanceOf(SoftDeleteFilterGuard.class);
+        assertThat(chain.get(2)).isInstanceOf(SoftDeleteFilterGuard.class);
     }
 }

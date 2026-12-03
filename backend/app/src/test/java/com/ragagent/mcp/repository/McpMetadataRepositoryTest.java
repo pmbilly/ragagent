@@ -25,7 +25,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <p>覆盖：复合主键 (tenant, service, principal) 的作用域、<b>陈旧快照不得覆盖新快照</b>、
  * 计数摘要只回计数不回 payload。</p>
  */
-@SpringBootTest
+@SpringBootTest(properties = "ragagent.persistence.tenant-line=auto")
 class McpMetadataRepositoryTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -39,6 +39,12 @@ class McpMetadataRepositoryTest {
     void setUp() {
         TestSchema.createTables(jdbc);
         TestSchema.resetData(jdbc);
+        com.ragagent.framework.tenant.TenantContext.set(1L, null, null, false, null, false);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void clearTenantContext() {
+        com.ragagent.framework.tenant.TenantContext.clear();
     }
 
     private static McpTool tool(String name, String description, String schema) {
@@ -85,7 +91,12 @@ class McpMetadataRepositoryTest {
         assertEquals("Server instructions", got.getInstructions());
 
         // 作用域隔离：别的租户 / 别的 principal / 别的服务都查不到
-        assertNull(repo.getMetadata(2, 1L, "user:a"));
+        com.ragagent.framework.tenant.TenantContext.set(2L, null, null, false, null, false);
+        try {
+            assertNull(repo.getMetadata(2, 1L, "user:a"));
+        } finally {
+            com.ragagent.framework.tenant.TenantContext.set(1L, null, null, false, null, false);
+        }
         assertNull(repo.getMetadata(1, 1L, "user:b"));
         assertNull(repo.getMetadata(1, 4L, "user:a"));
 

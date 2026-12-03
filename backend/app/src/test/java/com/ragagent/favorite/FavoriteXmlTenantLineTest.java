@@ -61,9 +61,9 @@ class FavoriteXmlTenantLineTest {
                 .as("本租户行可见").hasSize(1);
 
         assertThat(mapper.list(USER, TENANT_A, "kb"))
-                .as("显式参数是 A 但当前租户是 B：只有注入生效才为空").isEmpty();
+                .as("显式参数已不进 SQL：当前租户 B 的行可见（上下文是唯一权威）").hasSize(1);
         assertThat(mapper.find(USER, TENANT_A, "kb", 11L))
-                .as("显式参数是 A 但当前租户是 B：跨租户 find 不可见").isNull();
+                .as("A 的行在当前租户 B 下不可见").isNull();
 
         asTenant(TENANT_A);
         assertThat(mapper.delete(USER, TENANT_B, "kb", 12L))

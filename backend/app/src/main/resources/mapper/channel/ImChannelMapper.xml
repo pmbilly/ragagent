@@ -34,7 +34,7 @@
 
     <select id="getByIdAndTenant" resultMap="imChannelMap">
         SELECT <include refid="cols"/> FROM im_channels
-        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </select>
 
     <select id="getById" resultMap="imChannelMap">
@@ -49,13 +49,13 @@
 
     <select id="listByAgent" resultMap="imChannelMap">
         SELECT <include refid="cols"/> FROM im_channels
-        WHERE agent_id = #{agentId} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE agent_id = #{agentId} AND deleted_at IS NULL
         ORDER BY created_at DESC
     </select>
 
     <select id="listByTenant" resultMap="imChannelMap">
         SELECT <include refid="cols"/> FROM im_channels
-        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE deleted_at IS NULL
         ORDER BY created_at DESC
     </select>
 
@@ -95,12 +95,12 @@
 
     <update id="softDelete">
         UPDATE im_channels SET deleted_at = #{now}
-        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </update>
 
     <delete id="deleteHardByAgent">
         DELETE FROM im_channels
-        WHERE agent_id = #{agentId} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE agent_id = #{agentId} AND deleted_at IS NULL
     </delete>
 
 </mapper>

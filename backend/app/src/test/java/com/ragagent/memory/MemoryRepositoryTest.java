@@ -43,7 +43,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *
  * <p>⚠️ {@code @AutoConfigureMockMvc} 是为了与其余契约测试共用同一个 Spring 上下文缓存键。</p>
  */
-@SpringBootTest
+@SpringBootTest(properties = "ragagent.persistence.tenant-line=auto")
 @AutoConfigureMockMvc
 class MemoryRepositoryTest {
 
@@ -68,6 +68,12 @@ class MemoryRepositoryTest {
             jdbc.execute("DELETE FROM " + table);
         }
         scope = new MemoryScope(TENANT, "web_user:u1");
+        com.ragagent.framework.tenant.TenantContext.set(TENANT, null, null, false, null, false);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void clearTenantContext() {
+        com.ragagent.framework.tenant.TenantContext.clear();
     }
 
     // ── 主体 ───────────────────────────────────────────────────────────────
@@ -344,8 +350,13 @@ class MemoryRepositoryTest {
         assertThat(repo.getItem(scope, 999999L)).isNull();
         // 别的 subject 看不见
         assertThat(repo.getItem(new MemoryScope(TENANT, "web_user:other"), item.getId())).isNull();
-        // 别的租户也看不见
-        assertThat(repo.getItem(new MemoryScope(99999L, scope.subjectId()), item.getId())).isNull();
+        // 别的租户：上下文切到该租户后注入条件使其不可见
+        com.ragagent.framework.tenant.TenantContext.set(99999L, null, null, false, null, false);
+        try {
+            assertThat(repo.getItem(new MemoryScope(99999L, scope.subjectId()), item.getId())).isNull();
+        } finally {
+            com.ragagent.framework.tenant.TenantContext.set(TENANT, null, null, false, null, false);
+        }
     }
 
     @Test
@@ -473,8 +484,13 @@ class MemoryRepositoryTest {
 
         assertThatThrownBy(() -> repo.deleteItem(new MemoryScope(TENANT, "web_user:other"), item.getId()))
                 .isInstanceOf(MemorySubjectMissingException.class);
-        assertThatThrownBy(() -> repo.deleteItem(new MemoryScope(99999L, scope.subjectId()), item.getId()))
-                .isInstanceOf(MemorySubjectMissingException.class);
+        com.ragagent.framework.tenant.TenantContext.set(99999L, null, null, false, null, false);
+        try {
+            assertThatThrownBy(() -> repo.deleteItem(new MemoryScope(99999L, scope.subjectId()), item.getId()))
+                    .isInstanceOf(MemorySubjectMissingException.class);
+        } finally {
+            com.ragagent.framework.tenant.TenantContext.set(TENANT, null, null, false, null, false);
+        }
 
         assertThat(repo.getItem(scope, item.getId())).as("别人的删除请求没动到这一行").isNotNull();
     }

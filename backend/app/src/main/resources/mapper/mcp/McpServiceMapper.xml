@@ -87,12 +87,12 @@
         <if test="advancedConfig != null">
             , advanced_config = #{advancedConfig,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}
         </if>
-        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </update>
 
     <update id="softDelete">
         UPDATE mcp_services SET deleted_at = #{deletedAt}
-        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </update>
 
 </mapper>

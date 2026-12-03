@@ -27,12 +27,12 @@
 
     <select id="getById" resultMap="wspRow">
         SELECT <include refid="cols"/> FROM web_search_providers
-        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </select>
 
     <select id="list" resultMap="wspRow">
         SELECT <include refid="cols"/> FROM web_search_providers
-        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE deleted_at IS NULL
         ORDER BY created_at ASC
     </select>
 
@@ -45,7 +45,6 @@
 
     <update id="update">
         UPDATE web_search_providers SET
-            tenant_id = #{p.tenantId},
             name = #{p.name},
             provider = #{p.provider},
             description = #{p.description},
@@ -55,19 +54,18 @@
             created_at = NULL,
             deleted_at = NULL,
             updated_at = #{now}
-        WHERE id = #{p.id} AND tenant_id = #{p.tenantId}
+        WHERE id = #{p.id}
     </update>
 
     <update id="delete">
         UPDATE web_search_providers SET deleted_at = NOW()
-        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </update>
 
     <update id="clearDefault">
         UPDATE web_search_providers
         SET is_default = FALSE, updated_at = NOW()
-        WHERE tenant_id = #{tenantId}
-          AND is_default = TRUE
+        WHERE is_default = TRUE
           AND deleted_at IS NULL
           AND (#{excludeId} IS NULL OR id != #{excludeId})
     </update>

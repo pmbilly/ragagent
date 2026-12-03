@@ -27,7 +27,7 @@
 
     <select id="getMetadata" resultMap="mcpMetadataResult">
         SELECT <include refid="cols"/> FROM mcp_metadata
-        WHERE tenant_id = #{tenant} AND service_id = #{service} AND principal = #{principal}
+        WHERE service_id = #{service} AND principal = #{principal}
         LIMIT 1
     </select>
 
@@ -36,7 +36,7 @@
         SELECT service_id, principal, config_fingerprint, synced_at, server_name,
                jsonb_array_length(tools) AS tool_count
         FROM mcp_metadata
-        WHERE tenant_id = #{tenant} AND principal IN
+        WHERE principal IN
         <foreach collection="principals" item="p" open="(" separator="," close=")">#{p}</foreach>
     </select>
 
@@ -45,7 +45,7 @@
         SELECT service_id, principal, config_fingerprint, synced_at, server_name,
                json_array_length(tools) AS tool_count
         FROM mcp_metadata
-        WHERE tenant_id = #{tenant} AND principal IN
+        WHERE principal IN
         <foreach collection="principals" item="p" open="(" separator="," close=")">#{p}</foreach>
     </select>
 
@@ -58,13 +58,13 @@
             server_version = #{serverVersion},
             server_description = #{serverDescription},
             synced_at = #{syncedAt}
-        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId} AND principal = #{principal}
+        WHERE service_id = #{serviceId} AND principal = #{principal}
           AND synced_at &lt;= #{syncedAt}
     </update>
 
     <select id="countByKey" resultType="int">
         SELECT COUNT(*) FROM mcp_metadata
-        WHERE tenant_id = #{tenant} AND service_id = #{service} AND principal = #{principal}
+        WHERE service_id = #{service} AND principal = #{principal}
     </select>
 
     <insert id="insertSnapshot">
@@ -79,7 +79,7 @@
 
     <select id="selectSyncedAt" resultType="java.time.OffsetDateTime">
         SELECT synced_at FROM mcp_metadata
-        WHERE tenant_id = #{tenant} AND service_id = #{service} AND principal = #{principal}
+        WHERE service_id = #{service} AND principal = #{principal}
     </select>
 
 </mapper>

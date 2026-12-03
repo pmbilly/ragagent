@@ -14,12 +14,12 @@
 
     <select id="getByIdAndTenant" resultType="com.ragagent.agentmanagement.domain.CustomAgentEntity">
         SELECT <include refid="selectCols"/> FROM custom_agents
-        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL LIMIT 1
+        WHERE id = #{id} AND deleted_at IS NULL LIMIT 1
     </select>
 
     <select id="listByTenant" resultType="com.ragagent.agentmanagement.domain.CustomAgentEntity">
         SELECT <include refid="selectCols"/> FROM custom_agents
-        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE deleted_at IS NULL
         ORDER BY created_at DESC
     </select>
 
@@ -44,12 +44,12 @@
             config = #{e.config,typeHandler=com.ragagent.framework.persistence.JsonbRawStringTypeHandler},
             created_at = #{e.createdAt},
             updated_at = #{e.updatedAt}
-        WHERE id = #{e.id} AND tenant_id = #{e.tenantId}
+        WHERE id = #{e.id}
     </update>
 
     <update id="softDelete">
         UPDATE custom_agents SET deleted_at = NOW()
-        WHERE id = #{id} AND tenant_id = #{tenantId}
+        WHERE id = #{id}
     </update>
 
 

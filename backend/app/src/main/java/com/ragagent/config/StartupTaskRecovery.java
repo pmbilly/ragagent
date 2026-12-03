@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
  * <p><b>系统维护通道（显式声明）</b>：本类由 {@code ApplicationReadyEvent}（应用启动事件）
  * 触发，执行的是<b>有意的全局维护</b>——启动恢复/超时清理需要覆盖全部租户的数据，
  * SQL 不带 tenant 谓词属设计语义而非租户过滤遗漏。入口方法带 {@code @IgnoreTenant}
- * （system 作用域），MyBatis/TenantFilterGuard 在该作用域跳过租户谓词检查。
+ * （system 作用域），TenantLine 在该作用域跳过租户条件改写。
  * 若将来引入 PostgreSQL 行级安全（RLS），本类路径必须走 {@code 'system'} 哨兵
  * （fail-closed 策略下不带谓词的 SQL 会被拒）。</p>
  *

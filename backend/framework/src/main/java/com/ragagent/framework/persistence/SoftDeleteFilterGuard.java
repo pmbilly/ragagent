@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 /**
  * 软删过滤缺失探测：带 {@code deleted_at} 的表，SELECT 主查询必须出现该列谓词。
  *
- * <p>与 {@link TenantFilterGuard} 同一条路线：**不改写 SQL**，只探测。三档模式
+ * <p>与 TenantLine 改写路线分工：**不改写 SQL**，只探测。三档模式
  * （{@code ragagent.persistence.soft-delete-guard}）：{@code off} / {@code alert} / {@code enforce}。
  * 默认 {@code enforce}——测试套件已全绿（存量查询均带谓词），确需读已删行的语句
  * 登记 {@link #ALLOWED_STATEMENTS}；降档排障用 alert/off。</p>
@@ -102,7 +102,7 @@ public class SoftDeleteFilterGuard implements InnerInterceptor {
         try {
             statement = CCJSqlParserUtil.parse(sql);
         } catch (Exception e) {
-            return; // fail-open，理由同 TenantFilterGuard
+            return; // fail-open：方言 SQL 解析失败不阻断执行
         }
         if (!(statement instanceof PlainSelect plain)) {
             return; // UNION/复合查询 v1 不查

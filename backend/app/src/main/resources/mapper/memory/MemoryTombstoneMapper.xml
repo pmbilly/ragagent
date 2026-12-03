@@ -35,37 +35,37 @@
         SELECT #{t.id}, #{t.tenantId}, #{t.subjectId}, #{t.topic}, #{t.fingerprint},
                #{t.sourceMessageId}, #{t.createdAt}
         WHERE NOT EXISTS (SELECT 1 FROM memory_tombstones
-            WHERE tenant_id = #{t.tenantId} AND subject_id = #{t.subjectId}
+            WHERE subject_id = #{t.subjectId}
               AND fingerprint = #{t.fingerprint})
     </insert>
 
     <select id="selectNewestIds" resultType="long">
         SELECT id FROM memory_tombstones
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
         ORDER BY created_at DESC LIMIT #{limit}
     </select>
 
     <delete id="deleteExcept">
         DELETE FROM memory_tombstones
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND id NOT IN <foreach collection="keep" item="i" open="(" separator="," close=")">#{i}</foreach>
     </delete>
 
     <select id="listTombstones" resultMap="memoryTombstoneResult">
         SELECT <include refid="cols"/> FROM memory_tombstones
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
         ORDER BY created_at DESC
         <if test="limit &gt; 0">LIMIT #{limit}</if>
     </select>
 
     <select id="countByFingerprint" resultType="long">
         SELECT COUNT(*) FROM memory_tombstones
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND fingerprint = #{fingerprint}
+        WHERE subject_id = #{subjectId} AND fingerprint = #{fingerprint}
     </select>
 
     <select id="countBySourceMessage" resultType="long">
         SELECT COUNT(*) FROM memory_tombstones
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND source_message_id = #{sourceMessageId}
         <if test="sinceCutoff != null">AND created_at &gt; #{sinceCutoff}</if>
     </select>

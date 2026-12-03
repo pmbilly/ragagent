@@ -275,7 +275,12 @@ class SessionRepositoryTest {
                         + "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 1L, "feishu", "im-user", "chat-1", s.getId(), TENANT, "active");
 
-        assertThat(repo.getImPlatform(99999L, s.getId())).isEmpty();
+        com.ragagent.framework.tenant.TenantContext.set(99999L, null, null, false, null, false);
+        try {
+            assertThat(repo.getImPlatform(99999L, s.getId())).isEmpty();
+        } finally {
+            com.ragagent.framework.tenant.TenantContext.set(TENANT, null, null, false, null, false);
+        }
     }
 
     // ── 分页 ────────────────────────────────────────────────────────────────

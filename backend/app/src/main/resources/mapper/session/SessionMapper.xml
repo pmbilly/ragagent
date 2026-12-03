@@ -12,7 +12,7 @@
         FROM sessions AS s
         LEFT JOIN im_channel_sessions ics ON ics.session_id = s.id
         <where>
-            s.tenant_id = #{q.tenantId} AND s.deleted_at IS NULL
+            s.deleted_at IS NULL
             <if test="q.userId != null and q.userId != ''">
                 AND (s.user_id = #{q.userId} OR s.user_id IS NULL OR s.user_id = '')
             </if>
@@ -55,13 +55,13 @@
     <select id="selectImPlatform" resultType="string">
         SELECT ics.platform FROM im_channel_sessions AS ics
         JOIN sessions AS s ON s.id = ics.session_id
-        WHERE ics.session_id = #{sessionId} AND s.tenant_id = #{tenantId}
+        WHERE ics.session_id = #{sessionId}
         LIMIT 1
     </select>
 
     <select id="countSessionExists" resultType="long">
         SELECT COUNT(1) FROM sessions
-        WHERE tenant_id = #{tenantId} AND id = #{sessionId} AND deleted_at IS NULL
+        WHERE id = #{sessionId} AND deleted_at IS NULL
     </select>
 
     <!-- agent 抓取页授权锚点：会话归属 + assistant 消息在位（消息本身不按 deleted_at 过滤，
@@ -69,7 +69,7 @@
     <select id="countAssistantInOwnedSession" resultType="long">
         SELECT COUNT(*) FROM messages
         JOIN sessions ON sessions.id = messages.session_id
-        WHERE sessions.id = #{sessionId} AND sessions.tenant_id = #{tenantId}
+        WHERE sessions.id = #{sessionId}
           AND sessions.user_id = #{userId} AND sessions.deleted_at IS NULL
           AND messages.role = 'assistant' AND messages.id = #{messageId}
     </select>
@@ -78,7 +78,7 @@
         UPDATE sessions SET
             agent_config = #{state,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler,jdbcType=OTHER},
             updated_at = #{updatedAt}
-        WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
         <if test="userScoped">
             AND (user_id = #{userId} OR user_id IS NULL OR user_id = '')
         </if>
@@ -125,7 +125,7 @@
             resultType="com.ragagent.session.domain.conversation.EmbedVisitorSessionRow">
         SELECT s.id AS id, s.title AS title, s.updated_at AS updatedAt
         FROM sessions AS s
-        WHERE s.tenant_id = #{tenantId} AND s.deleted_at IS NULL
+        WHERE s.deleted_at IS NULL
           AND s.description = #{description} AND s.embed_visitor_id = #{visitorId}
           AND EXISTS (SELECT 1 FROM messages m
                       WHERE m.session_id = s.id AND m.deleted_at IS NULL)
@@ -135,7 +135,7 @@
     <update id="claimVisitorSessions">
         UPDATE sessions SET customer_id = #{customerId}, embed_visitor_id = NULL,
             updated_at = NOW()
-        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE deleted_at IS NULL
           AND description = #{description} AND embed_visitor_id = #{visitorId}
           AND customer_id IS NULL
     </update>
@@ -144,7 +144,7 @@
             resultType="com.ragagent.session.domain.conversation.EmbedVisitorSessionRow">
         SELECT s.id AS id, s.title AS title, s.updated_at AS updatedAt
         FROM sessions AS s
-        WHERE s.tenant_id = #{tenantId} AND s.deleted_at IS NULL
+        WHERE s.deleted_at IS NULL
           AND s.description = #{description} AND s.customer_id = #{customerId}
           AND EXISTS (SELECT 1 FROM messages m
                       WHERE m.session_id = s.id AND m.deleted_at IS NULL)
@@ -157,7 +157,7 @@
                COUNT(m.id) AS messageCount, MAX(m.created_at) AS lastActiveAt
         FROM sessions AS s LEFT JOIN messages m
             ON m.session_id = s.id AND m.deleted_at IS NULL
-        WHERE s.tenant_id = #{tenantId} AND s.deleted_at IS NULL
+        WHERE s.deleted_at IS NULL
           AND s.customer_id IN
           <foreach collection="customerIds" item="cid" open="(" separator="," close=")">#{cid}</foreach>
         GROUP BY s.customer_id
@@ -165,7 +165,7 @@
 
     <select id="selectIdsByCustomer" resultType="long">
         SELECT id FROM sessions
-        WHERE tenant_id = #{tenantId} AND customer_id = #{customerId} AND deleted_at IS NULL
+        WHERE customer_id = #{customerId} AND deleted_at IS NULL
     </select>
 
     <update id="softDeleteMessagesBySessions">
@@ -177,7 +177,7 @@
 
     <update id="softDeleteByCustomer">
         UPDATE sessions SET deleted_at = #{now}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND customer_id = #{customerId} AND deleted_at IS NULL
+        WHERE customer_id = #{customerId} AND deleted_at IS NULL
     </update>
 
 </mapper>

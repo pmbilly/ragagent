@@ -22,7 +22,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <p>核心是 UpsertPolicy 的四条语义：缺行 = enabled、插入的显式 false、补丁只动自己那一列、
  * 并发列补丁互不覆盖。</p>
  */
-@SpringBootTest
+@SpringBootTest(properties = "ragagent.persistence.tenant-line=auto")
 class McpToolApprovalRepositoryTest {
 
     @Autowired
@@ -34,6 +34,12 @@ class McpToolApprovalRepositoryTest {
     void setUp() {
         TestSchema.createTables(jdbc);
         TestSchema.resetData(jdbc);
+        com.ragagent.framework.tenant.TenantContext.set(1L, null, null, false, null, false);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void clearTenantContext() {
+        com.ragagent.framework.tenant.TenantContext.clear();
     }
 
     @Test
@@ -75,13 +81,25 @@ class McpToolApprovalRepositoryTest {
         repo.upsertPolicy(1, 1L, "tool", new McpToolPolicyPatch(false, true));
 
         CompletableFuture<Void> disable = CompletableFuture.runAsync(
-                () -> repo.upsertPolicy(1, 1L, "tool", new McpToolPolicyPatch(null, false)));
+                () -> asTenant(() -> repo.upsertPolicy(1, 1L, "tool",
+                        new McpToolPolicyPatch(null, false))));
         CompletableFuture<Void> approve = CompletableFuture.runAsync(
-                () -> repo.upsertPolicy(1, 1L, "tool", new McpToolPolicyPatch(true, null)));
+                () -> asTenant(() -> repo.upsertPolicy(1, 1L, "tool",
+                        new McpToolPolicyPatch(true, null))));
         CompletableFuture.allOf(disable, approve).join();
 
         assertFalse(repo.isEnabled(1, 1L, "tool"));
         assertTrue(repo.isRequired(1, 1L, "tool"));
+    }
+
+    /** ForkJoin 线程不继承请求上下文：异步任务自己建立租户作用域。 */
+    private static void asTenant(Runnable body) {
+        com.ragagent.framework.tenant.TenantContext.set(1L, null, null, false, null, false);
+        try {
+            body.run();
+        } finally {
+            com.ragagent.framework.tenant.TenantContext.clear();
+        }
     }
 
     @Test

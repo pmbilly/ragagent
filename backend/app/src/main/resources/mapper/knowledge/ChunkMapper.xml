@@ -21,7 +21,6 @@
 
     <update id="updateAllFieldsExceptSeqId">
         UPDATE chunks SET
-            tenant_id = #{c.tenantId},
             knowledge_id = #{c.knowledgeId},
             knowledge_base_id = #{c.knowledgeBaseId},
             tag_id = #{c.tagId},
@@ -89,7 +88,7 @@
             resultType="com.ragagent.knowledge.mapper.row.QuestionCandidateRow">
         SELECT id, knowledge_id AS "knowledgeId", knowledge_base_id AS "knowledgeBaseId",
                CAST(metadata AS VARCHAR(1048576)) AS "metadata" FROM chunks
-        WHERE tenant_id = #{tenantId} AND chunk_type = 'faq'
+        WHERE chunk_type = 'faq'
           AND status IN (0, 2) AND is_enabled = TRUE AND MOD(flags, 2) &lt;&gt; 0
           AND deleted_at IS NULL
         <if test="hasKb or hasKnowledge or hasTag"> AND (
@@ -111,7 +110,7 @@
             resultType="com.ragagent.knowledge.mapper.row.QuestionCandidateRow">
         SELECT id, knowledge_id AS "knowledgeId", knowledge_base_id AS "knowledgeBaseId",
                CAST(metadata AS VARCHAR(1048576)) AS "metadata" FROM chunks
-        WHERE tenant_id = #{tenantId} AND chunk_type = 'text'
+        WHERE chunk_type = 'text'
           AND status IN (0, 2) AND is_enabled = TRUE
           AND deleted_at IS NULL
           AND metadata IS NOT NULL

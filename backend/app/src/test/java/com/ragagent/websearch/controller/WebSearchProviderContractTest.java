@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * （随机 id 掩码归一）。录制顺序影响状态：def1→def2 的默认抢占、DDG 行的凭据写入/清除、
  * PUT 的 created_at 清零——每个 @Test 从同一播种出发按录制序串完自己段落的前置变更。</p>
  */
-@SpringBootTest
+@SpringBootTest(properties = "ragagent.persistence.tenant-line=auto")
 @AutoConfigureMockMvc
 class WebSearchProviderContractTest {
 

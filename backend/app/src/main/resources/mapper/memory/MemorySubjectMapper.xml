@@ -37,12 +37,12 @@
 
     <select id="selectByScope" resultMap="memorySubjectResult">
         SELECT <include refid="cols"/> FROM memory_subjects
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
     </select>
 
     <select id="selectByScopeForUpdate" resultMap="memorySubjectResult">
         SELECT <include refid="cols"/> FROM memory_subjects
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} FOR UPDATE
+        WHERE subject_id = #{subjectId} FOR UPDATE
     </select>
 
     <insert id="insertIfAbsentPostgres">
@@ -66,18 +66,18 @@
                #{s.pendingSessions,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
                #{s.createdAt}, #{s.updatedAt}
         WHERE NOT EXISTS (SELECT 1 FROM memory_subjects
-            WHERE tenant_id = #{s.tenantId} AND subject_id = #{s.subjectId})
+            WHERE subject_id = #{s.subjectId})
     </insert>
 
     <update id="updateEnabled">
         UPDATE memory_subjects SET enabled = #{enabled}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
     </update>
 
     <update id="updateBlock">
         UPDATE memory_subjects SET block_text = #{block}, block_updated_at = #{now},
             item_count = #{itemCount}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
     </update>
 
     <update id="saveExtractionState">
@@ -86,26 +86,26 @@
             pending_sessions = #{pending,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
             extract_scheduled_at = #{scheduledAt,jdbcType=TIMESTAMP_WITH_TIMEZONE},
             updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
     </update>
 
     <update id="updateLastExtractedAt">
         UPDATE memory_subjects SET last_extracted_at = #{now}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
     </update>
 
     <update id="markConsolidated">
         UPDATE memory_subjects SET consolidated_at = #{now}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
     </update>
 
     <update id="markForcedConsolidated">
         UPDATE memory_subjects SET forced_consolidated_at = #{now}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
     </update>
 
     <delete id="deleteByScope">
-        DELETE FROM memory_subjects WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        DELETE FROM memory_subjects WHERE subject_id = #{subjectId}
     </delete>
 
 </mapper>

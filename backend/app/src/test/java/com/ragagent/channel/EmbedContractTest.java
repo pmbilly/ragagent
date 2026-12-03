@@ -45,7 +45,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * 对畸形头行的裸拒绝，属容器层，MockMvc 不经容器解析；A/B 侧对真实栈验证）、
  * mcp-oauth-resolutions ×2 与 tool-approvals 的 gate 依赖分支（录制脚本本就未录）。</p>
  */
-@SpringBootTest
+@SpringBootTest(properties = "ragagent.persistence.tenant-line=auto")
 @AutoConfigureMockMvc
 @ContextConfiguration(classes = EmbedContractTest.TokenStoreTestConfig.class)
 class EmbedContractTest {
@@ -181,11 +181,11 @@ class EmbedContractTest {
                 + "(?, 10006, '', 'placeholder', '', '2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00'), "
                 + "(?, 10006, '', 'placeholder', '', '2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 SES_MAIN, SES_OTHER, SES_OFF);
-        jdbc.update("INSERT INTO messages (id, request_id, session_id, role, content, is_completed, "
+        jdbc.update("INSERT INTO messages (id, request_id, session_id, tenant_id, role, content, is_completed, "
                 + "agent_duration_ms, channel, rendered_content, agent_id, agent_tenant_id, model_id, "
                 + "execution_context, knowledge_references, mentioned_items, images, attachments, "
                 + "artifacts, created_at, updated_at) VALUES "
-                + "(?, 'b6f00000-0000-0000-0000-000000000601', ?, 'assistant', '已完成回答', TRUE, 0, "
+                + "(?, 'b6f00000-0000-0000-0000-000000000601', ?, 10006, 'assistant', '已完成回答', TRUE, 0, "
                 + "'', '', '', 0, NULL, '{}', '[]', '[]', '[]', '[]', '[]', "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 MSG_DONE, SES_MAIN);
@@ -580,14 +580,14 @@ class EmbedContractTest {
                 SES_A2, "embed_channel:" + cid, "embed_session:10006:" + cid + ":" + SES_A2, VISITOR_A,
                 SES_EMPTY, "embed_channel:" + cid, "embed_session:10006:" + cid + ":" + SES_EMPTY,
                 SES_VB, "embed_channel:" + cid, "embed_session:10006:" + cid + ":" + SES_VB, VISITOR_B);
-        jdbc.update("INSERT INTO messages (id, request_id, session_id, role, content, is_completed, "
+        jdbc.update("INSERT INTO messages (id, request_id, session_id, tenant_id, role, content, is_completed, "
                 + "agent_duration_ms, channel, rendered_content, agent_id, agent_tenant_id, model_id, "
                 + "execution_context, knowledge_references, mentioned_items, images, attachments, "
                 + "artifacts, created_at, updated_at) VALUES "
-                + "(?, 'b6f00000-0000-0000-0000-000000000602', ?, 'user', '我要查订单', TRUE, 0, "
+                + "(?, 'b6f00000-0000-0000-0000-000000000602', ?, 10006, 'user', '我要查订单', TRUE, 0, "
                 + "'', '', '', 0, NULL, '{}', '[]', '[]', '[]', '[]', '[]', "
                 + "'2026-09-02 09:00:00+00', '2026-09-02 09:00:00+00'), "
-                + "(?, 'b6f00000-0000-0000-0000-000000000603', ?, 'assistant', '订单在运送中', TRUE, 0, "
+                + "(?, 'b6f00000-0000-0000-0000-000000000603', ?, 10006, 'assistant', '订单在运送中', TRUE, 0, "
                 + "'', '', '', 0, NULL, '{}', '[]', '[]', '[]', '[]', '[]', "
                 + "'2026-09-03 09:00:00+00', '2026-09-03 09:00:00+00')",
                 MSG_A2, SES_A2, MSG_VB, SES_VB);

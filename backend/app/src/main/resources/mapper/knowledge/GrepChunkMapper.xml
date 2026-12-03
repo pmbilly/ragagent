@@ -18,15 +18,13 @@
                 </if>
                 <foreach collection="tagScopes" item="t">
                     OR (chunks.knowledge_base_id = #{t.knowledgeBaseId}
-                        AND chunks.tenant_id = #{t.tenantId}
                         AND EXISTS (SELECT 1 FROM knowledge_tag_relations ktr
                                     WHERE ktr.knowledge_id = chunks.knowledge_id
                                       AND ktr.tag_id IN
                                       <foreach collection="t.tagIds" item="tid" open="(" separator="," close=")">#{tid}</foreach>))
                 </foreach>
                 <foreach collection="kbScopes" item="k">
-                    OR (chunks.knowledge_base_id = #{k.knowledgeBaseId}
-                        AND chunks.tenant_id = #{k.tenantId})
+                    OR (chunks.knowledge_base_id = #{k.knowledgeBaseId})
                 </foreach>
             </trim>
             )

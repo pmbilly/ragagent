@@ -24,7 +24,7 @@
 
     <select id="find" resultMap="mcpOAuthClientResult">
         SELECT <include refid="cols"/> FROM mcp_oauth_clients
-        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId}
+        WHERE service_id = #{serviceId}
         LIMIT 1
     </select>
 
@@ -32,12 +32,12 @@
         UPDATE mcp_oauth_clients SET client_id = #{clientId},
             client_secret = #{clientSecret,typeHandler=com.ragagent.mcp.domain.McpSecretTypeHandler},
             redirect_uri = #{redirectUri}, updated_at = #{updatedAt}
-        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId}
+        WHERE service_id = #{serviceId}
     </update>
 
     <delete id="deleteForService">
         DELETE FROM mcp_oauth_clients
-        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId}
+        WHERE service_id = #{serviceId}
     </delete>
 
 </mapper>

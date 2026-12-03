@@ -23,19 +23,19 @@
 
     <select id="listByService" resultMap="mcpToolApprovalResult">
         SELECT <include refid="cols"/> FROM mcp_tool_approvals
-        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId}
+        WHERE service_id = #{serviceId}
         ORDER BY tool_name ASC
     </select>
 
     <select id="selectRequireApproval" resultType="boolean">
         SELECT require_approval FROM mcp_tool_approvals
-        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId} AND tool_name = #{toolName}
+        WHERE service_id = #{serviceId} AND tool_name = #{toolName}
         LIMIT 1
     </select>
 
     <select id="selectEnabled" resultType="boolean">
         SELECT enabled FROM mcp_tool_approvals
-        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId} AND tool_name = #{toolName}
+        WHERE service_id = #{serviceId} AND tool_name = #{toolName}
         LIMIT 1
     </select>
 
@@ -43,7 +43,7 @@
         UPDATE mcp_tool_approvals SET updated_at = #{updatedAt}
         <if test="requireApproval != null">, require_approval = #{requireApproval}</if>
         <if test="enabled != null">, enabled = #{enabled}</if>
-        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId} AND tool_name = #{toolName}
+        WHERE service_id = #{serviceId} AND tool_name = #{toolName}
     </update>
 
     <insert id="insertPolicy">

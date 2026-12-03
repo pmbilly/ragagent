@@ -87,7 +87,6 @@ class AuthIdIT {
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
         registry.add("spring.flyway.enabled", () -> "false");
         registry.add("ragagent.persistence.tenant-line", () -> "off");
-        registry.add("ragagent.persistence.tenant-filter-guard", () -> "off");
         registry.add("ragagent.persistence.soft-delete-guard", () -> "off");
     }
 

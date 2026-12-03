@@ -55,7 +55,7 @@
                #{r.failedFromAt}, #{r.failedFromId}, #{r.failedToAt}, #{r.failedToId},
                #{r.updatedAt}
         WHERE NOT EXISTS (SELECT 1 FROM memory_extraction_sessions
-            WHERE tenant_id = #{r.tenantId} AND subject_id = #{r.subjectId}
+            WHERE subject_id = #{r.subjectId}
               AND session_id = #{r.sessionId})
     </insert>
 
@@ -77,30 +77,30 @@
     <update id="bumpExisting">
         UPDATE memory_extraction_sessions SET revision = revision + 1, pending = TRUE,
             updated_at = #{r.updatedAt}
-        WHERE tenant_id = #{r.tenantId} AND subject_id = #{r.subjectId} AND session_id = #{r.sessionId}
+        WHERE subject_id = #{r.subjectId} AND session_id = #{r.sessionId}
     </update>
 
     <select id="listPending" resultMap="memoryExtractionSessionResult">
         SELECT <include refid="cols"/> FROM memory_extraction_sessions
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND pending = TRUE
+        WHERE subject_id = #{subjectId} AND pending = TRUE
         ORDER BY updated_at ASC, session_id ASC LIMIT #{limit}
     </select>
 
     <select id="countPendingProbe" resultType="long">
         SELECT COUNT(*) FROM memory_extraction_sessions
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND pending = TRUE
+        WHERE subject_id = #{subjectId} AND pending = TRUE
     </select>
 
     <select id="selectBySessionId" resultMap="memoryExtractionSessionResult">
         SELECT <include refid="cols"/> FROM memory_extraction_sessions
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND session_id = #{sessionId}
+        WHERE subject_id = #{subjectId} AND session_id = #{sessionId}
     </select>
 
     <update id="checkpoint">
         UPDATE memory_extraction_sessions SET cursor_at = #{cursorAt}, cursor_id = #{cursorId},
             pending = #{pending}, updated_at = #{now}
         <if test="resetFailures">, failure_count = 0, failure_code = ''</if>
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND session_id = #{sessionId}
+        WHERE subject_id = #{subjectId} AND session_id = #{sessionId}
     </update>
 
     <update id="recordFailure">
@@ -109,7 +109,7 @@
             failed_at = #{failedAt,jdbcType=TIMESTAMP_WITH_TIMEZONE},
             failed_from_at = #{failedFromAt}, failed_from_id = #{failedFromId},
             failed_to_at = #{failedToAt}, failed_to_id = #{failedToId}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND session_id = #{sessionId}
+        WHERE subject_id = #{subjectId} AND session_id = #{sessionId}
     </update>
 
 </mapper>

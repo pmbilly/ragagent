@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
  * <p><b>系统维护通道（显式声明）</b>：本类由 {@code ApplicationReadyEvent}（应用启动事件）
  * 触发，执行的是<b>有意的全局维护</b>——启动恢复/超时清理需要覆盖全部租户的数据，
  * SQL 不带 tenant 谓词属设计语义而非租户过滤遗漏。JdbcTemplate 直写绕开
- * {@code TenantFilterGuard}（MyBatis 通道守卫）是本类与 guard 的既定边界，非 guard 失效。
+ * 系统作用域（{@code TenantSystemScope}）是本类与 TenantLine 的既定边界，跨租户维护是有意语义。
  * 若将来引入 PostgreSQL 行级安全（RLS），本类路径必须走 {@code 'system'} 哨兵
  * （fail-closed 策略下不带谓词的 SQL 会被拒）。</p>
 

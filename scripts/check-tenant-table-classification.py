@@ -10,7 +10,7 @@
   F2 列一致：A 类 `columnState=present` 必须有 `tenant_id`；`pending` 必须还没有该列
      （加列批次必须同步把状态改成 present，否则红）；B 类必须有 `tenant_id` 与内置信号；
      C 类租户键必须存在；带 `tenant_id` 的表只能是 A/B（`users` 是登记的 D 类例外）
-  F3 注册表：`TenantFilterGuard.TENANT_TABLES` 必须等于分类里 `probeRegistry=true` 的集合
+  F3 已随 TenantFilterGuard 退役删除；`probeRegistry` 仅保留为测试/评审线索
 
 F3 是过渡期的双向棘轮：PR 0 把 `customers` 补进注册表；后续批次删表注册时，
 两处必须一起改，不允许只改一边。
@@ -32,7 +32,6 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CLASSIFICATION = ROOT / "scripts/tenant-table-classification.json"
 MIGRATIONS = sorted((ROOT / "migrations/versioned").glob("V*.sql"))
-TENANT_GUARD = ROOT / "backend/framework/src/main/java/com/ragagent/framework/persistence/TenantFilterGuard.java"
 
 CONSTRAINT_HEADS = {"primary", "unique", "constraint", "foreign", "key", "index", "check"}
 VALID_CLASSES = {"A", "B", "C", "D"}
@@ -112,12 +111,6 @@ def migration_tables() -> dict[str, list[str]]:
     return tables
 
 
-def probe_registry() -> set[str]:
-    text = TENANT_GUARD.read_text(encoding="utf-8")
-    block = text.split("TENANT_TABLES = Set.of(", 1)[1].split(");", 1)[0]
-    return set(re.findall(r'"([^"]+)"', block))
-
-
 def main() -> int:
     verbose = "--verbose" in sys.argv
     problems: list[str] = []
@@ -180,19 +173,12 @@ def main() -> int:
         if "tenant_id" in cols and klass not in {"A", "B", "D"}:
             problems.append(f"F2 带 tenant_id 的表只能是 A/B/D：{table} → {klass}")
 
-    expected_probe = {t for t, e in classified.items() if e.get("probeRegistry")}
-    actual_probe = probe_registry()
-    for table in sorted(expected_probe - actual_probe):
-        problems.append(f"F3 分类要求探测但 TenantFilterGuard.TENANT_TABLES 未登记：{table}")
-    for table in sorted(actual_probe - expected_probe):
-        problems.append(f"F3 TenantFilterGuard.TENANT_TABLES 多登记（分类未要求）：{table}")
-
     if verbose:
         counts = {k: sum(1 for e in entries if e.get("class") == k) for k in sorted(VALID_CLASSES)}
         pending = sorted(t for t, e in classified.items() if e.get("columnState") == "pending")
         print(f"  迁移表 {len(tables)} / 分类条目 {len(entries)}")
         print(f"  A {counts['A']} · B {counts['B']} · C {counts['C']} · D {counts['D']}")
-        print(f"  探测注册表 {len(actual_probe)} 张；待加列 {len(pending)} 张：{', '.join(pending)}")
+        print(f"  待加列 {len(pending)} 张：{', '.join(pending)}")
 
     if problems:
         print("✗ 租户表分类守卫失败：")
@@ -203,8 +189,7 @@ def main() -> int:
 
     counts = {k: sum(1 for e in entries if e.get("class") == k) for k in sorted(VALID_CLASSES)}
     print(
-        f"✓ 租户表分类：{len(tables)} 张表 = A {counts['A']} + B {counts['B']} + C {counts['C']} + D {counts['D']}"
-        f"；探测注册表 {len(actual_probe)} 张与分类一致")
+        f"✓ 租户表分类：{len(tables)} 张表 = A {counts['A']} + B {counts['B']} + C {counts['C']} + D {counts['D']}")
     return 0
 
 

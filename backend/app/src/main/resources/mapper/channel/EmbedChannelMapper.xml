@@ -55,13 +55,13 @@
 
     <select id="listByAgent" resultMap="embedChannelMap">
         SELECT <include refid="cols"/> FROM embed_channels
-        WHERE tenant_id = #{tenantId} AND agent_id = #{agentId} AND deleted_at IS NULL
+        WHERE agent_id = #{agentId} AND deleted_at IS NULL
         ORDER BY created_at DESC
     </select>
 
     <select id="listByTenant" resultMap="embedChannelMap">
         SELECT <include refid="cols"/> FROM embed_channels
-        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE deleted_at IS NULL
         ORDER BY created_at DESC
     </select>
 
@@ -119,17 +119,17 @@
             sso_secret_prev = #{e.ssoSecretPrev},
             sso_secret_prev_expires_at = #{e.ssoSecretPrevExpiresAt},
             updated_at = #{e.updatedAt}
-        WHERE tenant_id = #{tenantId} AND id = #{e.id} AND deleted_at IS NULL
+        WHERE id = #{e.id} AND deleted_at IS NULL
     </update>
 
     <delete id="deleteHard">
         DELETE FROM embed_channels
-        WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </delete>
 
     <update id="softDelete">
         UPDATE embed_channels SET deleted_at = #{now}
-        WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </update>
 
 </mapper>

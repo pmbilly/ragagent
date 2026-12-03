@@ -67,7 +67,9 @@ class TenantConditionManifestTest {
         expected.retainAll(coverageIds("annotation"));
 
         assertThat(approved).as("批准例外必须是非空且逐条有理由").isNotEmpty();
-        assertThat(approved).doesNotContainAnyElementsOf(legacy);
+        if (!legacy.isEmpty()) {
+            assertThat(approved).doesNotContainAnyElementsOf(legacy);
+        }
         assertThat(actual).as("注解 SQL 手写 tenant_id 与基线不一致（新增即红，清理后未收紧也红）")
                 .isEqualTo(expected);
         assertThat(actual).as("注解面已清零：租户条件只在 XML 侧校验").isEmpty();
@@ -149,11 +151,10 @@ class TenantConditionManifestTest {
         assertThat(actual).as("XML 语句出现未登记的手写租户条件：%s", actual)
                 .isSubsetOf(registered);
         assertThat(actual)
-                .as("探针：favorite 三条带 WHERE tenant_id 的 XML 语句必须被识别（insert 的列清单不算条件）")
+                .as("探针：B 类共享目录的显式「本租户 + 内置」范围必须被识别")
                 .contains(
-                        "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#list",
-                        "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#find",
-                        "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#delete");
+                        "com.ragagent.agentmanagement.mapper.CustomAgentMapper#listSkillReferences",
+                        "com.ragagent.mcp.mapper.McpServiceMapper#getByIdForTenant");
     }
 
     @Test

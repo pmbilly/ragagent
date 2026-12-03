@@ -46,13 +46,13 @@
                #{s.aliases,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
                #{s.hits}, #{s.lastSeenAt}, #{s.createdAt}, #{s.updatedAt}
         WHERE NOT EXISTS (SELECT 1 FROM memory_topic_stats
-            WHERE tenant_id = #{s.tenantId} AND subject_id = #{s.subjectId}
+            WHERE subject_id = #{s.subjectId}
               AND normalized_key = #{s.normalizedKey})
     </insert>
 
     <update id="bumpHits">
         UPDATE memory_topic_stats SET hits = hits + 1, last_seen_at = #{now}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND normalized_key = #{normalizedKey}
     </update>
 
@@ -60,7 +60,7 @@
         UPDATE memory_topic_stats SET
             aliases = #{aliases,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
             updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND normalized_key = #{normalizedKey}
     </update>
 
@@ -68,58 +68,58 @@
         UPDATE memory_topic_stats SET topic = #{newLabel}, normalized_key = #{newKey},
             aliases = #{aliases,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
             updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND normalized_key = #{oldKey}
     </update>
 
     <update id="markPromoted">
         UPDATE memory_topic_stats SET promoted_at = #{now}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND normalized_key = #{normalizedKey}
     </update>
 
     <select id="selectByKey" resultMap="memoryTopicStatResult">
         SELECT <include refid="cols"/> FROM memory_topic_stats
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND normalized_key = #{normalizedKey}
     </select>
 
     <select id="countByKey" resultType="long">
         SELECT COUNT(*) FROM memory_topic_stats
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND normalized_key = #{normalizedKey}
     </select>
 
     <select id="selectScopedById" resultMap="memoryTopicStatResult">
         SELECT <include refid="cols"/> FROM memory_topic_stats
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+        WHERE subject_id = #{subjectId} AND id = #{id}
     </select>
 
     <select id="topTopics" resultMap="memoryTopicStatResult">
         SELECT <include refid="cols"/> FROM memory_topic_stats
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
         ORDER BY hits DESC, last_seen_at DESC
         <if test="limit &gt; 0">LIMIT #{limit}</if>
     </select>
 
     <select id="countUnpromoted" resultType="long">
         SELECT COUNT(*) FROM memory_topic_stats
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND promoted_at IS NULL
+        WHERE subject_id = #{subjectId} AND promoted_at IS NULL
     </select>
 
     <select id="listUnpromoted" resultMap="memoryTopicStatResult">
         SELECT <include refid="cols"/> FROM memory_topic_stats
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND promoted_at IS NULL
+        WHERE subject_id = #{subjectId} AND promoted_at IS NULL
         ORDER BY hits DESC, last_seen_at DESC LIMIT #{limit} OFFSET #{offset}
     </select>
 
     <delete id="deleteScoped">
         DELETE FROM memory_topic_stats
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+        WHERE subject_id = #{subjectId} AND id = #{id}
     </delete>
 
     <delete id="deleteAllInScope">
-        DELETE FROM memory_topic_stats WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        DELETE FROM memory_topic_stats WHERE subject_id = #{subjectId}
     </delete>
 
 </mapper>

@@ -46,14 +46,14 @@
 
     <select id="findTagsByIds" resultType="com.ragagent.knowledge.mapper.row.TagIdentityRow">
         SELECT id, knowledge_base_id AS "knowledgeBaseId" FROM knowledge_tags
-        WHERE tenant_id = #{tenantId} AND id IN
+        WHERE id IN
         <foreach item="i" collection="ids" open="(" separator="," close=")">#{i}</foreach>
     </select>
 
     <select id="listKnowledgeIdsByTagIdsForTenant" resultType="long">
         SELECT DISTINCT k.id FROM knowledges k
         JOIN knowledge_tag_relations ktr ON k.id = ktr.knowledge_id
-        WHERE k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId} AND ktr.tag_id IN
+        WHERE k.knowledge_base_id = #{kbId} AND ktr.tag_id IN
         <foreach item="i" collection="tagIds" open="(" separator="," close=")">#{i}</foreach>
     </select>
 
@@ -114,23 +114,21 @@
 
     <delete id="deleteUnusedTags">
         DELETE FROM knowledge_tags
-        WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId}
+        WHERE knowledge_base_id = #{kbId}
           AND id NOT IN (SELECT DISTINCT ktr.tag_id FROM knowledge_tag_relations ktr
-                         JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL
-                         AND k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId})
-          AND id NOT IN (SELECT DISTINCT tag_id FROM chunks WHERE tenant_id = #{tenantId}
-                         AND knowledge_base_id = #{kbId} AND tag_id IS NOT NULL AND deleted_at IS NULL)
+                         JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL AND k.knowledge_base_id = #{kbId})
+          AND id NOT IN (SELECT DISTINCT tag_id FROM chunks WHERE knowledge_base_id = #{kbId} AND tag_id IS NOT NULL AND deleted_at IS NULL)
     </delete>
 
     <select id="selectByTenantAndId"
             resultType="com.ragagent.knowledge.domain.KnowledgeTag">
         SELECT <include refid="tagCols"/> FROM knowledge_tags
-        WHERE tenant_id = #{tenantId} AND id = #{id} LIMIT 1
+        WHERE id = #{id} LIMIT 1
     </select>
 
     <select id="listByKBKeyword" resultType="com.ragagent.knowledge.domain.KnowledgeTag">
         SELECT <include refid="tagCols"/> FROM knowledge_tags
-        WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId}
+        WHERE knowledge_base_id = #{kbId}
         <if test="escapedKeyword != null and escapedKeyword != ''">
             AND name LIKE CONCAT('%', #{escapedKeyword}, '%')
         </if>
@@ -140,7 +138,7 @@
 
     <select id="countByKB" resultType="long">
         SELECT COUNT(*) FROM knowledge_tags
-        WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId}
+        WHERE knowledge_base_id = #{kbId}
         <if test="escapedKeyword != null and escapedKeyword != ''">
             AND name LIKE CONCAT('%', #{escapedKeyword}, '%')
         </if>
@@ -149,7 +147,6 @@
     <update id="updateTag">
         UPDATE knowledge_tags SET
             seq_id = #{t.seqId},
-            tenant_id = #{t.tenantId},
             knowledge_base_id = #{t.knowledgeBaseId},
             name = #{t.name},
             color = #{t.color},
@@ -160,19 +157,18 @@
     </update>
 
     <delete id="deleteByTenantAndId">
-        DELETE FROM knowledge_tags WHERE tenant_id = #{tenantId} AND id = #{id}
+        DELETE FROM knowledge_tags WHERE id = #{id}
     </delete>
 
     <select id="countKnowledgeRefs" resultType="long">
         SELECT COUNT(*) FROM knowledge_tag_relations ktr
-        JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL
-            AND k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId}
+        JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL AND k.knowledge_base_id = #{kbId}
         WHERE ktr.tag_id = #{tagId}
     </select>
 
     <select id="countChunkRefs" resultType="long">
         SELECT COUNT(*) FROM chunks
-        WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId}
+        WHERE knowledge_base_id = #{kbId}
           AND tag_id = #{tagId} AND deleted_at IS NULL
     </select>
 
@@ -180,8 +176,7 @@
             resultType="com.ragagent.knowledge.mapper.KnowledgeTagMapper$TagCountRow">
         SELECT ktr.tag_id AS tagId, COUNT(*) AS cnt
         FROM knowledge_tag_relations ktr
-        JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL
-            AND k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId}
+        JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL AND k.knowledge_base_id = #{kbId}
         WHERE ktr.tag_id IN
         <foreach collection="tagIds" item="tid" open="(" separator="," close=")">#{tid}</foreach>
         GROUP BY ktr.tag_id
@@ -190,7 +185,7 @@
     <select id="batchCountChunkRefs"
             resultType="com.ragagent.knowledge.mapper.KnowledgeTagMapper$TagCountRow">
         SELECT tag_id AS tagId, COUNT(*) AS cnt FROM chunks
-        WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId}
+        WHERE knowledge_base_id = #{kbId}
           AND deleted_at IS NULL AND tag_id IN
         <foreach collection="tagIds" item="tid" open="(" separator="," close=")">#{tid}</foreach>
         GROUP BY tag_id

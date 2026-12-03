@@ -39,17 +39,17 @@
 
     <select id="selectScoped" resultMap="memoryItemResult">
         SELECT <include refid="cols"/> FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+        WHERE subject_id = #{subjectId} AND id = #{id}
     </select>
 
     <select id="countByStatus" resultType="long">
         SELECT COUNT(*) FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND status = #{status}
+        WHERE subject_id = #{subjectId} AND status = #{status}
     </select>
 
     <select id="listActiveByKinds" resultMap="memoryItemResult">
         SELECT <include refid="cols"/> FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND status = #{status} AND (expires_at IS NULL OR expires_at &gt; #{now})
           AND kind IN <foreach collection="kinds" item="k" open="(" separator="," close=")">#{k}</foreach>
         ORDER BY importance DESC, valid_from DESC
@@ -58,7 +58,7 @@
 
     <select id="listActiveResident" resultMap="memoryItemResult">
         SELECT <include refid="cols"/> FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND status = #{status} AND (expires_at IS NULL OR expires_at &gt; #{now})
           AND (kind IN <foreach collection="kinds" item="k" open="(" separator="," close=")">#{k}</foreach>
                OR origin = #{explicitOrigin})
@@ -68,20 +68,20 @@
 
     <select id="countListItems" resultType="long">
         SELECT COUNT(*) FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
         <if test="status != null and status != ''">AND status = #{status}</if>
     </select>
 
     <select id="listItems" resultMap="memoryItemResult">
         SELECT <include refid="cols"/> FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
         <if test="status != null and status != ''">AND status = #{status}</if>
         ORDER BY valid_from DESC, id DESC LIMIT #{limit} OFFSET #{offset}
     </select>
 
     <select id="listLive" resultMap="memoryItemResult">
         SELECT <include refid="cols"/> FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND status IN <foreach collection="statuses" item="s" open="(" separator="," close=")">#{s}</foreach>
           AND kind = #{kind} AND (expires_at IS NULL OR expires_at &gt; #{now})
         ORDER BY importance DESC, valid_from DESC
@@ -90,43 +90,43 @@
 
     <select id="findLiveByKey" resultMap="memoryItemResult">
         SELECT <include refid="cols"/> FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND status IN <foreach collection="statuses" item="s" open="(" separator="," close=")">#{s}</foreach>
           AND normalized_key = #{normalizedKey} ORDER BY valid_from DESC LIMIT 1
     </select>
 
     <select id="listByNormalizedKey" resultMap="memoryItemResult">
         SELECT <include refid="cols"/> FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND normalized_key = #{normalizedKey}
           AND status IN <foreach collection="statuses" item="s" open="(" separator="," close=")">#{s}</foreach>
     </select>
 
     <select id="selectByIds" resultMap="memoryItemResult">
         SELECT <include refid="cols"/> FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>
     </select>
 
     <delete id="deleteScoped">
         DELETE FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+        WHERE subject_id = #{subjectId} AND id = #{id}
     </delete>
 
     <delete id="deleteAllInScope">
-        DELETE FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        DELETE FROM memory_items WHERE subject_id = #{subjectId}
     </delete>
 
     <select id="selectSurvivorIds" resultType="long">
         SELECT id FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND status = #{status}
+        WHERE subject_id = #{subjectId} AND status = #{status}
         ORDER BY importance DESC, COALESCE(last_used_at, valid_from) DESC, valid_from DESC
         LIMIT #{keep}
     </select>
 
     <update id="archiveExcept">
         UPDATE memory_items SET status = #{archived}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND status = #{active}
+        WHERE subject_id = #{subjectId} AND status = #{active}
         <if test="survivors != null and survivors.size() &gt; 0">
             AND id NOT IN <foreach collection="survivors" item="i" open="(" separator="," close=")">#{i}</foreach>
         </if>
@@ -134,22 +134,22 @@
 
     <update id="expireOverdue">
         UPDATE memory_items SET status = #{archived}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND status = #{active} AND expires_at IS NOT NULL AND expires_at &lt;= #{now}
     </update>
 
     <update id="touchUsed">
         UPDATE memory_items SET last_used_at = #{now}, use_count = use_count + 1, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>
     </update>
 
     <select id="itemsMissingEmbeddings" resultMap="memoryItemResult">
         SELECT <include refid="cols"/> FROM memory_items
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND status IN (#{active}, #{pending})
           AND id NOT IN (SELECT item_id FROM memory_item_embeddings
-                         WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+                         WHERE subject_id = #{subjectId}
                          AND model_id = #{modelId})
         ORDER BY valid_from DESC LIMIT #{limit}
     </select>
@@ -157,7 +157,7 @@
     <update id="supersedeByIds">
         UPDATE memory_items SET status = #{superseded}, invalid_at = #{now},
             superseded_by = #{itemId}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND id &lt;&gt; #{itemId}
           AND (id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>
                OR replaces_id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>)
@@ -167,32 +167,32 @@
     <update id="supersedeItem">
         UPDATE memory_items SET status = #{superseded}, invalid_at = #{now},
             superseded_by = #{supersededBy}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND ((id = #{id} AND status = #{active}) OR (replaces_id = #{id} AND status = #{pending}))
     </update>
 
     <update id="supersedeProposalsOf">
         UPDATE memory_items SET status = #{superseded}, invalid_at = #{now}, superseded_by = #{id}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND replaces_id = #{id} AND status = #{pending}
     </update>
 
     <update id="updateItemContent">
         UPDATE memory_items SET content = #{content}, normalized_key = #{normalizedKey},
             importance = #{importance}, origin = #{origin}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+        WHERE subject_id = #{subjectId} AND id = #{id}
     </update>
 
     <update id="supersedePendingReplacements">
         UPDATE memory_items SET status = #{superseded}, invalid_at = #{now}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND replaces_id = #{id} AND status = #{pending}
     </update>
 
     <update id="supersedeForConfirm">
         UPDATE memory_items SET status = #{superseded}, invalid_at = #{now},
             superseded_by = #{id}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND id &lt;&gt; #{id}
           AND (normalized_key = #{normalizedKey} OR id = #{replacesId}
                OR (replaces_id IS NOT NULL AND replaces_id = #{replacesId}))
@@ -201,7 +201,7 @@
 
     <update id="activateItem">
         UPDATE memory_items SET status = #{active}, updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+        WHERE subject_id = #{subjectId} AND id = #{id}
     </update>
 
 </mapper>

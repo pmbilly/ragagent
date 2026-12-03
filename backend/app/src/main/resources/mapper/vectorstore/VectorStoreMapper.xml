@@ -27,12 +27,12 @@
 
     <select id="getById" resultMap="vsRow">
         SELECT <include refid="cols"/> FROM vector_stores
-        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </select>
 
     <select id="list" resultMap="vsRow">
         SELECT <include refid="cols"/> FROM vector_stores
-        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE deleted_at IS NULL
         ORDER BY created_at DESC
     </select>
 
@@ -46,7 +46,7 @@
 
     <update id="updateName">
         UPDATE vector_stores SET name = #{s.name}, updated_at = #{now}
-        WHERE id = #{s.id} AND tenant_id = #{s.tenantId}
+        WHERE id = #{s.id}
     </update>
 
     <update id="updateConnectionConfig">
@@ -54,12 +54,12 @@
         SET connection_config =
             #{s.connectionConfig,typeHandler=com.ragagent.vectorstore.domain.ConnectionConfigTypeHandler},
             updated_at = NOW()
-        WHERE id = #{s.id} AND tenant_id = #{s.tenantId}
+        WHERE id = #{s.id}
     </update>
 
     <update id="delete">
         UPDATE vector_stores SET deleted_at = NOW()
-        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </update>
 
 </mapper>

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.ragagent.config.MybatisPlusConfig;
 import com.ragagent.config.TenantDataSourceWiring;
 import com.ragagent.framework.persistence.TenantSystemScope;
@@ -19,8 +20,11 @@ import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
 import com.ragagent.retrieval.api.IndexRow;
 import com.ragagent.retrieval.engine.VectorStoreService;
+import com.ragagent.storage.domain.StorageBackend;
+import com.ragagent.storage.mapper.StorageBackendMapper;
 import com.ragagent.vectorstore.domain.VectorStore;
 import com.ragagent.vectorstore.repository.VectorStoreRepository;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
@@ -65,7 +69,8 @@ class PostgresTenantLineAutoIT {
             KnowledgeBaseRepository.class, KnowledgeBaseTenantResolverAdapter.class,
             VectorStoreService.class, VectorStoreRepository.class})
     @MapperScan({"com.ragagent.knowledge.mapper", "com.ragagent.model.mapper",
-            "com.ragagent.favorite.mapper", "com.ragagent.vectorstore.mapper"})
+            "com.ragagent.favorite.mapper", "com.ragagent.vectorstore.mapper",
+            "com.ragagent.storage.mapper"})
     static class ItConfig {
     }
 
@@ -81,6 +86,8 @@ class PostgresTenantLineAutoIT {
     private VectorStoreService vectorStoreService;
     @Autowired
     private VectorStoreRepository vectorStoreRepository;
+    @Autowired
+    private StorageBackendMapper storageBackendMapper;
 
     private static final AtomicInteger TENANT_SEQ = new AtomicInteger(9700);
 
@@ -97,7 +104,6 @@ class PostgresTenantLineAutoIT {
         registry.add("spring.flyway.enabled", () -> "false");
         // 出厂缺省组合（application.yml 无 env 时）：tenant-line auto + Guard enforce
         registry.add("ragagent.persistence.tenant-line", () -> "auto");
-        registry.add("ragagent.persistence.tenant-filter-guard", () -> "enforce");
         registry.add("ragagent.persistence.soft-delete-guard", () -> "enforce");
     }
 
@@ -294,7 +300,9 @@ class PostgresTenantLineAutoIT {
             assertThat(favoriteMapper.find("xml-pg-probe", (long) a, "kb", resourceB))
                     .as("跨租户 find 被注入条件与 RLS 双重过滤").isNull();
             assertThat(favoriteMapper.list("xml-pg-probe", (long) b, "kb"))
-                    .as("显式参数是 B 但当前租户是 A：只有注入生效才为空").isEmpty();
+                    .as("显式参数已不进 SQL：当前租户 A 的行可见（上下文是唯一权威）")
+                    .extracting(com.ragagent.favorite.domain.UserResourceFavorite::getResourceId)
+                    .containsExactly(resourceA);
             assertThat(favoriteMapper.delete("xml-pg-probe", (long) a, "kb", resourceB))
                     .as("跨租户 delete 命中 0 行").isZero();
             assertThat(favoriteMapper.delete("xml-pg-probe", (long) a, "kb", resourceA)).isEqualTo(1);
@@ -302,6 +310,57 @@ class PostgresTenantLineAutoIT {
         } finally {
             TenantContext.clear();
         }
+    }
+
+    @Test
+    @DisplayName("auto 档：storage_backends XML 读写被注入租户，跨租户读/写/改/删不可见")
+    void storageXmlCrudUnderAuto() {
+        int a = TENANT_SEQ.incrementAndGet();
+        int b = TENANT_SEQ.incrementAndGet();
+        long backA = a * 1000L + 41;
+        long backB = b * 1000L + 41;
+        var admin = adminJdbc();
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", a, "it-sb-a");
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", b, "it-sb-b");
+
+        TenantContext.set((long) a, null, null, false, null, false);
+        try {
+            assertThat(storageBackendMapper.create(
+                    storageBackend(backA, "it-sb-a", a), "{}")).isEqualTo(1);
+            assertThatThrownBy(() -> storageBackendMapper.create(
+                    storageBackend(backB, "it-sb-b", b), "{}"))
+                    .as("RLS WITH CHECK：上下文 A 不能插入 B 的行")
+                    .isInstanceOf(RuntimeException.class);
+
+            assertThat(storageBackendMapper.getById(a, backA)).isNotNull();
+            assertThat(storageBackendMapper.getById(a, backB)).isNull();
+            assertThat(storageBackendMapper.list(a)).extracting(StorageBackend::getId)
+                    .contains(backA).doesNotContain(backB);
+
+            assertThat(storageBackendMapper.update(a, backA, "it-sb-a2", "{}", "disabled",
+                    OffsetDateTime.now())).isEqualTo(1);
+            assertThat(admin.queryForObject(
+                    "SELECT name FROM storage_backends WHERE id = ?", String.class, backA))
+                    .isEqualTo("it-sb-a2");
+            assertThat(storageBackendMapper.delete(a, backA)).isEqualTo(1);
+            assertThat(storageBackendMapper.getById(a, backA)).isNull();
+        } finally {
+            TenantContext.clear();
+        }
+    }
+
+    private static StorageBackend storageBackend(long id, String name, long tenantId) {
+        StorageBackend row = new StorageBackend();
+        row.setId(id);
+        row.setTenantId(tenantId);
+        row.setName(name);
+        row.setProvider("local");
+        row.setSource("user");
+        row.setStatus("active");
+        row.setCreatedAt(OffsetDateTime.now());
+        row.setUpdatedAt(OffsetDateTime.now());
+        row.setConfig(JsonNodeFactory.instance.objectNode());
+        return row;
     }
 
     @Test

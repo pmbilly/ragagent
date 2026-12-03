@@ -29,25 +29,25 @@
 
     <select id="getById" resultMap="backendRow">
         SELECT <include refid="cols"/> FROM storage_backends
-        WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </select>
 
     <select id="findLegacyAlias" resultMap="backendRow">
         SELECT <include refid="cols"/> FROM storage_backends
-        WHERE tenant_id = #{tenantId} AND provider = #{provider} AND legacy_alias = TRUE
+        WHERE provider = #{provider} AND legacy_alias = TRUE
         ORDER BY id LIMIT 1
     </select>
 
     <select id="findActiveLegacyAlias" resultMap="backendRow">
         SELECT <include refid="cols"/> FROM storage_backends
-        WHERE tenant_id = #{tenantId} AND provider = #{provider} AND legacy_alias = TRUE
+        WHERE provider = #{provider} AND legacy_alias = TRUE
           AND deleted_at IS NULL
         LIMIT 1
     </select>
 
     <select id="list" resultMap="backendRow">
         SELECT <include refid="cols"/> FROM storage_backends
-        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        WHERE deleted_at IS NULL
         ORDER BY created_at DESC
     </select>
 
@@ -65,25 +65,25 @@
             config = #{configJson,typeHandler=com.ragagent.framework.persistence.JsonbRawStringTypeHandler},
             status = #{status},
             updated_at = #{now}
-        WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </update>
 
     <update id="delete">
         UPDATE storage_backends SET deleted_at = NOW()
-        WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL
+        WHERE id = #{id} AND deleted_at IS NULL
     </update>
 
     <!-- 活跃资源判定：state 与 deleted_at 在写入路径同置（markDeleted 同时写两者），
          这里补软删谓词与旧「state='active'」语义等价。 -->
     <select id="countActiveResources" resultType="int">
         SELECT COUNT(*) FROM resources
-        WHERE tenant_id = #{tenantId} AND storage_backend_id = #{id}
+        WHERE storage_backend_id = #{id}
           AND state = 'active' AND deleted_at IS NULL
     </select>
 
     <select id="nameExists" resultType="int">
         SELECT COUNT(*) FROM storage_backends
-        WHERE tenant_id = #{tenantId} AND name = #{name} AND deleted_at IS NULL
+        WHERE name = #{name} AND deleted_at IS NULL
     </select>
 
 </mapper>

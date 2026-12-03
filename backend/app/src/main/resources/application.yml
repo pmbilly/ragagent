@@ -86,7 +86,6 @@ ragagent:
   persistence:
     # off | auto：TenantLine 自动注入。默认 auto；缺上下文的普通查询直接抛错（不放行）
     tenant-line: "${RAGAGENT_TENANT_LINE:auto}"
-    tenant-filter-guard: ${RAGAGENT_TENANT_FILTER_GUARD:enforce}   # off | alert | enforce：SELECT 缺失租户谓词探测（B71 定性后默认 enforce；降档排障用 alert/off）
     soft-delete-guard: ${RAGAGENT_SOFT_DELETE_GUARD:enforce}        # off | alert | enforce：SELECT 缺失 deleted_at 谓词探测（默认 enforce；降档排障用 alert/off）
   stream:
     type: ${STREAM_MANAGER_TYPE:memory}   # memory | redis（精确匹配，其余值一律按 memory）

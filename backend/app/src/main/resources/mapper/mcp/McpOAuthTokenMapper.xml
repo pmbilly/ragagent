@@ -33,7 +33,7 @@
 
     <select id="findForPrincipal" resultMap="mcpOAuthTokenResult">
         SELECT <include refid="cols"/> FROM mcp_oauth_tokens
-        WHERE tenant_id = #{tenantId} AND principal_type = #{principalType}
+        WHERE principal_type = #{principalType}
           AND principal_id = #{principalId} AND service_id = #{serviceId}
         LIMIT 1
     </select>
@@ -43,27 +43,27 @@
             access_token = #{accessToken,typeHandler=com.ragagent.mcp.domain.McpSecretTypeHandler},
             refresh_token = #{refreshToken,typeHandler=com.ragagent.mcp.domain.McpSecretTypeHandler},
             token_type = #{tokenType}, expires_at = #{expiresAt}, updated_at = #{updatedAt}
-        WHERE tenant_id = #{tenantId} AND principal_type = #{principalType}
+        WHERE principal_type = #{principalType}
           AND principal_id = #{principalId} AND service_id = #{serviceId}
     </update>
 
     <delete id="deleteForPrincipal">
         DELETE FROM mcp_oauth_tokens
-        WHERE tenant_id = #{tenantId} AND principal_type = #{principalType}
+        WHERE principal_type = #{principalType}
           AND principal_id = #{principalId} AND service_id = #{serviceId}
     </delete>
 
     <update id="tryAcquireLease">
         UPDATE mcp_oauth_tokens SET refresh_lease_id = #{leaseId},
             refresh_lease_until = #{leaseUntil}
-        WHERE tenant_id = #{tenantId} AND principal_type = #{principalType}
+        WHERE principal_type = #{principalType}
           AND principal_id = #{principalId} AND service_id = #{serviceId}
           AND (refresh_lease_until IS NULL OR refresh_lease_until &lt; #{now})
     </update>
 
     <update id="releaseLease">
         UPDATE mcp_oauth_tokens SET refresh_lease_id = '', refresh_lease_until = NULL
-        WHERE tenant_id = #{tenantId} AND principal_type = #{principalType}
+        WHERE principal_type = #{principalType}
           AND principal_id = #{principalId} AND service_id = #{serviceId}
           AND refresh_lease_id = #{leaseId}
     </update>

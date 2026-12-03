@@ -43,7 +43,7 @@
         SELECT #{r.id}, #{r.tenantId}, #{r.subjectId}, #{r.knowledgeId}, #{r.knowledgeBaseId},
                #{r.title}, #{r.hits}, #{r.lastUsedAt}, #{r.createdAt}, #{r.updatedAt}
         WHERE NOT EXISTS (SELECT 1 FROM memory_doc_affinity
-            WHERE tenant_id = #{r.tenantId} AND subject_id = #{r.subjectId}
+            WHERE subject_id = #{r.subjectId}
               AND knowledge_id = #{r.knowledgeId})
     </insert>
 
@@ -51,45 +51,45 @@
         UPDATE memory_doc_affinity SET hits = hits + 1, last_used_at = #{now}, updated_at = #{now}
         <if test="title != null and title != ''">, title = #{title}</if>
         <if test="knowledgeBaseId != null">, knowledge_base_id = #{knowledgeBaseId}</if>
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND knowledge_id = #{knowledgeId}
+        WHERE subject_id = #{subjectId} AND knowledge_id = #{knowledgeId}
     </update>
 
     <select id="selectByKnowledgeIds" resultMap="memoryDocAffinityResult">
         SELECT <include refid="cols"/> FROM memory_doc_affinity
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
           AND knowledge_id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>
     </select>
 
     <select id="topAffinity" resultMap="memoryDocAffinityResult">
         SELECT <include refid="cols"/> FROM memory_doc_affinity
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        WHERE subject_id = #{subjectId}
         ORDER BY hits DESC, last_used_at DESC
         <if test="limit &gt; 0">LIMIT #{limit}</if>
     </select>
 
     <select id="selectScopedById" resultMap="memoryDocAffinityResult">
         SELECT <include refid="cols"/> FROM memory_doc_affinity
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+        WHERE subject_id = #{subjectId} AND id = #{id}
     </select>
 
     <select id="countFamiliar" resultType="long">
         SELECT COUNT(*) FROM memory_doc_affinity
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND hits &gt;= #{minHits}
+        WHERE subject_id = #{subjectId} AND hits &gt;= #{minHits}
     </select>
 
     <select id="listFamiliar" resultMap="memoryDocAffinityResult">
         SELECT <include refid="cols"/> FROM memory_doc_affinity
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND hits &gt;= #{minHits}
+        WHERE subject_id = #{subjectId} AND hits &gt;= #{minHits}
         ORDER BY hits DESC, last_used_at DESC LIMIT #{limit} OFFSET #{offset}
     </select>
 
     <delete id="deleteScoped">
         DELETE FROM memory_doc_affinity
-        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+        WHERE subject_id = #{subjectId} AND id = #{id}
     </delete>
 
     <delete id="deleteAllInScope">
-        DELETE FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        DELETE FROM memory_doc_affinity WHERE subject_id = #{subjectId}
     </delete>
 
 </mapper>

@@ -45,10 +45,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * 真实 PostgreSQL 租户隔离测试（部署同款镜像 + 完整迁移 + 真实数据源链路）。
  *
- * <p><b>主测试组合</b>：tenant-line {@code off} + Guard {@code enforce} + 软删 Guard
- * {@code enforce}——证明「手写租户条件 + Guard + RLS」三层在无 SQL 改写时已自足。
- * tenant-line {@code auto}（application.yml 出厂缺省）由
- * {@code PostgresTenantLineAutoIT} 单独覆盖。</p>
+ * <p><b>主测试组合</b>：tenant-line {@code auto} + RLS + 软删 Guard {@code enforce}——
+ * SQL 不写租户谓词，TenantLine 注入与 RLS 兜底；off + 手写谓词 + Guard 的旧模型已随
+ * Task 13 退役，本类与 {@code PostgresTenantLineAutoIT} 共同覆盖 auto 档。</p>
  *
  * <p><b>链路</b>：应用上下文经 {@code TenantDataSourceWiring} 装配
  * Hikari + {@code TenantAwareDataSource}（借出绑定 {@code app.tenant_id}、归还清理），
@@ -104,9 +103,8 @@ class PostgresTenantIsolationIT {
         registry.add("spring.datasource.hikari.maximum-pool-size", () -> "1");
         registry.add("spring.datasource.hikari.minimum-idle", () -> "1");
         registry.add("spring.flyway.enabled", () -> "false");
-        // 主测试组合：无 SQL 改写，靠手写谓词 + Guard + RLS
-        registry.add("ragagent.persistence.tenant-line", () -> "off");
-        registry.add("ragagent.persistence.tenant-filter-guard", () -> "enforce");
+        // 主测试组合：SQL 无租户谓词，TenantLine 注入 + RLS 兜底
+        registry.add("ragagent.persistence.tenant-line", () -> "auto");
         registry.add("ragagent.persistence.soft-delete-guard", () -> "enforce");
     }
 
@@ -350,49 +348,43 @@ class PostgresTenantIsolationIT {
     // ── 4. 防护分层：缺谓词/缺上下文 ─────────────────────────────────────
 
     @Test
-    @DisplayName("Guard enforce：无 tenant_id 谓词的 SELECT 直接拒绝（宁可红不放行）")
-    void missingTenantPredicateSelectRejectedByGuard() {
+    @DisplayName("auto：无谓词 XML 由 TenantLine 注入当前租户，跨租户参数被覆盖")
+    void tenantLineInjectsOnStatementsWithoutPredicates() {
         long aKnowledge = knowledgeIdOf(tenantA, 1);
         long aTag = tagIdOf(tenantA, 1);
+        long bTag = tagIdOf(tenantB, 1);
         long kbA = kbIdOf(tenantA);
+        long kbB = kbIdOf(tenantB);
         seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
         seedTag(tenantA, aTag, kbA, "A的标签");
+        seedKnowledge(tenantB, knowledgeIdOf(tenantB, 1), kbB, "B的知识");
+        seedTag(tenantB, bTag, kbB, "B的标签");
 
         asTenant((long) tenantA, () -> {
-            // knowledge_tag_relations 属分类的 authoritativeParent 面（probeRegistry=false）：
-            // 无谓词 SELECT 过本守卫，由 RLS 兜底——只见 A 自己的关系行
             assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1);
             assertThat(tagMapper.selectTagsWithKnowledgeId(List.of(aKnowledge)))
                     .extracting(KnowledgeTag::getId).containsExactly(aTag);
-            // 声称带租户参数但 SQL 不使用的语句（tenantId 形参被忽略）——off+enforce 下拒绝：
-            // 表在分类里 probeRegistry=true，产线靠 tenant-line auto 改写兜住
-            assertThatThrownBy(() -> tagMapper.selectByTenantAndIds(tenantA, List.of(aTag)))
-                    .as("selectByTenantAndIds：tenantId 参数未进 SQL")
-                    .hasStackTraceContaining("未带 tenant_id 谓词");
-            assertThatThrownBy(() -> tagMapper.selectByTenantAndSeqId(tenantA, 1L))
-                    .as("selectByTenantAndSeqId：tenantId 参数未进 SQL")
-                    .hasStackTraceContaining("未带 tenant_id 谓词");
-            assertThatThrownBy(() -> tagMapper.selectByTenantKbAndName(tenantA, kbA, "A的标签"))
-                    .as("selectByTenantKbAndName：tenantId 参数未进 SQL")
-                    .hasStackTraceContaining("未带 tenant_id 谓词");
-            assertThatThrownBy(() -> tagMapper.listByKB(tenantA, kbA, 10, 0))
-                    .as("listByKB：tenantId 参数未进 SQL")
-                    .hasStackTraceContaining("未带 tenant_id 谓词");
-            assertThat(tagMapper.maxSeqId()).as("白名单内无谓词语句可执行").isGreaterThanOrEqualTo(0);
+            assertThat(tagMapper.selectByTenantAndIds(tenantA, List.of(aTag, bTag)))
+                    .extracting(KnowledgeTag::getId).containsExactly(aTag);
+            assertThat(tagMapper.selectByTenantKbAndName(tenantA, kbA, "A的标签")).isNotNull();
+            assertThat(tagMapper.listByKB(tenantA, kbB, 10, 0)).isEmpty();
+            assertThat(tagMapper.maxSeqId()).isGreaterThanOrEqualTo(0);
         });
     }
 
     @Test
-    @DisplayName("缺少租户上下文：带谓词与不带谓词的读取均为空（不暴露租户数据）")
+    @DisplayName("缺少租户上下文：MyBatis 拒绝注入（抛错），裸 JDBC 由 RLS 全过滤")
     void missingContextReadsExposeNothing() {
         long aTag = tagIdOf(tenantA, 1);
         long kbA = kbIdOf(tenantA);
         seedTag(tenantA, aTag, kbA, "A的标签");
 
-        // 无 TenantContext（NORMAL 空串 → ragagent_tenant_id() NULL → RLS 全过滤）
-        assertThat(tagMapper.selectByTenantAndId(tenantA, aTag)).isNull();
-        assertThat(tagMapper.countByKB(tenantA, kbA, null)).isZero();
-        // 不带谓词的裸 SELECT 走 JDBC 通道（守卫只管 MyBatis），RLS 兜底同样为空
+        // auto 档缺上下文：TenantLine 拒绝注入并抛错（不放行为空集合）
+        assertThatThrownBy(() -> tagMapper.selectByTenantAndId(tenantA, aTag))
+                .hasMessageContaining("缺少租户上下文");
+        assertThatThrownBy(() -> tagMapper.countByKB(tenantA, kbA, null))
+                .hasMessageContaining("缺少租户上下文");
+        // 不带谓词的裸 SELECT 走 JDBC 通道：NORMAL 空串 → RLS 全过滤
         assertThat(appJdbc.queryForObject("SELECT count(*) FROM knowledge_tags", Long.class))
                 .isZero();
         assertThat(appJdbc.queryForObject(
