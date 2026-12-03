@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  MCP 服务：Task 6 迁入。5 个 jsonb 列读由 resultMap、写由参数 TypeHandler；
+  共享目录可见性 (tenant_id = ? OR is_builtin) 的括号保持原样；updatePartial 的
+  「未提供字段不动」语义逐条保留。
+-->
+<mapper namespace="com.ragagent.mcp.mapper.McpServiceMapper">
+
+    <sql id="cols">
+        id, tenant_id, name, description, enabled, transport_type, url, headers,
+        auth_config, advanced_config, stdio_config, env_vars, created_at, updated_at,
+        deleted_at, is_builtin, usage_instructions
+    </sql>
+
+    <resultMap id="mcpServiceResult" type="com.ragagent.mcp.domain.McpService">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="enabled" property="enabled"/>
+        <result column="transport_type" property="transportType"/>
+        <result column="url" property="url"/>
+        <result column="headers" property="headers"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="auth_config" property="authConfig"
+                typeHandler="com.ragagent.mcp.domain.McpAuthConfigTypeHandler"/>
+        <result column="advanced_config" property="advancedConfig"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="stdio_config" property="stdioConfig"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="env_vars" property="envVars"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="is_builtin" property="isBuiltin"/>
+        <result column="usage_instructions" property="usageInstructions"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted_at" property="deletedAt"/>
+    </resultMap>
+
+    <select id="getByIdForTenant" resultMap="mcpServiceResult">
+        SELECT <include refid="cols"/> FROM mcp_services
+        WHERE id = #{id} AND (tenant_id = #{tenantId} OR is_builtin = TRUE)
+          AND deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+    <select id="listForTenant" resultMap="mcpServiceResult">
+        SELECT <include refid="cols"/> FROM mcp_services
+        WHERE (tenant_id = #{tenantId} OR is_builtin = TRUE) AND deleted_at IS NULL
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="listEnabledForTenant" resultMap="mcpServiceResult">
+        SELECT <include refid="cols"/> FROM mcp_services
+        WHERE (tenant_id = #{tenantId} OR is_builtin = TRUE) AND enabled = TRUE
+          AND deleted_at IS NULL
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="listByIdsForTenant" resultMap="mcpServiceResult">
+        SELECT <include refid="cols"/> FROM mcp_services
+        WHERE (tenant_id = #{tenantId} OR is_builtin = TRUE) AND deleted_at IS NULL
+          AND id IN
+          <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <update id="updatePartial">
+        UPDATE mcp_services SET updated_at = #{updatedAt}, enabled = #{enabled}
+        <if test="name != null and name != ''">, name = #{name}</if>
+        , description = #{description}
+        , usage_instructions = #{usageInstructions}
+        <if test="transportType != null and transportType != ''">, transport_type = #{transportType}</if>
+        <if test="url != null">, url = #{url}</if>
+        <if test="stdioConfig != null">
+            , stdio_config = #{stdioConfig,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}
+        </if>
+        <if test="envVars != null">
+            , env_vars = #{envVars,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}
+        </if>
+        <if test="headers != null">
+            , headers = #{headers,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}
+        </if>
+        <if test="authConfig != null">
+            , auth_config = #{authConfig,typeHandler=com.ragagent.mcp.domain.McpAuthConfigTypeHandler}
+        </if>
+        <if test="advancedConfig != null">
+            , advanced_config = #{advancedConfig,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}
+        </if>
+        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+    </update>
+
+    <update id="softDelete">
+        UPDATE mcp_services SET deleted_at = #{deletedAt}
+        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+    </update>
+
+</mapper>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  MCP 元数据快照：Task 6 迁入。复合主键；tools jsonb 两向由 TypeHandler 承担；
+  版本护栏 synced_at <= ? 保持。摘要查询按方言分叉 jsonb_array_length/json_array_length。
+-->
+<mapper namespace="com.ragagent.mcp.mapper.McpMetadataMapper">
+
+    <sql id="cols">
+        tenant_id, service_id, principal, config_fingerprint, tools, instructions,
+        server_name, server_version, server_description, synced_at
+    </sql>
+
+    <resultMap id="mcpMetadataResult" type="com.ragagent.mcp.dto.McpMetadata">
+        <result column="tenant_id" property="tenantId"/>
+        <result column="service_id" property="serviceId"/>
+        <result column="principal" property="principal"/>
+        <result column="config_fingerprint" property="configFingerprint"/>
+        <result column="tools" property="tools"
+                typeHandler="com.ragagent.mcp.domain.McpToolListTypeHandler"/>
+        <result column="instructions" property="instructions"/>
+        <result column="server_name" property="serverName"/>
+        <result column="server_version" property="serverVersion"/>
+        <result column="server_description" property="serverDescription"/>
+        <result column="synced_at" property="syncedAt"/>
+    </resultMap>
+
+    <select id="getMetadata" resultMap="mcpMetadataResult">
+        SELECT <include refid="cols"/> FROM mcp_metadata
+        WHERE tenant_id = #{tenant} AND service_id = #{service} AND principal = #{principal}
+        LIMIT 1
+    </select>
+
+    <select id="listSummariesPostgres"
+            resultType="com.ragagent.mcp.domain.McpMetadataSummary">
+        SELECT service_id, principal, config_fingerprint, synced_at, server_name,
+               jsonb_array_length(tools) AS tool_count
+        FROM mcp_metadata
+        WHERE tenant_id = #{tenant} AND principal IN
+        <foreach collection="principals" item="p" open="(" separator="," close=")">#{p}</foreach>
+    </select>
+
+    <select id="listSummariesDefault"
+            resultType="com.ragagent.mcp.domain.McpMetadataSummary">
+        SELECT service_id, principal, config_fingerprint, synced_at, server_name,
+               json_array_length(tools) AS tool_count
+        FROM mcp_metadata
+        WHERE tenant_id = #{tenant} AND principal IN
+        <foreach collection="principals" item="p" open="(" separator="," close=")">#{p}</foreach>
+    </select>
+
+    <update id="updateIfNotOlder">
+        UPDATE mcp_metadata SET
+            config_fingerprint = #{configFingerprint},
+            tools = #{tools,typeHandler=com.ragagent.mcp.domain.McpToolListTypeHandler},
+            instructions = #{instructions},
+            server_name = #{serverName},
+            server_version = #{serverVersion},
+            server_description = #{serverDescription},
+            synced_at = #{syncedAt}
+        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId} AND principal = #{principal}
+          AND synced_at &lt;= #{syncedAt}
+    </update>
+
+    <select id="countByKey" resultType="int">
+        SELECT COUNT(*) FROM mcp_metadata
+        WHERE tenant_id = #{tenant} AND service_id = #{service} AND principal = #{principal}
+    </select>
+
+    <insert id="insertSnapshot">
+        INSERT INTO mcp_metadata
+            (tenant_id, service_id, principal, config_fingerprint, tools, instructions,
+             server_name, server_version, server_description, synced_at)
+        VALUES
+            (#{tenantId}, #{serviceId}, #{principal}, #{configFingerprint},
+             #{tools,typeHandler=com.ragagent.mcp.domain.McpToolListTypeHandler},
+             #{instructions}, #{serverName}, #{serverVersion}, #{serverDescription}, #{syncedAt})
+    </insert>
+
+    <select id="selectSyncedAt" resultType="java.time.OffsetDateTime">
+        SELECT synced_at FROM mcp_metadata
+        WHERE tenant_id = #{tenant} AND service_id = #{service} AND principal = #{principal}
+    </select>
+
+</mapper>

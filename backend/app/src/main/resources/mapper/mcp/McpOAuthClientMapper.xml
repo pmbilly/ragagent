@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  MCP OAuth client：Task 6 迁入。client_secret 加密列读 resultMap + 写参数 TypeHandler；
+  更新列不含 created_at（upsert 语义由调用方 UPDATE→INSERT 兜底）。
+-->
+<mapper namespace="com.ragagent.mcp.mapper.McpOAuthClientMapper">
+
+    <sql id="cols">
+        id, tenant_id, service_id, client_id, client_secret, redirect_uri, created_at, updated_at
+    </sql>
+
+    <resultMap id="mcpOAuthClientResult" type="com.ragagent.mcp.domain.McpOAuthClient">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="service_id" property="serviceId"/>
+        <result column="client_id" property="clientId"/>
+        <result column="client_secret" property="clientSecret"
+                typeHandler="com.ragagent.mcp.domain.McpSecretTypeHandler"/>
+        <result column="redirect_uri" property="redirectUri"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="find" resultMap="mcpOAuthClientResult">
+        SELECT <include refid="cols"/> FROM mcp_oauth_clients
+        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId}
+        LIMIT 1
+    </select>
+
+    <update id="updateExisting">
+        UPDATE mcp_oauth_clients SET client_id = #{clientId},
+            client_secret = #{clientSecret,typeHandler=com.ragagent.mcp.domain.McpSecretTypeHandler},
+            redirect_uri = #{redirectUri}, updated_at = #{updatedAt}
+        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId}
+    </update>
+
+    <delete id="deleteForService">
+        DELETE FROM mcp_oauth_clients
+        WHERE tenant_id = #{tenantId} AND service_id = #{serviceId}
+    </delete>
+
+</mapper>

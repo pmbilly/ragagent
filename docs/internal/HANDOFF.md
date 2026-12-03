@@ -9,8 +9,8 @@
 
 ## 🚩 2026-12-03 数据访问治理专项（分支 `v0.12.2`）
 
-**状态**：Task 0/1/2/3/4/5 已完成；Task 1 试点评审未阻碍推进（批量 XML 从 Task 3 起）。方案：
-[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1~§1.7 执行记录）。
+**状态**：Task 0/1/2/3/4/5/6 已完成；Task 1 试点评审未阻碍推进（批量 XML 从 Task 3 起）。方案：
+[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1~§1.8 执行记录）。
 
 - **Task 1 试点**：`mybatis-plus.mapper-locations` 主/测试两份配置；favorite 四条语句迁
   `resources/mapper/favorite/UserResourceFavoriteMapper.xml`；R-2 299→**295**；覆盖清单 4 条改
@@ -47,6 +47,12 @@
   sessions 冗余列/专用读模型，不改分页语义）。R-2 241→**195**；session/channel
   契约与仓储测试全绿（SessionHttp 44、MessageHttp 23、MessageRepository 21、
   SessionQueryPaged 16、Embed 8、ImContract 1 等）；`mvn -B clean verify` 绿。
+
+- **Task 6 mcp**：26 条迁 XML（metadata 7 / service 6 / approval 5 / OAuth token 5 /
+  client 3）；jsonb 五列与加密 token/client_secret 两向 TypeHandler；updatePartial 的
+  「未提供字段不动」与 refresh 租约 CAS 逐字保留。R-2 195→**169**；
+  McpMetadata/OAuth Repository、McpServiceService、McpHttpContract、McpContract、
+  OAuth Controller 等 111 项测试全绿；`mvn -B clean verify` 绿。
 
 - **决策**：D1 按域渐进迁 PG（`scripts/pg-test-migration.json` 70 个候选用例，逐 Task 核定）；D2 沿用显式
   `deleted_at`（ADR 已回写蓝图 5.11-4）；D3 生产缺 `ragagent_tool` fail-closed、不回退主库。

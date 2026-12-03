@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  MCP OAuth token：Task 6 迁入。access/refresh token 为加密列，读 resultMap + 写参数
+  TypeHandler；refresh 租约 CAS 语义保持（只按受影响行数判定）。
+-->
+<mapper namespace="com.ragagent.mcp.mapper.McpOAuthTokenMapper">
+
+    <sql id="cols">
+        id, tenant_id, user_id, principal_type, principal_id, service_id, access_token,
+        refresh_token, token_type, expires_at, refresh_lease_id, refresh_lease_until,
+        created_at, updated_at
+    </sql>
+
+    <resultMap id="mcpOAuthTokenResult" type="com.ragagent.mcp.domain.McpOAuthToken">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="user_id" property="userId"/>
+        <result column="principal_type" property="principalType"/>
+        <result column="principal_id" property="principalId"/>
+        <result column="service_id" property="serviceId"/>
+        <result column="access_token" property="accessToken"
+                typeHandler="com.ragagent.mcp.domain.McpSecretTypeHandler"/>
+        <result column="refresh_token" property="refreshToken"
+                typeHandler="com.ragagent.mcp.domain.McpSecretTypeHandler"/>
+        <result column="token_type" property="tokenType"/>
+        <result column="expires_at" property="expiresAt"/>
+        <result column="refresh_lease_id" property="refreshLeaseId"/>
+        <result column="refresh_lease_until" property="refreshLeaseUntil"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findForPrincipal" resultMap="mcpOAuthTokenResult">
+        SELECT <include refid="cols"/> FROM mcp_oauth_tokens
+        WHERE tenant_id = #{tenantId} AND principal_type = #{principalType}
+          AND principal_id = #{principalId} AND service_id = #{serviceId}
+        LIMIT 1
+    </select>
+
+    <update id="updateExisting">
+        UPDATE mcp_oauth_tokens SET user_id = #{userId},
+            access_token = #{accessToken,typeHandler=com.ragagent.mcp.domain.McpSecretTypeHandler},
+            refresh_token = #{refreshToken,typeHandler=com.ragagent.mcp.domain.McpSecretTypeHandler},
+            token_type = #{tokenType}, expires_at = #{expiresAt}, updated_at = #{updatedAt}
+        WHERE tenant_id = #{tenantId} AND principal_type = #{principalType}
+          AND principal_id = #{principalId} AND service_id = #{serviceId}
+    </update>
+
+    <delete id="deleteForPrincipal">
+        DELETE FROM mcp_oauth_tokens
+        WHERE tenant_id = #{tenantId} AND principal_type = #{principalType}
+          AND principal_id = #{principalId} AND service_id = #{serviceId}
+    </delete>
+
+    <update id="tryAcquireLease">
+        UPDATE mcp_oauth_tokens SET refresh_lease_id = #{leaseId},
+            refresh_lease_until = #{leaseUntil}
+        WHERE tenant_id = #{tenantId} AND principal_type = #{principalType}
+          AND principal_id = #{principalId} AND service_id = #{serviceId}
+          AND (refresh_lease_until IS NULL OR refresh_lease_until &lt; #{now})
+    </update>
+
+    <update id="releaseLease">
+        UPDATE mcp_oauth_tokens SET refresh_lease_id = '', refresh_lease_until = NULL
+        WHERE tenant_id = #{tenantId} AND principal_type = #{principalType}
+          AND principal_id = #{principalId} AND service_id = #{serviceId}
+          AND refresh_lease_id = #{leaseId}
+    </update>
+
+</mapper>

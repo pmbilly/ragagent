@@ -2,7 +2,7 @@
 
 - 初版日期：2026-12-02
 - v2 修订：2026-12-03
-- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0/1/2/3/4 已提交；Task 5 已执行待提交**
+- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0/1/2/3/4/5 已提交；Task 6 已执行待提交**
 - 对应蓝图：D5、D14、D22、D25、5.5、5.7、5.11、6、7
 - 关联方案：《新 V1 基线重建与主键/时间/软删统一实施方案》
 - 本方案性质：只规定实施方案；本次修订不修改 Java、SQL、应用配置，也不以文档评审代替项目测试
@@ -153,6 +153,19 @@
 - **验证**：R-2 241→**195**；覆盖清单 297；SessionHttp 44、MessageHttp 23、
   MessageRepository 21、SessionQueryPaged 16、SuggestionRepository 13、Attachment 11、
   Embed 8、ImContract 1 全绿；`mvn -B clean verify` 绿。
+
+### 1.8 Task 6 mcp 记录（2026-12-03，待提交）
+
+- **XML**：`mcp/McpMetadataMapper.xml`（7）、`McpServiceMapper.xml`（6）、
+  `McpToolApprovalMapper.xml`（5）、`McpOAuthTokenMapper.xml`（5）、
+  `McpOAuthClientMapper.xml`（3）；显式列 + resultMap。
+- **语义保留**：共享目录 `(tenant_id = ? OR is_builtin)` 括号原样；`updatePartial`
+  只写 patch 中出现过的列；metadata `synced_at <= ?` 版本护栏；OAuth refresh 租约 CAS
+  仍以受影响行数判定；5 个 jsonb（tools/headers/auth_config/advanced_config/stdio_config/
+  env_vars）与加密 token/client_secret 两向 TypeHandler。
+- **验证**：R-2 195→**169**；覆盖清单 297；116 项 MCP 相关测试与守卫全绿
+  （MetadataRepository 2 / OAuthRepository 4 / ServiceService 27 / HttpContract 23 /
+  Contract 4 / OAuthController 22 等）；`mvn -B clean verify` 绿。
 
 ## 2. 目标与非目标
 

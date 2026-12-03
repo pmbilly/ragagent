@@ -3160,7 +3160,7 @@
    "id": "com.ragagent.mcp.mapper.McpMetadataMapper#countByKey",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_metadata"
@@ -3177,7 +3177,7 @@
    "id": "com.ragagent.mcp.mapper.McpMetadataMapper#getMetadata",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_metadata"
@@ -3212,7 +3212,7 @@
    "id": "com.ragagent.mcp.mapper.McpMetadataMapper#insertSnapshot",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "mcp_metadata"
@@ -3230,7 +3230,7 @@
    "id": "com.ragagent.mcp.mapper.McpMetadataMapper#listSummariesDefault",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_metadata"
@@ -3248,7 +3248,7 @@
    "id": "com.ragagent.mcp.mapper.McpMetadataMapper#listSummariesPostgres",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_metadata"
@@ -3266,7 +3266,7 @@
    "id": "com.ragagent.mcp.mapper.McpMetadataMapper#selectSyncedAt",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_metadata"
@@ -3283,7 +3283,7 @@
    "id": "com.ragagent.mcp.mapper.McpMetadataMapper#updateIfNotOlder",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "mcp_metadata"
@@ -3301,7 +3301,7 @@
    "id": "com.ragagent.mcp.mapper.McpOAuthClientMapper#deleteForService",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthClientMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "mcp_oauth_clients"
@@ -3320,7 +3320,7 @@
    "id": "com.ragagent.mcp.mapper.McpOAuthClientMapper#find",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthClientMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_oauth_clients"
@@ -3358,7 +3358,7 @@
    "id": "com.ragagent.mcp.mapper.McpOAuthClientMapper#updateExisting",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthClientMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "mcp_oauth_clients"
@@ -3378,7 +3378,7 @@
    "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#deleteForPrincipal",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "mcp_oauth_tokens"
@@ -3397,7 +3397,7 @@
    "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#findForPrincipal",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_oauth_tokens"
@@ -3416,7 +3416,7 @@
    "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#releaseLease",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "mcp_oauth_tokens"
@@ -3436,7 +3436,7 @@
    "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#tryAcquireLease",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "mcp_oauth_tokens"
@@ -3455,7 +3455,7 @@
    "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#updateExisting",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "mcp_oauth_tokens"
@@ -3475,7 +3475,7 @@
    "id": "com.ragagent.mcp.mapper.McpServiceMapper#getByIdForTenant",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_services"
@@ -3500,7 +3500,7 @@
    "id": "com.ragagent.mcp.mapper.McpServiceMapper#listByIdsForTenant",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_services"
@@ -3526,7 +3526,7 @@
    "id": "com.ragagent.mcp.mapper.McpServiceMapper#listEnabledForTenant",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_services"
@@ -3551,7 +3551,7 @@
    "id": "com.ragagent.mcp.mapper.McpServiceMapper#listForTenant",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_services"
@@ -3576,7 +3576,7 @@
    "id": "com.ragagent.mcp.mapper.McpServiceMapper#softDelete",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "mcp_services"
@@ -3604,7 +3604,7 @@
    "id": "com.ragagent.mcp.mapper.McpServiceMapper#updatePartial",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "mcp_services"
@@ -3631,7 +3631,7 @@
    "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#insertPolicy",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "mcp_tool_approvals"
@@ -3650,7 +3650,7 @@
    "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#listByService",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_tool_approvals"
@@ -3671,7 +3671,7 @@
    "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#selectEnabled",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_tool_approvals"
@@ -3690,7 +3690,7 @@
    "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#selectRequireApproval",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "mcp_tool_approvals"
@@ -3709,7 +3709,7 @@
    "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#updatePolicy",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "mcp_tool_approvals"
