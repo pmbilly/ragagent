@@ -893,7 +893,7 @@ import KbTagManageDrawer from './KbTagManageDrawer.vue'
 import { useUIStore } from '@/stores/ui.ts'
 
 interface FAQEntry {
-  id: number
+  id: string
   chunkId: string
   knowledgeId: string
   knowledgeBaseId: string
@@ -1006,9 +1006,9 @@ const handleFaqAction = (data: { value: string }) => {
 const loading = ref(true)
 const loadingMore = ref(false)
 const entries = ref<FAQEntry[]>([])
-const entryStatusLoading = reactive<Record<number, boolean>>({})
-const entryRecommendedLoading = reactive<Record<number, boolean>>({})
-const selectedRowKeys = ref<number[]>([])
+const entryStatusLoading = reactive<Record<string, boolean>>({})
+const entryRecommendedLoading = reactive<Record<string, boolean>>({})
+const selectedRowKeys = ref<string[]>([])
 const batchDeleteLoading = ref(false)
 const batchTagLoading = ref(false)
 const batchStatusAction = ref<'enable' | 'disable' | null>(null)
@@ -1158,7 +1158,7 @@ const loadKnowledgeList = async () => {
 
 const editorVisible = ref(false)
 const editorMode = ref<'create' | 'edit'>('create')
-const currentEntryId = ref<number | null>(null)
+const currentEntryId = ref<string | null>(null)
 const editorForm = reactive<FAQEntryPayload>({
   standardQuestion: '',
   similarQuestions: [],
@@ -1399,7 +1399,7 @@ const loadTags = async (reset = false) => {
   }
 }
 
-const handleEntryTagChange = async (entryId: number, value?: string) => {
+const handleEntryTagChange = async (entryId: string, value?: string) => {
   if (!props.kbId) return
   const targetEntry = entries.value.find((item) => item.id === entryId)
   const previousTagId = targetEntry ? targetEntry.tagId : undefined
@@ -1519,7 +1519,7 @@ const loadEntries = async (append = false) => {
     entries.value = []
     selectedRowKeys.value = []
     Object.keys(entryStatusLoading).forEach((key) => {
-      delete entryStatusLoading[Number(key)]
+      delete entryStatusLoading[key]
     })
   }
 
@@ -1609,7 +1609,7 @@ const checkAndLoadMore = () => {
   }
 }
 
-const handleCardSelect = (entryId: number, checked: boolean) => {
+const handleCardSelect = (entryId: string, checked: boolean) => {
   if (!canSelectEntries.value || batchActionLoading.value) return
   if (checked) {
     if (!selectedRowKeys.value.includes(entryId)) {
@@ -1771,7 +1771,7 @@ const handleBatchTag = async () => {
   const selectedIds = [...selectedRowKeys.value]
   batchTagLoading.value = true
   try {
-    const updates: Record<number, number | null> = {}
+    const updates: Record<string, number | null> = {}
     selectedIds.forEach(id => {
       updates[id] = batchTagValue.value ? Number(batchTagValue.value) : null
     })
@@ -1793,7 +1793,7 @@ const handleBatchStatusChange = async (isEnabled: boolean) => {
   const selectedIds = [...selectedRowKeys.value]
   batchStatusAction.value = isEnabled ? 'enable' : 'disable'
   try {
-    const byId: Record<number, { enabled: boolean }> = {}
+    const byId: Record<string, { enabled: boolean }> = {}
     selectedIds.forEach(id => {
       byId[id] = { enabled: isEnabled }
     })
@@ -1811,7 +1811,7 @@ const handleBatchStatusChange = async (isEnabled: boolean) => {
 const handleBatchRecommendedChange = async (isRecommended: boolean) => {
   if (!selectedRowKeys.value.length || !props.kbId) return
   try {
-    const byId: Record<number, { recommended: boolean }> = {}
+    const byId: Record<string, { recommended: boolean }> = {}
     selectedRowKeys.value.forEach(id => {
       byId[id] = { recommended: isRecommended }
     })

@@ -541,6 +541,7 @@ import {
   type AuditAction,
   type AuditOutcome,
 } from '@/api/tenant/audit-log.ts'
+import { idOf } from '@ragagent/shared-utils/id'
 
 const { t, tm, locale } = useI18n()
 const authStore = useAuthStore()
@@ -621,7 +622,7 @@ const auditDrawerVisible = ref(false)
 const auditEntries = ref<AuditLog[]>([])
 const auditLoading = ref(false)
 const auditError = ref('')
-const auditCursor = ref<number>(0) // 0 = "from the top"
+const auditCursor = ref<string>('') // '' = "from the top"
 const auditHasMore = ref(true)
 const auditLoadedOnce = ref(false)
 const AUDIT_PAGE_SIZE = 50
@@ -665,7 +666,7 @@ const currentUserId = computed(() => authStore.user?.id ?? '')
 // Use the active tenant id from the auth store; the route only allows
 // :id == active tenant (auth middleware enforces membership), so we
 // don't expose a tenant picker here.
-const activeTenantId = computed(() => Number(authStore.currentTenantId ?? 0))
+const activeTenantId = computed(() => idOf(authStore.currentTenantId))
 
 const roleOptions = computed(() => [
   { label: t('tenantMember.role.owner'), value: 'owner' },
@@ -1118,12 +1119,12 @@ function auditTargetDiff(row: AuditLog): string {
 // Expanded row state — local set of ids the user has opened. We keep
 // it ephemeral (not persisted) so reopening the drawer always starts
 // in the collapsed view.
-const auditExpandedRowKeys = ref<number[]>([])
+const auditExpandedRowKeys = ref<string[]>([])
 
 function onAuditExpandChange(value: (string | number)[]) {
   auditExpandedRowKeys.value = value
-    .map((v) => (typeof v === 'number' ? v : Number(v)))
-    .filter((v) => Number.isFinite(v))
+    .map((v) => idOf(v))
+    .filter((v) => v !== '')
 }
 
 function auditDetailsJSON(row: AuditLog): string {
@@ -1158,7 +1159,7 @@ async function loadAuditLog(reset: boolean) {
       } else {
         auditEntries.value = [...auditEntries.value, ...rows]
       }
-      auditCursor.value = resp.nextCursor || 0
+      auditCursor.value = resp.nextCursor ? idOf(resp.nextCursor) : ''
       // The server returns next_cursor=0 when the page is empty OR
       // when the last row is the smallest possible id. Both mean
       // "stop paginating".
@@ -1202,7 +1203,7 @@ function attachAuditInfiniteScroll() {
 }
 
 function reloadAuditLog() {
-  auditCursor.value = 0
+  auditCursor.value = ''
   auditHasMore.value = true
   loadAuditLog(true)
 }

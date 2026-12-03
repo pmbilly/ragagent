@@ -63,7 +63,7 @@ export type PendingCountResponse = LegacySuccess<components['schemas']['PendingC
  * Backend: GET /api/admin/v1/tenants/:id/invitations (Viewer+).
  */
 export async function listTenantInvitations(
-  tenantId: number,
+  tenantId: string,
   options: ListTenantInvitationsParams = {},
 ): Promise<ListInvitationsResponse> {
   const qs = buildTenantInvitationsQuery(options)
@@ -97,7 +97,7 @@ export async function listTenantInvitations(
  * when the invitee is already an active member.
  */
 export async function createInvitation(
-  tenantId: number,
+  tenantId: string,
   body: CreateInvitationRequest,
 ): Promise<CreateInvitationResponse> {
   // 后端 201 裸邀请投影（auto-accept 开启时改回成员投影）；适配成 success/data 契约
@@ -115,7 +115,7 @@ export async function createInvitation(
  * Backend: DELETE /api/admin/v1/tenants/:id/invitations/:invId (Owner+).
  */
 export async function revokeInvitation(
-  tenantId: number,
+  tenantId: string,
   invId: string,
 ): Promise<SimpleResponse> {
   // 后端 204 无体（§2.1）；适配成既有的 success 契约
@@ -217,7 +217,7 @@ export type CreateInviteLinkResponse = LegacySuccess<TenantInvitation>
  * Backend: POST /api/admin/v1/tenants/:id/invite-links (Owner+).
  */
 export async function createInviteLink(
-  tenantId: number,
+  tenantId: string,
   body: CreateInviteLinkRequest,
 ): Promise<CreateInviteLinkResponse> {
   // 后端 201 裸邀请投影（§2.1）；适配成既有的 success/data 契约

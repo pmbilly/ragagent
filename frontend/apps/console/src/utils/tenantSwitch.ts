@@ -8,6 +8,7 @@
 
 import { updateMyPreferences } from '@/api/auth/index.ts'
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
+import { buildLastActiveTenantPreference } from '@/utils/tenantIdentity.ts'
 
 const SAFE_FALLBACK_PATH = '/console/knowledge-bases'
 
@@ -85,9 +86,9 @@ export function consumePendingTenantSwitchToast(): PendingTenantSwitchToast | nu
  * persist is recoverable on the next switch.
  */
 export function persistLastActiveTenantPreference(
-  tenantId: number | null,
+  tenantId: string | null,
 ): Promise<void> {
-  const payload = { lastActiveTenantId: tenantId == null ? 0 : tenantId }
+  const payload = buildLastActiveTenantPreference(tenantId)
   return updateMyPreferences(payload)
     .then((res) => {
       // 非零 code 现在由拦截器抛错；这里只在显式 success:false 时告警

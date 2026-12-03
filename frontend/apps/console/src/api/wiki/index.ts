@@ -128,7 +128,7 @@ export function deleteWikiPage(kbId: string, slug: string) {
 // `content` is only populated when fetching a single revision.
 export interface WikiPageRevision {
   id: string;
-  tenantId: number;
+  tenantId: string;
   knowledgeBaseId: string;
   pageId: string;
   slug: string;

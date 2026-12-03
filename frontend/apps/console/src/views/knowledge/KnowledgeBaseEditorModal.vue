@@ -501,7 +501,6 @@ const dsCount = ref(0)
 // that predate per-KB ownership tracking; those KBs are tenant-owned
 // and only tenant Admin+ may manage them.
 const kbCreatorId = ref<string>('')
-const kbTenantId = ref<number>(0)
 
 const isKbOwner = computed(() => {
   const userId = authStore.user?.id || ''
@@ -510,7 +509,8 @@ const isKbOwner = computed(() => {
 
 const canViewActivity = computed(() => {
   if (editorMode.value !== 'edit' || !activeKbId.value) return false
-  if (Number(kbTenantId.value || 0) !== Number(authStore.currentTenantId || 0)) return false
+  // KB detail 响应不含 tenantId（KB 端点本身已按当前空间鉴权 + 作用域返回），
+  // 不再从响应里猜租户 ID；权限只看 KB 所有者 / 空间 Admin+。
   return isKbOwner.value || authStore.hasRole('admin')
 })
 // 用户是否在分块设置中手动改过任何值。一旦为 true，就不再根据索引策略自动调整默认分块参数。
@@ -775,7 +775,6 @@ const loadKBData = async (
     const kb = kbInfo
     hasFiles.value = (filesResult as any)?.total > 0
     kbCreatorId.value = (kb as any).creatorId || ''
-    kbTenantId.value = Number((kb as any).tenantId || 0)
 
     // 设置表单数据
     const kbType = (kb.type as 'document' | 'faq') || 'document'
@@ -1434,7 +1433,6 @@ const resetState = () => {
   loading.value = false
   chunkingDirty.value = false
   kbCreatorId.value = ''
-  kbTenantId.value = 0
 }
 
 // 关闭弹窗

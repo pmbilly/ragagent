@@ -218,6 +218,7 @@ import {
   stashTenantSwitchToast,
 } from '@/utils/tenantSwitch'
 import type { TenantInfo } from '@/api/tenant/index.ts'
+import { idOf, sameId } from '@ragagent/shared-utils/id'
 import { useRoleLabel, useHomeTenant } from '@/composables/useRoleLabel'
 import { getRootZoom, rectToCssPx, cssViewportSize } from '@/utils/zoom'
 import { openNewUserGuide } from '@/config/contextualGuides'
@@ -340,8 +341,8 @@ const openCreateTenantDialog = () => {
 
 const onTenantCreated = async (newTenant: TenantInfo) => {
   await authStore.refreshFromAuthMe()
-  authStore.setSelectedTenant(newTenant.id, newTenant.name)
-  const persist = persistLastActiveTenantPreference(Number(newTenant.id))
+  authStore.setSelectedTenant(idOf(newTenant.id), newTenant.name)
+  const persist = persistLastActiveTenantPreference(newTenant.id)
   Promise.race([persist, new Promise((r) => setTimeout(r, 300))])
     .finally(() => navigateAfterTenantSwitch())
 }
@@ -355,7 +356,7 @@ const onTenantCreated = async (newTenant: TenantInfo) => {
 // authStore.selectedTenantId here is enough — the next page reload re-issues
 // every request with the new header and the server resolves the role server-side.
 type Membership = {
-  tenantId: number
+  tenantId: string
   tenantName?: string
   role: string
 }
@@ -378,9 +379,9 @@ const showTenantSwitcher = computed(() => {
   return switchableMemberships.value.length >= 1
 })
 
-const isCurrentTenant = (id: number) => {
+const isCurrentTenant = (id: string) => {
   const active = authStore.effectiveTenantId
-  return active != null && Number(active) === Number(id)
+  return active != null && sameId(active, id)
 }
 
 const tenantDisplayName = (m: Membership) =>
@@ -403,8 +404,8 @@ const switchToTenant = (m: Membership) => {
   // 服务端持久化偏好仍然按 home/peer 区分：home 时清空 last_active，
   // 让下次干净重登能正确回到 home。
   const home = homeTenantId.value
-  const switchingToHome = home !== null && home === m.tenantId
-  authStore.setSelectedTenant(String(m.tenantId), tenantDisplayName(m))
+  const switchingToHome = home !== null && sameId(home, m.tenantId)
+  authStore.setSelectedTenant(idOf(m.tenantId), tenantDisplayName(m))
   closeAll()
   // Toast 在 reload 后由 App.vue 弹出（直接在这里弹会被 hard reload 干掉）。
   stashTenantSwitchToast({

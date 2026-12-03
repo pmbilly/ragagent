@@ -6,6 +6,8 @@
  */
 export { StorageKeys, STORAGE_PREFIX } from './storageKeys.ts'
 export type { StorageKey } from './storageKeys.ts'
+export { hasId, idOf, sameId } from './id.ts'
+export type { Id } from './id.ts'
 export { activeLocale, setActiveI18n, tText } from './activeI18n.ts'
 export { getApiBaseUrl } from './api-base.ts'
 export { resolveEmbedBaseUrl } from './embedBaseUrl.ts'

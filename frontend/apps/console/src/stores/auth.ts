@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { ref, computed } from 'vue'
+import { idOf, sameId } from '@ragagent/shared-utils/id'
+import { normalizeSelectedTenantId } from '@/utils/tenantIdentity.ts'
 import type { UserInfo, KnowledgeBaseInfo, MembershipInfo } from '@/api/auth/index.ts'
 import { userInfoFromApi } from '@/api/auth/index.ts'
 import type { TenantInfo } from '@/api/tenant/index.ts'
@@ -91,7 +93,7 @@ export const useAuthStore = defineStore('auth', () => {
     if (selectedTenantId.value && selectedTenantName.value) {
       return selectedTenantName.value
     }
-    const fromMembership = memberships.value.find((m) => String(m.tenantId) === tid)
+    const fromMembership = memberships.value.find((m) => sameId(m.tenantId, tid))
     if (fromMembership?.tenantName) return fromMembership.tenantName
     if (tenant.value && String(tenant.value.id) === tid) return tenant.value.name || ''
     return ''
@@ -147,7 +149,7 @@ export const useAuthStore = defineStore('auth', () => {
         ? String(tenant.value.id)
         : ''
     if (!tid) return ''
-    const match = memberships.value.find((m) => String(m.tenantId) === tid)
+    const match = memberships.value.find((m) => sameId(m.tenantId, tid))
     if (match?.role) return match.role
     // Cross-tenant superuser visiting a tenant they're not a member of:
     // backend /auth/me role resolution grants a temporary Admin
@@ -181,7 +183,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   const effectiveTenantId = computed(() => {
     // 如果选择了其他空间，使用选择的空间ID，否则使用用户默认空间ID
-    return selectedTenantId.value || (tenant.value?.id ?? null)
+    return selectedTenantId.value || idOf(tenant.value?.id) || null
   })
 
   // 操作方法
@@ -198,7 +200,10 @@ export const useAuthStore = defineStore('auth', () => {
   const setTenant = (tenantData: TenantInfo | null) => {
     tenant.value = tenantData
     if (tenantData) {
-      localStorage.setItem(StorageKeys.tenant, JSON.stringify(tenantData))
+      // 兼容旧 localStorage / 旧接口载荷：主键一律落成字符串再持久化。
+      const normalized = { ...tenantData, id: idOf(tenantData.id) }
+      tenant.value = normalized
+      localStorage.setItem(StorageKeys.tenant, JSON.stringify(normalized))
     } else {
       localStorage.removeItem(StorageKeys.tenant)
       setSelectedTenant(null, null)
@@ -266,15 +271,17 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   const setSelectedTenant = (tenantId: string | null, tenantName: string | null = null) => {
+    // 存储/请求头/比较一律使用规范化后的十进制字符串；"0"/空/脏值视作清空。
+    const normalizedTenantId = normalizeSelectedTenantId(tenantId)
     const previousTenantId = selectedTenantId.value
-    const tenantChanged = previousTenantId !== tenantId
-    selectedTenantId.value = tenantId
+    const tenantChanged = previousTenantId !== normalizedTenantId
+    selectedTenantId.value = normalizedTenantId
     selectedTenantName.value = tenantName
     // 两个键都写：请求层（chat-kit/request）读 snake 键来附 X-Tenant-ID，
     // 旧键保留给仍在读 camel 的页面/嵌入端，避免切空间后请求仍走 home 租户。
-    if (tenantId !== null) {
-      localStorage.setItem(StorageKeys.selectedTenantId, tenantId)
-      localStorage.setItem(StorageKeys.selectedTenantIdSnake, tenantId)
+    if (normalizedTenantId !== null) {
+      localStorage.setItem(StorageKeys.selectedTenantId, normalizedTenantId)
+      localStorage.setItem(StorageKeys.selectedTenantIdSnake, normalizedTenantId)
       if (tenantName) {
         localStorage.setItem(StorageKeys.selectedTenantName, tenantName)
       }
@@ -293,9 +300,14 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   const setMemberships = (
-    list: Array<{ tenantId: number; tenantName?: string; role: string }>
+    list: Array<{ tenantId: string; tenantName?: string; role: string }>
   ) => {
-    memberships.value = Array.isArray(list) ? list : []
+    // 旧版本可能把 tenantId 存成 number；统一收敛成字符串（不能 restore 已取整的值，
+    // 但至少不会继续以 number 形态传播）。
+    const normalized = Array.isArray(list)
+      ? list.map((m) => ({ ...m, tenantId: idOf(m.tenantId) }))
+      : []
+    memberships.value = normalized
     localStorage.setItem(StorageKeys.memberships, JSON.stringify(memberships.value))
   }
 
@@ -391,7 +403,7 @@ export const useAuthStore = defineStore('auth', () => {
   // 提示与跳转交给调用方（store 不碰 router）。
   const acceptInvitationByTokenAndRefresh = async (
     token: string,
-  ): Promise<{ ok: boolean; tenantId?: number; tenantName?: string }> => {
+  ): Promise<{ ok: boolean; tenantId?: string; tenantName?: string }> => {
     try {
       const { acceptInvitationByToken } = await import('@/api/tenant/invitations.ts')
       const resp = await acceptInvitationByToken(token)
@@ -400,9 +412,10 @@ export const useAuthStore = defineStore('auth', () => {
       if (!data?.membership) {
         return { ok: false }
       }
-      const tenantId = data.membership.tenantId
+      const tenantId = idOf(data.membership.tenantId)
       const tenantName = data.tenantName
-      // 刷新成员关系，并切到刚加入的空间。
+      // 刷新成员关系，并切到刚加入的空间。membership.tenantId 是 bigint 字符串，
+      // 绝不能 Number() 后再交给 setSelectedTenant。
       await refreshFromAuthMe()
       setSelectedTenant(tenantId, tenantName ?? null)
       return { ok: true, tenantId, tenantName }
@@ -486,7 +499,10 @@ export const useAuthStore = defineStore('auth', () => {
 
     if (storedTenant) {
       try {
-        tenant.value = JSON.parse(storedTenant)
+        const parsed = JSON.parse(storedTenant)
+        tenant.value = parsed && typeof parsed === 'object'
+          ? { ...parsed, id: idOf(parsed.id) }
+          : null
       } catch (e) {
         console.error(tText('authStore.errors.parseTenantFailed'), e)
       }
@@ -518,24 +534,17 @@ export const useAuthStore = defineStore('auth', () => {
       }
     }
 
-    if (storedSelectedTenantId) {
-      try {
-        selectedTenantId.value = storedSelectedTenantId || null
-        if (storedSelectedTenantName) {
-          selectedTenantName.value = storedSelectedTenantName
-        }
-      } catch (e) {
-        console.error('Failed to parse selected tenant ID', e)
-        selectedTenantId.value = null
-        selectedTenantName.value = null
-      }
-    }
+    const restoredSelectedTenantId = normalizeSelectedTenantId(storedSelectedTenantId)
+    selectedTenantId.value = restoredSelectedTenantId
+    selectedTenantName.value = restoredSelectedTenantId ? storedSelectedTenantName : null
 
     const storedMemberships = localStorage.getItem(StorageKeys.memberships)
     if (storedMemberships) {
       try {
         const parsed = JSON.parse(storedMemberships)
-        memberships.value = Array.isArray(parsed) ? parsed : []
+        memberships.value = Array.isArray(parsed)
+          ? parsed.map((m: any) => ({ ...m, tenantId: idOf(m?.tenantId) }))
+          : []
       } catch (e) {
         console.error('Failed to parse memberships', e)
         memberships.value = []

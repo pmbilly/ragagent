@@ -94,7 +94,7 @@ export type UpdateTenantAPIKeyPayload = Omit<components['schemas']['TenantAPIKey
 /** 搜索空间查询参数模型。 */
 export type SearchTenantsParams = {
   keyword?: string
-  tenantId?: number
+  tenantId?: string
   page?: number
   pageSize?: number
 }
@@ -118,7 +118,7 @@ export async function listAllTenants(): Promise<TenantInfo[]> {
 }
 
 export async function getAPIPrincipalConfig(
-  tenantId: number,
+  tenantId: string,
 ): Promise<APIPrincipalConfig> {
   try {
     const response = await get(`/api/admin/v1/tenants/${tenantId}/api-principal-config`)
@@ -129,7 +129,7 @@ export async function getAPIPrincipalConfig(
 }
 
 export async function updateAPIPrincipalConfig(
-  tenantId: number,
+  tenantId: string,
   payload: UpdateAPIPrincipalConfigPayload,
 ): Promise<APIPrincipalConfig> {
   try {
@@ -141,7 +141,7 @@ export async function updateAPIPrincipalConfig(
 }
 
 export async function createAPIPrincipalTestToken(
-  tenantId: number,
+  tenantId: string,
   payload: CreateAPIPrincipalTestTokenPayload,
 ): Promise<APIPrincipalTestToken> {
   try {
@@ -153,7 +153,7 @@ export async function createAPIPrincipalTestToken(
 }
 
 export async function listTenantAPIKeys(
-  tenantId: number,
+  tenantId: string,
 ): Promise<TenantAPIKey[]> {
   try {
     const response = await get(`/api/admin/v1/tenants/${tenantId}/api-keys`)
@@ -164,7 +164,7 @@ export async function listTenantAPIKeys(
 }
 
 export async function createTenantAPIKey(
-  tenantId: number,
+  tenantId: string,
   payload: CreateTenantAPIKeyPayload,
 ): Promise<CreatedTenantAPIKey> {
   try {
@@ -177,7 +177,7 @@ export async function createTenantAPIKey(
 
 /** 更新已创建租户 API Key 的授权范围和其他可配置属性。 */
 export async function updateTenantAPIKey(
-  tenantId: number,
+  tenantId: string,
   keyId: string,
   payload: UpdateTenantAPIKeyPayload,
 ): Promise<TenantAPIKey> {
@@ -190,7 +190,7 @@ export async function updateTenantAPIKey(
 }
 
 export async function deleteTenantAPIKey(
-  tenantId: number,
+  tenantId: string,
   keyId: string,
 ): Promise<void> {
   try {
@@ -208,7 +208,7 @@ export async function deleteTenantAPIKey(
  * 权限：owner（与后端租户路由的 owner 守卫保持一致，见 config/WebConfig 的 rbac 规则）。
  */
 export async function updateTenant(
-  tenantId: number,
+  tenantId: string,
   payload: { name?: string; description?: string },
 ): Promise<TenantInfo> {
   try {
@@ -223,7 +223,7 @@ export async function updateTenant(
  * 删除当前工作区。权限：owner。
  */
 export async function deleteTenant(
-  tenantId: number,
+  tenantId: string,
 ): Promise<void> {
   try {
     const response = await del(`/api/admin/v1/tenants/${tenantId}`)

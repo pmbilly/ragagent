@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
+import { idOf } from '@ragagent/shared-utils/id'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { MessagePlugin, NotifyPlugin } from 'tdesign-vue-next'
@@ -105,10 +106,10 @@ const syncOIDCUserContext = async () => {
   // landed us in a non-home tenant (because the backend honoured a
   // remembered last-active-tenant preference) make sure X-Tenant-ID
   // override is set; otherwise drop any stale override.
-  const activeIdNum = tenant?.id != null ? Number(tenant.id) : NaN
-  const homeIdNum = user.tenantId != null ? Number(user.tenantId) : NaN
-  if (Number.isFinite(activeIdNum) && Number.isFinite(homeIdNum) && activeIdNum !== homeIdNum) {
-    authStore.setSelectedTenant(String(activeIdNum), tenant?.name || null)
+  const activeTenantId = idOf(tenant?.id)
+  const homeTenantId = idOf(user.tenantId)
+  if (activeTenantId !== '' && homeTenantId !== '' && activeTenantId !== homeTenantId) {
+    authStore.setSelectedTenant(activeTenantId, tenant?.name || null)
   } else {
     authStore.setSelectedTenant(null, null)
   }

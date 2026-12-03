@@ -492,7 +492,7 @@ export interface RuntimeTask {
   maxRetry: number
   isOrphaned?: boolean
   worker?: string
-  tenantId?: number
+  tenantId?: string
   knowledgeBaseId?: string
   knowledgeId?: string
   taskId?: string

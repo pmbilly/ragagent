@@ -1,6 +1,7 @@
 import { post, get, put } from '@ragagent/chat-kit/utils/request.ts'
 import type { TenantInfo } from '../tenant'
 import { tText } from '@ragagent/shared-utils/activeI18n'
+import { idOf } from '@ragagent/shared-utils/id'
 import type { LegacyFlat, LegacySuccess } from '../legacy.ts'
 import type { components } from '@ragagent/api-client'
 
@@ -60,13 +61,18 @@ export function userInfoFromApi(
     u?.tenantId !== undefined && u?.tenantId !== null && u.tenantId !== ''
       ? u.tenantId
       : fallbackTenantId ?? ''
-  const tid = Number(rawTenantId) > 0 ? rawTenantId : ''
+  // 对象 ID 是十进制字符串：保留原始精度，不做 Number() 往返（>2^53 会静默取整）。
+  // 只接受非零的纯数字串；其它值（0 / "null" / NaN / 非数字）视作「无空间」。
+  const normalizedTenantId = idOf(rawTenantId).trim()
+  const tenantId = /^\d+$/.test(normalizedTenantId) && normalizedTenantId !== '0'
+    ? normalizedTenantId
+    : ''
   return {
     id: u?.id || '',
     username: u?.username || '',
     email: u?.email || '',
     avatar: u?.avatar,
-    tenantId: String(tid) || '',
+    tenantId,
     canAccessAllTenants: u?.canAccessAllTenants === true,
     isSystemAdmin: u?.isSystemAdmin === true,
     preferences: u?.preferences,

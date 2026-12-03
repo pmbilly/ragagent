@@ -216,6 +216,7 @@
 <script setup lang="ts">
 import { ref, reactive, nextTick, onMounted, onBeforeUnmount, computed } from 'vue'
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
+import { idOf } from '@ragagent/shared-utils/id'
 import { useRoute, useRouter } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useRoleLabel } from '@/composables/useRoleLabel'
@@ -460,10 +461,10 @@ const persistLoginResponse = async (response: any, skipRedirect = false) => {
     // subsequent requests carry X-Tenant-ID and the UI stays consistent.
     // Otherwise clear any stale override left in localStorage by a
     // previous session for a different account.
-    const activeIdNum = Number(activeTenant?.id)
-    const homeIdNum = Number(homeTenantIdRaw)
-    if (Number.isFinite(activeIdNum) && Number.isFinite(homeIdNum) && activeIdNum !== homeIdNum) {
-      authStore.setSelectedTenant(String(activeIdNum), activeTenant?.name || null)
+    const activeTenantId = idOf(activeTenant?.id)
+    const homeTenantId = idOf(homeTenantIdRaw)
+    if (activeTenantId !== '' && homeTenantId !== '' && activeTenantId !== homeTenantId) {
+      authStore.setSelectedTenant(activeTenantId, activeTenant?.name || null)
     } else {
       authStore.setSelectedTenant(null, null)
     }

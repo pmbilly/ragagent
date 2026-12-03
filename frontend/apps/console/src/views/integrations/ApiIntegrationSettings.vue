@@ -693,6 +693,7 @@ import {
 } from '@/api/tenant/index.ts'
 import { listKnowledgeBases } from '@/api/knowledge-base/index.ts'
 import { getApiBaseUrl } from '@ragagent/shared-utils/api-base'
+import { idOf } from '@ragagent/shared-utils/id'
 import { unwrapEnvelope } from '@ragagent/chat-kit/utils/request.ts'
 import {
   DEFAULT_TENANT_API_KEY_CAPABILITIES,
@@ -712,7 +713,7 @@ const DEFAULT_TOKEN_HEADER_NAME = 'X-External-User-Token'
 const loading = ref(true)
 const saving = ref(false)
 const error = ref('')
-const tenantId = ref(0)
+const tenantId = ref('')
 const apiKey = ref('')
 const config = ref<APIPrincipalConfig | null>(null)
 const apiKeys = ref<TenantAPIKey[]>([])
@@ -1055,7 +1056,7 @@ const hasPlaygroundResult = computed(() => Boolean(
 ))
 
 const tokenSignExample = computed(() => {
-  const tid = tenantId.value || 10000
+  const tid = tenantId.value || '10000'
   const headerName = tokenHeaderName.value
   return `import (
 	"time"
@@ -1141,7 +1142,7 @@ async function load() {
     if (!tenant?.id) {
       throw new Error(t('integrations.api.loadFailed'))
     }
-    tenantId.value = Number(tenant.id)
+    tenantId.value = idOf(tenant.id)
     await Promise.all([
       loadAPIKeys(),
       loadKnowledgeBaseOptions(),

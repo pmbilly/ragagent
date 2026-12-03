@@ -7133,8 +7133,8 @@ export interface components {
         };
         WebSearchProviderRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             name?: string;
             provider?: string;
             description?: string;
@@ -7202,8 +7202,8 @@ export interface components {
         };
         VectorStoreRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             name?: string;
             engineType?: string;
             connectionConfig?: components["schemas"]["ConnectionConfig"];
@@ -7326,8 +7326,8 @@ export interface components {
         };
         StorageBackendRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             name?: string;
             provider?: string;
             config?: components["schemas"]["JsonNode"];
@@ -7396,8 +7396,8 @@ export interface components {
             id?: string;
             title?: string;
             description?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             userId?: string;
             embedVisitorId?: string;
             pinned?: boolean;
@@ -7471,8 +7471,8 @@ export interface components {
         };
         ModelDetailRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             name?: string;
             displayName?: string;
             type?: string;
@@ -7531,8 +7531,8 @@ export interface components {
         };
         MemoryItemRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             subjectId?: string;
             kind?: string;
             content?: string;
@@ -7604,8 +7604,8 @@ export interface components {
         McpServiceResponse: {
             usageInstructions?: string;
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             name?: string;
             description?: string;
             enabled?: boolean;
@@ -7652,8 +7652,8 @@ export interface components {
         WikiPage: {
             /** @default  */
             id: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             /** @default  */
             knowledgeBaseId: string;
             slug?: string;
@@ -7703,8 +7703,8 @@ export interface components {
         WikiFolder: {
             /** @default  */
             id: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             /** @default  */
             knowledgeBaseId: string;
             /** @default  */
@@ -7880,15 +7880,15 @@ export interface components {
             displayStatus: string;
         };
         FaqEntryPayload: {
-            /** Format: int64 */
-            id?: number;
+            /** @default  */
+            id: string;
             standardQuestion: string;
             similarQuestions?: string[];
             negativeQuestions?: string[];
             answers?: string[];
             answerStrategy?: string;
-            /** Format: int64 */
-            tagId?: number;
+            /** @default  */
+            tagId: string;
             tagName?: string;
             enabled?: boolean;
             recommended?: boolean;
@@ -7898,8 +7898,8 @@ export interface components {
             chunkId?: string;
             knowledgeId?: string;
             knowledgeBaseId?: string;
-            /** Format: int64 */
-            tagId?: number;
+            /** @default  */
+            tagId: string;
             tagName?: string;
             enabled?: boolean;
             recommended?: boolean;
@@ -7940,8 +7940,8 @@ export interface components {
         FaqEntryFieldsUpdate: {
             enabled?: boolean;
             recommended?: boolean;
-            /** Format: int64 */
-            tagId?: number;
+            /** @default  */
+            tagId: string;
         };
         ImChannelUpdateRequest: {
             name?: string;
@@ -7955,8 +7955,8 @@ export interface components {
         };
         ImChannelRowRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             agentId?: string;
             platform?: string;
             name?: string;
@@ -8025,8 +8025,8 @@ export interface components {
             showThinking?: boolean;
             /** Format: date-time */
             ssoSecretPrevExpiresAt?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             /** Format: date-time */
             updatedAt?: string;
             webhookUrl?: string;
@@ -8069,8 +8069,8 @@ export interface components {
         };
         DataSourceResponse: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             knowledgeBaseId?: string;
             name?: string;
             type?: string;
@@ -8103,8 +8103,8 @@ export interface components {
             id: string;
             /** @default  */
             dataSourceId: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             status?: string;
             /** Format: date-time */
             startedAt?: string;
@@ -8210,12 +8210,12 @@ export interface components {
             contentRevision?: number;
         };
         UpdatePreferencesRequest: {
-            /** Format: int64 */
-            lastActiveTenantId?: number;
+            /** @default  */
+            lastActiveTenantId: string;
         };
         UserPreferences: {
-            /** Format: int64 */
-            lastActiveTenantId?: number;
+            /** @default  */
+            lastActiveTenantId: string;
             oidcOnlyLogin?: boolean;
         };
         UpdateAgentRequest: {
@@ -8230,8 +8230,8 @@ export interface components {
             description?: string;
             avatar?: string;
             builtin?: boolean;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             createdBy?: string;
             config?: {
                 [key: string]: unknown;
@@ -8296,8 +8296,8 @@ export interface components {
             knowledgeIds?: string[];
             agentEnabled?: boolean;
             agentId?: string;
-            /** Format: int64 */
-            agentSourceTenantId?: number;
+            /** @default  */
+            agentSourceTenantId: string;
             webSearchEnabled?: boolean;
             summaryModelId?: string;
             mcpServiceIds?: string[];
@@ -8364,8 +8364,8 @@ export interface components {
          * @default null
          */
         TenantCreateRespVo: {
-            /** Format: int64 */
-            id?: number;
+            /** @default  */
+            id: string;
             name?: string;
             description?: string;
             status?: string;
@@ -8548,8 +8548,8 @@ export interface components {
         };
         TenantInvitationRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             tenantName?: string;
             inviteeUserId?: string;
             inviteeEmail?: string;
@@ -8659,8 +8659,8 @@ export interface components {
             username?: string;
             email?: string;
             avatar?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             isActive?: boolean;
             canAccessAllTenants?: boolean;
             isSystemAdmin?: boolean;
@@ -8743,8 +8743,8 @@ export interface components {
         };
         MessageSuggestionRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             sessionId?: string;
             assistantMessageId?: string;
             agentId?: string;
@@ -8926,8 +8926,8 @@ export interface components {
         };
         TemporaryDocumentRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             sessionId?: string;
             fileName?: string;
             fileType?: string;
@@ -9094,8 +9094,8 @@ export interface components {
             joinedAt?: string;
             role?: string;
             status?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
         };
         UsageInstructionsRequest: {
             language?: string;
@@ -9128,8 +9128,8 @@ export interface components {
             frontendRedirect?: string;
         };
         McpMetadata: {
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             /** @default  */
             serviceId: string;
             principal?: string;
@@ -9158,8 +9158,8 @@ export interface components {
         McpServiceCreateRequest: {
             usageInstructions?: string;
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             name?: string;
             description?: string;
             enabled?: boolean;
@@ -9390,8 +9390,8 @@ export interface components {
         SyncLogResponse: {
             id?: string;
             dataSourceId?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             status?: string;
             /** Format: date-time */
             startedAt?: string;
@@ -9455,8 +9455,8 @@ export interface components {
             chunkingConfig?: components["schemas"]["PreviewPayload"];
         };
         SwitchTenantRequest: {
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             refreshToken?: string;
         };
         AuthLoginRespVo: {
@@ -9521,8 +9521,8 @@ export interface components {
             username?: string;
             email?: string;
             avatar?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             isActive?: boolean;
             canAccessAllTenants?: boolean;
             isSystemAdmin?: boolean;
@@ -9553,8 +9553,8 @@ export interface components {
             token: string;
         };
         InvitationLookupRespVo: {
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             tenantName?: string;
             role?: string;
             expiresAt?: string;
@@ -9656,8 +9656,8 @@ export interface components {
             renderedContent?: string;
             channel?: string;
             agentId?: string;
-            /** Format: int64 */
-            agentTenantId?: number;
+            /** @default  */
+            agentTenantId: string;
             modelId?: string;
             executionContext?: components["schemas"]["MessageExecutionContext"];
             knowledgeId?: string;
@@ -9703,8 +9703,8 @@ export interface components {
             id?: string;
             /** Format: int64 */
             seqId?: number;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             knowledgeId?: string;
             knowledgeBaseId?: string;
             tagId?: string;
@@ -9828,8 +9828,8 @@ export interface components {
         };
         FavoriteRespVo: {
             userId?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             resourceType?: string;
             resourceId?: string;
             /** Format: date-time */
@@ -9866,8 +9866,8 @@ export interface components {
         };
         TenantInvitationResponse: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             tenantName?: string;
             inviteeUserId?: string;
             inviteeEmail?: string;
@@ -9891,8 +9891,8 @@ export interface components {
         };
         AuditLogItemVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             actorUserId?: string;
             actorRole?: string;
             action?: string;
@@ -9921,8 +9921,8 @@ export interface components {
             hmacSecret?: string;
         };
         TenantRowView: {
-            /** Format: int64 */
-            id?: number;
+            /** @default  */
+            id: string;
             name?: string;
             description?: string;
             status?: string;
@@ -10118,8 +10118,8 @@ export interface components {
             id?: string;
             title?: string;
             description?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             userId?: string;
             pinned?: boolean;
             /** Format: date-time */
@@ -10256,8 +10256,8 @@ export interface components {
         };
         McpToolApprovalResponse: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             serviceId?: string;
             toolName?: string;
             requireApproval?: boolean;
@@ -10318,8 +10318,8 @@ export interface components {
         WikiPageIssue: {
             /** @default  */
             id: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             /** @default  */
             knowledgeBaseId: string;
             slug?: string;
@@ -10385,8 +10385,8 @@ export interface components {
         WikiFolderNode: {
             /** @default  */
             id: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             /** @default  */
             knowledgeBaseId: string;
             /** @default  */
@@ -10494,8 +10494,8 @@ export interface components {
         };
         ImChannelOverviewRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             agentId?: string;
             agentName?: string;
             platform?: string;
@@ -10584,8 +10584,8 @@ export interface components {
             index?: number;
             /** Format: int64 */
             seqId?: number;
-            /** Format: int64 */
-            tagId?: number;
+            /** @default  */
+            tagId: string;
             tagName?: string;
             standardQuestion?: string;
         };
@@ -10658,8 +10658,8 @@ export interface components {
         };
         ImChannelSummaryRespVo: {
             id?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             agentId?: string;
             platform?: string;
             name?: string;

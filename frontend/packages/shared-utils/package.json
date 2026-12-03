@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./storageKeys": "./src/storageKeys.ts",
+    "./id": "./src/id.ts",
     "./activeI18n": "./src/activeI18n.ts",
     "./api-base": "./src/api-base.ts",
     "./embedBaseUrl": "./src/embedBaseUrl.ts",

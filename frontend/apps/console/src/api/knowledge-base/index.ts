@@ -7,7 +7,7 @@ export type KnowledgeBaseActivity = AuditLog;
 
 /** 活动列表查询参数模型。 */
 export type ListKnowledgeBaseActivityParams = {
-  afterId?: number;
+  afterId?: string;
   limit?: number;
   action?: string;
   outcome?: AuditOutcome;
@@ -478,16 +478,17 @@ export function updateKnowledgeBaseTag(
   return put(`/api/admin/v1/knowledge-bases/${kbId}/tags/${tagId}`, data);
 }
 
-export function deleteKnowledgeBaseTag(kbId: string, tagSeqId: number, params?: { force?: boolean }) {
+export function deleteKnowledgeBaseTag(kbId: string, tagId: string, params?: { force?: boolean }) {
   const forceQuery = params?.force ? '?force=true' : '';
-  return del(`/api/admin/v1/knowledge-bases/${kbId}/tags/${tagSeqId}${forceQuery}`);
+  return del(`/api/admin/v1/knowledge-bases/${kbId}/tags/${tagId}${forceQuery}`);
 }
 
 export function updateKnowledgeTagBatch(data: { updates: Record<string, string[]> }) {
   return put(`/api/admin/v1/knowledge/tags`, data);
 }
 
-export function updateFAQEntryTagBatch(kbId: string, data: { updates: Record<number, number | null> }) {
+// 键 = FAQ 条目 id（对象 ID，字符串）；值 = knowledge_tags.seq_id（显示序号，number|null）。
+export function updateFAQEntryTagBatch(kbId: string, data: { updates: Record<string, number | null> }) {
   return put(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries/tags`, data);
 }
 
@@ -525,7 +526,7 @@ export function createFAQEntry(kbId: string, data: any) {
   return post(`/api/admin/v1/knowledge-bases/${kbId}/faq/entry`, data);
 }
 
-export function updateFAQEntry(kbId: string, entryId: number, data: any) {
+export function updateFAQEntry(kbId: string, entryId: string, data: any) {
   return put(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries/${entryId}`, data);
 }
 
@@ -533,15 +534,22 @@ export function updateFAQEntry(kbId: string, entryId: number, data: any) {
 // Supports two modes:
 // 1. By entry ID: use byId field
 // 2. By Tag: use byTag field to apply the same update to all entries under a tag
-export type FAQEntryFieldsUpdate = components['schemas']['FaqEntryFieldsUpdate']
+// FAQ.tagId 是 knowledge_tags.seq_id 显示序号（number），不是对象主键；
+// 但 byId/byTag 的键是 FAQ 条目 id / 标签 seq，统一按字符串传输（后端 Long 解析）。
+export type FAQEntryFieldsUpdate = Omit<components['schemas']['FaqEntryFieldsUpdate'], 'tagId'> & {
+  tagId?: number
+}
 
-export type FAQEntryFieldsBatchRequest = components['schemas']['FaqEntryFieldsBatchUpdate']
+export type FAQEntryFieldsBatchRequest = Omit<components['schemas']['FaqEntryFieldsBatchUpdate'], 'byId' | 'byTag'> & {
+  byId?: Record<string, FAQEntryFieldsUpdate>
+  byTag?: Record<string, FAQEntryFieldsUpdate>
+}
 
 export function updateFAQEntryFieldsBatch(kbId: string, data: FAQEntryFieldsBatchRequest) {
   return put(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries/fields`, data);
 }
 
-export function deleteFAQEntries(kbId: string, ids: number[]) {
+export function deleteFAQEntries(kbId: string, ids: string[]) {
   return del(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries`, { ids });
 }
 

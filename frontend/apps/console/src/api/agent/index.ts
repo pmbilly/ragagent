@@ -139,10 +139,12 @@ export type CustomAgentConfig = {
 }
 
 // 智能体
-export type CustomAgent = Omit<components['schemas']['AgentViewRespVo'], 'config' | 'createdAt' | 'updatedAt'> & {
+export type CustomAgent = Omit<components['schemas']['AgentViewRespVo'], 'config' | 'createdAt' | 'updatedAt' | 'tenantId'> & {
   config: CustomAgentConfig
   createdAt?: string
   updatedAt?: string
+  // 客户端构造的内置/占位 agent（如 IM 渠道投影）没有 tenantId。
+  tenantId?: string
 } & Required<Pick<components['schemas']['AgentViewRespVo'], 'builtin' | 'id' | 'name'>>
 
 // 创建智能体请求

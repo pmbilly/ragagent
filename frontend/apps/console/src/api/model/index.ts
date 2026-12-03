@@ -8,7 +8,10 @@ export * from './modelUsage'
 const t = (key: string) => tText(key)
 
 // 模型类型定义（键名 = 后端 JSON 字段名，camelCase）
-export type ModelConfig = Omit<components['schemas']['ModelDetailRespVo'], 'type' | 'source' | 'parameters' | 'credentials'> & {
+export type ModelConfig = Omit<components['schemas']['ModelDetailRespVo'], 'type' | 'source' | 'parameters' | 'credentials' | 'tenantId'> & {
+  // 创建请求不携带 tenantId（由服务端从会话注入）；读取 response 时仍会出现，
+  // 因此保留可选字符串，避免把「客户端可构造的 payload」错当成服务端返回。
+  tenantId?: string
   type: 'KnowledgeQA' | 'Embedding' | 'Rerank' | 'VLLM' | 'ASR'
   source: 'local' | 'remote'
   parameters: components['schemas']['ModelParametersRequest']

@@ -8,6 +8,7 @@
 // useRoleLabel and there is no per-instance state worth tracking.
 
 import { NotifyPlugin } from 'tdesign-vue-next'
+import { idOf, sameId } from '@ragagent/shared-utils/id'
 import { renderWorkspaceNotifyContent } from './workspaceNotifyContent'
 
 type Translator = (key: string, params?: Record<string, unknown>) => string
@@ -39,10 +40,10 @@ export function notifyLoginSuccess(
   const activeTenant = response?.activeTenant || response?.tenant
   if (!activeTenant) return
 
-  const tenantName = activeTenant.name || String(activeTenant.id || '')
-  const activeTenantId = Number(activeTenant.id)
+  const tenantName = activeTenant.name || idOf(activeTenant.id)
+  const activeTenantId = idOf(activeTenant.id)
   const membership = Array.isArray(response?.memberships)
-    ? response!.memberships!.find((m) => Number(m?.tenantId) === activeTenantId)
+    ? response!.memberships!.find((m) => sameId(m?.tenantId, activeTenantId))
     : null
   const roleEnum = membership?.role
   const roleLabel = roleEnum ? formatRole(roleEnum) : ''

@@ -196,7 +196,7 @@ const { t, tm, te, locale } = useI18n()
 const auditEntries = ref<AuditLog[]>([])
 const auditLoading = ref(false)
 const auditError = ref('')
-const auditCursor = ref<number>(0)
+const auditCursor = ref<string>('')
 const auditHasMore = ref(true)
 const AUDIT_PAGE_SIZE = 50
 
@@ -547,7 +547,7 @@ async function loadAuditLog(reset: boolean) {
     if (Array.isArray(resp.items)) {
       const rows = resp.items || []
       auditEntries.value = reset ? rows : [...auditEntries.value, ...rows]
-      auditCursor.value = resp.nextCursor || 0
+      auditCursor.value = resp.nextCursor ? String(resp.nextCursor) : ''
       auditHasMore.value = !!resp.nextCursor && rows.length > 0
     } else {
       auditError.value = t('system.globalSettings.audit.errors.generic')
@@ -587,7 +587,7 @@ function attachAuditInfiniteScroll() {
 }
 
 function reloadAuditLog() {
-  auditCursor.value = 0
+  auditCursor.value = ''
   auditHasMore.value = true
   void loadAuditLog(true)
 }

@@ -282,7 +282,7 @@ const { t, te, tm, locale } = useI18n()
 const authStore = useAuthStore()
 
 const entries = ref<KnowledgeBaseActivity[]>([])
-const cursor = ref(0)
+const cursor = ref('')
 const hasMore = ref(true)
 const loading = ref(false)
 const error = ref('')
@@ -647,7 +647,7 @@ async function fetchPage(reset = false) {
     })
     const page = response.items || []
     entries.value = reset ? page : [...entries.value, ...page]
-    cursor.value = response.nextCursor || 0
+    cursor.value = response.nextCursor ? String(response.nextCursor) : ''
     hasMore.value = !!response.nextCursor && page.length > 0
     loadedOnce.value = true
   } catch (err: any) {
@@ -658,7 +658,7 @@ async function fetchPage(reset = false) {
 }
 
 function reload() {
-  cursor.value = 0
+  cursor.value = ''
   hasMore.value = true
   void fetchPage(true)
 }

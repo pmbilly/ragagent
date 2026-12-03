@@ -35,7 +35,7 @@ export type ListAuditLogResponse = Omit<components['schemas']['AuditLogListRespV
 export type ListAuditLogParams = {
   // Cursor: rows with id < afterId, newest first. Pass the
   // previous response's `nextCursor`. Omit on first page.
-  afterId?: number
+  afterId?: string
   // Page size, 1–100. Server defaults to 50 if omitted.
   limit?: number
   // Optional filters; backend matches on equality.
@@ -53,7 +53,7 @@ export type ListAuditLogParams = {
  * comes back as 0 (no older rows).
  */
 export async function listAuditLog(
-  tenantId: number,
+  tenantId: string,
   params: ListAuditLogParams = {},
 ): Promise<ListAuditLogResponse> {
   const qs = new URLSearchParams()

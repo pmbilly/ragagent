@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth.ts'
+import { hasId, idOf, sameId } from '@ragagent/shared-utils/id'
 
 /**
  * Format a tenant role enum value ('viewer' | 'contributor' | 'admin' | 'owner')
@@ -53,22 +54,21 @@ export function useRoleLabel() {
  */
 export function useHomeTenant() {
   const authStore = useAuthStore()
-  const homeTenantId = computed<number | null>(() => {
-    const raw = authStore.user?.tenantId
-    if (raw === null || raw === undefined || raw === '') return null
-    const n = Number(raw)
-    return Number.isFinite(n) && n > 0 ? n : null
+  const homeTenantId = computed<string | null>(() => {
+    const id = idOf(authStore.user?.tenantId).trim()
+    // 对象 ID 在 wire 上是十进制字符串；这里只做字符串校验，绝不 Number()。
+    return /^\d+$/.test(id) && id !== '0' ? id : null
   })
   const activeTenantId = computed<string | null>(() => authStore.effectiveTenantId)
   const isHomeTenantActive = computed(() => {
     const home = homeTenantId.value
     const active = activeTenantId.value
-    return home !== null && active !== null && String(home) === active
+    return home !== null && active !== null && sameId(home, active)
   })
   const isHomeTenant = (id: number | string | null | undefined): boolean => {
-    if (id === null || id === undefined || id === '') return false
+    if (!hasId(id)) return false
     const home = homeTenantId.value
-    return home !== null && Number(id) === home
+    return home !== null && sameId(id, home)
   }
   return { homeTenantId, activeTenantId, isHomeTenantActive, isHomeTenant }
 }

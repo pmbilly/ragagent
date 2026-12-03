@@ -425,7 +425,7 @@ const deleteTag = async (tag: TagRow) => {
   cancelCreateTag();
   cancelEditTag();
   try {
-    await deleteKnowledgeBaseTag(props.kbId, tag.seqId, { force: true });
+    await deleteKnowledgeBaseTag(props.kbId, tag.id, { force: true });
     MessagePlugin.success(t('knowledgeBase.tagDeleteSuccess'));
     await loadTags(true);
     emit('changed', { deletedTagId: tag.id });
