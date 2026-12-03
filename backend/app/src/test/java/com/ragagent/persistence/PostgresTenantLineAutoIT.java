@@ -7,11 +7,16 @@ import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ragagent.config.MybatisPlusConfig;
 import com.ragagent.config.TenantDataSourceWiring;
+import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.domain.KnowledgeTag;
 import com.ragagent.knowledge.mapper.KnowledgeTagMapper;
+import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
+import com.ragagent.knowledge.repository.KnowledgeBaseTenantResolverAdapter;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.mapper.ModelMapper;
+import com.ragagent.retrieval.api.IndexRow;
+import com.ragagent.retrieval.engine.VectorStoreService;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
@@ -25,6 +30,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.JdbcTemplateAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -49,8 +55,11 @@ class PostgresTenantLineAutoIT {
     @Configuration
     @ImportAutoConfiguration({DataSourceAutoConfiguration.class,
             DataSourceTransactionManagerAutoConfiguration.class,
+            JdbcTemplateAutoConfiguration.class,
             MybatisPlusAutoConfiguration.class})
-    @Import({TenantDataSourceWiring.class, MybatisPlusConfig.class})
+    @Import({TenantDataSourceWiring.class, MybatisPlusConfig.class,
+            KnowledgeBaseRepository.class, KnowledgeBaseTenantResolverAdapter.class,
+            VectorStoreService.class})
     @MapperScan({"com.ragagent.knowledge.mapper", "com.ragagent.model.mapper",
             "com.ragagent.favorite.mapper"})
     static class ItConfig {
@@ -64,6 +73,8 @@ class PostgresTenantLineAutoIT {
     private ModelMapper modelMapper;
     @Autowired
     private com.ragagent.favorite.mapper.UserResourceFavoriteMapper favoriteMapper;
+    @Autowired
+    private VectorStoreService vectorStoreService;
 
     private static final AtomicInteger TENANT_SEQ = new AtomicInteger(9700);
 
@@ -285,6 +296,58 @@ class PostgresTenantLineAutoIT {
         } finally {
             TenantContext.clear();
         }
+    }
+
+    @Test
+    @DisplayName("auto 档：VectorStoreService 经 retrieval.spi 解析 KB 租户并写 embeddings；跨租户批次拒绝")
+    void vectorStoreResolvesTenantThroughSpi() {
+        int a = TENANT_SEQ.incrementAndGet();
+        int b = TENANT_SEQ.incrementAndGet();
+        long kbA = a * 1000L + 1;
+        long kbB = b * 1000L + 1;
+        long chunkA = a * 1000L + 301;
+        var admin = adminJdbc();
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", a, "it-vec-a");
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", b, "it-vec-b");
+        admin.update("INSERT INTO knowledge_bases (id, name, tenant_id) VALUES (?, ?, ?)",
+                kbA, "it-vec-kb-a", a);
+        admin.update("INSERT INTO knowledge_bases (id, name, tenant_id) VALUES (?, ?, ?)",
+                kbB, "it-vec-kb-b", b);
+
+        TenantContext.set((long) a, null, null, false, null, false);
+        try {
+            vectorStoreService.saveIndexRows(
+                    List.of(new IndexRow("it-src-" + chunkA, String.valueOf(chunkA),
+                            String.valueOf(a * 1000L + 201), String.valueOf(kbA), "it-content", true, "")),
+                    List.of(new float[] {1f, 2f, 3f}));
+            assertThat(admin.queryForObject(
+                    "SELECT count(*) FROM embeddings WHERE knowledge_base_id = ? AND tenant_id = ?",
+                    Integer.class, kbA, a))
+                    .as("正常写入：embeddings.tenant_id 来自 SPI 解析").isEqualTo(1);
+
+            TenantContext.set((long) b, null, null, false, null, false);
+            assertThat(new JdbcTemplate(dataSource).queryForObject(
+                    "SELECT count(*) FROM embeddings WHERE knowledge_base_id = ?",
+                    Integer.class, kbA))
+                    .as("RLS：B 租户看不到 A 的 embeddings").isZero();
+        } finally {
+            TenantContext.clear();
+        }
+
+        assertThatThrownBy(() -> TenantSystemScope.call("it-vector-cross-tenant", () -> {
+            vectorStoreService.saveIndexRows(
+                    List.of(vectorRow(kbA, chunkA), vectorRow(kbB, kbB * 1000L)),
+                    List.of(new float[] {1f, 2f, 3f}, new float[] {1f, 2f, 3f}));
+            return null;
+        }))
+                .as("系统通道可见两库后，同批跨租户仍必须拒绝")
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("同一批 embeddings 跨租户");
+    }
+
+    private static IndexRow vectorRow(long kbId, long chunkId) {
+        return new IndexRow("it-src-" + chunkId, String.valueOf(chunkId),
+                String.valueOf(kbId + 200), String.valueOf(kbId), "it-content", true, "");
     }
 
 }

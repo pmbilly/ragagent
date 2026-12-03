@@ -6,6 +6,7 @@ import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.retrieval.api.IndexRow;
 import com.ragagent.retrieval.api.VectorIndexStore;
 import com.ragagent.retrieval.engine.pgvector.PgVectorRetrieveRepository;
+import com.ragagent.retrieval.spi.KnowledgeBaseTenantResolver;
 import java.nio.charset.StandardCharsets;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -14,14 +15,12 @@ import java.sql.Types;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowCallbackHandler;
 
 /**
  * postgres 检索引擎的 embeddings 索引写面（写/删/更新），与读侧
@@ -37,10 +36,12 @@ public class VectorStoreService implements VectorIndexStore {
 
 
     private final JdbcTemplate jdbc;
+    private final KnowledgeBaseTenantResolver tenantResolver;
     private final boolean postgres;
 
-    public VectorStoreService(JdbcTemplate jdbc) {
+    public VectorStoreService(JdbcTemplate jdbc, KnowledgeBaseTenantResolver tenantResolver) {
         this.jdbc = jdbc;
+        this.tenantResolver = tenantResolver;
         this.postgres = DatabaseDialects.isPostgres(jdbc);
     }
 
@@ -118,22 +119,15 @@ public class VectorStoreService implements VectorIndexStore {
         return requireTenantForKnowledgeBases(List.copyOf(kbIds));
     }
 
-    private long requireTenantForKnowledgeBases(List<String> kbIds) {
-        List<Long> parsed = new ArrayList<>(kbIds.size());
+    long requireTenantForKnowledgeBases(List<String> kbIds) {
+        Set<Long> tenants = new LinkedHashSet<>();
         for (String kbId : kbIds) {
-            parsed.add(IdCodec.required(kbId, "knowledge_base_id"));
-        }
-        String placeholders = String.join(",", Collections.nCopies(parsed.size(), "?"));
-        Map<Long, Long> found = new LinkedHashMap<>();
-        jdbc.query("SELECT id, tenant_id FROM knowledge_bases WHERE id IN (" + placeholders + ")",
-                (RowCallbackHandler) rs -> found.put(rs.getLong("id"), rs.getLong("tenant_id")),
-                parsed.toArray());
-        for (String kbId : kbIds) {
-            if (!found.containsKey(IdCodec.optional(kbId, "knowledge_base_id"))) {
-                throw new IllegalStateException("知识库不存在，无法确定 embeddings 租户归属: " + kbId);
+            if (kbId == null || kbId.isEmpty()) {
+                throw new IllegalStateException("embeddings 行缺少 knowledge_base_id，无法确定租户归属");
             }
+            // 属主域解析（retrieval.spi）：engine 不再直查 knowledge_bases；缺失即抛错。
+            tenants.add(tenantResolver.tenantOf(kbId));
         }
-        Set<Long> tenants = new HashSet<>(found.values());
         if (tenants.size() != 1) {
             throw new IllegalStateException("同一批 embeddings 跨租户（" + tenants + "）：" + kbIds);
         }

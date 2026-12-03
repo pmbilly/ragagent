@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-422 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+423 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -198,6 +198,7 @@
 | `:app` | `com.ragagent.knowledge.dto.tag` | 标签面载荷：标签增删改查分页，以及知识库标签批量绑定与统计。 |
 | `:app` | `com.ragagent.knowledge.index` | 索引面：知识条目与向量/检索引擎的绑定、写入与回收适配。 |
 | `:app` | `com.ragagent.knowledge.mapper` | MyBatis-Plus mapper 接口层：每张表一个 *Mapper，只声明 SQL/条件构造， 不承载业务规则。 |
+| `:app` | `com.ragagent.knowledge.mapper.row` | MyBatis 查询投影（非实体、非 Domain）：只在 Mapper 的自定义结果映射中使用。 |
 | `:app` | `com.ragagent.knowledge.recovery` | 知识侧启动恢复：重启后把卡在 pending/processing/finalizing/deleting 的解析行复位为 failed 并取消孤儿 span，summary 的 pending/processing 同样复位。 |
 | `:app` | `com.ragagent.knowledge.repository` | 仓储门面层：把 mapper 的原子操作组合成领域可用的读写契约，并集中承载 软删三面孔、全字段 UPDATE、乐观锁冲突与 PG/H2 方言分支。 |
 | `:app` | `com.ragagent.knowledge.runtime` | 知识库运行面：任务观测门面。 |
@@ -287,8 +288,8 @@
 | `:app` | `com.ragagent.model.controller.vo` | 模型模块的 HTTP 出参：只承载传输形状，不参与业务判断。 |
 | `:app` | `com.ragagent.model.domain` | 模型 · 领域模型：ModelParametersTypeHandler / Model。 |
 | `:app` | `com.ragagent.model.dto` | 模型 · 数据传输：ModelCredentialFieldMetadata / ModelCredentialsPutRequest / ModelCredentialsResponse…。 |
-| `:app` | `com.ragagent.model.mapper` | 模型 · 映射：ModelUsageMapper / ModelMapper。 |
-| `:app` | `com.ragagent.model.repository` | 模型仓储门面：可见性查询、写入、软删与内置模型对账；另有使用关系只读仓储。 |
+| `:app` | `com.ragagent.model.mapper` | 模型 · 映射：ModelMapper。 |
+| `:app` | `com.ragagent.model.repository` | 模型仓储门面：可见性查询、写入、软删与内置模型对账。 |
 | `:app` | `com.ragagent.model.service` | 模型 · 服务：ModelService / BuiltinModelsReconciler / ModelProviderCatalog…。 |
 | `:app` | `com.ragagent.session` | 会话域：会话与消息读写（conversation/）、两条问答入口（知识库问答 / Agent 问答）、 SSE 流桥、附件（attachment/）与会话侧管线（rag/）。 |
 | `:app` | `com.ragagent.session.adapter` | 会话 · 端口实现：SessionQaAdapter / EmbedSessionAdapter / EmbedSessionCatalogAdapter / KnowledgeQaEventAdap |

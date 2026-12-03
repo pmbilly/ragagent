@@ -28,7 +28,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class VectorStoreServiceIndexRowArityTest {
 
     private final JdbcTemplate jdbc = nonPostgresJdbc();
-    private final VectorStoreService service = new VectorStoreService(jdbc);
+    private final VectorStoreService service = new VectorStoreService(jdbc, kbId -> 1L);
 
     /** 构造需要探测方言（PG/H2 分支 SQL 不同），桩成 H2 即可。 */
     private static JdbcTemplate nonPostgresJdbc() {

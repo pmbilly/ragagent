@@ -35,6 +35,16 @@ public class KnowledgeBaseRepository {
                 .isNull(KnowledgeBase::getDeletedAt));
     }
 
+    /** 按 id 批量取未软删行（推荐问题跨租户分组用；不附加租户谓词，沿用旧 SQL 语义）。 */
+    public List<KnowledgeBase> findByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return kbMapper.selectList(new LambdaQueryWrapper<KnowledgeBase>()
+                .in(KnowledgeBase::getId, ids)
+                .isNull(KnowledgeBase::getDeletedAt));
+    }
+
     public void insert(KnowledgeBase kb) {
         kbMapper.insert(kb);
     }

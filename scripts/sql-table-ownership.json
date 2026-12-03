@@ -208,8 +208,7 @@
    "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreService.java",
    "domain": "retrieval",
    "tables": [
-    "embeddings",
-    "knowledge_bases"
+    "embeddings"
    ]
   },
   {
@@ -319,60 +318,6 @@
  ],
  "crossDomain": [
   {
-   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findKbs",
-   "domain": "agentmanagement",
-   "table": "knowledge_bases",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 2",
-   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
-  },
-  {
-   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findTags",
-   "domain": "agentmanagement",
-   "table": "knowledge_tags",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 2",
-   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
-  },
-  {
-   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listKnowledgeIdsByTagIds",
-   "domain": "agentmanagement",
-   "table": "knowledge_tag_relations",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 2",
-   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
-  },
-  {
-   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listKnowledgeIdsByTagIds",
-   "domain": "agentmanagement",
-   "table": "knowledges",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 2",
-   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
-  },
-  {
-   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecentDocumentChunksWithQuestions",
-   "domain": "agentmanagement",
-   "table": "chunks",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 2",
-   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
-  },
-  {
-   "source": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecommendedFaqChunks",
-   "domain": "agentmanagement",
-   "table": "chunks",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 2",
-   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
-  },
-  {
    "source": "com.ragagent.channel.mapper.ImChannelMapper#listByTenantWithAgent",
    "domain": "channel",
    "table": "custom_agents",
@@ -388,33 +333,6 @@
    "owner": "datasource",
    "status": "legacy",
    "resolution": "Task 11",
-   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
-  },
-  {
-   "source": "com.ragagent.model.mapper.ModelUsageMapper#listCustomAgentRows",
-   "domain": "model",
-   "table": "custom_agents",
-   "owner": "agentmanagement",
-   "status": "legacy",
-   "resolution": "Task 2",
-   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
-  },
-  {
-   "source": "com.ragagent.model.mapper.ModelUsageMapper#listKnowledgeBaseRows",
-   "domain": "model",
-   "table": "knowledge_bases",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 2",
-   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
-  },
-  {
-   "source": "com.ragagent.retrieval.engine.VectorStoreService",
-   "domain": "retrieval",
-   "table": "knowledge_bases",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 2",
    "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
   },
   {

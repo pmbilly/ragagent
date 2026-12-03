@@ -29,11 +29,6 @@
   }
  ],
  "legacyStatements": [
-  "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findKbs",
-  "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findTags",
-  "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listKnowledgeIdsByTagIds",
-  "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecentDocumentChunksWithQuestions",
-  "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecommendedFaqChunks",
   "com.ragagent.agentmanagement.mapper.CustomAgentMapper#getByIdAndTenant",
   "com.ragagent.agentmanagement.mapper.CustomAgentMapper#insertAgent",
   "com.ragagent.agentmanagement.mapper.CustomAgentMapper#listByTenant",
@@ -71,6 +66,8 @@
   "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#find",
   "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#insert",
   "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#list",
+  "com.ragagent.knowledge.mapper.ChunkMapper#listRecentDocumentChunksWithQuestions",
+  "com.ragagent.knowledge.mapper.ChunkMapper#listRecommendedFaqChunks",
   "com.ragagent.knowledge.mapper.ChunkMapper#updateAllFieldsExceptSeqId",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#batchCountChunkRefs",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#batchCountKnowledgeRefs",
@@ -79,11 +76,13 @@
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countKnowledgeRefs",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#deleteByTenantAndId",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#deleteUnusedTags",
+  "com.ragagent.knowledge.mapper.KnowledgeTagMapper#findTagsByIds",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertRelation",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertTag",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertTagPg",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listByKB",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listByKBKeyword",
+  "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listKnowledgeIdsByTagIdsForTenant",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndId",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndIds",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndSeqId",
@@ -199,8 +198,6 @@
   "com.ragagent.memory.mapper.MemoryTopicStatMapper#selectScopedById",
   "com.ragagent.memory.mapper.MemoryTopicStatMapper#topTopics",
   "com.ragagent.memory.mapper.MemoryTopicStatMapper#updateAliases",
-  "com.ragagent.model.mapper.ModelUsageMapper#listCustomAgentRows",
-  "com.ragagent.model.mapper.ModelUsageMapper#listKnowledgeBaseRows",
   "com.ragagent.session.mapper.MessageSuggestionMapper#insertEvent",
   "com.ragagent.session.mapper.MessageSuggestionMapper#insertIfAbsentOther",
   "com.ragagent.session.mapper.MessageSuggestionMapper#insertIfAbsentPostgres",
@@ -324,7 +321,7 @@
    "lambdaConditions": 0
   },
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreService.java": {
-   "tenantIdTokens": 4,
+   "tenantIdTokens": 2,
    "lambdaConditions": 0
   },
   "backend/app/src/main/java/com/ragagent/session/qa/tool/AgentToolKbBackends.java": {

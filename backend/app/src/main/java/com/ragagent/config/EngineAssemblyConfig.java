@@ -45,6 +45,7 @@ import com.ragagent.retrieval.engine.pgvector.PgVectorRetrieveRepository;
 import com.ragagent.retrieval.graph.Neo4jGraphConfig;
 import com.ragagent.retrieval.graph.Neo4jProperties;
 import com.ragagent.retrieval.hybrid.HybridSearchService;
+import com.ragagent.retrieval.spi.KnowledgeBaseTenantResolver;
 import com.ragagent.retrieval.spi.KnowledgeSearchSource;
 import com.ragagent.retrieval.spi.TenantRetrievalSettings;
 import org.springframework.beans.factory.ObjectProvider;
@@ -129,8 +130,9 @@ public class EngineAssemblyConfig {
     }
 
     @Bean
-    public VectorStoreService vectorStoreService(JdbcTemplate jdbc) {
-        return new VectorStoreService(jdbc);
+    public VectorStoreService vectorStoreService(JdbcTemplate jdbc,
+            KnowledgeBaseTenantResolver tenantResolver) {
+        return new VectorStoreService(jdbc, tenantResolver);
     }
 
     @Bean

@@ -1,119 +1,8 @@
 {
  "generatedAt": "2026-12-03",
  "note": "Task 0 机器盘点：source=annotation 的条目与 MapperSqlAnnotationsTest 双向对账；迁移后改 source 或删除条目，基线不得空转。",
- "total": 299,
+ "total": 296,
  "statements": [
-  {
-   "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecommendedFaqChunks",
-   "domain": "agentmanagement",
-   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/AgentQuestionMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "chunks"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition",
-    "soft_delete",
-    "map_return"
-   ],
-   "length": 890,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/agentmanagement/service/AgentSuggestedQuestionsTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 2"
-  },
-  {
-   "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecentDocumentChunksWithQuestions",
-   "domain": "agentmanagement",
-   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/AgentQuestionMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "chunks"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition",
-    "soft_delete",
-    "map_return"
-   ],
-   "length": 975,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/agentmanagement/service/AgentSuggestedQuestionsTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 2"
-  },
-  {
-   "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findKbs",
-   "domain": "agentmanagement",
-   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/AgentQuestionMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "knowledge_bases"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition",
-    "soft_delete",
-    "map_return"
-   ],
-   "length": 202,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/agentmanagement/service/AgentSuggestedQuestionsTest.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/service/SuggestionScopeResolverTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 2"
-  },
-  {
-   "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findTags",
-   "domain": "agentmanagement",
-   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/AgentQuestionMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "knowledge_tags"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition",
-    "map_return"
-   ],
-   "length": 221,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/agentmanagement/service/AgentSuggestedQuestionsTest.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/service/SuggestionScopeResolverTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 2"
-  },
-  {
-   "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listKnowledgeIdsByTagIds",
-   "domain": "agentmanagement",
-   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/AgentQuestionMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "knowledge_tag_relations",
-    "knowledges"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 285,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/agentmanagement/service/AgentSuggestedQuestionsTest.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/service/SuggestionScopeResolverTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 2"
-  },
   {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#getByIdAndTenant",
    "domain": "agentmanagement",
@@ -128,6 +17,28 @@
     "soft_delete"
    ],
    "length": 102,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
+    "backend/app/src/test/java/com/ragagent/agentmanagement/adapter/AgentLookupAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 4"
+  },
+  {
+   "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#insertAgent",
+   "domain": "agentmanagement",
+   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "custom_agents"
+   ],
+   "shape": [
+    "type_handler",
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 367,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
     "backend/app/src/test/java/com/ragagent/agentmanagement/adapter/AgentLookupAdapterTest.java"
@@ -158,49 +69,6 @@
    "migrationTask": "Task 4"
   },
   {
-   "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#insertAgent",
-   "domain": "agentmanagement",
-   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "custom_agents"
-   ],
-   "shape": [
-    "type_handler",
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 367,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/adapter/AgentLookupAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 4"
-  },
-  {
-   "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#updateAgent",
-   "domain": "agentmanagement",
-   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "custom_agents"
-   ],
-   "shape": [
-    "type_handler",
-    "tenant_condition"
-   ],
-   "length": 356,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/adapter/AgentLookupAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 4"
-  },
-  {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#softDelete",
    "domain": "agentmanagement",
    "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
@@ -225,73 +93,22 @@
    "migrationTask": "Task 4"
   },
   {
-   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#selectByHash",
-   "domain": "auth",
-   "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
+   "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#updateAgent",
+   "domain": "agentmanagement",
+   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
    "source": "annotation",
-   "kind": "Select",
+   "kind": "Update",
    "tables": [
-    "tenant_api_keys"
-   ],
-   "shape": [],
-   "length": 62,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 4"
-  },
-  {
-   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listByTenant",
-   "domain": "auth",
-   "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "tenant_api_keys"
+    "custom_agents"
    ],
    "shape": [
+    "type_handler",
     "tenant_condition"
    ],
-   "length": 107,
+   "length": 356,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 4"
-  },
-  {
-   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listPlatform",
-   "domain": "auth",
-   "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "tenant_api_keys"
-   ],
-   "shape": [],
-   "length": 107,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 4"
-  },
-  {
-   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#selectByIdForTenant",
-   "domain": "auth",
-   "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "tenant_api_keys"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 105,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
+    "backend/app/src/test/java/com/ragagent/agentmanagement/adapter/AgentLookupAdapterTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 4"
@@ -336,19 +153,52 @@
    "migrationTask": "Task 4"
   },
   {
-   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#updateForTenant",
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listByPlaceholderHash",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
+   "tables": [
+    "tenant_api_keys"
+   ],
+   "shape": [],
+   "length": 82,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 4"
+  },
+  {
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listByTenant",
+   "domain": "auth",
+   "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
+   "source": "annotation",
+   "kind": "Select",
    "tables": [
     "tenant_api_keys"
    ],
    "shape": [
-    "type_handler",
     "tenant_condition"
    ],
-   "length": 442,
+   "length": 107,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 4"
+  },
+  {
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listPlatform",
+   "domain": "auth",
+   "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "tenant_api_keys"
+   ],
+   "shape": [],
+   "length": 107,
    "tests": [
     "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
    ],
@@ -392,18 +242,36 @@
    "migrationTask": "Task 4"
   },
   {
-   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#updateKeyHash",
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#selectByHash",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
    "tables": [
     "tenant_api_keys"
    ],
    "shape": [],
-   "length": 112,
+   "length": 62,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyServiceTest.java",
+    "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 4"
+  },
+  {
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#selectByIdForTenant",
+   "domain": "auth",
+   "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "tenant_api_keys"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 105,
+   "tests": [
     "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
    ],
    "pgEvidence": [],
@@ -427,17 +295,38 @@
    "migrationTask": "Task 4"
   },
   {
-   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listByPlaceholderHash",
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#updateForTenant",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
    "source": "annotation",
-   "kind": "Select",
+   "kind": "Update",
+   "tables": [
+    "tenant_api_keys"
+   ],
+   "shape": [
+    "type_handler",
+    "tenant_condition"
+   ],
+   "length": 442,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 4"
+  },
+  {
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#updateKeyHash",
+   "domain": "auth",
+   "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
+   "source": "annotation",
+   "kind": "Update",
    "tables": [
     "tenant_api_keys"
    ],
    "shape": [],
-   "length": 82,
+   "length": 112,
    "tests": [
+    "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyServiceTest.java",
     "backend/app/src/test/java/com/ragagent/auth/apikey/TenantAPIKeyRepositoryTest.java"
    ],
    "pgEvidence": [],
@@ -536,7 +425,7 @@
    "migrationTask": "Task 4"
   },
   {
-   "id": "com.ragagent.channel.mapper.ChannelSessionMapper#findUserSession",
+   "id": "com.ragagent.channel.mapper.ChannelSessionMapper#findBySessionId",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ChannelSessionMapper.java",
    "source": "annotation",
@@ -545,10 +434,10 @@
     "im_channel_sessions"
    ],
    "shape": [
-    "tenant_condition",
-    "soft_delete"
+    "soft_delete",
+    "tenant_condition"
    ],
-   "length": 218,
+   "length": 119,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
@@ -576,7 +465,7 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.channel.mapper.ChannelSessionMapper#findBySessionId",
+   "id": "com.ragagent.channel.mapper.ChannelSessionMapper#findUserSession",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ChannelSessionMapper.java",
    "source": "annotation",
@@ -585,10 +474,30 @@
     "im_channel_sessions"
    ],
    "shape": [
-    "soft_delete",
-    "tenant_condition"
+    "tenant_condition",
+    "soft_delete"
    ],
-   "length": 119,
+   "length": 218,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.channel.mapper.ChannelSessionMapper#findUserSessionIds",
+   "domain": "channel",
+   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ChannelSessionMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "im_channel_sessions"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 188,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
@@ -658,20 +567,21 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.channel.mapper.ChannelSessionMapper#findUserSessionIds",
+   "id": "com.ragagent.channel.mapper.EmbedChannelMapper#deleteHard",
    "domain": "channel",
-   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ChannelSessionMapper.java",
+   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
    "source": "annotation",
-   "kind": "Select",
+   "kind": "Delete",
    "tables": [
-    "im_channel_sessions"
+    "embed_channels"
    ],
    "shape": [
     "tenant_condition",
     "soft_delete"
    ],
-   "length": 188,
+   "length": 94,
    "tests": [
+    "backend/app/src/test/java/com/ragagent/channel/EmbedChannelPersistenceTest.java",
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
    "pgEvidence": [],
@@ -701,6 +611,27 @@
     "backend/app/src/test/java/com/ragagent/session/service/SessionServiceDeleteTest.java",
     "backend/app/src/test/java/com/ragagent/session/service/TemporaryDocumentProcessContractTest.java",
     "backend/app/src/test/java/com/ragagent/session/service/SessionServiceReadTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.channel.mapper.EmbedChannelMapper#insertChannel",
+   "domain": "channel",
+   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "embed_channels"
+   ],
+   "shape": [
+    "type_handler",
+    "tenant_condition"
+   ],
+   "length": 1061,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/channel/EmbedChannelPersistenceTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 5"
@@ -749,27 +680,6 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.channel.mapper.EmbedChannelMapper#insertChannel",
-   "domain": "channel",
-   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "embed_channels"
-   ],
-   "shape": [
-    "type_handler",
-    "tenant_condition"
-   ],
-   "length": 1061,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/channel/EmbedChannelPersistenceTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 5"
-  },
-  {
    "id": "com.ragagent.channel.mapper.EmbedChannelMapper#saveChannel",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
@@ -783,48 +693,6 @@
     "soft_delete"
    ],
    "length": 1050,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/channel/EmbedChannelPersistenceTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 5"
-  },
-  {
-   "id": "com.ragagent.channel.mapper.EmbedChannelMapper#updateSsoSecrets",
-   "domain": "channel",
-   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "embed_channels"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 248,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/channel/EmbedChannelPersistenceTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 5"
-  },
-  {
-   "id": "com.ragagent.channel.mapper.EmbedChannelMapper#deleteHard",
-   "domain": "channel",
-   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
-   "kind": "Delete",
-   "tables": [
-    "embed_channels"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 94,
    "tests": [
     "backend/app/src/test/java/com/ragagent/channel/EmbedChannelPersistenceTest.java",
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
@@ -857,7 +725,48 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.channel.mapper.ImChannelMapper#getByIdAndTenant",
+   "id": "com.ragagent.channel.mapper.EmbedChannelMapper#updateSsoSecrets",
+   "domain": "channel",
+   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "embed_channels"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 248,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/channel/EmbedChannelPersistenceTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.channel.mapper.ImChannelMapper#deleteHardByAgent",
+   "domain": "channel",
+   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "im_channels"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 102,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.channel.mapper.ImChannelMapper#findByBotIdentity",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
    "source": "annotation",
@@ -866,13 +775,12 @@
     "im_channels"
    ],
    "shape": [
-    "tenant_condition",
+    "script",
     "soft_delete"
    ],
-   "length": 93,
+   "length": 168,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/adapter/AgentLookupAdapterTest.java"
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 5"
@@ -906,7 +814,7 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.channel.mapper.ImChannelMapper#listEnabled",
+   "id": "com.ragagent.channel.mapper.ImChannelMapper#getByIdAndTenant",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
    "source": "annotation",
@@ -915,10 +823,33 @@
     "im_channels"
    ],
    "shape": [
+    "tenant_condition",
     "soft_delete"
    ],
-   "length": 69,
+   "length": 93,
    "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
+    "backend/app/src/test/java/com/ragagent/agentmanagement/adapter/AgentLookupAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.channel.mapper.ImChannelMapper#insertChannel",
+   "domain": "channel",
+   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "im_channels"
+   ],
+   "shape": [
+    "type_handler",
+    "tenant_condition"
+   ],
+   "length": 464,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/channel/EmbedChannelPersistenceTest.java",
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
    "pgEvidence": [],
@@ -967,7 +898,7 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.channel.mapper.ImChannelMapper#findByBotIdentity",
+   "id": "com.ragagent.channel.mapper.ImChannelMapper#listEnabled",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
    "source": "annotation",
@@ -976,32 +907,10 @@
     "im_channels"
    ],
    "shape": [
-    "script",
     "soft_delete"
    ],
-   "length": 168,
+   "length": 69,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 5"
-  },
-  {
-   "id": "com.ragagent.channel.mapper.ImChannelMapper#insertChannel",
-   "domain": "channel",
-   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "im_channels"
-   ],
-   "shape": [
-    "type_handler",
-    "tenant_condition"
-   ],
-   "length": 464,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/channel/EmbedChannelPersistenceTest.java",
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
    "pgEvidence": [],
@@ -1052,24 +961,23 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.channel.mapper.ImChannelMapper#deleteHardByAgent",
-   "domain": "channel",
-   "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
+   "id": "com.ragagent.customer.mapper.CustomerMapper#countPaged",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
    "source": "annotation",
-   "kind": "Delete",
+   "kind": "Select",
    "tables": [
-    "im_channels"
+    "customers"
    ],
    "shape": [
+    "script",
     "tenant_condition",
     "soft_delete"
    ],
-   "length": 102,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
+   "length": 173,
+   "tests": [],
    "pgEvidence": [],
-   "migrationTask": "Task 5"
+   "migrationTask": "Task 3"
   },
   {
    "id": "com.ragagent.customer.mapper.CustomerMapper#findActive",
@@ -1135,26 +1043,7 @@
    "migrationTask": "Task 3"
   },
   {
-   "id": "com.ragagent.customer.mapper.CustomerMapper#countPaged",
-   "domain": "customer",
-   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "customers"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 173,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 3"
-  },
-  {
-   "id": "com.ragagent.customer.mapper.CustomerMapper#updateStatus",
+   "id": "com.ragagent.customer.mapper.CustomerMapper#softDelete",
    "domain": "customer",
    "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
    "source": "annotation",
@@ -1166,9 +1055,11 @@
     "tenant_condition",
     "soft_delete"
    ],
-   "length": 128,
+   "length": 129,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/customer/CustomerRepositoryTest.java"
+    "backend/app/src/test/java/com/ragagent/datasource/service/DataSourceServiceTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/repository/ChunkRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/service/document/KnowledgeRecycleServiceTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 3"
@@ -1195,7 +1086,7 @@
    "migrationTask": "Task 3"
   },
   {
-   "id": "com.ragagent.customer.mapper.CustomerMapper#softDelete",
+   "id": "com.ragagent.customer.mapper.CustomerMapper#updateStatus",
    "domain": "customer",
    "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
    "source": "annotation",
@@ -1207,11 +1098,9 @@
     "tenant_condition",
     "soft_delete"
    ],
-   "length": 129,
+   "length": 128,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/datasource/service/DataSourceServiceTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/repository/ChunkRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/service/document/KnowledgeRecycleServiceTest.java"
+    "backend/app/src/test/java/com/ragagent/customer/CustomerRepositoryTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 3"
@@ -1234,6 +1123,25 @@
    ],
    "pgEvidence": [],
    "migrationTask": "Task 3"
+  },
+  {
+   "id": "com.ragagent.datasource.mapper.DataSourceMapper#selectActive",
+   "domain": "datasource",
+   "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/DataSourceMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "data_sources"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 123,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 4"
   },
   {
    "id": "com.ragagent.datasource.mapper.DataSourceMapper#selectByIdOrNull",
@@ -1274,18 +1182,18 @@
    "migrationTask": "Task 4"
   },
   {
-   "id": "com.ragagent.datasource.mapper.DataSourceMapper#selectActive",
+   "id": "com.ragagent.datasource.mapper.DataSourceMapper#softDeleteById",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/DataSourceMapper.java",
    "source": "annotation",
-   "kind": "Select",
+   "kind": "Update",
    "tables": [
     "data_sources"
    ],
    "shape": [
     "soft_delete"
    ],
-   "length": 123,
+   "length": 83,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
@@ -1312,18 +1220,16 @@
    "migrationTask": "Task 4"
   },
   {
-   "id": "com.ragagent.datasource.mapper.DataSourceMapper#softDeleteById",
+   "id": "com.ragagent.datasource.mapper.SyncLogMapper#cancelPending",
    "domain": "datasource",
-   "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/DataSourceMapper.java",
+   "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
    "source": "annotation",
    "kind": "Update",
    "tables": [
-    "data_sources"
+    "sync_logs"
    ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 83,
+   "shape": [],
+   "length": 185,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
@@ -1331,7 +1237,7 @@
    "migrationTask": "Task 4"
   },
   {
-   "id": "com.ragagent.datasource.mapper.SyncLogMapper#selectByIdOrNull",
+   "id": "com.ragagent.datasource.mapper.SyncLogMapper#countByStatus",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
    "source": "annotation",
@@ -1340,7 +1246,24 @@
     "sync_logs"
    ],
    "shape": [],
-   "length": 60,
+   "length": 84,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 4"
+  },
+  {
+   "id": "com.ragagent.datasource.mapper.SyncLogMapper#deleteStartedBefore",
+   "domain": "datasource",
+   "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "sync_logs"
+   ],
+   "shape": [],
+   "length": 50,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
@@ -1365,6 +1288,23 @@
    "migrationTask": "Task 4"
   },
   {
+   "id": "com.ragagent.datasource.mapper.SyncLogMapper#selectByIdOrNull",
+   "domain": "datasource",
+   "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "sync_logs"
+   ],
+   "shape": [],
+   "length": 60,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 4"
+  },
+  {
    "id": "com.ragagent.datasource.mapper.SyncLogMapper#selectLatest",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
@@ -1375,23 +1315,6 @@
    ],
    "shape": [],
    "length": 95,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 4"
-  },
-  {
-   "id": "com.ragagent.datasource.mapper.SyncLogMapper#countByStatus",
-   "domain": "datasource",
-   "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "sync_logs"
-   ],
-   "shape": [],
-   "length": 84,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
@@ -1420,52 +1343,18 @@
    "migrationTask": "Task 4"
   },
   {
-   "id": "com.ragagent.datasource.mapper.SyncLogMapper#cancelPending",
-   "domain": "datasource",
-   "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "sync_logs"
-   ],
-   "shape": [],
-   "length": 185,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 4"
-  },
-  {
-   "id": "com.ragagent.datasource.mapper.SyncLogMapper#deleteStartedBefore",
-   "domain": "datasource",
-   "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
-   "source": "annotation",
-   "kind": "Delete",
-   "tables": [
-    "sync_logs"
-   ],
-   "shape": [],
-   "length": 50,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 4"
-  },
-  {
-   "id": "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#list",
+   "id": "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#delete",
    "domain": "favorite",
    "file": "backend/app/src/main/java/com/ragagent/favorite/mapper/UserResourceFavoriteMapper.java",
    "source": "xml",
-   "kind": "Select",
+   "kind": "Delete",
    "tables": [
     "user_resource_favorites"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 209,
+   "length": 157,
    "tests": [
     "backend/app/src/test/java/com/ragagent/favorite/FavoriteContractTest.java",
     "backend/app/src/test/java/com/ragagent/favorite/FavoriteXmlTenantLineTest.java"
@@ -1520,18 +1409,18 @@
    "migrationTask": "Task 1"
   },
   {
-   "id": "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#delete",
+   "id": "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#list",
    "domain": "favorite",
    "file": "backend/app/src/main/java/com/ragagent/favorite/mapper/UserResourceFavoriteMapper.java",
    "source": "xml",
-   "kind": "Delete",
+   "kind": "Select",
    "tables": [
     "user_resource_favorites"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 157,
+   "length": 209,
    "tests": [
     "backend/app/src/test/java/com/ragagent/favorite/FavoriteContractTest.java",
     "backend/app/src/test/java/com/ragagent/favorite/FavoriteXmlTenantLineTest.java"
@@ -1540,6 +1429,71 @@
     "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java#favoriteXmlCrudUnderAuto"
    ],
    "migrationTask": "Task 1"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.ChunkMapper#findFaqDuplicateChunk",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "chunks"
+   ],
+   "shape": [
+    "script",
+    "soft_delete"
+   ],
+   "length": 535,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/config/FullTableWriteGuardTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/repository/ChunkRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/service/ChunkEditServiceTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/service/chunk/ChunkQuestionServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.ChunkMapper#listRecentDocumentChunksWithQuestions",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "chunks"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/agentmanagement/service/AgentSuggestedQuestionsTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.ChunkMapper#listRecommendedFaqChunks",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "chunks"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/agentmanagement/service/AgentSuggestedQuestionsTest.java",
+    "backend/app/src/test/java/com/ragagent/agentmanagement/service/SuggestionScopeResolverTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
   },
   {
    "id": "com.ragagent.knowledge.mapper.ChunkMapper#selectIdsByTag",
@@ -1590,30 +1544,6 @@
    "migrationTask": "Task 8"
   },
   {
-   "id": "com.ragagent.knowledge.mapper.ChunkMapper#findFaqDuplicateChunk",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "chunks"
-   ],
-   "shape": [
-    "script",
-    "soft_delete"
-   ],
-   "length": 535,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/config/FullTableWriteGuardTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/repository/ChunkRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/service/ChunkEditServiceTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/service/chunk/ChunkQuestionServiceTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
    "id": "com.ragagent.knowledge.mapper.ChunkMapper#updateChunksCase",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
@@ -1638,20 +1568,20 @@
    "migrationTask": "Task 8"
   },
   {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectTagsWithKnowledgeId",
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#batchCountChunkRefs",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
    "source": "annotation",
    "kind": "Select",
    "tables": [
-    "knowledge_tag_relations",
-    "knowledge_tags"
+    "chunks"
    ],
    "shape": [
     "script",
-    "tenant_condition"
+    "tenant_condition",
+    "soft_delete"
    ],
-   "length": 580,
+   "length": 353,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
@@ -1661,7 +1591,31 @@
    "migrationTask": "Task 8"
   },
   {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndIds",
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#batchCountKnowledgeRefs",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "knowledge_tag_relations",
+    "knowledges"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 461,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countByKB",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
    "source": "annotation",
@@ -1671,10 +1625,75 @@
    ],
    "shape": [
     "script",
+    "tenant_condition"
+   ],
+   "length": 283,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countChunkRefs",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "chunks"
+   ],
+   "shape": [
     "tenant_condition",
     "soft_delete"
    ],
-   "length": 440,
+   "length": 134,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countKnowledgeRefs",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "knowledge_tag_relations",
+    "knowledges"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 210,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#deleteByTenantAndId",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "knowledge_tags"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 71,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
@@ -1703,24 +1722,46 @@
    "migrationTask": "Task 8"
   },
   {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectKnowledgeIdsByTagIds",
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#deleteUnusedTags",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "chunks",
+    "knowledge_tag_relations",
+    "knowledge_tags",
+    "knowledges"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 457,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/service/faq/FaqImportExecutionServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#findTagsByIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
    "source": "annotation",
    "kind": "Select",
    "tables": [
-    "knowledge_tag_relations",
-    "knowledges"
+    "knowledge_tags"
    ],
    "shape": [
     "script",
-    "soft_delete"
+    "tenant_condition"
    ],
-   "length": 390,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+    "backend/app/src/test/java/com/ragagent/agentmanagement/service/SuggestionScopeResolverTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 8"
@@ -1743,6 +1784,174 @@
     "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java",
     "backend/app/src/test/java/com/ragagent/knowledge/repository/KnowledgeTagRelationTenantTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertTag",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "knowledge_tags"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 255,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertTagPg",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "knowledge_tags"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 281,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listByKB",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "knowledge_tags"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 315,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listByKBKeyword",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "knowledge_tags"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 603,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listKnowledgeIdsByTagIdsForTenant",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "knowledges",
+    "knowledge_tag_relations"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/agentmanagement/service/SuggestionScopeResolverTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#maxSeqId",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "knowledge_tags"
+   ],
+   "shape": [],
+   "length": 51,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndId",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "knowledge_tags"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 248,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndIds",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "knowledge_tags"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 440,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 8"
@@ -1812,79 +2021,20 @@
    "migrationTask": "Task 8"
   },
   {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listByKB",
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectKnowledgeIdsByTagIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
    "source": "annotation",
    "kind": "Select",
    "tables": [
-    "knowledge_tags"
+    "knowledge_tag_relations",
+    "knowledges"
    ],
    "shape": [
-    "tenant_condition"
+    "script",
+    "soft_delete"
    ],
-   "length": 315,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertTag",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "knowledge_tags"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 255,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertTagPg",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "knowledge_tags"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 281,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#maxSeqId",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "knowledge_tags"
-   ],
-   "shape": [],
-   "length": 51,
+   "length": 390,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
@@ -1913,88 +2063,20 @@
    "migrationTask": "Task 8"
   },
   {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#deleteUnusedTags",
+   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectTagsWithKnowledgeId",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
    "source": "annotation",
-   "kind": "Delete",
+   "kind": "Select",
    "tables": [
-    "chunks",
     "knowledge_tag_relations",
-    "knowledge_tags",
-    "knowledges"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 457,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/service/faq/FaqImportExecutionServiceTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndId",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "knowledge_tags"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 248,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listByKBKeyword",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
     "knowledge_tags"
    ],
    "shape": [
     "script",
     "tenant_condition"
    ],
-   "length": 603,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countByKB",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "knowledge_tags"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 283,
+   "length": 580,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
@@ -2023,157 +2105,6 @@
    ],
    "pgEvidence": [],
    "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#deleteByTenantAndId",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Delete",
-   "tables": [
-    "knowledge_tags"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 71,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countKnowledgeRefs",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "knowledge_tag_relations",
-    "knowledges"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 210,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countChunkRefs",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "chunks"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 134,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#batchCountKnowledgeRefs",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "knowledge_tag_relations",
-    "knowledges"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 461,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#batchCountChunkRefs",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "chunks"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 353,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 8"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper#releaseByIds",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/TaskPendingOpMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "task_pending_ops"
-   ],
-   "shape": [
-    "script"
-   ],
-   "length": 157,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/TaskQueueRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestServiceTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper#incrementFailCount",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/TaskPendingOpMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "task_pending_ops"
-   ],
-   "shape": [],
-   "length": 72,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
   },
   {
    "id": "com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper#claimByIds",
@@ -2212,7 +2143,45 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#selectFolderById",
+   "id": "com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper#incrementFailCount",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/TaskPendingOpMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "task_pending_ops"
+   ],
+   "shape": [],
+   "length": 72,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper#releaseByIds",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/TaskPendingOpMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "task_pending_ops"
+   ],
+   "shape": [
+    "script"
+   ],
+   "length": 157,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/TaskQueueRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#countLiveById",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
    "source": "annotation",
@@ -2223,13 +2192,13 @@
    "shape": [
     "soft_delete"
    ],
-   "length": 106,
+   "length": 105,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#selectChildByName",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#listAllFolders",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
    "source": "annotation",
@@ -2240,8 +2209,10 @@
    "shape": [
     "soft_delete"
    ],
-   "length": 138,
-   "tests": [],
+   "length": 112,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
+   ],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
@@ -2266,7 +2237,7 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#listAllFolders",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#listDistinctPaths",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
    "source": "annotation",
@@ -2277,29 +2248,42 @@
    "shape": [
     "soft_delete"
    ],
-   "length": 112,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
-   ],
+   "length": 137,
+   "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#updateFolder",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#selectChildByName",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
    "tables": [
     "wiki_folders"
    ],
    "shape": [
     "soft_delete"
    ],
-   "length": 191,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
+   "length": 138,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#selectFolderById",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "wiki_folders"
    ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 106,
+   "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
@@ -2322,36 +2306,21 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#countLiveById",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#updateFolder",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
    "source": "annotation",
-   "kind": "Select",
+   "kind": "Update",
    "tables": [
     "wiki_folders"
    ],
    "shape": [
     "soft_delete"
    ],
-   "length": 105,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#listDistinctPaths",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_folders"
+   "length": 191,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
    ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 137,
-   "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
@@ -2380,6 +2349,23 @@
    "migrationTask": "Task 7"
   },
   {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageIssueMapper#selectIssueById",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageIssueMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "wiki_page_issues"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 78,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageIssueMapper#updateIssueStatus",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageIssueMapper.java",
@@ -2403,24 +2389,7 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageIssueMapper#selectIssueById",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageIssueMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_page_issues"
-   ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 78,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectLiveById",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countByType",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
    "source": "annotation",
@@ -2431,13 +2400,17 @@
    "shape": [
     "soft_delete"
    ],
-   "length": 72,
-   "tests": [],
+   "length": 165,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageServiceTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageStatsReaderTest.java"
+   ],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectLiveBySlug",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countByTypeLight",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
    "source": "annotation",
@@ -2448,25 +2421,25 @@
    "shape": [
     "soft_delete"
    ],
-   "length": 108,
+   "length": 142,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#updateWithVersion",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countList",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
    "tables": [
     "wiki_pages"
    ],
    "shape": [
-    "type_handler",
+    "script",
     "soft_delete"
    ],
-   "length": 1155,
+   "length": 1269,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 7"
@@ -2489,45 +2462,101 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#updateAutoLinkedContent",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countOrphans",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
    "tables": [
     "wiki_pages"
    ],
    "shape": [
-    "type_handler",
     "soft_delete"
    ],
-   "length": 208,
+   "length": 203,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/agenttools/wiki/WikiSmallRecordingTest.java",
-    "backend/app/src/test/java/com/ragagent/agenttools/wiki/WikiToolsRecordingTest.java",
     "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageServiceTest.java"
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageStatsReaderTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#updateMeta",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countPagesByFolder",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
    "tables": [
     "wiki_pages"
    ],
    "shape": [
-    "type_handler",
+    "script",
     "soft_delete"
    ],
-   "length": 933,
+   "length": 354,
    "tests": [
     "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
    ],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countPagesInFolder",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 142,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#findPagesByNormalizedTitles",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "script",
+    "soft_delete"
+   ],
+   "length": 349,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageServiceTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestDedupServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#findSimilarPages",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "script",
+    "soft_delete"
+   ],
+   "length": 391,
+   "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
@@ -2571,7 +2600,28 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countList",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listAll",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 141,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/config/TenantLinePostgresCoexistenceTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageStatsReaderTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listBySourceRef",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
    "source": "annotation",
@@ -2583,8 +2633,10 @@
     "script",
     "soft_delete"
    ],
-   "length": 1269,
-   "tests": [],
+   "length": 318,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
+   ],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
@@ -2627,23 +2679,6 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countByTypeLight",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 142,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listByTypeRecent",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
@@ -2681,7 +2716,7 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#findPagesByNormalizedTitles",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listPagesByFolderIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
    "source": "annotation",
@@ -2693,17 +2728,34 @@
     "script",
     "soft_delete"
    ],
-   "length": 349,
+   "length": 204,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listPagesCursor",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "script",
+    "soft_delete"
+   ],
+   "length": 217,
    "tests": [
     "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageServiceTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestDedupServiceTest.java"
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageServiceTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listBySourceRef",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listRecentForSuggestions",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
    "source": "annotation",
@@ -2715,7 +2767,7 @@
     "script",
     "soft_delete"
    ],
-   "length": 318,
+   "length": 302,
    "tests": [
     "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
    ],
@@ -2764,201 +2816,6 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectLiveSlugs",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "script",
-    "soft_delete"
-   ],
-   "length": 230,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectAllLiveSlugs",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 110,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listPagesCursor",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "script",
-    "soft_delete"
-   ],
-   "length": 217,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageServiceTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listAll",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 141,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/config/TenantLinePostgresCoexistenceTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageStatsReaderTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listPagesByFolderIds",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "script",
-    "soft_delete"
-   ],
-   "length": 204,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listRecentForSuggestions",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "script",
-    "soft_delete"
-   ],
-   "length": 302,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countByType",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 165,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageServiceTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageStatsReaderTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countOrphans",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 203,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageStatsReaderTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countPagesInFolder",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 142,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countPagesByFolder",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "script",
-    "soft_delete"
-   ],
-   "length": 354,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#search",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
@@ -2998,7 +2855,58 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#findSimilarPages",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectAllLiveSlugs",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 110,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectLiveById",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 72,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectLiveBySlug",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 108,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectLiveSlugs",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
    "source": "annotation",
@@ -3010,24 +2918,7 @@
     "script",
     "soft_delete"
    ],
-   "length": 391,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#softDeleteBySlug",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "wiki_pages"
-   ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 123,
+   "length": 230,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 7"
@@ -3050,7 +2941,85 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#selectRevision",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#softDeleteBySlug",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 123,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#updateAutoLinkedContent",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "type_handler",
+    "soft_delete"
+   ],
+   "length": 208,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/agenttools/wiki/WikiSmallRecordingTest.java",
+    "backend/app/src/test/java/com/ragagent/agenttools/wiki/WikiToolsRecordingTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#updateMeta",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "type_handler",
+    "soft_delete"
+   ],
+   "length": 933,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#updateWithVersion",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "wiki_pages"
+   ],
+   "shape": [
+    "type_handler",
+    "soft_delete"
+   ],
+   "length": 1155,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#countRevisions",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
    "source": "annotation",
@@ -3059,7 +3028,24 @@
     "wiki_page_revisions"
    ],
    "shape": [],
-   "length": 124,
+   "length": 98,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#deleteByPageId",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "wiki_page_revisions"
+   ],
+   "shape": [],
+   "length": 57,
    "tests": [
     "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
    ],
@@ -3089,23 +3075,6 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#countRevisions",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "wiki_page_revisions"
-   ],
-   "shape": [],
-   "length": 98,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 7"
-  },
-  {
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#listRevisions",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
@@ -3121,6 +3090,23 @@
    "tests": [
     "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java",
     "backend/app/src/test/java/com/ragagent/knowledge/wiki/service/page/WikiPageRevisionServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 7"
+  },
+  {
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#pruneBelowVersion",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "wiki_page_revisions"
+   ],
+   "shape": [],
+   "length": 94,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 7"
@@ -3145,16 +3131,16 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#pruneBelowVersion",
+   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#selectRevision",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
    "tables": [
     "wiki_page_revisions"
    ],
    "shape": [],
-   "length": 94,
+   "length": 124,
    "tests": [
     "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
    ],
@@ -3162,21 +3148,21 @@
    "migrationTask": "Task 7"
   },
   {
-   "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#deleteByPageId",
-   "domain": "knowledge",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
+   "id": "com.ragagent.mcp.mapper.McpMetadataMapper#countByKey",
+   "domain": "mcp",
+   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
    "tables": [
-    "wiki_page_revisions"
+    "mcp_metadata"
    ],
-   "shape": [],
-   "length": 57,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/WikiPageRepositoryTest.java"
+   "shape": [
+    "tenant_condition"
    ],
+   "length": 118,
+   "tests": [],
    "pgEvidence": [],
-   "migrationTask": "Task 7"
+   "migrationTask": "Task 6"
   },
   {
    "id": "com.ragagent.mcp.mapper.McpMetadataMapper#getMetadata",
@@ -3214,19 +3200,19 @@
    "migrationTask": "Task 6"
   },
   {
-   "id": "com.ragagent.mcp.mapper.McpMetadataMapper#listSummariesPostgres",
+   "id": "com.ragagent.mcp.mapper.McpMetadataMapper#insertSnapshot",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
    "source": "annotation",
-   "kind": "Select",
+   "kind": "Insert",
    "tables": [
     "mcp_metadata"
    ],
    "shape": [
-    "script",
+    "type_handler",
     "tenant_condition"
    ],
-   "length": 283,
+   "length": 386,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 6"
@@ -3250,25 +3236,7 @@
    "migrationTask": "Task 6"
   },
   {
-   "id": "com.ragagent.mcp.mapper.McpMetadataMapper#updateIfNotOlder",
-   "domain": "mcp",
-   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "mcp_metadata"
-   ],
-   "shape": [
-    "type_handler",
-    "tenant_condition"
-   ],
-   "length": 425,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 6"
-  },
-  {
-   "id": "com.ragagent.mcp.mapper.McpMetadataMapper#countByKey",
+   "id": "com.ragagent.mcp.mapper.McpMetadataMapper#listSummariesPostgres",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
    "source": "annotation",
@@ -3277,27 +3245,10 @@
     "mcp_metadata"
    ],
    "shape": [
+    "script",
     "tenant_condition"
    ],
-   "length": 118,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 6"
-  },
-  {
-   "id": "com.ragagent.mcp.mapper.McpMetadataMapper#insertSnapshot",
-   "domain": "mcp",
-   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "mcp_metadata"
-   ],
-   "shape": [
-    "type_handler",
-    "tenant_condition"
-   ],
-   "length": 386,
+   "length": 283,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 6"
@@ -3316,6 +3267,43 @@
    ],
    "length": 119,
    "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 6"
+  },
+  {
+   "id": "com.ragagent.mcp.mapper.McpMetadataMapper#updateIfNotOlder",
+   "domain": "mcp",
+   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpMetadataMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "mcp_metadata"
+   ],
+   "shape": [
+    "type_handler",
+    "tenant_condition"
+   ],
+   "length": 425,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 6"
+  },
+  {
+   "id": "com.ragagent.mcp.mapper.McpOAuthClientMapper#deleteForService",
+   "domain": "mcp",
+   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthClientMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "mcp_oauth_clients"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 89,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
    "pgEvidence": [],
    "migrationTask": "Task 6"
   },
@@ -3378,64 +3366,6 @@
    "migrationTask": "Task 6"
   },
   {
-   "id": "com.ragagent.mcp.mapper.McpOAuthClientMapper#deleteForService",
-   "domain": "mcp",
-   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthClientMapper.java",
-   "source": "annotation",
-   "kind": "Delete",
-   "tables": [
-    "mcp_oauth_clients"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 89,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 6"
-  },
-  {
-   "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#findForPrincipal",
-   "domain": "mcp",
-   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "mcp_oauth_tokens"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 170,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 6"
-  },
-  {
-   "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#updateExisting",
-   "domain": "mcp",
-   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "mcp_oauth_tokens"
-   ],
-   "shape": [
-    "type_handler",
-    "tenant_condition"
-   ],
-   "length": 440,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 6"
-  },
-  {
    "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#deleteForPrincipal",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
@@ -3455,18 +3385,18 @@
    "migrationTask": "Task 6"
   },
   {
-   "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#tryAcquireLease",
+   "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#findForPrincipal",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
    "tables": [
     "mcp_oauth_tokens"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 292,
+   "length": 170,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
@@ -3494,6 +3424,45 @@
    "migrationTask": "Task 6"
   },
   {
+   "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#tryAcquireLease",
+   "domain": "mcp",
+   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "mcp_oauth_tokens"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 292,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 6"
+  },
+  {
+   "id": "com.ragagent.mcp.mapper.McpOAuthTokenMapper#updateExisting",
+   "domain": "mcp",
+   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpOAuthTokenMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "mcp_oauth_tokens"
+   ],
+   "shape": [
+    "type_handler",
+    "tenant_condition"
+   ],
+   "length": 440,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 6"
+  },
+  {
    "id": "com.ragagent.mcp.mapper.McpServiceMapper#getByIdForTenant",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
@@ -3507,56 +3476,6 @@
     "soft_delete"
    ],
    "length": 125,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
-    "backend/app/src/test/java/com/ragagent/mcp/oauth/OAuthManagerTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/controller/McpOAuthControllerTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/service/McpServiceServiceTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/service/McpMetadataServiceTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/service/McpToolApprovalServiceTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 6"
-  },
-  {
-   "id": "com.ragagent.mcp.mapper.McpServiceMapper#listForTenant",
-   "domain": "mcp",
-   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "mcp_services"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 127,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
-    "backend/app/src/test/java/com/ragagent/mcp/oauth/OAuthManagerTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/controller/McpOAuthControllerTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/service/McpServiceServiceTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/service/McpMetadataServiceTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/service/McpToolApprovalServiceTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 6"
-  },
-  {
-   "id": "com.ragagent.mcp.mapper.McpServiceMapper#listEnabledForTenant",
-   "domain": "mcp",
-   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "mcp_services"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 146,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
     "backend/app/src/test/java/com/ragagent/mcp/oauth/OAuthManagerTest.java",
@@ -3595,21 +3514,44 @@
    "migrationTask": "Task 6"
   },
   {
-   "id": "com.ragagent.mcp.mapper.McpServiceMapper#updatePartial",
+   "id": "com.ragagent.mcp.mapper.McpServiceMapper#listEnabledForTenant",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
    "tables": [
     "mcp_services"
    ],
    "shape": [
-    "script",
-    "type_handler",
     "tenant_condition",
     "soft_delete"
    ],
-   "length": 1086,
+   "length": 146,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
+    "backend/app/src/test/java/com/ragagent/mcp/oauth/OAuthManagerTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/controller/McpOAuthControllerTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/service/McpServiceServiceTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/service/McpMetadataServiceTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/service/McpToolApprovalServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 6"
+  },
+  {
+   "id": "com.ragagent.mcp.mapper.McpServiceMapper#listForTenant",
+   "domain": "mcp",
+   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "mcp_services"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 127,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
     "backend/app/src/test/java/com/ragagent/mcp/oauth/OAuthManagerTest.java",
@@ -3650,6 +3592,52 @@
    "migrationTask": "Task 6"
   },
   {
+   "id": "com.ragagent.mcp.mapper.McpServiceMapper#updatePartial",
+   "domain": "mcp",
+   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpServiceMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "mcp_services"
+   ],
+   "shape": [
+    "script",
+    "type_handler",
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 1086,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
+    "backend/app/src/test/java/com/ragagent/mcp/oauth/OAuthManagerTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/controller/McpOAuthControllerTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/service/McpServiceServiceTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/service/McpMetadataServiceTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/service/McpToolApprovalServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 6"
+  },
+  {
+   "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#insertPolicy",
+   "domain": "mcp",
+   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "mcp_tool_approvals"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 235,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 6"
+  },
+  {
    "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#listByService",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
@@ -3671,25 +3659,6 @@
    "migrationTask": "Task 6"
   },
   {
-   "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#selectRequireApproval",
-   "domain": "mcp",
-   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "mcp_tool_approvals"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 143,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 6"
-  },
-  {
    "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#selectEnabled",
    "domain": "mcp",
    "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
@@ -3702,6 +3671,25 @@
     "tenant_condition"
    ],
    "length": 134,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 6"
+  },
+  {
+   "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#selectRequireApproval",
+   "domain": "mcp",
+   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "mcp_tool_approvals"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 143,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
    ],
@@ -3729,63 +3717,6 @@
    "migrationTask": "Task 6"
   },
   {
-   "id": "com.ragagent.mcp.mapper.McpToolApprovalMapper#insertPolicy",
-   "domain": "mcp",
-   "file": "backend/app/src/main/java/com/ragagent/mcp/mapper/McpToolApprovalMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "mcp_tool_approvals"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 235,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 6"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#insertIfAbsentPostgres",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "memory_doc_affinity"
-   ],
-   "shape": [
-    "upsert",
-    "tenant_condition"
-   ],
-   "length": 373,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#insertIfAbsentOther",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "memory_doc_affinity"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 466,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#bump",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
@@ -3806,59 +3737,6 @@
    "migrationTask": "Task 10"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#selectByKnowledgeIds",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_doc_affinity"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 213,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#topAffinity",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_doc_affinity"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 192,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#selectScopedById",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_doc_affinity"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 108,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#countFamiliar",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
@@ -3871,40 +3749,6 @@
     "tenant_condition"
    ],
    "length": 123,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#listFamiliar",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_doc_affinity"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 186,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#deleteScoped",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
-   "kind": "Delete",
-   "tables": [
-    "memory_doc_affinity"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 106,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 10"
@@ -3929,19 +3773,53 @@
    "migrationTask": "Task 10"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#insertIfAbsentPostgres",
+   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#deleteScoped",
    "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "memory_doc_affinity"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 106,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#insertIfAbsentOther",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
    "source": "annotation",
    "kind": "Insert",
    "tables": [
-    "memory_extraction_sessions"
+    "memory_doc_affinity"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 466,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#insertIfAbsentPostgres",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "memory_doc_affinity"
    ],
    "shape": [
     "upsert",
     "tenant_condition"
    ],
-   "length": 540,
+   "length": 373,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
@@ -3950,36 +3828,71 @@
    "migrationTask": "Task 10"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#insertIfAbsentOther",
+   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#listFamiliar",
    "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
    "source": "annotation",
-   "kind": "Insert",
+   "kind": "Select",
    "tables": [
-    "memory_extraction_sessions"
+    "memory_doc_affinity"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 636,
+   "length": 186,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 10"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#upsertBumpPostgres",
+   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#selectByKnowledgeIds",
    "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
    "source": "annotation",
-   "kind": "Insert",
+   "kind": "Select",
    "tables": [
-    "memory_extraction_sessions"
+    "memory_doc_affinity"
    ],
    "shape": [
-    "upsert",
+    "script",
     "tenant_condition"
    ],
-   "length": 639,
+   "length": 213,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#selectScopedById",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_doc_affinity"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 108,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#topAffinity",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_doc_affinity"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 192,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 10"
@@ -3997,57 +3910,6 @@
     "tenant_condition"
    ],
    "length": 202,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#listPending",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_extraction_sessions"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 173,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#countPendingProbe",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_extraction_sessions"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 126,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#selectBySessionId",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_extraction_sessions"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 129,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 10"
@@ -4079,6 +3941,78 @@
    "migrationTask": "Task 10"
   },
   {
+   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#countPendingProbe",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_extraction_sessions"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 126,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#insertIfAbsentOther",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "memory_extraction_sessions"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 636,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#insertIfAbsentPostgres",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "memory_extraction_sessions"
+   ],
+   "shape": [
+    "upsert",
+    "tenant_condition"
+   ],
+   "length": 540,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#listPending",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_extraction_sessions"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 173,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
    "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#recordFailure",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
@@ -4098,61 +4032,53 @@
    "migrationTask": "Task 10"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#upsertPostgres",
+   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#selectBySessionId",
    "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_extraction_sessions"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 129,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#upsertBumpPostgres",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
    "source": "annotation",
    "kind": "Insert",
    "tables": [
-    "memory_item_embeddings"
+    "memory_extraction_sessions"
    ],
    "shape": [
     "upsert",
     "tenant_condition"
    ],
-   "length": 392,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
-   ],
+   "length": 639,
+   "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 10"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#insertRow",
+   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#deleteAllInScope",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
    "source": "annotation",
-   "kind": "Insert",
+   "kind": "Delete",
    "tables": [
     "memory_item_embeddings"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 245,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectByItemId",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_item_embeddings"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 139,
+   "length": 94,
    "tests": [
     "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
@@ -4183,84 +4109,18 @@
    "migrationTask": "Task 10"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#deleteAllInScope",
+   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#insertRow",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
    "source": "annotation",
-   "kind": "Delete",
+   "kind": "Insert",
    "tables": [
     "memory_item_embeddings"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 94,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectByItemIds",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_item_embeddings"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 314,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectScopedVectors",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_item_embeddings",
-    "memory_items"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 560,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectPendingVectorColumn",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_item_embeddings"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 170,
+   "length": 245,
    "tests": [
     "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
@@ -4293,6 +4153,115 @@
    "migrationTask": "Task 10"
   },
   {
+   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectByItemId",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_item_embeddings"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 139,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectByItemIds",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_item_embeddings"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 314,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectPendingVectorColumn",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_item_embeddings"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 170,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectScopedVectors",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_item_embeddings",
+    "memory_items"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 560,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#upsertPostgres",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "memory_item_embeddings"
+   ],
+   "shape": [
+    "upsert",
+    "tenant_condition"
+   ],
+   "length": 392,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#writeVectorColumn",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
@@ -4312,18 +4281,38 @@
    "migrationTask": "Task 10"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#selectScoped",
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#activateItem",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
    "source": "annotation",
-   "kind": "Select",
+   "kind": "Update",
    "tables": [
     "memory_items"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 101,
+   "length": 138,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#archiveExcept",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "memory_items"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 331,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
    ],
@@ -4344,6 +4333,127 @@
    ],
    "length": 116,
    "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#countListItems",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_items"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 183,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#deleteAllInScope",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "memory_items"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 84,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#deleteScoped",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "memory_items"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 99,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#expireOverdue",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "memory_items"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 200,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/memory/MemoryRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/service/extraction/MemoryExtractionServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#findLiveByKey",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_items"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 276,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#itemsMissingEmbeddings",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_item_embeddings",
+    "memory_items"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 339,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
    ],
    "pgEvidence": [],
@@ -4392,7 +4502,7 @@
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#countListItems",
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#listByNormalizedKey",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
    "source": "annotation",
@@ -4404,7 +4514,7 @@
     "script",
     "tenant_condition"
    ],
-   "length": 183,
+   "length": 243,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
    ],
@@ -4456,46 +4566,6 @@
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#findLiveByKey",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_items"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 276,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#listByNormalizedKey",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_items"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 243,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#selectByIds",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
@@ -4516,40 +4586,20 @@
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#deleteScoped",
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#selectScoped",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
    "source": "annotation",
-   "kind": "Delete",
+   "kind": "Select",
    "tables": [
     "memory_items"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 99,
+   "length": 101,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#deleteAllInScope",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
-   "kind": "Delete",
-   "tables": [
-    "memory_items"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 84,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 9"
@@ -4574,90 +4624,6 @@
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#archiveExcept",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "memory_items"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 331,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#expireOverdue",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "memory_items"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 200,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/memory/MemoryRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/service/extraction/MemoryExtractionServiceTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#touchUsed",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "memory_items"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 263,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/memory/MemoryRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/service/write/MemoryUsageWriterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#itemsMissingEmbeddings",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_item_embeddings",
-    "memory_items"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 339,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/memory/MemoryVectorRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedeByIds",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
@@ -4671,6 +4637,26 @@
     "tenant_condition"
    ],
    "length": 521,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedeForConfirm",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "memory_items"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 440,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
    ],
@@ -4699,6 +4685,25 @@
    "migrationTask": "Task 9"
   },
   {
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedePendingReplacements",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "memory_items"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 196,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedeProposalsOf",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
@@ -4713,6 +4718,28 @@
    "length": 198,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryItemMapper#touchUsed",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "memory_items"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 263,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/memory/MemoryRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/service/write/MemoryUsageWriterTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 9"
@@ -4739,123 +4766,22 @@
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedePendingReplacements",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "memory_items"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 196,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedeForConfirm",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "memory_items"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 440,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryItemMapper#activateItem",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "memory_items"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 138,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#selectByScope",
+   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#deleteByScope",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
    "source": "annotation",
-   "kind": "Select",
+   "kind": "Delete",
    "tables": [
     "memory_subjects"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 89,
+   "length": 87,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#selectByScopeForUpdate",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_subjects"
-   ],
-   "shape": [
-    "lock",
-    "tenant_condition"
-   ],
-   "length": 100,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#insertIfAbsentPostgres",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "memory_subjects"
-   ],
-   "shape": [
-    "upsert",
-    "type_handler",
-    "tenant_condition"
-   ],
-   "length": 592,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/TaskQueueRepositoryTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 9"
@@ -4882,82 +4808,23 @@
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#updateEnabled",
+   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#insertIfAbsentPostgres",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Insert",
    "tables": [
     "memory_subjects"
    ],
    "shape": [
-    "tenant_condition"
-   ],
-   "length": 128,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/service/McpServiceServiceTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#updateBlock",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "memory_subjects"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 183,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#saveExtractionState",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "memory_subjects"
-   ],
-   "shape": [
+    "upsert",
     "type_handler",
     "tenant_condition"
    ],
-   "length": 422,
+   "length": 592,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#updateLastExtractedAt",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "memory_subjects"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 134,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java",
     "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
    ],
    "pgEvidence": [],
@@ -5006,118 +4873,127 @@
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#deleteByScope",
+   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#saveExtractionState",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
    "source": "annotation",
-   "kind": "Delete",
+   "kind": "Update",
+   "tables": [
+    "memory_subjects"
+   ],
+   "shape": [
+    "type_handler",
+    "tenant_condition"
+   ],
+   "length": 422,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#selectByScope",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
+   "source": "annotation",
+   "kind": "Select",
    "tables": [
     "memory_subjects"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 87,
+   "length": 89,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/wiki/repository/TaskQueueRepositoryTest.java"
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#insertIfAbsentPostgres",
+   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#selectByScopeForUpdate",
    "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
    "source": "annotation",
-   "kind": "Insert",
+   "kind": "Select",
    "tables": [
-    "memory_tombstones"
+    "memory_subjects"
    ],
    "shape": [
-    "upsert",
+    "lock",
     "tenant_condition"
    ],
-   "length": 292,
+   "length": 100,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
    ],
    "pgEvidence": [],
-   "migrationTask": "Task 10"
+   "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#insertIfAbsentOther",
+   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#updateBlock",
    "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
    "source": "annotation",
-   "kind": "Insert",
+   "kind": "Update",
    "tables": [
-    "memory_tombstones"
+    "memory_subjects"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 383,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#selectNewestIds",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_tombstones"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 132,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#deleteExcept",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
-   "source": "annotation",
-   "kind": "Delete",
-   "tables": [
-    "memory_tombstones"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 204,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 10"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#listTombstones",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_tombstones"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition"
-   ],
-   "length": 177,
+   "length": 183,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/memory/MemoryRepositoryTest.java"
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
    ],
    "pgEvidence": [],
-   "migrationTask": "Task 10"
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#updateEnabled",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "memory_subjects"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 128,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/service/McpServiceServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemorySubjectMapper#updateLastExtractedAt",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "memory_subjects"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 134,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
   },
   {
    "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#countByFingerprint",
@@ -5155,24 +5031,182 @@
    "migrationTask": "Task 10"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#insertIfAbsentPostgres",
+   "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#deleteExcept",
    "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "memory_tombstones"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 204,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#insertIfAbsentOther",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
    "source": "annotation",
    "kind": "Insert",
    "tables": [
-    "memory_topic_stats"
+    "memory_tombstones"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 383,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#insertIfAbsentPostgres",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "memory_tombstones"
    ],
    "shape": [
     "upsert",
-    "type_handler",
     "tenant_condition"
    ],
-   "length": 461,
+   "length": 292,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
    ],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#listTombstones",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_tombstones"
+   ],
+   "shape": [
+    "script",
+    "tenant_condition"
+   ],
+   "length": 177,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/memory/MemoryRepositoryTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#selectNewestIds",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_tombstones"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 132,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 10"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#bumpHits",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "memory_topic_stats"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 187,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#countByKey",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_topic_stats"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 137,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#countUnpromoted",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "memory_topic_stats"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 123,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#deleteAllInScope",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "memory_topic_stats"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 90,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#deleteScoped",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
+   "source": "annotation",
+   "kind": "Delete",
+   "tables": [
+    "memory_topic_stats"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 105,
+   "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 9"
   },
@@ -5195,24 +5229,46 @@
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#bumpHits",
+   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#insertIfAbsentPostgres",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Insert",
+   "tables": [
+    "memory_topic_stats"
+   ],
+   "shape": [
+    "upsert",
+    "type_handler",
+    "tenant_condition"
+   ],
+   "length": 461,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 9"
+  },
+  {
+   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#listUnpromoted",
+   "domain": "memory",
+   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
+   "source": "annotation",
+   "kind": "Select",
    "tables": [
     "memory_topic_stats"
    ],
    "shape": [
     "tenant_condition"
    ],
-   "length": 187,
+   "length": 186,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#updateAliases",
+   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#markPromoted",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
    "source": "annotation",
@@ -5221,10 +5277,9 @@
     "memory_topic_stats"
    ],
    "shape": [
-    "type_handler",
     "tenant_condition"
    ],
-   "length": 253,
+   "length": 169,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 9"
@@ -5253,23 +5308,6 @@
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#markPromoted",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "memory_topic_stats"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 169,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#selectByKey",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
@@ -5282,23 +5320,6 @@
     "tenant_condition"
    ],
    "length": 130,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#countByKey",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_topic_stats"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 137,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 9"
@@ -5341,131 +5362,22 @@
    "migrationTask": "Task 9"
   },
   {
-   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#countUnpromoted",
+   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#updateAliases",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
    "source": "annotation",
-   "kind": "Select",
+   "kind": "Update",
    "tables": [
     "memory_topic_stats"
    ],
    "shape": [
+    "type_handler",
     "tenant_condition"
    ],
-   "length": 123,
+   "length": 253,
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#listUnpromoted",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "memory_topic_stats"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 186,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#deleteScoped",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
-   "kind": "Delete",
-   "tables": [
-    "memory_topic_stats"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 105,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#deleteAllInScope",
-   "domain": "memory",
-   "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
-   "kind": "Delete",
-   "tables": [
-    "memory_topic_stats"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 90,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/memory/adapter/CustomerMemoryErasureAdapterTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 9"
-  },
-  {
-   "id": "com.ragagent.model.mapper.ModelUsageMapper#listKnowledgeBaseRows",
-   "domain": "model",
-   "file": "backend/app/src/main/java/com/ragagent/model/mapper/ModelUsageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "knowledge_bases"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete",
-    "map_return"
-   ],
-   "length": 215,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 2"
-  },
-  {
-   "id": "com.ragagent.model.mapper.ModelUsageMapper#listCustomAgentRows",
-   "domain": "model",
-   "file": "backend/app/src/main/java/com/ragagent/model/mapper/ModelUsageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "custom_agents"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete",
-    "map_return"
-   ],
-   "length": 121,
-   "tests": [],
-   "pgEvidence": [],
-   "migrationTask": "Task 2"
-  },
-  {
-   "id": "com.ragagent.session.mapper.MessageMapper#selectFirstBySessionAndRole",
-   "domain": "session",
-   "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "messages"
-   ],
-   "shape": [
-    "soft_delete"
-   ],
-   "length": 128,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 5"
   },
   {
    "id": "com.ragagent.session.mapper.MessageMapper#selectArtifactRows",
@@ -5506,6 +5418,46 @@
    "migrationTask": "Task 5"
   },
   {
+   "id": "com.ragagent.session.mapper.MessageMapper#selectFirstBySessionAndRole",
+   "domain": "session",
+   "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "messages"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 128,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.session.mapper.MessageMapper#selectMessagesByKnowledgeIds",
+   "domain": "session",
+   "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
+   "source": "annotation",
+   "kind": "Select",
+   "tables": [
+    "messages",
+    "sessions"
+   ],
+   "shape": [
+    "script",
+    "soft_delete"
+   ],
+   "length": 329,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
    "id": "com.ragagent.session.mapper.MessageMapper#updateImages",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
@@ -5521,23 +5473,6 @@
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java",
     "backend/app/src/test/java/com/ragagent/session/MessageRepositoryTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 5"
-  },
-  {
-   "id": "com.ragagent.session.mapper.MessageMapper#updateRenderedContent",
-   "domain": "session",
-   "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "messages"
-   ],
-   "shape": [],
-   "length": 111,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 5"
@@ -5561,20 +5496,55 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.session.mapper.MessageMapper#selectMessagesByKnowledgeIds",
+   "id": "com.ragagent.session.mapper.MessageMapper#updateRenderedContent",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
    "source": "annotation",
-   "kind": "Select",
+   "kind": "Update",
    "tables": [
-    "messages",
-    "sessions"
+    "messages"
+   ],
+   "shape": [],
+   "length": 111,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.session.mapper.MessageSuggestionMapper#insertEvent",
+   "domain": "session",
+   "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageSuggestionMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "message_suggestion_events"
    ],
    "shape": [
-    "script",
-    "soft_delete"
+    "tenant_condition"
    ],
-   "length": 329,
+   "length": 272,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.session.mapper.MessageSuggestionMapper#insertIfAbsentOther",
+   "domain": "session",
+   "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageSuggestionMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "message_suggestion_sets"
+   ],
+   "shape": [
+    "type_handler",
+    "tenant_condition"
+   ],
+   "length": 1077,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
    ],
@@ -5604,46 +5574,28 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.session.mapper.MessageSuggestionMapper#insertIfAbsentOther",
+   "id": "com.ragagent.session.mapper.SessionMapper#claimVisitorSessions",
    "domain": "session",
-   "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageSuggestionMapper.java",
+   "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
    "source": "annotation",
-   "kind": "Insert",
+   "kind": "Update",
    "tables": [
-    "message_suggestion_sets"
+    "sessions"
    ],
    "shape": [
-    "type_handler",
-    "tenant_condition"
+    "tenant_condition",
+    "soft_delete"
    ],
-   "length": 1077,
+   "length": 238,
    "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.session.mapper.MessageSuggestionMapper#insertEvent",
-   "domain": "session",
-   "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageSuggestionMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "message_suggestion_events"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 272,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 5"
-  },
-  {
-   "id": "com.ragagent.session.mapper.SessionMapper#selectImPlatform",
+   "id": "com.ragagent.session.mapper.SessionMapper#countPaged",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
    "source": "annotation",
@@ -5653,9 +5605,11 @@
     "sessions"
    ],
    "shape": [
-    "tenant_condition"
+    "script",
+    "tenant_condition",
+    "soft_delete"
    ],
-   "length": 169,
+   "length": 45,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
@@ -5685,72 +5639,23 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.session.mapper.SessionMapper#updateLastRequestState",
-   "domain": "session",
-   "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "sessions"
-   ],
-   "shape": [
-    "script",
-    "type_handler",
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 327,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java",
-    "backend/app/src/test/java/com/ragagent/session/SessionRepositoryTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 5"
-  },
-  {
-   "id": "com.ragagent.session.mapper.SessionMapper#countPaged",
+   "id": "com.ragagent.session.mapper.SessionMapper#listEmbedCustomerSessions",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
    "source": "annotation",
    "kind": "Select",
    "tables": [
-    "im_channel_sessions",
+    "messages",
     "sessions"
    ],
    "shape": [
-    "script",
     "tenant_condition",
     "soft_delete"
    ],
-   "length": 45,
+   "length": 349,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 5"
-  },
-  {
-   "id": "com.ragagent.session.mapper.SessionMapper#queryPaged",
-   "domain": "session",
-   "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
-   "kind": "Select",
-   "tables": [
-    "im_channel_sessions",
-    "sessions"
-   ],
-   "shape": [
-    "script",
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 471,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java",
-    "backend/app/src/test/java/com/ragagent/session/SessionQueryPagedTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 5"
@@ -5778,44 +5683,25 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.session.mapper.SessionMapper#claimVisitorSessions",
-   "domain": "session",
-   "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "sessions"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 238,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 5"
-  },
-  {
-   "id": "com.ragagent.session.mapper.SessionMapper#listEmbedCustomerSessions",
+   "id": "com.ragagent.session.mapper.SessionMapper#queryPaged",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
    "source": "annotation",
    "kind": "Select",
    "tables": [
-    "messages",
+    "im_channel_sessions",
     "sessions"
    ],
    "shape": [
+    "script",
     "tenant_condition",
     "soft_delete"
    ],
-   "length": 349,
+   "length": 471,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
+    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java",
+    "backend/app/src/test/java/com/ragagent/session/SessionQueryPagedTest.java"
    ],
    "pgEvidence": [],
    "migrationTask": "Task 5"
@@ -5865,19 +5751,19 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.session.mapper.SessionMapper#softDeleteMessagesBySessions",
+   "id": "com.ragagent.session.mapper.SessionMapper#selectImPlatform",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
    "source": "annotation",
-   "kind": "Update",
+   "kind": "Select",
    "tables": [
-    "messages"
+    "im_channel_sessions",
+    "sessions"
    ],
    "shape": [
-    "script",
-    "soft_delete"
+    "tenant_condition"
    ],
-   "length": 193,
+   "length": 169,
    "tests": [
     "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
     "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
@@ -5905,6 +5791,129 @@
    ],
    "pgEvidence": [],
    "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.session.mapper.SessionMapper#softDeleteMessagesBySessions",
+   "domain": "session",
+   "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "messages"
+   ],
+   "shape": [
+    "script",
+    "soft_delete"
+   ],
+   "length": 193,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.session.mapper.SessionMapper#updateLastRequestState",
+   "domain": "session",
+   "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "sessions"
+   ],
+   "shape": [
+    "script",
+    "type_handler",
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 327,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java",
+    "backend/app/src/test/java/com/ragagent/session/SessionRepositoryTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#create",
+   "domain": "vectorstore",
+   "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "vector_stores"
+   ],
+   "shape": [
+    "type_handler",
+    "tenant_condition"
+   ],
+   "length": 177,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/datasource/DataSourceRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/datasource/SyncLogRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/config/RetrievalEngineWiringConfigTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/McpContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/agenttools/McpStubABTest.java",
+    "backend/app/src/test/java/com/ragagent/channel/EmbedContractTest.java",
+    "backend/app/src/test/java/com/ragagent/channel/ImContractTest.java",
+    "backend/app/src/test/java/com/ragagent/audit/RbacDeniedAuditTest.java",
+    "backend/app/src/test/java/com/ragagent/audit/AuditLogServiceTest.java",
+    "backend/app/src/test/java/com/ragagent/audit/AuditLogRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/audit/AuditLogRetentionTenantLineTest.java",
+    "backend/app/src/test/java/com/ragagent/audit/WikiActivityAuditRecorderTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/KnowledgeContractTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/model/ModelContractTest.java",
+    "backend/app/src/test/java/com/ragagent/model/ModelDebugContractTest.java",
+    "backend/app/src/test/java/com/ragagent/agentmanagement/AgentContractTest.java",
+    "backend/app/src/test/java/com/ragagent/agentmanagement/W5bStubServers.java",
+    "backend/app/src/test/java/com/ragagent/vectorstore/VectorStoreContractTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 3"
+  },
+  {
+   "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#delete",
+   "domain": "vectorstore",
+   "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "vector_stores"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 111,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/datasource/DataSourceRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/config/SoftDeleteGuardWiringTest.java",
+    "backend/app/src/test/java/com/ragagent/config/TenantFilterGuardWhitelistTest.java",
+    "backend/app/src/test/java/com/ragagent/auth/AuthRegisterContractTest.java",
+    "backend/app/src/test/java/com/ragagent/favorite/FavoriteContractTest.java",
+    "backend/app/src/test/java/com/ragagent/mcp/McpContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/channel/EmbedContractTest.java",
+    "backend/app/src/test/java/com/ragagent/channel/ImContractTest.java",
+    "backend/app/src/test/java/com/ragagent/knowledge/KnowledgeContractTest.java",
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/AuthIdIT.java",
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java",
+    "backend/app/src/test/java/com/ragagent/model/ModelContractTest.java",
+    "backend/app/src/test/java/com/ragagent/agentmanagement/AgentContractTest.java",
+    "backend/app/src/test/java/com/ragagent/vectorstore/VectorStoreContractTest.java",
+    "backend/app/src/test/java/com/ragagent/session/SessionQueryPagedTest.java",
+    "backend/app/src/test/java/com/ragagent/session/SessionRepositoryTest.java",
+    "backend/app/src/test/java/com/ragagent/session/MessageRepositoryTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 3"
   },
   {
    "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#getById",
@@ -5974,11 +5983,11 @@
    "migrationTask": "Task 3"
   },
   {
-   "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#create",
+   "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#updateConnectionConfig",
    "domain": "vectorstore",
    "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
    "source": "annotation",
-   "kind": "Insert",
+   "kind": "Update",
    "tables": [
     "vector_stores"
    ],
@@ -5986,7 +5995,67 @@
     "type_handler",
     "tenant_condition"
    ],
-   "length": 177,
+   "length": 148,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 3"
+  },
+  {
+   "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#updateName",
+   "domain": "vectorstore",
+   "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "vector_stores"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 111,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
+    "backend/app/src/test/java/com/ragagent/mcp/service/McpServiceServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 3"
+  },
+  {
+   "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#clearDefault",
+   "domain": "websearch",
+   "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
+   "source": "annotation",
+   "kind": "Update",
+   "tables": [
+    "web_search_providers"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 194,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 3"
+  },
+  {
+   "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#create",
+   "domain": "websearch",
+   "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
+   "source": "annotation",
+   "kind": "Insert",
+   "tables": [
+    "web_search_providers"
+   ],
+   "shape": [
+    "type_handler",
+    "tenant_condition"
+   ],
+   "length": 179,
    "tests": [
     "backend/app/src/test/java/com/ragagent/datasource/DataSourceRepositoryTest.java",
     "backend/app/src/test/java/com/ragagent/datasource/SyncLogRepositoryTest.java",
@@ -6013,59 +6082,19 @@
    "migrationTask": "Task 3"
   },
   {
-   "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#updateName",
-   "domain": "vectorstore",
-   "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
+   "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#delete",
+   "domain": "websearch",
+   "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
    "source": "annotation",
    "kind": "Update",
    "tables": [
-    "vector_stores"
-   ],
-   "shape": [
-    "tenant_condition"
-   ],
-   "length": 111,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/mcp/service/McpServiceServiceTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 3"
-  },
-  {
-   "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#updateConnectionConfig",
-   "domain": "vectorstore",
-   "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "vector_stores"
-   ],
-   "shape": [
-    "type_handler",
-    "tenant_condition"
-   ],
-   "length": 148,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 3"
-  },
-  {
-   "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#delete",
-   "domain": "vectorstore",
-   "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "vector_stores"
+    "web_search_providers"
    ],
    "shape": [
     "tenant_condition",
     "soft_delete"
    ],
-   "length": 111,
+   "length": 118,
    "tests": [
     "backend/app/src/test/java/com/ragagent/datasource/DataSourceRepositoryTest.java",
     "backend/app/src/test/java/com/ragagent/config/SoftDeleteGuardWiringTest.java",
@@ -6159,45 +6188,6 @@
    "migrationTask": "Task 3"
   },
   {
-   "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#create",
-   "domain": "websearch",
-   "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
-   "source": "annotation",
-   "kind": "Insert",
-   "tables": [
-    "web_search_providers"
-   ],
-   "shape": [
-    "type_handler",
-    "tenant_condition"
-   ],
-   "length": 179,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/datasource/DataSourceRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/datasource/SyncLogRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/config/RetrievalEngineWiringConfigTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/McpContractTest.java",
-    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
-    "backend/app/src/test/java/com/ragagent/agenttools/McpStubABTest.java",
-    "backend/app/src/test/java/com/ragagent/channel/EmbedContractTest.java",
-    "backend/app/src/test/java/com/ragagent/channel/ImContractTest.java",
-    "backend/app/src/test/java/com/ragagent/audit/RbacDeniedAuditTest.java",
-    "backend/app/src/test/java/com/ragagent/audit/AuditLogServiceTest.java",
-    "backend/app/src/test/java/com/ragagent/audit/AuditLogRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/audit/AuditLogRetentionTenantLineTest.java",
-    "backend/app/src/test/java/com/ragagent/audit/WikiActivityAuditRecorderTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/KnowledgeContractTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/model/ModelContractTest.java",
-    "backend/app/src/test/java/com/ragagent/model/ModelDebugContractTest.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/AgentContractTest.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/W5bStubServers.java",
-    "backend/app/src/test/java/com/ragagent/vectorstore/VectorStoreContractTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 3"
-  },
-  {
    "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#update",
    "domain": "websearch",
    "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
@@ -6236,65 +6226,43 @@
    ],
    "pgEvidence": [],
    "migrationTask": "Task 3"
+  }
+ ],
+ "removedStatements": [
+  {
+   "id": "com.ragagent.model.mapper.ModelUsageMapper#listCustomAgentRows",
+   "task": "Task 2",
+   "reason": "ModelUsage 跨域直查收回属主域（ModelReferenceProvider）；Mapper 删除"
   },
   {
-   "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#delete",
-   "domain": "websearch",
-   "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "web_search_providers"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 118,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/datasource/DataSourceRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/config/SoftDeleteGuardWiringTest.java",
-    "backend/app/src/test/java/com/ragagent/config/TenantFilterGuardWhitelistTest.java",
-    "backend/app/src/test/java/com/ragagent/auth/AuthRegisterContractTest.java",
-    "backend/app/src/test/java/com/ragagent/favorite/FavoriteContractTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/McpContractTest.java",
-    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
-    "backend/app/src/test/java/com/ragagent/channel/EmbedContractTest.java",
-    "backend/app/src/test/java/com/ragagent/channel/ImContractTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/KnowledgeContractTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/AuthIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java",
-    "backend/app/src/test/java/com/ragagent/model/ModelContractTest.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/AgentContractTest.java",
-    "backend/app/src/test/java/com/ragagent/vectorstore/VectorStoreContractTest.java",
-    "backend/app/src/test/java/com/ragagent/session/SessionQueryPagedTest.java",
-    "backend/app/src/test/java/com/ragagent/session/SessionRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/session/MessageRepositoryTest.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 3"
+   "id": "com.ragagent.model.mapper.ModelUsageMapper#listKnowledgeBaseRows",
+   "task": "Task 2",
+   "reason": "ModelUsage 跨域直查收回属主域（ModelReferenceProvider）；Mapper 删除"
   },
   {
-   "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#clearDefault",
-   "domain": "websearch",
-   "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
-   "source": "annotation",
-   "kind": "Update",
-   "tables": [
-    "web_search_providers"
-   ],
-   "shape": [
-    "tenant_condition",
-    "soft_delete"
-   ],
-   "length": 194,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java"
-   ],
-   "pgEvidence": [],
-   "migrationTask": "Task 3"
+   "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findKbs",
+   "task": "Task 2",
+   "reason": "AgentQuestion 跨域直查迁 knowledge api（SuggestedQuestionQueryPort）；Mapper 删除"
+  },
+  {
+   "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findTags",
+   "task": "Task 2",
+   "reason": "AgentQuestion 跨域直查迁 knowledge api（SuggestedQuestionQueryPort）；Mapper 删除"
+  },
+  {
+   "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listKnowledgeIdsByTagIds",
+   "task": "Task 2",
+   "reason": "AgentQuestion 跨域直查迁 knowledge api（SuggestedQuestionQueryPort）；Mapper 删除"
+  },
+  {
+   "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecentDocumentChunksWithQuestions",
+   "task": "Task 2",
+   "reason": "AgentQuestion 跨域直查迁 knowledge api（SuggestedQuestionQueryPort）；Mapper 删除"
+  },
+  {
+   "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecommendedFaqChunks",
+   "task": "Task 2",
+   "reason": "AgentQuestion 跨域直查迁 knowledge api（SuggestedQuestionQueryPort）；Mapper 删除"
   }
  ]
 }

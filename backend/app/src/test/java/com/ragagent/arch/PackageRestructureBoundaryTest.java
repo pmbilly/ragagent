@@ -87,9 +87,16 @@ class PackageRestructureBoundaryTest {
      * <p>2026-12-03 下调 299 → 295：Task 1 favorite 四条语句迁
      * {@code resources/mapper/favorite/UserResourceFavoriteMapper.xml}；每迁一个域同步下调。</p>
      *
+     * <p>2026-12-03 下调 295 → 293：Task 2 删除 {@code ModelUsageMapper} 两条跨域直查，
+     * 引用关系收回属主域的 {@code ModelReferenceProvider}。</p>
+     *
+     * <p>2026-12-03 下调 293 → 292：Task 2 删除 {@code AgentQuestionMapper} 五条跨域直查，
+     * 四条语句迁入 knowledge（表属主），{@code findKbs} 改走 KnowledgeBaseRepository 的
+     * BaseMapper 查询（不再产生注解语句）。</p>
+     *
      * <p>只拦增量：分包重构（移动包、合并 Ops）不应该改变这个数字。</p>
      */
-    private static final long ANNOTATED_SQL_BASELINE = 295L;
+    private static final long ANNOTATED_SQL_BASELINE = 292L;
 
     /** 与 {@link DataAccessManifests} 共用一份注解口径（全限定写法同样命中）。 */
     private static final Set<Class<? extends java.lang.annotation.Annotation>> SQL_ANNOTATIONS =

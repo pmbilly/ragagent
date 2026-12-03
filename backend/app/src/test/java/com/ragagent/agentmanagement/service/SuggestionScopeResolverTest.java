@@ -8,19 +8,18 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentmanagement.api.TagScope;
-import com.ragagent.agentmanagement.repository.AgentQuestionRepository;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseCatalogPort;
+import com.ragagent.knowledge.api.kb.SuggestedQuestionQueryPort;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** 范围解析的既有行为：all/none/default、tag 合并、跨租户分组与 quick-answer 能力过滤。 */
 class SuggestionScopeResolverTest {
 
-    private final AgentQuestionRepository repo = mock(AgentQuestionRepository.class);
+    private final SuggestedQuestionQueryPort query = mock(SuggestedQuestionQueryPort.class);
     private final KnowledgeBaseCatalogPort catalog = mock(KnowledgeBaseCatalogPort.class);
-    private final SuggestionScopeResolver resolver = new SuggestionScopeResolver(repo, catalog);
+    private final SuggestionScopeResolver resolver = new SuggestionScopeResolver(query, catalog);
 
     private static ObjectNode cfg(String json) throws Exception {
         return (ObjectNode) new com.fasterxml.jackson.databind.ObjectMapper().readTree(json);
@@ -33,7 +32,7 @@ class SuggestionScopeResolverTest {
                 new KnowledgeBaseCatalogPort.KbCapability("kb-vector", true, false),
                 new KnowledgeBaseCatalogPort.KbCapability("kb-keyword", false, true),
                 new KnowledgeBaseCatalogPort.KbCapability("kb-none", false, false)));
-        when(repo.findKbs(anyList())).thenReturn(List.of(
+        when(query.findKnowledgeBases(anyList())).thenReturn(List.of(
                 row("kb-vector", 10L), row("kb-keyword", 10L)));
 
         var scope = resolver.resolve(cfg("""
@@ -50,7 +49,7 @@ class SuggestionScopeResolverTest {
     void allModeKeepsIncapableForNormalAgent() throws Exception {
         when(catalog.listActiveCapabilities(null)).thenReturn(List.of(
                 new KnowledgeBaseCatalogPort.KbCapability("kb-none", false, false)));
-        when(repo.findKbs(anyList())).thenReturn(List.of(row("kb-none", 10L)));
+        when(query.findKnowledgeBases(anyList())).thenReturn(List.of(row("kb-none", 10L)));
 
         var scope = resolver.resolve(cfg("""
                 {"agentMode":"agent","kbSelectionMode":"all"}
@@ -71,7 +70,7 @@ class SuggestionScopeResolverTest {
     @Test
     @DisplayName("缺省模式：读 config.knowledgeBases")
     void defaultModeReadsConfiguredKnowledgeBases() throws Exception {
-        when(repo.findKbs(anyList())).thenReturn(List.of(row("kb-1", 10L)));
+        when(query.findKnowledgeBases(anyList())).thenReturn(List.of(row("kb-1", 10L)));
 
         var scope = resolver.resolve(cfg("""
                 {"knowledgeBases":["kb-1"]}
@@ -85,10 +84,10 @@ class SuggestionScopeResolverTest {
     @Test
     @DisplayName("tag 合并：有效 tag 展开 knowledge，跨租户分组")
     void tagScopesMergeKnowledgeAndGroupByTenant() throws Exception {
-        when(repo.findKbs(anyList())).thenReturn(List.of(row("kb-1", 10L)));
-        when(repo.findTags(10L, List.of("tag-1"))).thenReturn(List.of(
-                Map.of("id", "tag-1", "knowledgeBaseId", "kb-1")));
-        when(repo.listKnowledgeIdsByTagIds(10L, "kb-1", List.of("tag-1")))
+        when(query.findKnowledgeBases(anyList())).thenReturn(List.of(row("kb-1", 10L)));
+        when(query.findTags(10L, List.of("tag-1")))
+                .thenReturn(List.of(new SuggestedQuestionQueryPort.TagRef("tag-1", "kb-1")));
+        when(query.listKnowledgeIdsByTagIds(10L, "kb-1", List.of("tag-1")))
                 .thenReturn(List.of("kn-1"));
 
         var scope = resolver.resolve(cfg("{}"), List.of(), List.of(),
@@ -103,8 +102,8 @@ class SuggestionScopeResolverTest {
     @Test
     @DisplayName("tag 无可展开知识且无有效 tag：视为空范围")
     void invalidTagWithoutKnowledgeYieldsNull() throws Exception {
-        when(repo.findKbs(anyList())).thenReturn(List.of(row("kb-1", 10L)));
-        when(repo.findTags(anyLong(), anyList())).thenReturn(List.of());
+        when(query.findKnowledgeBases(anyList())).thenReturn(List.of(row("kb-1", 10L)));
+        when(query.findTags(anyLong(), anyList())).thenReturn(List.of());
 
         var scope = resolver.resolve(cfg("{}"), List.of(), List.of(),
                 List.of(new TagScope("kb-1", List.of("tag-x"))));
@@ -115,7 +114,7 @@ class SuggestionScopeResolverTest {
     @Test
     @DisplayName("跨租户 KB 分组：同库不同租户分别成组")
     void groupsKnowledgeBasesByTenant() throws Exception {
-        when(repo.findKbs(anyList())).thenReturn(List.of(row("kb-1", 10L), row("kb-2", 20L)));
+        when(query.findKnowledgeBases(anyList())).thenReturn(List.of(row("kb-1", 10L), row("kb-2", 20L)));
 
         var scope = resolver.resolve(cfg("{}"), List.of("kb-1", "kb-2"), List.of(), List.of());
 
@@ -130,7 +129,7 @@ class SuggestionScopeResolverTest {
         assertThat(resolver.resolve(cfg("{}"), List.of(), List.of(), List.of())).isNull();
     }
 
-    private static Map<String, Object> row(String id, long tenantId) {
-        return Map.of("id", id, "tenantId", tenantId);
+    private static SuggestedQuestionQueryPort.KnowledgeBaseRef row(String id, long tenantId) {
+        return new SuggestedQuestionQueryPort.KnowledgeBaseRef(id, tenantId);
     }
 }

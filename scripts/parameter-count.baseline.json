@@ -35,10 +35,6 @@
       "count": 13,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/agentmanagement/repository/AgentQuestionRepository.java#listRecommendedFaqChunks": {
-      "count": 8,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
     "backend/app/src/main/java/com/ragagent/audit/api/ActivityAuditRecorder.java#record": {
       "count": 12,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"

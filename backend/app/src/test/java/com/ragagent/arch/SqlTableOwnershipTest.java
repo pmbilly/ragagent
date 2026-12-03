@@ -47,8 +47,9 @@ class SqlTableOwnershipTest {
                 .as("注解 SQL 跨域表访问：%s；新跨域走属主域 api，存量按 Task 清理", actual)
                 .isEqualTo(expected);
         assertThat(actual)
-                .as("探针：ModelUsageMapper 直查 knowledge_bases 必须被识别（Task 2 删除）")
-                .contains(pair("com.ragagent.model.mapper.ModelUsageMapper#listKnowledgeBaseRows", "knowledge_bases"));
+                .as("探针：channel 直查 custom_agents 必须被识别（Task 5 走 agentmanagement api）")
+                .contains(pair("com.ragagent.channel.mapper.ImChannelMapper#listByTenantWithAgent",
+                        "custom_agents"));
     }
 
     @Test
@@ -85,8 +86,8 @@ class SqlTableOwnershipTest {
                 .as("JDBC 跨域表访问：%s；A7 白名单只放行 JDBC 技术，不放行表属主越权", actual)
                 .isEqualTo(expected);
         assertThat(actual)
-                .as("探针：VectorStoreService 直查 knowledge_bases 必须被识别（Task 2 移出 engine）")
-                .contains(pair("com.ragagent.retrieval.engine.VectorStoreService", "knowledge_bases"));
+                .as("探针：storage JDBC 读写 tenants 必须被识别（Task 11 走 tenant api）")
+                .contains(pair("com.ragagent.storage.repository.StorageBackendRepository", "tenants"));
     }
 
     @Test

@@ -2,7 +2,7 @@
 
 - 初版日期：2026-12-02
 - v2 修订：2026-12-03
-- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0 已执行并提交**
+- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0/1 已提交；Task 2 已执行待提交**
 - 对应蓝图：D5、D14、D22、D25、5.5、5.7、5.11、6、7
 - 关联方案：《新 V1 基线重建与主键/时间/软删统一实施方案》
 - 本方案性质：只规定实施方案；本次修订不修改 Java、SQL、应用配置，也不以文档评审代替项目测试
@@ -69,6 +69,41 @@
   （`UserResourceFavoriteRepository`）、partial update/软删/upsert/锁（TenantAPIKey、McpMetadata、
   TaskPendingOps 等）、多表或跨域（Session、Message、WikiPage、Memory、McpOAuth、ImChannel 等）。
   Task 12 按此清单改造，不机械全量转换。
+
+### 1.3 Task 1 试点记录（2026-12-03，待评审）
+
+- `mapper-locations: classpath*:/mapper/**/*.xml` 写入主/测试两份 `application.yml`（测试 classpath 覆盖主配置的坑已用守卫钉住）。
+- favorite 四条语句迁 `resources/mapper/favorite/UserResourceFavoriteMapper.xml`：显式列、自动映射、
+  显式参数名（`-parameters` 已开）；R-2 299→295，覆盖清单 4 条改 `source=xml`。
+- `MapperXmlContractTest`：真实 `XMLMapperBuilder` 解析、namespace/方法存在性、坏 XML 探针、两份配置检查。
+- H2 证据：`FavoriteXmlTenantLineTest`（`tenant-line=auto`：跨租户 find/list/delete 为空/0 行，缺上下文
+  `MyBatisSystemException` 根因 `MybatisPlusException`）；契约金片 `FavoriteContractTest` 5/5 绿。
+- 真 PG：`PostgresTenantLineAutoIT#favoriteXmlCrudUnderAuto`（auto + RLS；5/5 绿）。
+- **TypeHandler 尚未在试点验证**：favorite 无 jsonb。Task 3 首个 jsonb 语句迁移前必须先补
+  “resultMap 读 + `#{...typeHandler}` 写”的往返测试；届时评审本节的映射策略。
+- 覆盖矩阵形状：`scripts/data-access-statement-coverage.json` 的 `source` 是唯一迁移刻度，
+  `tests`/`pgEvidence` 随任务填；Task 3 起每域追加，不另起台账。
+
+### 1.4 Task 2 跨域属主前置记录（2026-12-03，待提交）
+
+- **Model**：`model.api.ModelReferenceProvider`（Kind=KNOWLEDGE_BASE/AGENT，Reference=id/name/bindings）
+  由 knowledge 与 agentmanagement 各自实现并按 {@code name,id} 排序、只返回非空绑定；
+  `ModelService` 只做聚合与 50 条截断。`ModelUsageMapper`/`ModelUsageRepository` 删除，
+  2 条跨域 SQL 消失；新增聚合/provider 单测 4 条。
+- **AgentQuestion**：`knowledge.api.kb.SuggestedQuestionQueryPort` 承接 4 条语句（FAQ/文档候选、
+  标签身份、标签展开 knowledge），SQL 逐字迁移到 `ChunkMapper`/`KnowledgeTagMapper`；
+  `findKbs` 改走 `KnowledgeBaseRepository.findByIds`（`KnowledgeBaseMapper.selectList` 已在
+  TenantFilterGuard 系统通道登记）。`AgentQuestionMapper`/`AgentQuestionRepository` 删除；
+  agentmanagement 的 `SuggestionScopeResolver`/`AgentSuggestedQuestions` 只依赖端口。
+- **VectorStoreService**：新增 `retrieval.spi.KnowledgeBaseTenantResolver`，knowledge 实现
+  `KnowledgeBaseTenantResolverAdapter`（`findByIdAny`，不过滤软删，等价旧裸 JDBC）；engine 的
+  `knowledge_bases` 查询删除，`requireTenantForKnowledgeBases` 改走 SPI，保留“同批同租户 /
+  缺失 fail-closed”。`EngineAssemblyConfig` 显式注入端口。
+- **守卫/清单**：R-2 295→292；覆盖清单 296 条（移除 7 条跨域、新增 4 条 knowledge 语句，
+  `removedStatements` 登记去向）；表属主跨域基线 23→**14**；租户基线同步。
+- **验证**：`mvn -B clean verify` 绿；真 PG `PostgresTenantLineAutoIT` **6/6**（新增
+  `vectorStoreResolvesTenantThroughSpi`：SPI 解析、embeddings 写入、RLS 跨租户不可见、系统通道下
+  同批跨租户拒绝）与 `PostgresTenantIsolationIT` **20/20**。
 
 ## 2. 目标与非目标
 

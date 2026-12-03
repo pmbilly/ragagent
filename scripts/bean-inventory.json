@@ -32,7 +32,6 @@
     "com.ragagent.memory.mapper.MemoryTombstoneMapper",
     "com.ragagent.memory.mapper.MemoryTopicStatMapper",
     "com.ragagent.model.mapper.ModelMapper",
-    "com.ragagent.model.mapper.ModelUsageMapper",
     "com.ragagent.session.mapper.MessageMapper",
     "com.ragagent.session.mapper.MessageSuggestionMapper",
     "com.ragagent.session.mapper.SessionMapper",

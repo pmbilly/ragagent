@@ -13,7 +13,6 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.repository.ModelRepository;
-import com.ragagent.model.repository.ModelUsageRepository;
 import com.ragagent.modelruntime.api.ModelConfigDraft;
 import com.ragagent.modelruntime.api.ModelConfigValidator;
 import com.ragagent.modelruntime.api.ModelParameters;
@@ -26,11 +25,10 @@ import org.mockito.ArgumentCaptor;
 class ModelServiceConfigValidationTest {
 
     private final ModelRepository modelRepo = mock(ModelRepository.class);
-    private final ModelUsageRepository usageRepo = mock(ModelUsageRepository.class);
     private final TenantConfigLookup tenantConfigLookup = mock(TenantConfigLookup.class);
     private final ModelConfigValidator validator = mock(ModelConfigValidator.class);
     private final ModelService service = new ModelService(
-            modelRepo, usageRepo, tenantConfigLookup, validator);
+            modelRepo, java.util.List.of(), tenantConfigLookup, validator);
 
     private static Model model(Long id) {
         Model m = new Model();

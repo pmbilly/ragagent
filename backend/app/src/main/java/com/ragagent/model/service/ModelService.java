@@ -12,6 +12,7 @@ import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.model.api.ModelCode;
+import com.ragagent.model.api.ModelReferenceProvider;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.dto.CreateModelRequest;
 import com.ragagent.model.dto.ModelCredentialsResponse;
@@ -19,7 +20,6 @@ import com.ragagent.model.dto.ModelDebugTarget;
 import com.ragagent.model.dto.ModelDetailResponse;
 import com.ragagent.model.dto.UpdateModelRequest;
 import com.ragagent.model.repository.ModelRepository;
-import com.ragagent.model.repository.ModelUsageRepository;
 import com.ragagent.modelruntime.api.ModelConfigDraft;
 import com.ragagent.modelruntime.api.ModelConfigValidator;
 import com.ragagent.modelruntime.api.ModelFacts;
@@ -29,7 +29,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -77,14 +76,15 @@ public class ModelService implements ModelFactsReader  {
     public static final String STATUS_DOWNLOAD_FAILED = "download_failed";
 
     private final ModelRepository modelRepo;
-    private final ModelUsageRepository usageRepo;
+    /** knowledge / agentmanagement 各自实现；model 只聚合，不直查对方表。 */
+    private final List<ModelReferenceProvider> referenceProviders;
     private final TenantConfigLookup tenantConfigLookup;
     private final ModelConfigValidator modelConfigValidator;
 
-    public ModelService(ModelRepository modelRepo, ModelUsageRepository usageRepo,
+    public ModelService(ModelRepository modelRepo, List<ModelReferenceProvider> referenceProviders,
             TenantConfigLookup tenantConfigLookup, ModelConfigValidator modelConfigValidator) {
         this.modelRepo = modelRepo;
-        this.usageRepo = usageRepo;
+        this.referenceProviders = List.copyOf(referenceProviders);
         this.tenantConfigLookup = tenantConfigLookup;
         this.modelConfigValidator = modelConfigValidator;
     }
@@ -331,34 +331,36 @@ default -> throw BizException.of(ModelCode.CREDENTIAL_FIELD_UNKNOWN_INTERNAL, 50
         ArrayNode memoryBindings = memory.putArray("bindings");
 
         long kbTotal = 0;
-        for (Map<String, Object> row : usageRepo.listKnowledgeBaseRows(tid)) {
-            List<String> bindings = kbBindings(row, modelId);
-            if (bindings.isEmpty()) {
+        for (ModelReferenceProvider provider : referenceProviders) {
+            if (provider.kind() != ModelReferenceProvider.Kind.KNOWLEDGE_BASE) {
                 continue;
             }
-            kbTotal++;
-            if (kbTotal <= USAGE_LIST_LIMIT) {
-                ObjectNode r = kbs.addObject();
-                r.put("id", String.valueOf(row.get("id")));
-                r.put("name", String.valueOf(row.get("name")));
-                ArrayNode b = r.putArray("bindings");
-                bindings.forEach(b::add);
+            for (ModelReferenceProvider.Reference ref : provider.references(tid, modelId)) {
+                kbTotal++;
+                if (kbTotal <= USAGE_LIST_LIMIT) {
+                    ObjectNode r = kbs.addObject();
+                    r.put("id", ref.id());
+                    r.put("name", ref.name());
+                    ArrayNode b = r.putArray("bindings");
+                    ref.bindings().forEach(b::add);
+                }
             }
         }
 
         long agentTotal = 0;
-        for (Map<String, Object> row : usageRepo.listCustomAgentRows(tid)) {
-            List<String> bindings = agentBindings(row, modelId);
-            if (bindings.isEmpty()) {
+        for (ModelReferenceProvider provider : referenceProviders) {
+            if (provider.kind() != ModelReferenceProvider.Kind.AGENT) {
                 continue;
             }
-            agentTotal++;
-            if (agentTotal <= USAGE_LIST_LIMIT) {
-                ObjectNode r = agents.addObject();
-                r.put("id", String.valueOf(row.get("id")));
-                r.put("name", String.valueOf(row.get("name")));
-                ArrayNode b = r.putArray("bindings");
-                bindings.forEach(b::add);
+            for (ModelReferenceProvider.Reference ref : provider.references(tid, modelId)) {
+                agentTotal++;
+                if (agentTotal <= USAGE_LIST_LIMIT) {
+                    ObjectNode r = agents.addObject();
+                    r.put("id", ref.id());
+                    r.put("name", ref.name());
+                    ArrayNode b = r.putArray("bindings");
+                    ref.bindings().forEach(b::add);
+                }
             }
         }
 
@@ -376,86 +378,6 @@ default -> throw BizException.of(ModelCode.CREDENTIAL_FIELD_UNKNOWN_INTERNAL, 50
         details.put("knowledgeBaseTotal", kbTotal);
         details.put("agentTotal", agentTotal);
         return details;
-    }
-
-    /** KB 引用绑定（绑定序固定） */
-    private static List<String> kbBindings(Map<String, Object> row, String modelId) {
-        List<String> bindings = new ArrayList<>();
-        if (modelId.equals(stringOrNull(row.get("embedding_model_id")))) {
-            bindings.add("embedding_model");
-        }
-        if (modelId.equals(stringOrNull(row.get("summary_model_id")))) {
-            bindings.add("summary_model");
-        }
-        if (modelId.equals(jsonField(row.get("image_processing_config"), "modelId"))) {
-            bindings.add("image_processing_model");
-        }
-        if (modelId.equals(jsonField(row.get("vlm_config"), "modelId"))) {
-            bindings.add("vlm_model");
-        }
-        if (modelId.equals(jsonField(row.get("asr_config"), "modelId"))) {
-            bindings.add("asr_model");
-        }
-        if (modelId.equals(jsonField(row.get("wiki_config"), "synthesisModelId"))) {
-            bindings.add("wiki_synthesis_model");
-        }
-        return bindings;
-    }
-
-    /** agent 引用绑定（绑定序固定） */
-    private static List<String> agentBindings(Map<String, Object> row, String modelId) {
-        List<String> bindings = new ArrayList<>();
-        Object configRaw = row.get("config");
-        JsonNode config = parseJson(configRaw);
-        if (config == null) {
-            return bindings;
-        }
-        // agent 配置树键名 = Java 字段名（camel）——此处按 camel 读取
-        if (modelId.equals(text(config.get("modelId")))) {
-            bindings.add("chat_model");
-        }
-        if (modelId.equals(text(config.get("rerankModelId")))) {
-            bindings.add("rerank_model");
-        }
-        if (modelId.equals(text(config.get("vlmModelId")))) {
-            bindings.add("vlm_model");
-        }
-        if (modelId.equals(text(config.get("asrModelId")))) {
-            bindings.add("asr_model");
-        }
-        if (modelId.equals(text(config.get("queryUnderstandModelId")))) {
-            bindings.add("query_understand_model");
-        }
-        JsonNode followUps = config.get("questionSuggestions");
-        if (followUps != null && followUps.get("followUps") != null) {
-            if (modelId.equals(text(followUps.get("followUps").get("modelId")))) {
-                bindings.add("follow_up_model");
-            }
-        }
-        return bindings;
-    }
-
-    private static String stringOrNull(Object v) {
-        return v == null ? null : String.valueOf(v);
-    }
-
-    private static JsonNode parseJson(Object raw) {
-        if (raw == null) {
-            return null;
-        }
-        try {
-            if (raw instanceof JsonNode node) {
-                return node;
-            }
-            return MAPPER.readTree(String.valueOf(raw));
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private static String jsonField(Object raw, String field) {
-        JsonNode node = parseJson(raw);
-        return node == null ? null : text(node.get(field));
     }
 
     private static String text(JsonNode node) {

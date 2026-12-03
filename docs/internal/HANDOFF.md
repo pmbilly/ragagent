@@ -9,14 +9,20 @@
 
 ## 🚩 2026-12-03 数据访问治理专项（分支 `v0.12.2`）
 
-**状态**：Task 0/1 已完成；Task 1 试点待评审，批准后批量推进 Task 3-10。方案：
-[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1/§1.2 执行记录）。
+**状态**：Task 0/1/2 已完成；Task 1 试点评审未阻碍推进（批量 XML 从 Task 3 起）。方案：
+[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1~§1.4 执行记录）。
 
 - **Task 1 试点**：`mybatis-plus.mapper-locations` 主/测试两份配置；favorite 四条语句迁
   `resources/mapper/favorite/UserResourceFavoriteMapper.xml`；R-2 299→**295**；覆盖清单 4 条改
   `source=xml`。`MapperXmlContractTest` 用真实 MyBatis `XMLMapperBuilder` 解析 + namespace/方法/
   坏 XML 探针；`FavoriteXmlTenantLineTest` 验证 auto 档注入与跨租户 CRUD；真 PG 证据
   `PostgresTenantLineAutoIT#favoriteXmlCrudUnderAuto`（5/5 绿）。
+- **Task 2 跨域属主前置**：①`ModelReferenceProvider`（model api 声明，knowledge/agentmanagement
+  实现）替代 `ModelUsageMapper`；②`SuggestedQuestionQueryPort`（knowledge api）承接 4 条候选/标签/
+  knowledge 展开 SQL（`findKbs` 改走 KnowledgeBaseMapper 注册的 selectList），`AgentQuestionMapper`
+  删除；③`KnowledgeBaseTenantResolver`（retrieval.spi）替代 engine 直查 `knowledge_bases`。
+  R-2 295→**292**；跨域基线 23→14；真 PG `PostgresTenantLineAutoIT` **6/6**（含向量 SPI + RLS
+  跨租户）与 `PostgresTenantIsolationIT` **20/20**。
 
 - **决策**：D1 按域渐进迁 PG（`scripts/pg-test-migration.json` 70 个候选用例，逐 Task 核定）；D2 沿用显式
   `deleted_at`（ADR 已回写蓝图 5.11-4）；D3 生产缺 `ragagent_tool` fail-closed、不回退主库。

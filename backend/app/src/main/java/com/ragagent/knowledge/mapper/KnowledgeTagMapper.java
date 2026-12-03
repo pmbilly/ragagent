@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.mapper;
 
 import com.ragagent.knowledge.domain.KnowledgeTag;
+import com.ragagent.knowledge.mapper.row.TagIdentityRow;
 import java.util.List;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
@@ -61,6 +62,32 @@ public interface KnowledgeTagMapper {
             </script>
             """)
     List<Long> selectKnowledgeIdsByTagIds(long tenantId, long kbId, List<Long> tagIds);
+
+    /** 推荐问题范围：按租户 + id 取标签身份（自 agentmanagement 的 AgentQuestionMapper 迁入）。 */
+    @Select("""
+            <script>
+            SELECT id, knowledge_base_id AS "knowledgeBaseId" FROM knowledge_tags
+            WHERE tenant_id = #{tenantId} AND id IN
+            <foreach item='i' collection='ids' open='(' separator=',' close=')'>#{i}</foreach>
+            </script>
+            """)
+    List<TagIdentityRow> findTagsByIds(@Param("tenantId") long tenantId, @Param("ids") List<Long> ids);
+
+    /**
+     * 推荐问题范围：按 tags 取 knowledge id（OR 语义 distinct）。
+     * 与 {@link #selectKnowledgeIdsByTagIds} 的差异是保留旧 AgentQuestionMapper 的
+     * 租户谓词与不过滤 knowledges.deleted_at 的语义（迁移只搬语句，不改行为）。
+     */
+    @Select("""
+            <script>
+            SELECT DISTINCT k.id FROM knowledges k
+            JOIN knowledge_tag_relations ktr ON k.id = ktr.knowledge_id
+            WHERE k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId} AND ktr.tag_id IN
+            <foreach item='i' collection='tagIds' open='(' separator=',' close=')'>#{i}</foreach>
+            </script>
+            """)
+    List<Long> listKnowledgeIdsByTagIdsForTenant(@Param("tenantId") long tenantId,
+            @Param("kbId") long kbId, @Param("tagIds") List<Long> tagIds);
 
     @Insert("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id) "
             + "VALUES (#{knowledgeId}, #{tagId}, #{tenantId})")

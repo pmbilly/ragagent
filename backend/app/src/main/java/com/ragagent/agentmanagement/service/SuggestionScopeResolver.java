@@ -3,10 +3,10 @@ package com.ragagent.agentmanagement.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentmanagement.api.TagScope;
-import com.ragagent.agentmanagement.repository.AgentQuestionRepository;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseCatalogPort;
+import com.ragagent.knowledge.api.kb.SuggestedQuestionQueryPort;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -24,12 +24,12 @@ import org.springframework.stereotype.Component;
 @Component
 public final class SuggestionScopeResolver {
 
-    private final AgentQuestionRepository questionRepo;
+    private final SuggestedQuestionQueryPort questionQuery;
     private final KnowledgeBaseCatalogPort kbCatalog;
 
-    public SuggestionScopeResolver(AgentQuestionRepository questionRepo,
+    public SuggestionScopeResolver(SuggestedQuestionQueryPort questionQuery,
             KnowledgeBaseCatalogPort kbCatalog) {
-        this.questionRepo = questionRepo;
+        this.questionQuery = questionQuery;
         this.kbCatalog = kbCatalog;
     }
 
@@ -107,10 +107,10 @@ public final class SuggestionScopeResolver {
         if (kbIds == null || kbIds.isEmpty()) {
             return out;
         }
-        List<Map<String, Object>> rows = questionRepo.findKbs(kbIds);
+        List<SuggestedQuestionQueryPort.KnowledgeBaseRef> rows = questionQuery.findKnowledgeBases(kbIds);
         Map<String, Long> tenantByKb = new LinkedHashMap<>();
-        for (Map<String, Object> row : rows) {
-            tenantByKb.put((String) row.get("id"), ((Number) row.get("tenantId")).longValue());
+        for (SuggestedQuestionQueryPort.KnowledgeBaseRef row : rows) {
+            tenantByKb.put(row.id(), row.tenantId());
         }
         for (String kbId : kbIds) {
             Long kbTenant = tenantByKb.get(kbId);
@@ -149,13 +149,12 @@ public final class SuggestionScopeResolver {
         for (Map.Entry<Long, List<String>> g : kbGroups.entrySet()) {
             for (String kbId : g.getValue()) {
                 List<String> requested = mergeUnique(null, byKb.get(kbId));
-                List<Map<String, Object>> tags = questionRepo.findTags(g.getKey(), requested);
+                List<SuggestedQuestionQueryPort.TagRef> tags = questionQuery.findTags(g.getKey(), requested);
                 Set<String> requestedSet = new HashSet<>(requested);
                 List<String> valid = new ArrayList<>();
-                for (Map<String, Object> t : tags) {
-                    if (kbId.equals(t.get("knowledgeBaseId"))
-                            && requestedSet.contains((String) t.get("id"))) {
-                        valid.add((String) t.get("id"));
+                for (SuggestedQuestionQueryPort.TagRef t : tags) {
+                    if (kbId.equals(t.knowledgeBaseId()) && requestedSet.contains(t.id())) {
+                        valid.add(t.id());
                     }
                 }
                 if (valid.isEmpty()) {
@@ -164,7 +163,7 @@ public final class SuggestionScopeResolver {
                 outKbIds = mergeUnique(outKbIds, List.of(kbId));
                 tagIdsByTenant.computeIfAbsent(g.getKey(), k -> new ArrayList<>())
                         .addAll(mergeUnique(null, valid));
-                List<String> knowledge = questionRepo.listKnowledgeIdsByTagIds(
+                List<String> knowledge = questionQuery.listKnowledgeIdsByTagIds(
                         g.getKey(), kbId, valid);
                 outKnowledgeIds = mergeUnique(outKnowledgeIds, knowledge);
             }

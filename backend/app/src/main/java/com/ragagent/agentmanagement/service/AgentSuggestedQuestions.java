@@ -7,12 +7,12 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentmanagement.api.AgentConfigJson;
 import com.ragagent.agentmanagement.api.TagScope;
 import com.ragagent.agentmanagement.dto.CustomAgentResult;
-import com.ragagent.agentmanagement.repository.AgentQuestionRepository;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.text.DegenerateText;
 import com.ragagent.framework.text.RequestLanguages;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseCatalogPort;
+import com.ragagent.knowledge.api.kb.SuggestedQuestionQueryPort;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -36,14 +36,14 @@ public final class AgentSuggestedQuestions {
 
 
     private final AgentReadService agentRead;
-    private final AgentQuestionRepository questionRepo;
+    private final SuggestedQuestionQueryPort questionQuery;
     private final KnowledgeBaseCatalogPort kbCatalog;
     private final SuggestionScopeResolver scopeResolver;
 
-    AgentSuggestedQuestions(AgentReadService agentRead, AgentQuestionRepository questionRepo,
+    AgentSuggestedQuestions(AgentReadService agentRead, SuggestedQuestionQueryPort questionQuery,
             KnowledgeBaseCatalogPort kbCatalog, SuggestionScopeResolver scopeResolver) {
         this.agentRead = agentRead;
-        this.questionRepo = questionRepo;
+        this.questionQuery = questionQuery;
         this.kbCatalog = kbCatalog;
         this.scopeResolver = scopeResolver;
     }
@@ -153,11 +153,10 @@ public final class AgentSuggestedQuestions {
         if (explicitKbIds.isEmpty() && knowledgeIds.isEmpty() && tagIds.isEmpty()) {
             return; // 三个范围全空 → 直接返回空
         }
-        List<AgentQuestionRepository.QuestionCandidateRow> rows = questionRepo.listRecommendedFaqChunks(groupTenant,
-                explicitKbIds, !explicitKbIds.isEmpty(),
-                knowledgeIds, !knowledgeIds.isEmpty(),
-                tagIds, !tagIds.isEmpty(), fetchLimit);
-        for (AgentQuestionRepository.QuestionCandidateRow row : rows) {
+        List<SuggestedQuestionQueryPort.QuestionCandidate> rows = questionQuery.listRecommendedFaqChunks(
+                new SuggestedQuestionQueryPort.QuestionScope(
+                        groupTenant, explicitKbIds, knowledgeIds, tagIds), fetchLimit);
+        for (SuggestedQuestionQueryPort.QuestionCandidate row : rows) {
             String question = faqStandardQuestion(row.metadata());
             if (question == null || question.isEmpty() || seen.contains(question)) {
                 continue;
@@ -170,10 +169,11 @@ public final class AgentSuggestedQuestions {
 
     private void docQuery(long groupTenant, List<String> explicitKbIds, List<String> knowledgeIds,
             int fetchLimit, Map<String, List<SuggestedQuestion>> buckets, Set<String> seen) {
-        List<AgentQuestionRepository.QuestionCandidateRow> rows = questionRepo.listRecentDocumentChunksWithQuestions(
-                groupTenant, explicitKbIds, !explicitKbIds.isEmpty(),
-                knowledgeIds, !knowledgeIds.isEmpty(), fetchLimit);
-        for (AgentQuestionRepository.QuestionCandidateRow row : rows) {
+        List<SuggestedQuestionQueryPort.QuestionCandidate> rows =
+                questionQuery.listRecentDocumentChunksWithQuestions(
+                        new SuggestedQuestionQueryPort.QuestionScope(
+                                groupTenant, explicitKbIds, knowledgeIds, List.of()), fetchLimit);
+        for (SuggestedQuestionQueryPort.QuestionCandidate row : rows) {
             String q = firstGeneratedQuestion(row.metadata());
             if (q == null || q.isEmpty() || seen.contains(q)) {
                 continue;

@@ -2,7 +2,7 @@ package com.ragagent.agentmanagement.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ragagent.agentmanagement.mapper.AgentQuestionMapper;
+import com.ragagent.knowledge.mapper.ChunkMapper;
 import java.lang.reflect.Method;
 import org.apache.ibatis.annotations.Select;
 import org.junit.jupiter.api.DisplayName;
@@ -59,7 +59,7 @@ class AgentSuggestedQuestionsTest {
         // 注意别只盯某一个方法——本映射里还有 FAQ 面的查询（按 chunk_type='faq' 过滤，
         // 与生成问题无关），钉错方法会得到假红/假绿。
         int checked = 0;
-        for (Method m : AgentQuestionMapper.class.getDeclaredMethods()) {
+        for (Method m : ChunkMapper.class.getDeclaredMethods()) {
             Select select = m.getAnnotation(Select.class);
             if (select == null) {
                 continue;
