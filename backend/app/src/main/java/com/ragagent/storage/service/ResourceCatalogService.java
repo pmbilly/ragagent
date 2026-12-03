@@ -227,7 +227,7 @@ public class ResourceCatalogService {
      * 先解析别名（resolvePath → GetByTenantLocation 兜底），资源不存在或租户不符 →
      * 空结果（不是错误）；命中才读权威绑定。
      */
-    public MessageFileBindings getMessageFileBindings(long tenantId, String reference, String messageId) {
+    public MessageFileBindings getMessageFileBindings(long tenantId, String reference, long messageId) {
         ResolvedPath resolved = resolvePath(reference);
         if (resolved.error()) {
             return new MessageFileBindings(java.util.List.of(), false);
@@ -347,12 +347,12 @@ public class ResourceCatalogService {
     }
 
     /** 解析 → owner 校验 → 绑定行。 */
-    public void bind(String reference, String ownerType, String ownerId, String relation) {
+    public void bind(String reference, String ownerType, long ownerId, String relation) {
         StoredResource resource = resolve(reference).orElse(null);
         if (resource == null) {
             throw new IllegalArgumentException("resource not found: " + reference);
         }
-        if (ownerType == null || ownerType.isBlank() || ownerId == null || ownerId.isBlank()) {
+        if (ownerType == null || ownerType.isBlank() || ownerId <= 0) {
             throw new IllegalArgumentException("resource binding requires owner type and id");
         }
         String rel = relation == null || relation.isEmpty() ? "attachment" : relation;

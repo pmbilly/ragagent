@@ -1,5 +1,6 @@
 package com.ragagent.auth.apikey.repository;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.auth.apikey.TenantAPIKeyNotFoundException;
 import com.ragagent.auth.apikey.domain.APIKeyStringListTypeHandler;
 import com.ragagent.auth.apikey.domain.TenantAPIKey;
@@ -51,10 +52,9 @@ public class TenantAPIKeyRepository {
      * 新增（含写路径加密）。
      * 加密失败**绝不放行明文**：直接抛 {@code IllegalStateException}。
      *
-     * <p><b>主键回填</b>：INSERT 后需要把自增主键写回内存对象，
-     * 调用方随后用 {@code key.getId()} 建响应、
-     * 做认证后的 last_used 节流。本 INSERT 是批量标量参数，拿不到生成键，
-     * 因此插入后按唯一键 {@code key_hash} 复查一次把 id 拷回内存对象。</p>
+     * <p><b>主键</b>：V1 基线里该列是 {@code bigint NOT NULL} 且无 DB 默认，
+     * 自定义 {@code @Insert} 也不套 MyBatis-Plus 的 ASSIGN_ID → 写库前显式给雪花 id
+     * （调用方随后用 {@code key.getId()} 建响应、做 last_used 节流）。</p>
      */
     @IgnoreTenant(purpose = "API Key 创建（含平台 Key 的 tenant_id=NULL）")
     public void create(TenantAPIKey key) {
@@ -65,7 +65,10 @@ public class TenantAPIKeyRepository {
         if (key.getUpdatedAt() == null) {
             key.setUpdatedAt(now);
         }
+        long id = IdWorker.getId();
+        key.setId(id);
         mapper.insert(
+                id,
                 key.getTenantId(),
                 key.getScopeType(),
                 key.getName(),
@@ -77,12 +80,6 @@ public class TenantAPIKeyRepository {
                 key.getExpiresAt(),
                 key.getCreatedAt(),
                 key.getUpdatedAt());
-        // 主键回填（见方法注释）：只拷 id，绝不覆盖 api_key
-        // —— 内存对象里必须是**明文**（创建响应要回显），而库里那列可能是密文。
-        TenantAPIKey persisted = mapper.selectByHash(key.getKeyHash());
-        if (persisted != null) {
-            key.setId(persisted.getId());
-        }
     }
 
     /**

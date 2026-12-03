@@ -114,10 +114,10 @@ class StorageWriteFaceContractTest {
         String resourceId = com.ragagent.framework.persistence.IdCodec.format(
                 catalog.resolve(ref).orElseThrow().getId());
 
-        catalog.bind(ref, "message", "msg-1", "web_page");
+        catalog.bind(ref, "message", 9002L, "web_page");
         Integer count = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM resource_bindings WHERE resource_id = ? AND owner_type = 'message' "
-                        + "AND owner_id = 'msg-1' AND relation = 'web_page'",
+                        + "AND owner_id = 9002 AND relation = 'web_page'",
                 Integer.class, resourceId);
         assertThat(count).isEqualTo(1);
     }

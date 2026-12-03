@@ -23,7 +23,7 @@ import java.util.List;
 @TableName(value = "system_settings", autoResultMap = true)
 public class SystemSetting {
 
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /** H2 保留字 → 列名带引号（PG 侧不加引号等价；MP 生成 SQL 时原样携带） */

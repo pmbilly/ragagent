@@ -29,7 +29,7 @@ public class ResourceCatalogAdapter implements ResourceCatalogPort {
     }
 
     @Override
-    public void bind(String reference, String ownerType, String ownerId, String relation) {
+    public void bind(String reference, String ownerType, long ownerId, String relation) {
         catalog.bind(reference, ownerType, ownerId, relation);
     }
 

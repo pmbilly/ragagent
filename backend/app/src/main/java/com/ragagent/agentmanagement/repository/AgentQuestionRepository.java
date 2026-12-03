@@ -1,6 +1,7 @@
 package com.ragagent.agentmanagement.repository;
 
 import com.ragagent.agentmanagement.mapper.AgentQuestionMapper;
+import com.ragagent.framework.persistence.IdCodec;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,15 +21,22 @@ public class AgentQuestionRepository {
     public List<QuestionCandidateRow> listRecommendedFaqChunks(long tenantId, List<String> kbIds,
             boolean hasKb, List<String> knowledgeIds, boolean hasKnowledge,
             List<String> tagIds, boolean hasTag, int limit) {
-        return toCandidateRows(mapper.listRecommendedFaqChunks(tenantId, kbIds, hasKb, knowledgeIds,
-                hasKnowledge, tagIds, hasTag, limit));
+        List<Long> kbs = toLongIds(kbIds, "knowledge_base_id");
+        List<Long> kids = toLongIds(knowledgeIds, "knowledge_id");
+        List<Long> tags = toLongIds(tagIds, "tag_id");
+        // 布尔与转换后的列表必须同真：空列表进 IN () 是合法性错误。
+        return toCandidateRows(mapper.listRecommendedFaqChunks(tenantId, kbs,
+                hasKb && !kbs.isEmpty(), kids, hasKnowledge && !kids.isEmpty(),
+                tags, hasTag && !tags.isEmpty(), limit));
     }
 
     public List<QuestionCandidateRow> listRecentDocumentChunksWithQuestions(long tenantId,
             List<String> kbIds, boolean hasKb, List<String> knowledgeIds, boolean hasKnowledge,
             int limit) {
-        return toCandidateRows(mapper.listRecentDocumentChunksWithQuestions(tenantId, kbIds, hasKb,
-                knowledgeIds, hasKnowledge, limit));
+        List<Long> kbs = toLongIds(kbIds, "knowledge_base_id");
+        List<Long> kids = toLongIds(knowledgeIds, "knowledge_id");
+        return toCandidateRows(mapper.listRecentDocumentChunksWithQuestions(tenantId, kbs,
+                hasKb && !kbs.isEmpty(), kids, hasKnowledge && !kids.isEmpty(), limit));
     }
 
     /** 推荐候选行（两条推荐查询的显式形状；metadata 仍是原 JSON 字符串）。 */
@@ -44,15 +52,36 @@ public class AgentQuestionRepository {
     }
 
     public List<Map<String, Object>> findKbs(List<String> ids) {
-        return normalizeIdMaps(mapper.findKbs(ids), "id");
+        List<Long> longIds = toLongIds(ids, "knowledge_base_id");
+        return longIds.isEmpty() ? List.of() : normalizeIdMaps(mapper.findKbs(longIds), "id");
     }
 
     public List<Map<String, Object>> findTags(long tenantId, List<String> ids) {
-        return normalizeIdMaps(mapper.findTags(tenantId, ids), "id", "knowledgeBaseId");
+        List<Long> longIds = toLongIds(ids, "tag_id");
+        return longIds.isEmpty() ? List.of()
+                : normalizeIdMaps(mapper.findTags(tenantId, longIds), "id", "knowledgeBaseId");
     }
 
     public List<String> listKnowledgeIdsByTagIds(long tenantId, String kbId, List<String> tagIds) {
-        return mapper.listKnowledgeIdsByTagIds(tenantId, kbId, tagIds);
+        List<Long> longTagIds = toLongIds(tagIds, "tag_id");
+        return longTagIds.isEmpty() ? List.of()
+                : mapper.listKnowledgeIdsByTagIds(tenantId,
+                        IdCodec.required(kbId, "knowledge_base_id"), longTagIds);
+    }
+
+    /** 上层端口用十进制字符串；MyBatis 参数必须与 bigint 列同型（V1 无隐式转换）。 */
+    private static List<Long> toLongIds(List<String> ids, String field) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        List<Long> out = new ArrayList<>(ids.size());
+        for (String id : ids) {
+            Long value = IdCodec.optional(id, field);
+            if (value != null) {
+                out.add(value);
+            }
+        }
+        return out;
     }
 
     /**

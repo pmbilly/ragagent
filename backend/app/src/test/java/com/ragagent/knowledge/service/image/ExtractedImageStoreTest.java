@@ -44,7 +44,7 @@ class ExtractedImageStoreTest {
         }
 
         @Override
-        public void bind(String reference, String ownerType, String ownerId, String relation) {
+        public void bind(String reference, String ownerType, long ownerId, String relation) {
             bound.add(ownerType + ":" + ownerId + ":" + relation + ":" + reference);
         }
 

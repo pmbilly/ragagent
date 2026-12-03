@@ -124,7 +124,7 @@ public class ResourceRepository {
      * （PG 的 unique violation 与 H2 的主键冲突文案都归入此分支）。
      */
     public void createBinding(long resourceId, long tenantId, String ownerType,
-            String ownerId, String relation) {
+            long ownerId, String relation) {
         try {
             jdbc.sql("INSERT INTO resource_bindings (id, resource_id, tenant_id, owner_type, "
                             + "owner_id, relation, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
@@ -212,8 +212,8 @@ public class ResourceRepository {
     }
 
     /** 消息 artifact 绑定存在性。 */
-    public boolean hasMessageArtifactBinding(long tenantId, long resourceId, String messageId) {
-        if (messageId == null || messageId.isEmpty()) {
+    public boolean hasMessageArtifactBinding(long tenantId, long resourceId, long messageId) {
+        if (messageId <= 0) {
             return false;
         }
         Integer count = jdbc.sql("SELECT COUNT(*) FROM resource_bindings "

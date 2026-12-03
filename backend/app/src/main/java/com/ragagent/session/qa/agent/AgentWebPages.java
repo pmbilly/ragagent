@@ -41,7 +41,7 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
     }
 
     public interface Binding {
-        void bind(String reference, String ownerType, String ownerId, String relation) throws Exception;
+        void bind(String reference, String ownerType, long ownerId, String relation) throws Exception;
     }
 
     private final JdbcTemplate jdbc;
@@ -51,7 +51,6 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
     private final long tenantId;
     private final String ownerId;
     private final String sessionId;
-    private final String messageId;
     private final long sessionPk;
     private final long messagePk;
 
@@ -66,7 +65,6 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
         this.tenantId = tenantId;
         this.ownerId = ownerId;
         this.sessionId = sessionId;
-        this.messageId = messageId;
         this.sessionPk = IdCodec.required(sessionId, "session_id");
         this.messagePk = IdCodec.required(messageId, "message_id");
     }
@@ -104,7 +102,7 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
         }
         try {
             if (binding != null) {
-                binding.bind(ref, "message", messageId, WEB_PAGE_RELATION);
+                binding.bind(ref, "message", messagePk, WEB_PAGE_RELATION);
             } else {
                 throw new IllegalStateException("resource catalog is unavailable");
             }
@@ -149,7 +147,7 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
         Long count = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM messages "
                         + "JOIN sessions ON sessions.id = messages.session_id "
-                        + "JOIN resource_bindings ON resource_bindings.owner_id = CAST(messages.id AS VARCHAR) "
+                        + "JOIN resource_bindings ON resource_bindings.owner_id = messages.id "
                         + "WHERE sessions.id = ? AND sessions.tenant_id = ? "
                         + "AND sessions.user_id = ? "
                         + "AND sessions.deleted_at IS NULL AND messages.role = 'assistant' "

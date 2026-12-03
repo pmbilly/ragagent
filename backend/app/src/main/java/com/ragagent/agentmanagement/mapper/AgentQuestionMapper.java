@@ -38,9 +38,9 @@ public interface AgentQuestionMapper {
             + " ORDER BY RANDOM() LIMIT #{limit}"
             + "</script>")
     List<Map<String, Object>> listRecommendedFaqChunks(@Param("tenantId") long tenantId,
-            @Param("kbIds") List<String> kbIds, @Param("hasKb") boolean hasKb,
-            @Param("knowledgeIds") List<String> knowledgeIds, @Param("hasKnowledge") boolean hasKnowledge,
-            @Param("tagIds") List<String> tagIds, @Param("hasTag") boolean hasTag,
+            @Param("kbIds") List<Long> kbIds, @Param("hasKb") boolean hasKb,
+            @Param("knowledgeIds") List<Long> knowledgeIds, @Param("hasKnowledge") boolean hasKnowledge,
+            @Param("tagIds") List<Long> tagIds, @Param("hasTag") boolean hasTag,
             @Param("limit") int limit);
 
     /**
@@ -76,8 +76,8 @@ public interface AgentQuestionMapper {
             + " ORDER BY RANDOM() LIMIT #{limit}"
             + "</script>")
     List<Map<String, Object>> listRecentDocumentChunksWithQuestions(@Param("tenantId") long tenantId,
-            @Param("kbIds") List<String> kbIds, @Param("hasKb") boolean hasKb,
-            @Param("knowledgeIds") List<String> knowledgeIds, @Param("hasKnowledge") boolean hasKnowledge,
+            @Param("kbIds") List<Long> kbIds, @Param("hasKb") boolean hasKb,
+            @Param("knowledgeIds") List<Long> knowledgeIds, @Param("hasKnowledge") boolean hasKnowledge,
             @Param("limit") int limit);
 
     /** 知识库行是否存在（groupKBIDsByEffectiveTenant 的 GetKnowledgeBasesByIDsOnly 等价物）。 */
@@ -85,14 +85,14 @@ public interface AgentQuestionMapper {
             + "WHERE deleted_at IS NULL AND id IN "
             + "<foreach item='i' collection='ids' open='(' separator=',' close=')'>#{i}</foreach>"
             + "</script>")
-    List<Map<String, Object>> findKbs(@Param("ids") List<String> ids);
+    List<Map<String, Object>> findKbs(@Param("ids") List<Long> ids);
 
     /** 按 id + tenant 取 tag 行。 */
     @Select("<script>SELECT id AS \"id\", knowledge_base_id AS \"knowledgeBaseId\" FROM knowledge_tags "
             + "WHERE tenant_id = #{tenantId} AND id IN "
             + "<foreach item='i' collection='ids' open='(' separator=',' close=')'>#{i}</foreach>"
             + "</script>")
-    List<Map<String, Object>> findTags(@Param("tenantId") long tenantId, @Param("ids") List<String> ids);
+    List<Map<String, Object>> findTags(@Param("tenantId") long tenantId, @Param("ids") List<Long> ids);
 
     /** 按 tags 取 knowledge id（OR 语义 distinct）。 */
     @Select("<script>SELECT DISTINCT k.id FROM knowledges k "
@@ -101,5 +101,5 @@ public interface AgentQuestionMapper {
             + "<foreach item='i' collection='tagIds' open='(' separator=',' close=')'>#{i}</foreach>"
             + "</script>")
     List<String> listKnowledgeIdsByTagIds(@Param("tenantId") long tenantId,
-            @Param("kbId") String kbId, @Param("tagIds") List<String> tagIds);
+            @Param("kbId") long kbId, @Param("tagIds") List<Long> tagIds);
 }

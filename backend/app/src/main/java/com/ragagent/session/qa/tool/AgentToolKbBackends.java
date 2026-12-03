@@ -9,6 +9,7 @@ import com.ragagent.agenttools.knowledge.KnowledgeSearchTool;
 import com.ragagent.agenttools.knowledge.QueryKnowledgeGraphTool;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.SearchAuth;
 import com.ragagent.knowledge.api.SearchTarget;
 import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
@@ -272,8 +273,11 @@ final class AgentToolKbBackends {
                                    List<Object> args) {
         List<String> clauses = new ArrayList<>();
         if (knowledgeIDs != null && !knowledgeIDs.isEmpty()) {
-            clauses.add("chunks.knowledge_id IN (" + placeholders(knowledgeIDs.size()) + ")");
-            args.addAll(knowledgeIDs);
+            List<Long> ids = toLongIds(knowledgeIDs, "knowledge_id");
+            if (!ids.isEmpty()) {
+                clauses.add("chunks.knowledge_id IN (" + placeholders(ids.size()) + ")");
+                args.addAll(ids);
+            }
         }
         if (tagTargets != null) {
             for (SearchTarget target : tagTargets) {
@@ -290,13 +294,17 @@ final class AgentToolKbBackends {
                 if (tenantId == 0) {
                     continue;
                 }
+                List<Long> tagIds = toLongIds(target.tagIds(), "tag_id");
+                if (tagIds.isEmpty()) {
+                    continue;
+                }
                 clauses.add("(chunks.knowledge_base_id = ? AND chunks.tenant_id = ? AND EXISTS ("
                         + "SELECT 1 FROM knowledge_tag_relations ktr "
                         + "WHERE ktr.knowledge_id = chunks.knowledge_id AND ktr.tag_id IN ("
-                        + placeholders(target.tagIds().size()) + ")))");
-                args.add(target.knowledgeBaseId());
+                        + placeholders(tagIds.size()) + ")))");
+                args.add(IdCodec.required(target.knowledgeBaseId(), "knowledge_base_id"));
                 args.add(tenantId);
-                args.addAll(target.tagIds());
+                args.addAll(tagIds);
             }
         }
         if (kbIDs != null) {
@@ -307,7 +315,7 @@ final class AgentToolKbBackends {
                     continue;
                 }
                 clauses.add("(chunks.knowledge_base_id = ? AND chunks.tenant_id = ?)");
-                args.add(kbId);
+                args.add(IdCodec.required(kbId, "knowledge_base_id"));
                 args.add(tenantId);
             }
         }
@@ -327,7 +335,10 @@ final class AgentToolKbBackends {
         if (seen.isEmpty()) {
             return;
         }
-        List<String> ids = new ArrayList<>(seen.keySet());
+        List<Long> ids = toLongIds(new ArrayList<>(seen.keySet()), "knowledge_id");
+        if (ids.isEmpty()) {
+            return;
+        }
         try {
             Map<String, Integer> counts = new LinkedHashMap<>();
             jdbc.query("SELECT knowledge_id, COUNT(*) AS cnt FROM chunks "
@@ -394,6 +405,21 @@ final class AgentToolKbBackends {
         }
         return sb.toString();
     }
+
+    /** 工具载荷里的 ID 是十进制字符串；JDBC 参数必须与 bigint 列同型（V1 无隐式转换）。 */
+    private static List<Long> toLongIds(List<String> ids, String field) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        List<Long> out = new ArrayList<>(ids.size());
+        for (String id : ids) {
+            Long value = IdCodec.optional(id, field);
+            if (value != null) {
+                out.add(value);
+            }
+        }
+        return out;
+    }
     /** Knowledge.metadata（jsonb JsonNode）→ 工具视图的 Map 形态；非对象/null → null。 */
     private static Map<String, Object> metadataMap(JsonNode node) {
         if (node == null || node.isNull() || !node.isObject()) {
@@ -428,15 +454,19 @@ final class AgentToolKbBackends {
                 if (knowledgeIds == null || knowledgeIds.isEmpty()) {
                     return out;
                 }
+                List<Long> ids = toLongIds(knowledgeIds, "knowledge_id");
+                if (ids.isEmpty()) {
+                    return out;
+                }
                 // knowledge_tag_relations 按 knowledge 聚合出各知识的标签
                 jdbc.query("SELECT knowledge_id, tag_id FROM knowledge_tag_relations "
-                                + "WHERE knowledge_id IN (" + placeholders(knowledgeIds.size()) + ") "
+                                + "WHERE knowledge_id IN (" + placeholders(ids.size()) + ") "
                                 + "ORDER BY knowledge_id, tag_id",
                         rs -> {
                             String kid = rs.getString("knowledge_id");
                             out.computeIfAbsent(kid, x -> new ArrayList<>())
                                     .add(new SearchAuth.TagView(rs.getString("tag_id")));
-                        }, knowledgeIds.toArray());
+                        }, ids.toArray());
                 return out;
             }
         };

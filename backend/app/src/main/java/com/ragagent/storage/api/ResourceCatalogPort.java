@@ -14,8 +14,8 @@ public interface ResourceCatalogPort {
     /** 按引用解析资源；不可解析 ⇒ {@link Optional#empty()}。 */
     Optional<ResourceView> resolve(String reference);
 
-    /** 建立绑定：资源 → 属主（如 {@code web_page} → assistant 消息）。 */
-    void bind(String reference, String ownerType, String ownerId, String relation);
+    /** 建立绑定：资源 → 属主（owner id 是对象主键，如 {@code web_page} → assistant 消息）。 */
+    void bind(String reference, String ownerType, long ownerId, String relation);
 
     /**
      * 物理路径注册为稳定资源引用（已注册则复用既有句柄），返回可绑定的

@@ -127,11 +127,6 @@
       "reason": "公共主体键，可能是 web_user:/im_user:/embed_visitor:，不一定是 users.id。"
     },
     {
-      "table": "resource_bindings",
-      "column": "owner_id",
-      "reason": "多态归属：owner 可能是 user/customer/agent 等不同类型主体。"
-    },
-    {
       "table": "mcp_oauth_clients",
       "column": "client_id",
       "reason": "外部 OAuth client_id，由授权服务器定义。"

@@ -64,7 +64,7 @@ class AgentWebPagesStoreTest {
         Integer bindings = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM resource_bindings WHERE resource_id = ? AND owner_type = 'message' "
                         + "AND owner_id = ? AND relation = 'web_page'",
-                Integer.class, resourceId, MESSAGE);
+                Integer.class, resourceId, Long.valueOf(MESSAGE));
         assertThat(bindings).isEqualTo(1);
 
         // 读回环：web:// → resource:// → 物理文件
@@ -88,7 +88,7 @@ class AgentWebPagesStoreTest {
         // 他租户上下文的 reader：租户不符 → 拒绝（fail-closed）
         jdbc.update("INSERT INTO resource_bindings (id, resource_id, tenant_id, owner_type, "
                         + "owner_id, relation, created_at) VALUES ('9004', ?, ?, 'message', ?, 'web_page', "
-                        + "CURRENT_TIMESTAMP)", resourceId, TENANT, MESSAGE);
+                        + "CURRENT_TIMESTAMP)", resourceId, TENANT, Long.valueOf(MESSAGE));
         AgentWebPages foreign = new AgentWebPages(jdbc.getDataSource(), catalog,
                 wiring.webPageStore(), wiring.webPageBinding(),
                 999L, OWNER, SESSION, MESSAGE);

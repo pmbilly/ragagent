@@ -90,28 +90,7 @@ public class KnowledgeSpanRepository {
         }
 
         if (postgres) {
-            StringBuilder sql = new StringBuilder(
-                    "INSERT INTO knowledge_processing_spans (knowledge_id, tenant_id, attempt, span_id,"
-                            + " parent_span_id, name, kind, status, input, output, metadata,"
-                            + " error_code, error_message, error_detail, started_at, finished_at,"
-                            + " duration_ms, created_at, updated_at)"
-                            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-                            + " CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
-                            + " ON CONFLICT (knowledge_id, attempt, span_id) DO UPDATE SET ");
-            for (int i = 0; i < cols.size(); i++) {
-                if (i > 0) {
-                    sql.append(", ");
-                }
-                sql.append(cols.get(i)).append(" = EXCLUDED.").append(cols.get(i));
-            }
-            jdbc.update(new PreparedStatementCreator() {
-                @Override
-                public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
-                    PreparedStatement ps = con.prepareStatement(sql.toString());
-                    bindRow(ps, row, true, 1);
-                    return ps;
-                }
-            });
+            upsertPostgres(row, cols);
             return;
         }
 
@@ -159,6 +138,36 @@ public class KnowledgeSpanRepository {
                 row.setId(IdWorker.getId());
                 ps.setLong(1, row.getId());
                 bindRow(ps, row, false, 2);
+                return ps;
+            }
+        });
+    }
+
+    /** PG 单写路径：INSERT ... ON CONFLICT（动态列只写非 NULL 内容列）。 */
+    private void upsertPostgres(KnowledgeProcessingSpan row, List<String> cols) {
+        StringBuilder sql = new StringBuilder(
+                "INSERT INTO knowledge_processing_spans (id, knowledge_id, tenant_id, attempt, span_id,"
+                        + " parent_span_id, name, kind, status, input, output, metadata,"
+                        + " error_code, error_message, error_detail, started_at, finished_at,"
+                        + " duration_ms, created_at, updated_at)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+                        + " CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+                        + " ON CONFLICT (knowledge_id, attempt, span_id) DO UPDATE SET ");
+        for (int i = 0; i < cols.size(); i++) {
+            if (i > 0) {
+                sql.append(", ");
+            }
+            sql.append(cols.get(i)).append(" = EXCLUDED.").append(cols.get(i));
+        }
+        jdbc.update(new PreparedStatementCreator() {
+            @Override
+            public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
+                PreparedStatement ps = con.prepareStatement(sql.toString());
+                // V1 基线里 id 是 bigint NOT NULL 且无默认值——INSERT 必须显式赋值
+                // （与 H2 分支同一口径；漏掉会让每次 openAttempt 都 NOT NULL 失败）。
+                row.setId(IdWorker.getId());
+                ps.setLong(1, row.getId());
+                bindRow(ps, row, true, 2);
                 return ps;
             }
         });

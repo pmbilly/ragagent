@@ -93,17 +93,21 @@ public interface TenantAPIKeyMapper {
     /**
      * 新增一条 Key。
      *
+     * <p>id 由调用方显式给雪花值（自定义 {@code @Insert} 不套 MyBatis-Plus 的
+     * ASSIGN_ID；V1 基线上该列 {@code bigint NOT NULL} 无 DB 默认）。</p>
+     *
      * <p>{@code tenant_id} 传 null 即为平台级 Key（迁移 000071 已放开 NOT NULL，
      * CHECK 约束要求 platform 必须 tenant_id IS NULL 且 full_access = FALSE）。</p>
      */
     @Insert("INSERT INTO tenant_api_keys "
-            + "(tenant_id, scope_type, name, key_hash, api_key, full_access, "
+            + "(id, tenant_id, scope_type, name, key_hash, api_key, full_access, "
             + "knowledge_base_ids, capabilities, expires_at, created_at, updated_at) VALUES ("
-            + "#{tenantId}, #{scopeType}, #{name}, #{keyHash}, #{apiKey}, #{fullAccess}, "
+            + "#{id}, #{tenantId}, #{scopeType}, #{name}, #{keyHash}, #{apiKey}, #{fullAccess}, "
             + "#{knowledgeBaseIdsJson, typeHandler=com.ragagent.auth.apikey.domain.APIKeyRawJsonbTypeHandler}, "
             + "#{capabilitiesJson, typeHandler=com.ragagent.auth.apikey.domain.APIKeyRawJsonbTypeHandler}, "
             + "#{expiresAt}, #{createdAt}, #{updatedAt})")
-    int insert(@Param("tenantId") Long tenantId,
+    int insert(@Param("id") long id,
+               @Param("tenantId") Long tenantId,
                @Param("scopeType") String scopeType,
                @Param("name") String name,
                @Param("keyHash") String keyHash,

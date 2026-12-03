@@ -1,6 +1,5 @@
 package com.ragagent.knowledge.service.image;
 
-import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.text.ContentTypeByFilename;
 import com.ragagent.knowledge.api.image.ImageRefRewriter;
 import com.ragagent.knowledge.domain.Chunk;
@@ -226,7 +225,7 @@ public class ExtractedImageStore {
         String ref = fileStorage.saveExportBytes(tenantId, storageBaseName, data);
         String handle = resourceCatalog.register(tenantId, ref,
                 new ResourceCatalogPort.ResourceMeta(kind, mimeType, originalName, data.length, "", false));
-        resourceCatalog.bind(handle, "knowledge", IdCodec.format(k.getId()), "attachment");
+        resourceCatalog.bind(handle, "knowledge", k.getId() == null ? 0L : k.getId(), "attachment");
         return ref;
     }
 
@@ -235,7 +234,7 @@ public class ExtractedImageStore {
         String ref = fileStorage.saveExportBytes(tenantId, storageBaseName, data);
         String handle = resourceCatalog.register(tenantId, ref, new ResourceCatalogPort.ResourceMeta(
                 "image", mimeType, originalName, data.length, "", false));
-        resourceCatalog.bind(handle, "knowledge", IdCodec.format(knowledgeId), "attachment");
+        resourceCatalog.bind(handle, "knowledge", knowledgeId, "attachment");
         return ref;
     }
 

@@ -147,7 +147,7 @@ class W5cFileProxyContractTest {
                 + "VALUES (?, ?, ?, 'document', 'w5c doc', 'file')", KNOW_ID, TENANT, KB_MAIN);
         jdbc.update("INSERT INTO resource_bindings (id, resource_id, tenant_id, owner_type, owner_id, "
                 + "relation) VALUES (?, ?, ?, 'knowledge', ?, 'source_file')",
-                "3474687993", RES_ID, TENANT, KNOW_ID);
+                "3474687993", RES_ID, TENANT, Long.valueOf(KNOW_ID));
 
         jdbc.update("INSERT INTO sessions (id, tenant_id, user_id, title) VALUES (?, ?, ?, 'w5c')",
                 SES_ID, TENANT, OWNER);

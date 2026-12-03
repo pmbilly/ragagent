@@ -84,6 +84,7 @@ run '控制器实体导入（C10：只许降）' python3 scripts/check-controlle
 run '入库链路文档（ingest-flow.md 引用的类必须存在）' python3 scripts/check-ingest-flow.py
 run '版本一致性（Boot / springdoc / MyBatis-Plus jsqlparser / wrapper / Dockerfile）' python3 scripts/check-version-consistency.py
 run 'schema 对账（TestSchema 建表 vs migrations/versioned）' python3 scripts/check-schema-parity.py
+run '主键写入（INSERT/MERGE 显式带 id；无 IdType.AUTO 依赖 DB 默认）' python3 scripts/check-insert-id.py
 run '租户表分类（57 表 A/B/C/D 全覆盖，与迁移和探测注册表三方对账）' python3 scripts/check-tenant-table-classification.py
 run 'RLS 策略（每表 ENABLE+FORCE+分类策略；角色/函数/授权/收紧）' python3 scripts/check-tenant-rls-policies.py
 

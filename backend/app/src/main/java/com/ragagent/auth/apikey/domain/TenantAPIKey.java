@@ -45,7 +45,7 @@ import java.util.List;
 @TableName(value = "tenant_api_keys", autoResultMap = true)
 public class TenantAPIKey {
 
-    /** 迁移 000065 是 {@code BIGSERIAL PRIMARY KEY} → 自增。 */
+    /** V1 基线：bigint 主键由应用侧雪花 id 赋值（无 DB 默认）。 */
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
