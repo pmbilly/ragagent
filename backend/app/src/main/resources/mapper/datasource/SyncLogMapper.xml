@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  同步日志：Task 4 迁入。无软删列（CleanupOldLogs 是物理 DELETE、全局）；
+  唯一 jsonb 列 result 由 resultMap 读、参数 TypeHandler 写。
+-->
+<mapper namespace="com.ragagent.datasource.mapper.SyncLogMapper">
+
+    <sql id="cols">
+        id, data_source_id, tenant_id, status, started_at, finished_at,
+        items_total, items_created, items_updated, items_deleted, items_skipped,
+        items_failed, error_message, result, created_at, updated_at
+    </sql>
+
+    <resultMap id="syncLogRow" type="com.ragagent.datasource.domain.sync.SyncLog">
+        <id column="id" property="id"/>
+        <result column="data_source_id" property="dataSourceId"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="status" property="status"/>
+        <result column="started_at" property="startedAt"/>
+        <result column="finished_at" property="finishedAt"/>
+        <result column="items_total" property="itemsTotal"/>
+        <result column="items_created" property="itemsCreated"/>
+        <result column="items_updated" property="itemsUpdated"/>
+        <result column="items_deleted" property="itemsDeleted"/>
+        <result column="items_skipped" property="itemsSkipped"/>
+        <result column="items_failed" property="itemsFailed"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="result" property="result"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectByIdOrNull" resultMap="syncLogRow">
+        SELECT <include refid="cols"/> FROM sync_logs
+        WHERE id = #{id} ORDER BY id LIMIT 1
+    </select>
+
+    <select id="selectByDataSource" resultMap="syncLogRow">
+        SELECT <include refid="cols"/> FROM sync_logs
+        WHERE data_source_id = #{dsId}
+        ORDER BY started_at DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectLatest" resultMap="syncLogRow">
+        SELECT <include refid="cols"/> FROM sync_logs
+        WHERE data_source_id = #{dsId}
+        ORDER BY started_at DESC, id ASC LIMIT 1
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM sync_logs WHERE data_source_id = #{dsId} AND status = #{status}
+    </select>
+
+    <update id="updateResult">
+        UPDATE sync_logs SET
+            status = #{log.status},
+            finished_at = #{log.finishedAt},
+            items_total = #{log.itemsTotal},
+            items_created = #{log.itemsCreated},
+            items_updated = #{log.itemsUpdated},
+            items_deleted = #{log.itemsDeleted},
+            items_skipped = #{log.itemsSkipped},
+            items_failed = #{log.itemsFailed},
+            error_message = #{log.errorMessage},
+            result = #{log.result,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler},
+            updated_at = #{now}
+        WHERE id = #{log.id}
+    </update>
+
+    <update id="cancelPending">
+        UPDATE sync_logs SET status = #{status}, finished_at = #{now},
+            error_message = #{errorMessage}, updated_at = #{now}
+        WHERE data_source_id = #{dsId} AND status IN (#{running}, #{pending})
+    </update>
+
+    <delete id="deleteStartedBefore">
+        DELETE FROM sync_logs WHERE started_at &lt; #{cutoff}
+    </delete>
+
+</mapper>

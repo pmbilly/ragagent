@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  users（D 类全局表）：Task 4 把全限定 @Insert 迁入 XML。
+  tenantless 插入的列清单**不含 tenant_id**（落 NULL）；走 MP 通用 insert 会被
+  getTenantId 归一成 0 并触发 fk_users_tenant（H2 无 FK 不暴露）。
+-->
+<mapper namespace="com.ragagent.auth.mapper.UserMapper">
+
+    <insert id="insertTenantless">
+        INSERT INTO users
+            (id, username, email, password_hash, avatar, is_active,
+             can_access_all_tenants, is_system_admin, preferences, created_at, updated_at)
+        VALUES
+            (#{id}, #{username}, #{email}, #{passwordHash}, #{avatar}, #{isActive},
+             #{canAccessAllTenants}, #{isSystemAdmin},
+             #{preferences,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler},
+             #{createdAt}, #{updatedAt})
+    </insert>
+
+</mapper>

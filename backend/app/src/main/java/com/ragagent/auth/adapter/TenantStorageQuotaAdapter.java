@@ -2,27 +2,28 @@ package com.ragagent.auth.adapter;
 
 import com.ragagent.auth.api.TenantStorageQuotaPort;
 import com.ragagent.auth.domain.Tenant;
-import com.ragagent.auth.mapper.TenantMapper;
-import java.sql.Timestamp;
-import java.time.Instant;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.ragagent.auth.repository.TenantRepository;
+import java.time.OffsetDateTime;
 import org.springframework.stereotype.Component;
 
-/** {@link TenantStorageQuotaPort} 的租户域实现（配额读写都发生在租户表的属主域）。 */
+/**
+ * {@link TenantStorageQuotaPort} 的租户域实现。
+ *
+ * <p>配额读写都发生在租户表的属主域：Adapter 只依赖 {@link TenantRepository}，
+ * 不再直注 Mapper，也不再用 JdbcTemplate 拼 {@code GREATEST}。</p>
+ */
 @Component
 public class TenantStorageQuotaAdapter implements TenantStorageQuotaPort {
 
-    private final TenantMapper tenantMapper;
-    private final JdbcTemplate jdbc;
+    private final TenantRepository tenantRepository;
 
-    public TenantStorageQuotaAdapter(TenantMapper tenantMapper, JdbcTemplate jdbc) {
-        this.tenantMapper = tenantMapper;
-        this.jdbc = jdbc;
+    public TenantStorageQuotaAdapter(TenantRepository tenantRepository) {
+        this.tenantRepository = tenantRepository;
     }
 
     @Override
     public TenantQuotaView quotaView(long tenantId) {
-        Tenant t = tenantMapper.selectById(tenantId);
+        Tenant t = tenantRepository.byIdIncludingDeleted(tenantId);
         if (t == null) {
             return null;
         }
@@ -33,12 +34,11 @@ public class TenantStorageQuotaAdapter implements TenantStorageQuotaPort {
 
     @Override
     public int applyDefaultStorageQuota(long quotaBytes) {
-        return tenantMapper.applyDefaultStorageQuota(quotaBytes);
+        return tenantRepository.applyDefaultStorageQuota(quotaBytes);
     }
 
     @Override
     public void adjustUsed(long tenantId, long delta) {
-        jdbc.update("UPDATE tenants SET storage_used = GREATEST(COALESCE(storage_used, 0) + ?, 0), "
-                + "updated_at = ? WHERE id = ?", delta, Timestamp.from(Instant.now()), tenantId);
+        tenantRepository.adjustStorageUsed(tenantId, delta, OffsetDateTime.now());
     }
 }

@@ -174,14 +174,6 @@
    ]
   },
   {
-   "class": "com.ragagent.auth.adapter.TenantStorageQuotaAdapter",
-   "file": "backend/app/src/main/java/com/ragagent/auth/adapter/TenantStorageQuotaAdapter.java",
-   "domain": "auth",
-   "tables": [
-    "tenants"
-   ]
-  },
-  {
    "class": "com.ragagent.retrieval.engine.VectorStoreEngineCatalog",
    "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreEngineCatalog.java",
    "domain": "retrieval",

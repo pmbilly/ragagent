@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  租户 API Key：Task 4 迁入。jsonb 两向：resultMap 读（字符串数组 handler）+ 写路径
+  APIKeyRawJsonbTypeHandler（参数是已编码文本）。无软删列，每句显式 revoked_at IS NULL。
+  租户边界谓词保留：系统管理员跨租户管理通道不经 TenantLine 注入（登记为系统维护例外）。
+-->
+<mapper namespace="com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper">
+
+    <sql id="cols">
+        id, tenant_id, scope_type, name, key_hash, api_key, full_access,
+        knowledge_base_ids, capabilities, last_used_at, expires_at, revoked_at,
+        created_at, updated_at
+    </sql>
+
+    <resultMap id="tenantAPIKeyResult" type="com.ragagent.auth.apikey.domain.TenantAPIKey">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="scope_type" property="scopeType"/>
+        <result column="name" property="name"/>
+        <result column="key_hash" property="keyHash"/>
+        <result column="api_key" property="apiKey"/>
+        <result column="full_access" property="fullAccess"/>
+        <result column="knowledge_base_ids" property="knowledgeBaseIds"
+                typeHandler="com.ragagent.auth.apikey.domain.APIKeyStringListTypeHandler"/>
+        <result column="capabilities" property="capabilities"
+                typeHandler="com.ragagent.auth.apikey.domain.APIKeyStringListTypeHandler"/>
+        <result column="last_used_at" property="lastUsedAt"/>
+        <result column="expires_at" property="expiresAt"/>
+        <result column="revoked_at" property="revokedAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectByHash" resultMap="tenantAPIKeyResult">
+        SELECT <include refid="cols"/> FROM tenant_api_keys
+        WHERE key_hash = #{hash} LIMIT 1
+    </select>
+
+    <select id="listByTenant" resultMap="tenantAPIKeyResult">
+        SELECT <include refid="cols"/> FROM tenant_api_keys
+        WHERE tenant_id = #{tenantId} AND revoked_at IS NULL
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="listPlatform" resultMap="tenantAPIKeyResult">
+        SELECT <include refid="cols"/> FROM tenant_api_keys
+        WHERE scope_type = 'platform' AND revoked_at IS NULL
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByIdForTenant" resultMap="tenantAPIKeyResult">
+        SELECT <include refid="cols"/> FROM tenant_api_keys
+        WHERE id = #{id} AND tenant_id = #{tenantId} AND revoked_at IS NULL
+        LIMIT 1
+    </select>
+
+    <insert id="insert">
+        INSERT INTO tenant_api_keys
+            (id, tenant_id, scope_type, name, key_hash, api_key, full_access,
+             knowledge_base_ids, capabilities, expires_at, created_at, updated_at)
+        VALUES
+            (#{id}, #{tenantId}, #{scopeType}, #{name}, #{keyHash}, #{apiKey}, #{fullAccess},
+             #{knowledgeBaseIdsJson,typeHandler=com.ragagent.auth.apikey.domain.APIKeyRawJsonbTypeHandler},
+             #{capabilitiesJson,typeHandler=com.ragagent.auth.apikey.domain.APIKeyRawJsonbTypeHandler},
+             #{expiresAt}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateForTenant">
+        UPDATE tenant_api_keys SET
+            name = #{name},
+            full_access = #{fullAccess},
+            knowledge_base_ids =
+                #{knowledgeBaseIdsJson,typeHandler=com.ragagent.auth.apikey.domain.APIKeyRawJsonbTypeHandler},
+            capabilities =
+                #{capabilitiesJson,typeHandler=com.ragagent.auth.apikey.domain.APIKeyRawJsonbTypeHandler},
+            expires_at = #{expiresAt},
+            updated_at = #{updatedAt}
+        WHERE id = #{id} AND tenant_id = #{tenantId} AND scope_type = 'tenant'
+          AND revoked_at IS NULL
+    </update>
+
+    <update id="revokeForTenant">
+        UPDATE tenant_api_keys SET revoked_at = #{revokedAt}, updated_at = #{updatedAt}
+        WHERE id = #{id} AND tenant_id = #{tenantId} AND revoked_at IS NULL
+    </update>
+
+    <update id="revokePlatform">
+        UPDATE tenant_api_keys SET revoked_at = #{revokedAt}, updated_at = #{updatedAt}
+        WHERE id = #{id} AND scope_type = 'platform' AND revoked_at IS NULL
+    </update>
+
+    <update id="updateKeyHash">
+        UPDATE tenant_api_keys SET key_hash = #{hash}, updated_at = #{updatedAt}
+        WHERE id = #{id} AND revoked_at IS NULL
+    </update>
+
+    <select id="selectFirstPlaceholderHashId" resultType="long">
+        SELECT id FROM tenant_api_keys
+        WHERE key_hash LIKE #{prefix} AND revoked_at IS NULL LIMIT 1
+    </select>
+
+    <select id="listByPlaceholderHash" resultMap="tenantAPIKeyResult">
+        SELECT <include refid="cols"/> FROM tenant_api_keys
+        WHERE key_hash LIKE #{prefix} AND revoked_at IS NULL
+    </select>
+
+    <update id="updateLastUsed">
+        UPDATE tenant_api_keys SET last_used_at = #{at}, updated_at = #{updatedAt}
+        WHERE id = #{id} AND revoked_at IS NULL
+    </update>
+
+</mapper>

@@ -9,8 +9,8 @@
 
 ## 🚩 2026-12-03 数据访问治理专项（分支 `v0.12.2`）
 
-**状态**：Task 0/1/2/3 已完成；Task 1 试点评审未阻碍推进（批量 XML 从 Task 3 起）。方案：
-[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1~§1.5 执行记录）。
+**状态**：Task 0/1/2/3/4 已完成；Task 1 试点评审未阻碍推进（批量 XML 从 Task 3 起）。方案：
+[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1~§1.6 执行记录）。
 
 - **Task 1 试点**：`mybatis-plus.mapper-locations` 主/测试两份配置；favorite 四条语句迁
   `resources/mapper/favorite/UserResourceFavoriteMapper.xml`；R-2 299→**295**；覆盖清单 4 条改
@@ -30,6 +30,14 @@
   删除对 `knowledge_bases` 与自身 `JdbcTemplate` 的依赖（7 参构造，A7 条目同步摘除）。
   R-2 292→**272**；跨域基线 14→**13**；真 PG jsonb 往返
   `PostgresTenantLineAutoIT#vectorStoreXmlJsonbRoundTripOnPostgres`（7/7 绿）。
+- **Task 4 auth/datasource/agentmanagement**：31 条迁 XML（API Key 12、Tenant 1、User 1、
+  DataSource 5、SyncLog 7、CustomAgent 5），jsonb 两向全覆盖；`UserMapper.insertTenantless`
+  的全限定注解随迁；配额适配器改走 `TenantRepository.adjustStorageUsed`（不再直注 Mapper/JdbcTemplate）。
+  R-2 272→**241**；A7/直注基线同步摘除配额适配器。**保留项**：TenantAPIKey 的 4 条租户边界
+  语句保留显式 tenant_id（系统管理员跨租户管理通道，改注入会跨租户越界），登记为
+  `system-maintenance` 租户例外；CustomAgent 租户谓词保留本租户 CRUD 语义。
+  `mvn -B clean verify` 绿；API Key 26+9+22、DataSource 38+50+25、Agent 3 等域测试全绿；
+  RLS 侧由 `TenantRlsPolicyPostgresTest` 既有矩阵覆盖。
 
 - **决策**：D1 按域渐进迁 PG（`scripts/pg-test-migration.json` 70 个候选用例，逐 Task 核定）；D2 沿用显式
   `deleted_at`（ADR 已回写蓝图 5.11-4）；D3 生产缺 `ragagent_tool` fail-closed、不回退主库。

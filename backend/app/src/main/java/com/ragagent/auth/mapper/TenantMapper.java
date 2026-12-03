@@ -2,10 +2,11 @@ package com.ragagent.auth.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.ragagent.auth.domain.Tenant;
+import java.time.OffsetDateTime;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Update;
 
+/** SQL 在 {@code resources/mapper/auth/TenantMapper.xml}。 */
 @Mapper
 public interface TenantMapper extends BaseMapper<Tenant> {
 
@@ -15,6 +16,9 @@ public interface TenantMapper extends BaseMapper<Tenant> {
      * 具名成 Mapper 方法并在 {@code FullTableWriteGuard.FULL_TABLE_ALLOWED} 登记，
      * 禁止再用 {@code update(null, 无条件 wrapper)} 匿名发起。</p>
      */
-    @Update("UPDATE tenants SET storage_quota = #{quotaBytes}")
     int applyDefaultStorageQuota(@Param("quotaBytes") long quotaBytes);
+
+    /** 存储用量增减（GREATEST 夹 0）；配额读写仍在租户属主域。 */
+    int adjustStorageUsed(@Param("id") long id, @Param("delta") long delta,
+                          @Param("now") OffsetDateTime now);
 }

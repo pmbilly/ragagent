@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  自定义智能体：Task 4 迁入。config 是 jsonb：读路径显式 CAST 成文本（实体字段是
+  原始 JSON 字符串，响应层按声明序重排键）；写路径用 JsonbRawStringTypeHandler
+  （setObject(OTHER)→PG 强转、H2 落 VARCHAR）。租户谓词保留本租户 CRUD 语义。
+-->
+<mapper namespace="com.ragagent.agentmanagement.mapper.CustomAgentMapper">
+
+    <sql id="selectCols">
+        id, name, description, avatar, is_builtin, tenant_id, created_by,
+        CAST(config AS VARCHAR(1048576)) AS config, created_at, updated_at
+    </sql>
+
+    <select id="getByIdAndTenant" resultType="com.ragagent.agentmanagement.domain.CustomAgentEntity">
+        SELECT <include refid="selectCols"/> FROM custom_agents
+        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL LIMIT 1
+    </select>
+
+    <select id="listByTenant" resultType="com.ragagent.agentmanagement.domain.CustomAgentEntity">
+        SELECT <include refid="selectCols"/> FROM custom_agents
+        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="insertAgent">
+        INSERT INTO custom_agents
+            (id, name, description, avatar, is_builtin, tenant_id, created_by,
+             config, created_at, updated_at, deleted_at)
+        VALUES
+            (#{e.id}, #{e.name}, #{e.description}, #{e.avatar}, #{e.isBuiltin}, #{e.tenantId},
+             #{e.createdBy},
+             #{e.config,typeHandler=com.ragagent.framework.persistence.JsonbRawStringTypeHandler},
+             #{e.createdAt}, #{e.updatedAt}, NULL)
+    </insert>
+
+    <update id="updateAgent">
+        UPDATE custom_agents SET
+            name = #{e.name},
+            description = #{e.description},
+            avatar = #{e.avatar},
+            is_builtin = #{e.isBuiltin},
+            created_by = #{e.createdBy},
+            config = #{e.config,typeHandler=com.ragagent.framework.persistence.JsonbRawStringTypeHandler},
+            created_at = #{e.createdAt},
+            updated_at = #{e.updatedAt}
+        WHERE id = #{e.id} AND tenant_id = #{e.tenantId}
+    </update>
+
+    <update id="softDelete">
+        UPDATE custom_agents SET deleted_at = NOW()
+        WHERE id = #{id} AND tenant_id = #{tenantId}
+    </update>
+
+</mapper>

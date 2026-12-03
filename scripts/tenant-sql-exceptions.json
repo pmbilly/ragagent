@@ -8,12 +8,32 @@
    "reason": "平台 Key 需要显式写 NULL tenant_id（租户 Key 共用同一语句）"
   },
   {
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listByTenant",
+   "class": "system-maintenance",
+   "reason": "系统管理员跨租户 API Key 管理通道：显式租户边界，不能只靠 TenantLine"
+  },
+  {
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#revokeForTenant",
+   "class": "system-maintenance",
+   "reason": "系统管理员跨租户 API Key 管理通道：显式租户边界，不能只靠 TenantLine"
+  },
+  {
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#selectByIdForTenant",
+   "class": "system-maintenance",
+   "reason": "系统管理员跨租户 API Key 管理通道：显式租户边界，不能只靠 TenantLine"
+  },
+  {
+   "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#updateForTenant",
+   "class": "system-maintenance",
+   "reason": "系统管理员跨租户 API Key 管理通道：显式租户边界，不能只靠 TenantLine"
+  },
+  {
    "id": "com.ragagent.mcp.mapper.McpServiceMapper#getByIdForTenant",
    "class": "B-shared",
    "reason": "共享目录：tenant_id = ? OR is_builtin"
   },
   {
-   "id": "com.ragagent.mcp.mapper.McpServiceMapper#listForTenant",
+   "id": "com.ragagent.mcp.mapper.McpServiceMapper#listByIdsForTenant",
    "class": "B-shared",
    "reason": "共享目录：tenant_id = ? OR is_builtin"
   },
@@ -23,7 +43,7 @@
    "reason": "共享目录：tenant_id = ? OR is_builtin"
   },
   {
-   "id": "com.ragagent.mcp.mapper.McpServiceMapper#listByIdsForTenant",
+   "id": "com.ragagent.mcp.mapper.McpServiceMapper#listForTenant",
    "class": "B-shared",
    "reason": "共享目录：tenant_id = ? OR is_builtin"
   }
@@ -34,10 +54,6 @@
   "com.ragagent.agentmanagement.mapper.CustomAgentMapper#listByTenant",
   "com.ragagent.agentmanagement.mapper.CustomAgentMapper#softDelete",
   "com.ragagent.agentmanagement.mapper.CustomAgentMapper#updateAgent",
-  "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listByTenant",
-  "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#revokeForTenant",
-  "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#selectByIdForTenant",
-  "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#updateForTenant",
   "com.ragagent.channel.mapper.ChannelSessionMapper#findBySessionId",
   "com.ragagent.channel.mapper.ChannelSessionMapper#findThreadSession",
   "com.ragagent.channel.mapper.ChannelSessionMapper#findUserSession",

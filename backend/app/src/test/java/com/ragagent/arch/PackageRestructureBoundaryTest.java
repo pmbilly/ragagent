@@ -97,9 +97,13 @@ class PackageRestructureBoundaryTest {
      * <p>2026-12-03 下调 292 → 272：Task 3 vectorstore 6 + websearch 6 + customer 7 +
      * passport 1 条语句迁 XML（jsonb 两向映射；customer 手写租户条件清零）。</p>
      *
+     * <p>2026-12-03 下调 272 → 241：Task 4 auth 14（API Key 12 + Tenant 1 + User 1）+
+     * datasource 12 + CustomAgent 5 迁 XML；新增 TenantMapper.adjustStorageUsed 落在 XML
+     * （配额适配器去 JdbcTemplate，不产生新注解）。</p>
+     *
      * <p>只拦增量：分包重构（移动包、合并 Ops）不应该改变这个数字。</p>
      */
-    private static final long ANNOTATED_SQL_BASELINE = 272L;
+    private static final long ANNOTATED_SQL_BASELINE = 241L;
 
     /** 与 {@link DataAccessManifests} 共用一份注解口径（全限定写法同样命中）。 */
     private static final Set<Class<? extends java.lang.annotation.Annotation>> SQL_ANNOTATIONS =

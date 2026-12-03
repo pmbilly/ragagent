@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  数据源：Task 4 迁入。三个 jsonb 列（config/last_sync_cursor/last_sync_result）由
+  resultMap 显式挂 PgJsonTypeHandler；软删显式 deleted_at IS NULL；排序全显式。
+-->
+<mapper namespace="com.ragagent.datasource.mapper.DataSourceMapper">
+
+    <sql id="cols">
+        id, tenant_id, knowledge_base_id, name, type, config, sync_schedule, sync_mode,
+        status, conflict_strategy, sync_deletions, last_sync_at, last_sync_cursor,
+        last_sync_result, error_message, sync_log_retention_days, created_at, updated_at,
+        deleted_at
+    </sql>
+
+    <resultMap id="dsRow" type="com.ragagent.datasource.domain.DataSource">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="knowledge_base_id" property="knowledgeBaseId"/>
+        <result column="name" property="name"/>
+        <result column="type" property="type"/>
+        <result column="config" property="config"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="sync_schedule" property="syncSchedule"/>
+        <result column="sync_mode" property="syncMode"/>
+        <result column="status" property="status"/>
+        <result column="conflict_strategy" property="conflictStrategy"/>
+        <result column="sync_deletions" property="syncDeletions"/>
+        <result column="last_sync_at" property="lastSyncAt"/>
+        <result column="last_sync_cursor" property="lastSyncCursor"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="last_sync_result" property="lastSyncResult"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="sync_log_retention_days" property="syncLogRetentionDays"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted_at" property="deletedAt"/>
+    </resultMap>
+
+    <select id="selectByIdOrNull" resultMap="dsRow">
+        SELECT <include refid="cols"/> FROM data_sources
+        WHERE id = #{id} AND deleted_at IS NULL ORDER BY id LIMIT 1
+    </select>
+
+    <select id="selectByKnowledgeBase" resultMap="dsRow">
+        SELECT <include refid="cols"/> FROM data_sources
+        WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectActive" resultMap="dsRow">
+        SELECT <include refid="cols"/> FROM data_sources
+        WHERE status = #{status} AND deleted_at IS NULL AND sync_schedule &lt;&gt; ''
+        ORDER BY created_at DESC
+    </select>
+
+    <update id="updateSyncDeletions">
+        UPDATE data_sources SET sync_deletions = #{syncDeletions}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <update id="softDeleteById">
+        UPDATE data_sources SET deleted_at = #{now}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+</mapper>

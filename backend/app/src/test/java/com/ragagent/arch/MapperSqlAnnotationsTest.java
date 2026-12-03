@@ -48,10 +48,10 @@ class MapperSqlAnnotationsTest {
                 .isEqualTo(expected);
         assertThat(actualIds)
                 .as("导入面为空或过小：ArchitectureRulesTest.MAIN 失效时会静默通过")
-                .hasSizeGreaterThan(250);
+                .hasSizeGreaterThan(100);
         assertThat(actualIds)
-                .as("全限定注解探针：UserMapper 的 @org.apache.ibatis.annotations.Insert 必须被反射识别")
-                .contains("com.ragagent.auth.mapper.UserMapper#insertTenantless");
+                .as("探针：注解扫描面必须命中已知语句（防止反射导入失效）")
+                .contains("com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertTag");
 
         List<String> tableMismatch = new ArrayList<>();
         for (DataAccessManifests.AnnotatedStatement statement : actual) {

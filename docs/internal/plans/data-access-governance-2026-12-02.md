@@ -2,7 +2,7 @@
 
 - 初版日期：2026-12-02
 - v2 修订：2026-12-03
-- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0/1/2 已提交；Task 3 已执行待提交**
+- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0/1/2/3 已提交；Task 4 已执行待提交**
 - 对应蓝图：D5、D14、D22、D25、5.5、5.7、5.11、6、7
 - 关联方案：《新 V1 基线重建与主键/时间/软删统一实施方案》
 - 本方案性质：只规定实施方案；本次修订不修改 Java、SQL、应用配置，也不以文档评审代替项目测试
@@ -119,6 +119,24 @@
   `CustomerXmlTenantLineTest`（显式 B + 上下文 A 仍返回 A）、契约测试 4/4 + 7/7；真 PG
   `PostgresTenantLineAutoIT#vectorStoreXmlJsonbRoundTripOnPostgres` **7/7**；R-2 292→**272**，
   跨域基线 14→**13**；`mvn -B clean verify` 绿。
+
+### 1.6 Task 4 auth/datasource/agentmanagement 记录（2026-12-03，待提交）
+
+- **XML**：`auth/TenantAPIKeyMapper.xml`（12，jsonb 读 resultMap + 写 RawJsonb handler）、
+  `auth/TenantMapper.xml`（2）、`auth/UserMapper.xml`（1，全限定注解迁入）、
+  `datasource/DataSourceMapper.xml`（5，3 个 jsonb 列）、`datasource/SyncLogMapper.xml`（7，
+  result jsonb）、`agentmanagement/CustomAgentMapper.xml`（5，config 读 CAST + 写 RawJsonb）。
+- **配额适配器**：`TenantStorageQuotaAdapter` 改依赖 `TenantRepository`；新增
+  `TenantMapper.adjustStorageUsed`（GREATEST，XML）替代 JdbcTemplate 拼接；A7/直注基线摘除。
+- **租户谓词裁决（对方案文字的偏离，已按实际通道登记）**：`TenantAPIKeyMapper` 的
+  `listByTenant/selectByIdForTenant/updateForTenant/revokeForTenant` **保留显式 tenant_id**——
+  系统管理员跨租户管理通道（`@IgnoreTenant` + 路径租户）不能只靠当前上下文；登记为
+  `system-maintenance` 批准例外。平台 Key 的 `tenant_id=NULL` 仍只在 insert 路径。
+  CustomAgent 5 条保留本租户 CRUD 谓词（方案只要求不新增共享目录 OR 条件）。
+- **验证**：R-2 272→**241**；覆盖清单 297；XML 契约/语句/表属主/租户守卫全绿；
+  API Key（Repository 9 / Service 26 / Controller 22）、DataSource（Repository 25 / Service 50 /
+  Http 38）、Agent 契约 3、System 契约 19、FullTableWriteGuard 9 全绿；`mvn -B clean verify` 绿。
+  RLS 由既有 `TenantRlsPolicyPostgresTest`（tenant_api_keys 双 Key）覆盖。
 
 ## 2. 目标与非目标
 

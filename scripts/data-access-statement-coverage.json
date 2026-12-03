@@ -1,13 +1,13 @@
 {
  "generatedAt": "2026-12-03",
  "note": "Task 0 机器盘点：source=annotation 的条目与 MapperSqlAnnotationsTest 双向对账；迁移后改 source 或删除条目，基线不得空转。",
- "total": 296,
+ "total": 297,
  "statements": [
   {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#getByIdAndTenant",
    "domain": "agentmanagement",
    "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "custom_agents"
@@ -28,7 +28,7 @@
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#insertAgent",
    "domain": "agentmanagement",
    "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "custom_agents"
@@ -50,7 +50,7 @@
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#listByTenant",
    "domain": "agentmanagement",
    "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "custom_agents"
@@ -72,7 +72,7 @@
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#softDelete",
    "domain": "agentmanagement",
    "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "custom_agents"
@@ -96,7 +96,7 @@
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#updateAgent",
    "domain": "agentmanagement",
    "file": "backend/app/src/main/java/com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "custom_agents"
@@ -117,7 +117,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#insert",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "tenant_api_keys"
@@ -156,7 +156,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listByPlaceholderHash",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "tenant_api_keys"
@@ -173,7 +173,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listByTenant",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "tenant_api_keys"
@@ -192,7 +192,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#listPlatform",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "tenant_api_keys"
@@ -209,7 +209,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#revokeForTenant",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "tenant_api_keys"
@@ -228,7 +228,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#revokePlatform",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "tenant_api_keys"
@@ -245,7 +245,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#selectByHash",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "tenant_api_keys"
@@ -262,7 +262,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#selectByIdForTenant",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "tenant_api_keys"
@@ -281,7 +281,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#selectFirstPlaceholderHashId",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "tenant_api_keys"
@@ -298,7 +298,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#updateForTenant",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "tenant_api_keys"
@@ -318,7 +318,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#updateKeyHash",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "tenant_api_keys"
@@ -336,7 +336,7 @@
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#updateLastUsed",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "tenant_api_keys"
@@ -351,10 +351,24 @@
    "migrationTask": "Task 4"
   },
   {
+   "id": "com.ragagent.auth.mapper.TenantMapper#adjustStorageUsed",
+   "domain": "auth",
+   "file": "backend/app/src/main/java/com/ragagent/auth/mapper/TenantMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "tenants"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 4"
+  },
+  {
    "id": "com.ragagent.auth.mapper.TenantMapper#applyDefaultStorageQuota",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/mapper/TenantMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "tenants"
@@ -390,7 +404,7 @@
    "id": "com.ragagent.auth.mapper.UserMapper#insertTenantless",
    "domain": "auth",
    "file": "backend/app/src/main/java/com/ragagent/auth/mapper/UserMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "users"
@@ -1128,7 +1142,7 @@
    "id": "com.ragagent.datasource.mapper.DataSourceMapper#selectActive",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/DataSourceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "data_sources"
@@ -1147,7 +1161,7 @@
    "id": "com.ragagent.datasource.mapper.DataSourceMapper#selectByIdOrNull",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/DataSourceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "data_sources"
@@ -1166,7 +1180,7 @@
    "id": "com.ragagent.datasource.mapper.DataSourceMapper#selectByKnowledgeBase",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/DataSourceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "data_sources"
@@ -1185,7 +1199,7 @@
    "id": "com.ragagent.datasource.mapper.DataSourceMapper#softDeleteById",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/DataSourceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "data_sources"
@@ -1204,7 +1218,7 @@
    "id": "com.ragagent.datasource.mapper.DataSourceMapper#updateSyncDeletions",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/DataSourceMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "data_sources"
@@ -1223,7 +1237,7 @@
    "id": "com.ragagent.datasource.mapper.SyncLogMapper#cancelPending",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "sync_logs"
@@ -1240,7 +1254,7 @@
    "id": "com.ragagent.datasource.mapper.SyncLogMapper#countByStatus",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "sync_logs"
@@ -1257,7 +1271,7 @@
    "id": "com.ragagent.datasource.mapper.SyncLogMapper#deleteStartedBefore",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "sync_logs"
@@ -1274,7 +1288,7 @@
    "id": "com.ragagent.datasource.mapper.SyncLogMapper#selectByDataSource",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "sync_logs"
@@ -1291,7 +1305,7 @@
    "id": "com.ragagent.datasource.mapper.SyncLogMapper#selectByIdOrNull",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "sync_logs"
@@ -1308,7 +1322,7 @@
    "id": "com.ragagent.datasource.mapper.SyncLogMapper#selectLatest",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "sync_logs"
@@ -1325,7 +1339,7 @@
    "id": "com.ragagent.datasource.mapper.SyncLogMapper#updateResult",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "sync_logs"

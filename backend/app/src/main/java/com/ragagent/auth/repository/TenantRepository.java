@@ -93,6 +93,16 @@ public class TenantRepository {
         mapper.insert(tenant);
     }
 
+    /** 全表配额更新（管理员运维；FullTableWriteGuard 已登记）。 */
+    public int applyDefaultStorageQuota(long quotaBytes) {
+        return mapper.applyDefaultStorageQuota(quotaBytes);
+    }
+
+    /** 存储用量增减（GREATEST 夹 0）；配额读写都在租户属主域。 */
+    public void adjustStorageUsed(long tenantId, long delta, OffsetDateTime now) {
+        mapper.adjustStorageUsed(tenantId, delta, now);
+    }
+
     public void updateById(Tenant tenant) {
         mapper.updateById(tenant);
     }

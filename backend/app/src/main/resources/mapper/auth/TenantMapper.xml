@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  租户表（C 类）：Task 4 迁入。applyDefaultStorageQuota 是全表 UPDATE 的显式登记
+  例外（FullTableWriteGuard 已登记方法名）；adjustStorageUsed 用 GREATEST 夹 0
+  （PG/H2 语法一致），替代配额适配器里的 JdbcTemplate 拼接。
+-->
+<mapper namespace="com.ragagent.auth.mapper.TenantMapper">
+
+    <update id="applyDefaultStorageQuota">
+        UPDATE tenants SET storage_quota = #{quotaBytes}
+    </update>
+
+    <update id="adjustStorageUsed">
+        UPDATE tenants
+        SET storage_used = GREATEST(COALESCE(storage_used, 0) + #{delta}, 0),
+            updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

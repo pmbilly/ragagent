@@ -29,7 +29,6 @@ class DirectMapperInjectionTest {
             Map.entry("com.ragagent.memory.adapter.CustomerMemoryErasureAdapter", "客户记忆擦除适配器，Task 12 改端口"),
             Map.entry("com.ragagent.memory.adapter.CustomerMemoryStatsAdapter", "客户记忆统计适配器，Task 12 改端口"),
             Map.entry("com.ragagent.auth.adapter.AdminUserAdapter", "管理端用户适配器，Task 12 收口"),
-            Map.entry("com.ragagent.auth.adapter.TenantStorageQuotaAdapter", "存储配额适配器，Task 4 改 TenantRepository/api"),
             Map.entry("com.ragagent.mcp.oauth.OAuthManager", "OAuth 管理器直注 Mapper，Task 12 收口"),
             Map.entry("com.ragagent.mcp.oauth.wiring.McpOAuthWiring", "OAuth 装配直注 Mapper，Task 12 收口"),
             Map.entry("com.ragagent.knowledge.adapter.KnowledgeBaseLookupAdapter", "知识库查找适配器，Task 12 收口"),
