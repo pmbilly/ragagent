@@ -7650,10 +7650,12 @@ export interface components {
             folderId?: string;
         };
         WikiPage: {
-            id?: string;
+            /** @default  */
+            id: string;
             /** Format: int64 */
             tenantId?: number;
-            knowledgeBaseId?: string;
+            /** @default  */
+            knowledgeBaseId: string;
             slug?: string;
             title?: string;
             pageType?: string;
@@ -7662,7 +7664,8 @@ export interface components {
             summary?: string;
             aliases?: string[];
             parentSlug?: string;
-            folderId?: string;
+            /** @default  */
+            folderId: string;
             categoryPath?: string[];
             wikiPath?: string;
             /** Format: int32 */
@@ -7677,7 +7680,8 @@ export interface components {
             /** Format: int32 */
             version?: number;
             lastEditSource?: string;
-            lastEditorId?: string;
+            /** @default  */
+            lastEditorId: string;
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -7697,11 +7701,14 @@ export interface components {
             moveParent?: boolean;
         };
         WikiFolder: {
-            id?: string;
+            /** @default  */
+            id: string;
             /** Format: int64 */
             tenantId?: number;
-            knowledgeBaseId?: string;
-            parentId?: string;
+            /** @default  */
+            knowledgeBaseId: string;
+            /** @default  */
+            parentId: string;
             name?: string;
             path?: string;
             /** Format: int32 */
@@ -8092,8 +8099,10 @@ export interface components {
             };
         };
         SyncLog: {
-            id?: string;
-            dataSourceId?: string;
+            /** @default  */
+            id: string;
+            /** @default  */
+            dataSourceId: string;
             /** Format: int64 */
             tenantId?: number;
             status?: string;
@@ -8803,8 +8812,10 @@ export interface components {
             messages: components["schemas"]["Message"][];
         };
         Message: {
-            id?: string;
-            sessionId?: string;
+            /** @default  */
+            id: string;
+            /** @default  */
+            sessionId: string;
             requestId?: string;
             content?: string;
             role?: string;
@@ -8821,8 +8832,10 @@ export interface components {
             usage?: components["schemas"]["TokenUsage"];
             channel?: string;
             agentId?: string;
-            modelId?: string;
-            knowledgeId?: string;
+            /** @default  */
+            modelId: string;
+            /** @default  */
+            knowledgeId: string;
             usedMemories?: components["schemas"]["UsedMemory"][];
             /** Format: date-time */
             createdAt?: string;
@@ -9117,7 +9130,8 @@ export interface components {
         McpMetadata: {
             /** Format: int64 */
             tenantId?: number;
-            serviceId?: string;
+            /** @default  */
+            serviceId: string;
             principal?: string;
             configFingerprint?: string;
             tools?: components["schemas"]["McpTool"][];
@@ -9479,12 +9493,13 @@ export interface components {
             deletedAt?: string;
         };
         User: {
-            id?: string;
+            /** @default  */
+            id: string;
             username?: string;
             email?: string;
             avatar?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            /** @default  */
+            tenantId: string;
             isActive?: boolean;
             canAccessAllTenants?: boolean;
             isSystemAdmin?: boolean;
@@ -9767,8 +9782,7 @@ export interface components {
             username?: string;
             email?: string;
             avatar?: string;
-            /** Format: int64 */
-            tenantId?: number;
+            tenantId?: string;
             isActive?: boolean;
             canAccessAllTenants?: boolean;
             isSystemAdmin?: boolean;
@@ -10302,10 +10316,12 @@ export interface components {
             summary?: string;
         };
         WikiPageIssue: {
-            id?: string;
+            /** @default  */
+            id: string;
             /** Format: int64 */
             tenantId?: number;
-            knowledgeBaseId?: string;
+            /** @default  */
+            knowledgeBaseId: string;
             slug?: string;
             issueType?: string;
             description?: string;
@@ -10367,11 +10383,14 @@ export interface components {
             folders?: components["schemas"]["WikiFolderNode"][];
         };
         WikiFolderNode: {
-            id?: string;
+            /** @default  */
+            id: string;
             /** Format: int64 */
             tenantId?: number;
-            knowledgeBaseId?: string;
-            parentId?: string;
+            /** @default  */
+            knowledgeBaseId: string;
+            /** @default  */
+            parentId: string;
             name?: string;
             path?: string;
             /** Format: int32 */

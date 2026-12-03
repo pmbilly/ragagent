@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.LongSupplier;
 
@@ -181,6 +182,9 @@ public class DatabaseQueryTool extends BaseTool {
                     rowMap.put(columns.get(i), new String(b, java.nio.charset.StandardCharsets.UTF_8));
                 } else if (val instanceof BigDecimal bd) {
                     rowMap.put(columns.get(i), bd.toPlainString());
+                } else if (val instanceof Number number && isObjectIdColumn(columns.get(i))) {
+                    // V1 对象主键/引用列是 bigint；JSON 仍按十进制字符串输出，避免前端 2^53 精度丢失。
+                    rowMap.put(columns.get(i), Long.toString(number.longValue()));
                 } else {
                     rowMap.put(columns.get(i), val);
                 }
@@ -200,6 +204,12 @@ public class DatabaseQueryTool extends BaseTool {
         data.put("displayType", "database_query");
         result.setData(data);
         return result;
+    }
+
+    /** 对象 ID 列判定：id 或 *_id；计数/聚合列保持 JSON number。 */
+    private static boolean isObjectIdColumn(String column) {
+        String name = column == null ? "" : column.toLowerCase(Locale.ROOT);
+        return name.equals("id") || name.endsWith("_id");
     }
 
     private ToolResult failure(String error) {

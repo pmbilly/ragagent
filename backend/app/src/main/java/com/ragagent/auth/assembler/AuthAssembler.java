@@ -31,6 +31,7 @@ import com.ragagent.auth.dto.tenant.TenantInvitationResponse;
 import com.ragagent.auth.dto.tenant.TenantMemberResponse;
 import com.ragagent.auth.dto.tenant.TenantResponse;
 import com.ragagent.auth.dto.tenant.TenantRowView;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantRole;
 import java.util.List;
 
@@ -118,7 +119,7 @@ public final class AuthAssembler {
                 src.username(),
                 src.email(),
                 src.avatar(),
-                src.tenantId(),
+                IdCodec.format(src.tenantId()),
                 src.isActive(),
                 src.canAccessAllTenants(),
                 src.isSystemAdmin(),
@@ -269,7 +270,7 @@ public final class AuthAssembler {
             return null;
         }
         return src.stream()
-                .map(m -> m == null ? null : new MembershipVo(m.tenantId(), m.tenantName(), m.role()))
+                .map(m -> m == null ? null : new MembershipVo(IdCodec.format(m.tenantId()), m.tenantName(), m.role()))
                 .toList();
     }
 }

@@ -14,7 +14,7 @@ public record UserInfoVo(
         String username,
         String email,
         String avatar,
-        long tenantId,
+        String tenantId,
         boolean isActive,
         boolean canAccessAllTenants,
         boolean isSystemAdmin,

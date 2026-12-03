@@ -5,7 +5,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.auth.api.UserPreferences;
+import com.ragagent.framework.persistence.LongIdStringSerializer;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
@@ -29,6 +31,7 @@ public class User {
 
     @TableId(type = IdType.ASSIGN_ID)
     @Schema(type = "string")
+    @JsonSerialize(using = LongIdStringSerializer.class)
     private Long id;
     private String username;
     private String email;
@@ -37,7 +40,9 @@ public class User {
     private String passwordHash;
 
     private String avatar;
-    /** 非空 Long：0 表示无租户 */
+    /** 非空 Long：0 表示无租户；JSON 仍为十进制字符串。 */
+    @Schema(type = "string")
+    @JsonSerialize(using = LongIdStringSerializer.class)
     private Long tenantId;
     /** 布尔（列默认 true） */
     private boolean isActive;

@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
  * 4.5b 回放：grep_chunks 的录制回放。
  *
  * <p>连接同一 dev PG（localhost:15432，租户 10002）：本测试自行种同一份种子
- * （id 前缀 aa45b），经 {@link JdbcGrepSearch} 真跑与仓储层同构的 SQL
+ * （id 数值段 450001~454999），经 {@link JdbcGrepSearch} 真跑与仓储层同构的 SQL
  * （~* 正则、scopeClause OR、created_at DESC LIMIT 500、COUNT(*) 回填）。
  * dev PG 不可达时测试显式失败（不允许跳过）。</p>
  *
@@ -37,9 +37,9 @@ import org.junit.jupiter.api.Test;
  */
 class GrepChunksRecordingTest {
 
-    static final String KB_A = "aa45ba01";
-    static final String KB_B = "aa45ba02";
-    static final String KB_C = "aa45ba03";
+    static final String KB_A = "450001";
+    static final String KB_B = "450002";
+    static final String KB_C = "450003";
 
     static Connection db;
 
@@ -51,63 +51,63 @@ class GrepChunksRecordingTest {
         String pass = System.getenv().getOrDefault("ZZ_PG_PASS", "postgres123!@#");
         db = DriverManager.getConnection(url, user, pass);
         try (var st = db.createStatement()) {
-            st.execute("DELETE FROM knowledge_tag_relations WHERE knowledge_id LIKE 'aa45b%' OR tag_id LIKE 'aa45b%'");
-            st.execute("DELETE FROM chunks WHERE id LIKE 'aa45b%'");
-            st.execute("DELETE FROM knowledges WHERE id LIKE 'aa45b%'");
+            st.execute("DELETE FROM knowledge_tag_relations WHERE knowledge_id BETWEEN 451001 AND 451999 OR tag_id BETWEEN 453001 AND 453999");
+            st.execute("DELETE FROM chunks WHERE id BETWEEN 452001 AND 452999");
+            st.execute("DELETE FROM knowledges WHERE id BETWEEN 451001 AND 451999");
         }
         String[][] knowledges = {
-                {"aa45bb01", KB_A, "Stardust Engine Guide"},
-                {"aa45bb02", KB_A, "Skyvault Fuel Manual"},
-                {"aa45bb03", KB_A, "Psionic FAQ"},
-                {"aa45bb04", KB_A, "Duplicate Doc"},
-                {"aa45bb05", KB_A, ""},
-                {"aa45bb06", KB_B, "Tagged Manual"},
-                {"aa45bb07", KB_B, "Untagged Doc"},
-                {"aa45bb08", KB_C, "MMR Corpus"},
+                {"451001", KB_A, "Stardust Engine Guide"},
+                {"451002", KB_A, "Skyvault Fuel Manual"},
+                {"451003", KB_A, "Psionic FAQ"},
+                {"451004", KB_A, "Duplicate Doc"},
+                {"451005", KB_A, ""},
+                {"451006", KB_B, "Tagged Manual"},
+                {"451007", KB_B, "Untagged Doc"},
+                {"451008", KB_C, "MMR Corpus"},
         };
         try (PreparedStatement ps = db.prepareStatement(
                 "INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, source) VALUES (?, 10002, ?, 'file', ?, 'upload')")) {
             for (String[] k : knowledges) {
-                ps.setString(1, k[0]);
-                ps.setString(2, k[1]);
+                ps.setLong(1, Long.parseLong(k[0]));
+                ps.setLong(2, Long.parseLong(k[1]));
                 ps.setString(3, k[2]);
                 ps.addBatch();
             }
             ps.executeBatch();
         }
         List<String[]> chunks = new ArrayList<>();
-        chunks.add(new String[]{"aa45bc01", "aa45bb01", KB_A, "0",
+        chunks.add(new String[]{"452001", "451001", KB_A, "0",
                 "The stardust engine uses a psionic core. stardust appears twice here.", "t", "", "", "", "1"});
-        chunks.add(new String[]{"aa45bc02", "aa45bb01", KB_A, "1",
+        chunks.add(new String[]{"452002", "451001", KB_A, "1",
                 "Stardust engines require skyvault fuel and regular maintenance.", "t", "", "", "", "2"});
-        chunks.add(new String[]{"aa45bc13", "aa45bb01", KB_A, "2",
+        chunks.add(new String[]{"452013", "451001", KB_A, "2",
                 "no keyword here at all", "t", "", "", "", "3"});
-        chunks.add(new String[]{"aa45bc10", "aa45bb01", KB_A, "3",
+        chunks.add(new String[]{"452010", "451001", KB_A, "3",
                 "stardust disabled chunk", "f", "", "", "", "4"});
-        chunks.add(new String[]{"aa45bc03", "aa45bb02", KB_A, "0",
+        chunks.add(new String[]{"452003", "451002", KB_A, "0",
                 "skyvault fuel is refined from psionic crystals.", "t", "", "", "", "5"});
-        chunks.add(new String[]{"aa45bc04", "aa45bb02", KB_A, "1",
+        chunks.add(new String[]{"452004", "451002", KB_A, "1",
                 "unrelated content about gardening tools", "t", "", "", "", "6"});
-        chunks.add(new String[]{"aa45bc05", "aa45bb03", KB_A, "0",
+        chunks.add(new String[]{"452005", "451003", KB_A, "0",
                 "How do I tune the psionic emitter?", "t", "faq",
                 "{\"standardQuestion\":\"How do I tune the psionic emitter?\","
                         + "\"similarQuestions\":[\"psionic emitter tuning help\",\"emitter FAQ\"],"
                         + "\"answers\":[\"Turn the knob clockwise.\",\"Check the skyvault manual.\"]}",
                 "", "7"});
-        chunks.add(new String[]{"aa45bc06", "aa45bb04", KB_A, "0",
-                "  The STARDUST Engine  ", "t", "", "", "aa45be01", "8"});
-        chunks.add(new String[]{"aa45bc07", "aa45bb04", KB_A, "1",
-                "the stardust engine", "t", "", "", "aa45be01", "9"});
-        chunks.add(new String[]{"aa45bc08", "aa45bb04", KB_A, "2",
+        chunks.add(new String[]{"452006", "451004", KB_A, "0",
+                "  The STARDUST Engine  ", "t", "", "", "454001", "8"});
+        chunks.add(new String[]{"452007", "451004", KB_A, "1",
+                "the stardust engine", "t", "", "", "454001", "9"});
+        chunks.add(new String[]{"452008", "451004", KB_A, "2",
                 "the stardust engine", "t", "", "", "", "10"});
-        chunks.add(new String[]{"aa45bc09", "aa45bb05", KB_A, "0",
+        chunks.add(new String[]{"452009", "451005", KB_A, "0",
                 "psionic crystal storage notes", "t", "", "", "", "11"});
-        chunks.add(new String[]{"aa45bc11", "aa45bb06", KB_B, "0",
+        chunks.add(new String[]{"452011", "451006", KB_B, "0",
                 "rag agent deployment notes stardust", "t", "", "", "", "12"});
-        chunks.add(new String[]{"aa45bc12", "aa45bb07", KB_B, "0",
+        chunks.add(new String[]{"452012", "451007", KB_B, "0",
                 "rag agent untagged stardust", "t", "", "", "", "13"});
         for (int i = 0; i < 35; i++) {
-            chunks.add(new String[]{String.format("aa45bc%02d", 20 + i), "aa45bb08", KB_C,
+            chunks.add(new String[]{String.format("4520%02d", 20 + i), "451008", KB_C,
                     String.valueOf(i), String.format("engine filler word%02d", i), "t", "", "", "",
                     String.valueOf(20 + i)});
         }
@@ -118,9 +118,9 @@ class GrepChunksRecordingTest {
                         + " VALUES (?, 10002, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?)")) {
             for (String[] c : chunks) {
                 int idx = Integer.parseInt(c[3]);
-                ps.setString(1, c[0]);
-                ps.setString(2, c[2]);
-                ps.setString(3, c[1]);
+                ps.setLong(1, Long.parseLong(c[0]));
+                ps.setLong(2, Long.parseLong(c[2]));
+                ps.setLong(3, Long.parseLong(c[1]));
                 ps.setString(4, c[4]);
                 ps.setInt(5, idx);
                 ps.setBoolean(6, "t".equals(c[5]));
@@ -135,7 +135,7 @@ class GrepChunksRecordingTest {
                 if (c[8].isEmpty()) {
                     ps.setObject(11, null);
                 } else {
-                    ps.setString(11, c[8]);
+                    ps.setLong(11, Long.parseLong(c[8]));
                 }
                 ps.setTimestamp(12, Timestamp.from(base.plusSeconds(Long.parseLong(c[9]))));
                 ps.addBatch();
@@ -143,7 +143,7 @@ class GrepChunksRecordingTest {
             ps.executeBatch();
         }
         try (var st = db.createStatement()) {
-            st.execute("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id) VALUES ('aa45bb06', 'aa45bd01', 910001)");
+            st.execute("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id) VALUES (451006, 453001, 910001)");
         }
     }
 
@@ -165,7 +165,7 @@ class GrepChunksRecordingTest {
             List<Object> args = new ArrayList<>();
             if (!knowledgeIDs.isEmpty()) {
                 clauses.add("chunks.knowledge_id IN (" + placeholders(knowledgeIDs.size()) + ")");
-                args.addAll(knowledgeIDs);
+                args.addAll(knowledgeIDs.stream().map(Long::valueOf).toList());
             }
             for (SearchTarget t : tagTargets) {
                 if (t == null || t.knowledgeBaseId() == null || t.knowledgeBaseId().isEmpty()
@@ -184,9 +184,9 @@ class GrepChunksRecordingTest {
                         + "SELECT 1 FROM knowledge_tag_relations ktr "
                         + "WHERE ktr.knowledge_id = chunks.knowledge_id AND ktr.tag_id IN ("
                         + placeholders(t.tagIds().size()) + ")))");
-                args.add(t.knowledgeBaseId());
+                args.add(Long.valueOf(t.knowledgeBaseId()));
                 args.add(tenantId);
-                args.addAll(t.tagIds());
+                args.addAll(t.tagIds().stream().map(Long::valueOf).toList());
             }
             for (String kbId : fullKbIDs) {
                 long tenantId = kbTenantMap.getOrDefault(kbId, 0L);
@@ -194,7 +194,7 @@ class GrepChunksRecordingTest {
                     continue;
                 }
                 clauses.add("(chunks.knowledge_base_id = ? AND chunks.tenant_id = ?)");
-                args.add(kbId);
+                args.add(Long.valueOf(kbId));
                 args.add(tenantId);
             }
             if (clauses.isEmpty()) {
@@ -265,7 +265,7 @@ class GrepChunksRecordingTest {
                                 + " AND is_enabled = ? AND deleted_at IS NULL GROUP BY knowledge_id")) {
                     int slot = 1;
                     for (String kid : kids) {
-                        ps.setString(slot++, kid);
+                        ps.setLong(slot++, Long.parseLong(kid));
                     }
                     ps.setBoolean(slot, true);
                     try (ResultSet rs = ps.executeQuery()) {
@@ -310,7 +310,7 @@ class GrepChunksRecordingTest {
 
     private static void assertToolResult(String label, ToolResult result, String goldenKey) {
         JsonNode r = rec(goldenKey);
-        assertThat(result.isSuccess()).as("%s success", label).isEqualTo(r.get("success").asBoolean());
+        assertThat(result.isSuccess()).as("%s success (error=%s)", label, result.getError()).isEqualTo(r.get("success").asBoolean());
         // 输出数字形态与录制侧不同（1 vs 1.0）——语义比较吸收
         assertThat(ContractJson.deep(result.getOutput())).as("%s output", label)
                 .isEqualTo(ContractJson.deep(r.get("output").asText()));
@@ -382,7 +382,7 @@ class GrepChunksRecordingTest {
     void tagScope() {
         SearchTarget.SearchTargets targets = new SearchTarget.SearchTargets(List.of(
                 new SearchTarget(SearchTarget.TYPE_KNOWLEDGE_BASE, KB_B, 10002, null,
-                        List.of("aa45bd01"), null, false)));
+                        List.of("453001"), null, false)));
         GrepChunksTool tool = new GrepChunksTool(new JdbcGrepSearch(), targets);
         assertToolResult("tag_scope", tool.execute(req("{\"query\":\"rag\"}")),
                 "grep_chunks_tag_scope");
@@ -392,7 +392,7 @@ class GrepChunksRecordingTest {
     void knowledgeScope() {
         SearchTarget.SearchTargets targets = new SearchTarget.SearchTargets(List.of(
                 new SearchTarget(SearchTarget.TYPE_KNOWLEDGE, KB_B, 10002,
-                        List.of("aa45bb07"), null, null, false)));
+                        List.of("451007"), null, null, false)));
         GrepChunksTool tool = new GrepChunksTool(new JdbcGrepSearch(), targets);
         assertToolResult("knowledge_scope", tool.execute(req("{\"query\":\"stardust\"}")),
                 "grep_chunks_knowledge_scope");
@@ -403,7 +403,7 @@ class GrepChunksRecordingTest {
         SearchTarget.SearchTargets targets = new SearchTarget.SearchTargets(List.of(
                 SearchTarget.wholeKb(KB_A, 10002),
                 new SearchTarget(SearchTarget.TYPE_KNOWLEDGE_BASE, KB_B, 10002, null,
-                        List.of("aa45bd01"), null, false)));
+                        List.of("453001"), null, false)));
         GrepChunksTool tool = new GrepChunksTool(new JdbcGrepSearch(), targets);
         assertToolResult("mixed_scope", tool.execute(req("{\"query\":\"stardust\"}")),
                 "grep_chunks_mixed_scope");
