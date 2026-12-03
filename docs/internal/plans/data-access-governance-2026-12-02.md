@@ -1,648 +1,397 @@
-# 数据访问层治理实施方案（注解 SQL → XML / Repository 收口 / 租户条件清零 / JdbcTemplate 白名单）
+# 数据访问层治理实施方案 v2（XML / Repository / 跨域属主 / 租户条件 / JDBC 白名单）
 
-- 日期：2026-12-02
-- 状态：待评审
-- 对应蓝图：5.11、5.7.8、7.3、7.6
-- 前置依赖：建议先执行《新 V1 基线重建与主键/时间/软删统一实施方案》；本方案按域与其交替执行
-- 本方案性质：只规定实施方案；本文件形成时未修改 Java、SQL、应用配置，也未运行项目测试
+- 初版日期：2026-12-02
+- v2 修订：2026-12-03
+- 状态：待评审；第 1 节决策门未通过前不得开始代码迁移
+- 对应蓝图：D5、D14、D22、D25、5.5、5.7、5.11、6、7
+- 关联方案：《新 V1 基线重建与主键/时间/软删统一实施方案》
+- 本方案性质：只规定实施方案；本次修订不修改 Java、SQL、应用配置，也不以文档评审代替项目测试
+- v2 修订原因：纠正 v1 的现状失真、跨域任务错配、红色守卫、既有测试漏项、H2 冲突、事务边界偏离与验收盲区
 
 ## 0. 给实施 Agent 的执行约束
 
-1. **一次只迁一个域**。不得把“全部注解 SQL 删掉 + 全部 JdbcTemplate 清零 + 删除 TenantFilterGuard”放在同一个提交。
-2. **先写失败测试，再迁 SQL**。每个域至少要有：Mapper XML 可解析、该域最复杂 SQL 的真 PostgreSQL 用例、租户隔离用例。
-3. **不改 SQL 语义**。迁 XML 是等价重写，不是顺手优化查询、改排序、改分页或改软删语义；需要改语义的另开任务。
-4. **不改 HTTP 契约**。Mapper 出入参仍是 Entity/Condition/投影对象；不得借机把 VO 塞进 Repository。
-5. **A/C 类租户表不写 `tenant_id` 条件**。B 类共享目录、D 类全局表、系统通道、retrieval-engine 索引谓词是显式例外，必须登记，不得“看起来像漏了”就删。
-6. **不允许把 JdbcTemplate 换成 JdbcClient 就算治理完成**。两者都绕开 MyBatis/RLS 边界；目标是把域内数据访问收回 Repository/Mapper，只有白名单可以保留。
-7. 本方案不引入新的 ORM、不升级 MyBatis-Plus、不引入 JobRunr/Sa-Token/Modulith；技术栈保持当前 `3.3.13` 基线。
-8. 与《新 V1 基线重建》并行时，同一域先完成 ID 类型迁移（`Long`），再迁 XML；禁止同一 Mapper 同时做“注解 SQL 删除 + ID 类型变更 + 业务改写”三件事。
+1. **先过决策门，再写迁移代码**。第 1 节的 H2、软删、工具数据源三项决策必须有明确结论，并同步蓝图或关联方案；不得由实施 Agent 在单个 Mapper 中临时选择。
+2. **一次只完成一个域或一个明确基础设施切片**。不得把“全部注解 SQL 删除 + 全部 JDBC 收敛 + 删除 TenantFilterGuard”放在同一个提交。
+3. **每个提交保持绿色**。不允许提交预期长期失败的守卫。存量问题用双向棘轮：基线外新增即红，已清理条目未从基线删除也红。
+4. **每个域按固定顺序执行**：ID/DDL 就绪 → 跨域属主与端口 → XML/Repository → 租户条件清理 → 类型处理器 → 域内测试与真 PG → 架构守卫 → 必要的 API/UI/检索回归。
+5. **不改变业务语义和 HTTP 契约**。除本方案明确批准的“租户条件改由插件注入”和“跨域 SQL 改走属主域 API”外，不顺手修改排序、分页、锁、软删、upsert、返回字段或错误语义。
+6. **跨域端口先于 XML**。不得先把其他域的表搬进本域 XML，再把“跨域 API 改造”留到以后。
+7. **A/C 类业务 SQL 不保留手写 `tenant_id`**。B 类共享目录、D 类全局表、系统通道和 retrieval-engine 索引谓词必须按实际语句登记；不得凭表名猜测例外。
+8. **不新增 A/C 租户例外**。TenantLine 或 JSqlParser 无法处理某条 SQL 时，该域不得验收；可以先回退本域，不得通过新增永久例外或关闭 RLS 假装完成。
+9. **不允许把 JdbcTemplate 换成 JdbcClient 就算治理完成**。只有第 4.4 节的精确白名单可以保留，包级白名单不得扩大到整个 `config..` 或 `framework.persistence..`。
+10. **事务只在 Service 公开用例方法上**。Repository 提供锁与原子 SQL，不把 `@Transactional` 移到 Repository 来规避 Service 自调用；事务内不得调用 LLM、Embedding、向量库、渠道或其他外部系统。
+11. **与 V1/ID 方案同域串行**：先完成 ID 类型迁移，再改 XML；禁止同一 Mapper 同时承担 ID 变更、注解删除和业务改写。
+12. 本专项不升级 Spring Boot/MyBatis-Plus，不引入 JobRunr、Sa-Token 或 Spring Modulith；这些属于其他蓝图工作流，不代表本专项可以替代它们的验收。
 
-## 1. 目标与非目标
+## 1. 评审决策门
 
-### 1.1 目标
+以下三项是执行前置条件。表中“建议结论”用于评审，不等于已经获批。
 
-1. **注解 SQL 清零**：`backend/app/src/main/java/**/mapper/*.java` 不再出现 `@Select`、`@Insert`、`@Update`、`@Delete`；自定义 SQL 全部进 `backend/app/src/main/resources/mapper/<domain>/*.xml`。
-2. **Repository 收口**：Mapper 只能被 `repository` / `mapper` 包引用；12 个直接注入 Mapper 的 Adapter/Service 改为注入所属域的 Repository；删除 `MemoryTxTemplate` 这类为绕自调用而生的 bean。
-3. **租户条件清零**：A/C 类租户表的 SQL 不再手写 `tenant_id`；由 `TenantLineInnerInterceptor` 自动注入 + RLS 兜底；B/D/系统通道例外登记并测试。
-4. **JdbcTemplate 白名单**：`JdbcTemplate`/`JdbcClient` 只允许出现在 pgvector 检索、`DatabaseQueryTool` 只读工具、framework 数据源/守卫基础设施；其余 18 个实际使用文件中，除白名单外全部收回 Mapper/Repository/跨域 `api`。
-5. **守卫可执行**：新增 4 个 Java 测试（无 SQL 注解、JdbcTemplate 白名单、Mapper 注入边界、租户条件清单），替代当前的文本守卫；最终删除 `scripts/check-mapper-annotations.py`。
-6. **行为可验证**：`PostgresTenantIsolationIT` 从“tenant-line off + 手写条件”切换为“tenant-line auto + RLS”；每个域至少一个真 PG 用例覆盖复杂 SQL。
-
-### 1.2 非目标
-
-- 不一次性把 91 个 Repository 改成 `ServiceImpl`。本轮只要求“Mapper 访问入口收口 + 事务/锁规则 + 被触碰的单表聚合根优先继承 `ServiceImpl`”；未触碰的仓储登记在 HANDOFF，随域演进。
-- 不删除 `SoftDeleteFilterGuard`/`FullTableWriteGuard`。软删显式过滤方案见《新 V1 基线重建》2.4。
-- 不改 RLS 策略、表结构、ID 类型；这些属于基线方案。
-- 不把外部检索引擎（ES/Milvus）的查询改成 MyBatis；它们不受 RLS 保护，仍由知识库归属校验负责。
-- 不重写所有测试；只新增/调整被迁域的 Mapper/Repository 测试。
-- 不追求 `scripts/` 下所有 Python 守卫清零；本方案只删除注解 SQL 守卫，RLS/schema 守卫保留。
-
-## 2. 已核实现状
-
-### 2.1 注解 SQL 分布（298 个方法 / 37 个文件）
-
-| 域 | 方法数 | Mapper 文件 |
-|---|---:|---|
-| memory | 85 | 7（`MemoryItemMapper` 24、`MemoryTopicStatMapper` 14、`MemorySubjectMapper` 11、`MemoryItemEmbeddingMapper` 10、`MemoryDocAffinityMapper` 10、`MemoryExtractionSessionMapper` 9、`MemoryTombstoneMapper` 7） |
-| knowledge | 80 | 7（`WikiPageMapper` 31、`KnowledgeTagMapper` 23、`WikiFolderMapper` 8、`WikiPageRevisionMapper` 7、`TaskPendingOpMapper` 4、`ChunkMapper` 4、`WikiPageIssueMapper` 3） |
-| mcp | 26 | 5（`McpMetadataMapper` 7、`McpServiceMapper` 6、`McpToolApprovalMapper` 5、`McpOAuthTokenMapper` 5、`McpOAuthClientMapper` 3） |
-| channel | 24 | 3（`ImChannelMapper` 10、`EmbedChannelMapper` 8、`ChannelSessionMapper` 6） |
-| session | 22 | 3（`SessionMapper` 12、`MessageMapper` 7、`MessageSuggestionMapper` 3） |
-| auth | 13 | 2（`TenantAPIKeyMapper` 12、`TenantMapper` 1） |
-| datasource | 12 | 2（`SyncLogMapper` 7、`DataSourceMapper` 5） |
-| agentmanagement | 10 | 2（`CustomAgentMapper` 5、`AgentQuestionMapper` 5） |
-| customer | 8 | 2（`CustomerMapper` 7、`PassportMapper` 1） |
-| websearch | 6 | 1（`WebSearchProviderMapper` 6） |
-| vectorstore | 6 | 1（`VectorStoreMapper` 6） |
-| favorite | 4 | 1（`UserResourceFavoriteMapper` 4） |
-| model | 2 | 1（`ModelUsageMapper` 2） |
-| **合计** | **298** | **37** |
-
-SQL 形态（按文本命中，非精确语句数）：`<script>` 72 处、`ON CONFLICT` 26 处、`jsonb` 46 处、`vector` 41 处、`FOR UPDATE` 3 处、`SKIP LOCKED` 1 处、`COUNT(` 30 处。迁移时按“复杂 SQL 优先”处理，不要把 72 个 `<script>` 原样塞进 XML；用 `<if>/<foreach>/<choose>` 重写。
-
-### 2.2 JdbcTemplate / JdbcClient（21 个文本命中；3 个仅注释/package-info，18 个实际使用）
-
-| 文件 | 当前用途 | 处置 |
+| 决策 | 建议结论 | 必须同步的内容 |
 |---|---|---|
-| `retrieval-engine/.../pgvector/PgVectorRetrieveRepository` | pgvector 向量检索、`<=>`、索引条件 | **白名单** |
-| `retrieval-engine/.../pgvector/PgVectorEngineRepository` | pgvector 写入/重建/索引维护 | **白名单** |
-| `retrieval-engine/.../VectorStoreService` | 读 `vector_stores` 连接配置 | **迁出**：`spi/VectorStoreConfigPort`，app 实现 |
-| `framework/persistence/TenantFilterGuard` | 仅注释提及 JdbcTemplate；运行期拦截器 | 非数据访问；最终删除该 guard（见 Task 12） |
-| `framework/persistence/DatabaseDialects` | 方言探测 | 基础设施；H2 分支清理后保留/删除 |
-| `config/TenantDataSourceWiring` | 构造工具只读 DataSource/JdbcTemplate | 基础设施白名单 |
-| `config/EngineAssemblyConfig` | 把 JdbcTemplate 注入 pgvector 引擎 | 装配白名单 |
-| `agenttools/sql/DatabaseQueryTool`、`session/qa/tool/AgentToolDataBackends` | 受控 SQL / DuckDB 工具 | **工具白名单**（只读账号 + statement_timeout + RLS） |
-| `session/qa/tool/AgentToolKbBackends` | 知识库 grep 直查 `chunks/knowledges` | **迁出**：knowledge `api` 的 grep 端口 |
-| `session/qa/agent/AgentWebPages` | 网页引用统计直查 | **迁出**：websearch/knowledge `api` |
-| `knowledge/repository/KnowledgeSpanRepository` | Span 批量 upsert/查询 | **迁 XML** |
-| `knowledge/service/HousekeepingService` | 系统维护清理（无租户谓词） | **迁 XML + 系统通道** |
-| `knowledge/recovery/KnowledgeStartupRecovery` | 启动恢复（无租户谓词） | **迁 XML + 系统通道** |
-| `config/StartupTaskRecovery` | 启动任务恢复（无租户谓词） | **迁 XML + 系统通道** |
-| `auth/adapter/TenantStorageQuotaAdapter` | `UPDATE tenants SET storage_used` | **迁 TenantMapper XML** |
-| `agentmanagement/skill/SkillCatalogService` | agent 配置 jsonb 引用检查 | **迁 SkillRepository/Mapper XML** |
-| `storage/repository/StorageBackendRepository` | `JdbcClient` 方言 SQL | **迁 Mapper XML** |
-| `storage/repository/ResourceRepository` | `JdbcClient` 方言 SQL；含跨域 `UPDATE tenants` | **迁 Mapper XML + tenant api** |
-| `vectorstore/service/VectorStoreConfigService` | 引用计数查询 knowledge_bases | **迁跨域引用端口** |
-| `agentmanagement/skill/mapper/SkillMapper` | 仅注释提及，无实际 JdbcTemplate 字段 | 不处理；守卫按实际依赖判定 |
-| `storage/repository/package-info` | 仅文档提及 | 不处理 |
+| D1：H2 与方言分支 | **按蓝图逐步以 Testcontainers PostgreSQL 替代受影响 H2 Mapper/Repository 测试，再删除方言分支** | 修改基线方案继续保留 H2 `TestSchema` 的冲突安排；列出测试迁移清单与工作量。若评审决定暂留 H2，则本方案删除 H2 分支的任务全部撤回 |
+| D2：软删机制 | **沿用基线方案 S4：显式 `deleted_at` + Repository 过滤 + SoftDeleteFilterGuard，不启用 `@TableLogic`** | 作为对蓝图 5.11 第 4 条的正式 ADR 偏离回写蓝图；所有软删表语句必须有显式过滤或登记的系统读已删语义，不能依赖 fail-open Guard 证明正确 |
+| D3：受控 SQL 工具数据源 | **生产环境专用 `ragagent_tool` 只读账号缺失时 fail-closed，不回退主 DataSource** | 修改 `TenantDataSourceWiring`、`AgentToolDataBackends` 与部署配置；本地回退如需保留，必须显式 opt-in，且不得作为生产验收路径 |
 
-实际使用 `JdbcTemplate`/`JdbcClient` 的文件是 **18 个**；`TenantFilterGuard`、`SkillMapper` 与 `storage/repository/package-info` 只是注释/package-info 命中。
+另有两项不需要重新选择，但必须写入评审记录：
 
-### 2.3 直接注入 Mapper 的非 Repository 类（12 个）
+- 事务位置严格按蓝图放在 Service，不采用 v1 的 Repository 事务方案。
+- 本专项只完成数据访问治理，不单独宣称蓝图 7 的全部标准已经完成。
 
-| 类 | 直接注入 | 收口去向 |
+## 2. 目标与非目标
+
+### 2.1 目标
+
+1. **注解 SQL 清零**：所有后端主码不再使用 `@Select`、`@Insert`、`@Update`、`@Delete`；自定义 SQL 全部进入 `backend/app/src/main/resources/mapper/<domain>/**/*.xml`。
+2. **Repository 收口**：MyBatis Mapper 只被所属域 Repository/Mapper 基础设施引用；Controller、Service、Adapter、Wiring 不直接注入 Mapper。
+3. **跨域表属主清零**：跨域读取走属主域 `api`，每张表只有一个写属主；XML、注解、Wrapper、JdbcTemplate/JdbcClient 均纳入检查，不能只守 Java import。
+4. **数据访问类型明确**：Mapper/Repository 出入参使用 Entity、Condition 或专用投影，不返回 `Map<String, Object>`。
+5. **租户条件清零**：A/C 类业务 SQL 不手写 `tenant_id`，由 TenantLine 自动注入并由 RLS 兜底；例外清单来自实际 SQL 和表分类，不从旧 Guard 白名单反向猜测。
+6. **JDBC 精确白名单**：只保留 pgvector、受控 SQL 工具和必要装配/基础设施；白名单按类与职责约束，不允许在白名单类中新增无关业务 SQL。
+7. **事务符合蓝图**：删除 `MemoryTxTemplate`，锁与多表写入由 Service 事务包围，Repository 不自建事务模板。
+8. **守卫始终可执行**：新增 Java 守卫并复用现有 R-1/R-2、A7、MapperGuardReferenceTest；迁移期间所有提交绿色，最终删除 `scripts/check-mapper-annotations.py`。
+9. **行为证据完整**：每个语句有测试覆盖登记；复杂 SQL、动态分支、jsonb、halfvec、锁、upsert、分页、系统通道和跨租户 CRUD 在真实 PostgreSQL 验证。
+
+### 2.2 非目标
+
+- 不机械把全部 Repository 改成 `ServiceImpl`。Task 0 必须列出本专项触碰且确属单表聚合根的精确清单，不能用“优先”作为不可验收的措辞。
+- 不在本专项修改 RLS 策略、表结构或 ID 类型；这些由基线方案负责，但两方案必须同域串行。
+- 不把 Elasticsearch/Milvus 查询改成 MyBatis；其隔离仍由知识库归属校验负责。
+- 不重写与数据访问无关的测试；但 D1 决定移除 H2 后，受影响的持久化测试必须迁入真实 PG，不属于“无关测试”。
+- 不追求本专项删除全部 `scripts/check-*.py`；蓝图其余守卫清理由对应工作流负责。
+- 不在本专项完成全部 UI/API/检索安全网建设，但复用蓝图要求的既有安全网；涉及域必须执行相应回归。
+
+## 3. 修订后的已核实现状
+
+> 数量基线仍以 Task 0 的机器盘点为唯一准绳。v1 的“298 个方法”与现有 R-2 的 299 基线不一致，必须在开工前解释并统一，不能继续手工沿用。
+
+### 3.1 不能再按 v1 执行的特殊映射
+
+| 对象 | 当前实际职责/问题 | v2 处置 |
 |---|---|---|
-| `agentmanagement/adapter/AgentLookupAdapter` | `CustomAgentMapper` | `CustomAgentRepository` |
-| `agentmanagement/skill/SkillCatalogService` | `SkillMapper` + JdbcTemplate | 新增 `SkillRepository`（含引用检查） |
-| `auth/adapter/AdminUserAdapter` | `UserMapper`、`AuthTokenMapper` | `UserRepository`/`AuthTokenRepository` |
-| `auth/adapter/TenantStorageQuotaAdapter` | `TenantMapper` + JdbcTemplate | `TenantRepository.adjustStorageUsed` |
-| `knowledge/adapter/KnowledgeBaseLookupAdapter` | `KnowledgeBaseMapper` | `KnowledgeBaseRepository` |
-| `mcp/oauth/OAuthManager` | `McpServiceMapper` | `McpServiceRepository` |
-| `mcp/oauth/wiring/McpOAuthWiring` | `McpServiceMapper`（装配） | 改为注入 `McpServiceRepository` |
-| `memory/adapter/CustomerMemoryErasureAdapter` | `MemorySubjectMapper`、`MemoryItemEmbeddingMapper` | `MemoryRepository` |
-| `memory/adapter/CustomerMemoryStatsAdapter` | `MemorySubjectMapper` | `MemoryRepository` |
-| `model/adapter/ModelCatalogAdapter` | `ModelMapper` | `ModelRepository` |
-| `session/adapter/CustomerActivityAdapter` | `SessionMapper` | `SessionRepository` 统计方法 |
-| `session/adapter/CustomerSessionErasureAdapter` | `SessionMapper` | `SessionRepository.deleteByCustomer` |
+| `SharedCatalogStatements` | 当前为 **10 条**：Model 3、Skill 3、MCP 4；Model/Skill 各含 `selectWithCursor` | 以实际 10 条为起点逐条审查；不得按 v1 写成 8 条 |
+| `ModelUsageMapper` | model 域直查 `knowledge_bases`、`custom_agents`，返回 `Map<String,Object>` | **不迁 XML**；删除 Mapper，改 `ModelReferenceProvider`，由 knowledge、agentmanagement 分别实现并返回专用投影 |
+| `AgentQuestionMapper` | agentmanagement 直查 `chunks/knowledge_bases/knowledge_tags/knowledges`，含动态范围和 `Map` 返回 | **不迁 XML**；删除 Mapper，候选查询和 ID 过滤迁 knowledge `api` |
+| `CustomAgentMapper` | 当前 5 个自定义方法是本租户 CRUD，没有 v1 所述的内置目录 OR 条件 | 等价迁 XML；不得新增 `is_builtin`/`tenant_id IS NULL` 语义。共享读另行按真实调用登记 |
+| `VectorStoreService` | 写入/更新/删除 `embeddings`，并直查 `knowledge_bases` 推导租户；不是读取 `vector_stores` 配置 | 向量 JDBC 保留精确白名单；知识库归属解析移 app/SPI，删除 engine 对业务表的直查；不创建无关的 `VectorStoreConfigPort` |
+| `TenantLineInterceptor` | 已在 `beforeQuery` 与 `beforePrepare` 对 system scope 跳过读写改写，并有单元测试 | 直接复用；只补真实 PG 的 Repository/启动恢复链路证据，不重复添加无效果的 `ignoreTable` 分支 |
+| `AgentToolDataBackends` | 专用 `ragagentToolJdbc` 缺失时回退主 `JdbcTemplate` | 按 D3 改生产 fail-closed，补角色、RLS、只读和超时测试 |
+| `MemoryItemEmbeddingMapper` | 同时含 bytea 向量与 halfvec `<=>` 排名；当前数据库排名路径缺少真实 PG 覆盖 | XML 可继续使用文本 cast/专用 TypeHandler；不得临时扩大 JDBC 白名单，必须新增 halfvec 真 PG 用例 |
+| `MemoryItemStore` | 与 `MemoryVectorStore`、`MemoryIndexStore` 一样大量调用 `tx.withSubject` | 纳入 Memory 事务改造的显式文件清单 |
 
-> `session/qa/sse/JsonSseFrameSink` 与 `knowledge/task/ingest/KnowledgeImageOcr` 只注入 Jackson `ObjectMapper`，不是 MyBatis Mapper，不计入本表。
+### 3.2 必须与迁移同步处理的现有守卫
 
-### 2.4 当前租户注入边界
-
-- `application.yml`：`ragagent.persistence.tenant-line: ${RAGAGENT_TENANT_LINE:auto}`；生产默认 auto。
-- `TenantLineSqlHandler`：
-  - D 类表 `users/auth_tokens/passports/system_settings/tenants` 不注入；
-  - B 类表 `skills/models/mcp_services/custom_agents` 只有 `SharedCatalogStatements` 登记的 8 条读语句跳过注入，其余照常注入；
-  - INSERT 已显式写 `tenant_id` 时不再加列。
-- `TenantFilterGuard`：默认 `enforce`，当前 `ALLOWED_STATEMENTS` 73 条；只探测 SELECT 主查询，解析失败 fail-open；不保护 JdbcTemplate。
-- `PostgresTenantIsolationIT` 当前主测试组合是 **tenant-line off + Guard enforce + 软删 Guard**，用于证明“手写条件 + Guard + RLS”自足；`PostgresTenantLineAutoIT` 单独覆盖 auto。迁移后主测试必须切到 **auto + RLS**。
-
-## 3. 目标结构
-
-### 3.1 XML Mapper 布局
-
-```
-backend/app/src/main/resources/mapper/
-├── auth/
-│   ├── TenantMapper.xml
-│   └── TenantAPIKeyMapper.xml
-├── knowledge/
-│   ├── ChunkMapper.xml
-│   ├── KnowledgeTagMapper.xml
-│   └── wiki/
-│       ├── WikiPageMapper.xml
-│       └── ...
-├── memory/
-│   ├── MemoryItemMapper.xml
-│   └── ...
-└── ...
-```
-
-- XML `namespace` 与 Mapper 接口全限定名一致。
-- 每个 XML 有 `BaseResultMap`（实体）或 `Base_Column_List`；jsonb 列在 `resultMap` 里显式挂 TypeHandler。
-- 不用 `SELECT *`；列清单显式写出，新增列时同步。
-- 动态 SQL 用 `<if>/<foreach>/<choose>`；不再用 `@Select("<script>...")`。
-- 参数用 `@Param` 命名（多参数）或实体/Condition 对象；不返回 `Map<String,Object>`。
-- 方法名表达业务含义：`markParsing`、`claimNextPending`、`archiveExpired`；不用 `updatePartial`/`updateRow`/`setOwnerId`。
-
-### 3.2 MyBatis 配置
-
-`backend/app/src/main/resources/application.yml`：
-
-```yaml
-mybatis-plus:
-  mapper-locations: classpath*:/mapper/**/*.xml
-  configuration:
-    map-underscore-to-camel-case: true
-  global-config:
-    db-config:
-      id-type: assign_id        # 与基线方案一致；新实体默认雪花
-```
-
-- `@TableName(autoResultMap = true)` 保留，供 `BaseMapper` 复用 jsonb TypeHandler；XML 的 `resultMap` 不依赖它，但仍显式挂 handler。
-- 不启用 `@TableLogic`；软删仍显式 `deleted_at IS NULL` + `SoftDeleteFilterGuard`。
-- `TenantLineInterceptor` 仍最先执行；`TenantFilterGuard` 在迁移期保留，Task 12 删除。
-
-### 3.3 租户条件策略
-
-| 表类 | SQL 中是否写 `tenant_id` | 机制 |
+| 现有测试/机制 | 迁移影响 | 处理要求 |
 |---|---|---|
-| A 普通租户表 | **不写** | `TenantLine` 自动注入 SELECT/UPDATE/DELETE；INSERT 由插件补列；RLS 兜底 |
-| B 共享目录表（`skills/models/mcp_services/custom_agents`） | **只允许登记语句写** | 本租户 + 平台内置；`SharedCatalogStatements` 保留，语句 ID 不变 |
-| C 租户主体表（`tenants`） | **不写** | `TenantLine` 不注入，走系统通道；RLS 按 `id` |
-| D 全局表（`users/auth_tokens/passports/system_settings`） | **不写** | 系统通道；RLS `system_only` |
-| 系统维护/启动恢复 | **不写** | `TenantSystemScope`/`@IgnoreTenant`；`TenantLineSqlHandler` 在系统作用域跳过注入；RLS `ragagent_system_scope()` |
-| retrieval-engine pgvector | **保留** `tenant_id`/`knowledge_base_id` | 索引命中谓词，不受 MyBatis 插件保护；RLS 兜底 |
+| `PackageRestructureBoundaryTest` R-2 | 精确断言注解 SQL 基线，清理后必须下降 | 每域同步下调；最终改成零基线或由新零注解守卫替代 |
+| `ArchitectureRulesTest` A7 | JDBC 基线是双向棘轮，清理旧类后旧条目会过期 | 每迁一个文件同步删除对应基线条目，最终保留精确白名单 |
+| `PackageRestructureBoundaryTest` R-1 | 已守跨域 Java 包依赖，但看不到 SQL 表访问 | 保留并复用；新增语句级表属主守卫，不重复造一条同义规则 |
+| `MapperGuardReferenceTest` | 固定读取 `TenantFilterGuard.java` | 删除 Guard 前同步移除该来源，保留其他 Guard 的真实性校验 |
+| `TenantFilterGuardTest` | 直接引用 Guard 类型与装配参数 | Task 13 同步删除或改写 |
+| `FullTableWriteGuardTest` | 断言包含 TenantFilterGuard 的拦截器数量和顺序 | Task 13 同步更新为保留插件的目标链 |
+| `TenantFilterGuardWhitelistTest` | 只服务旧 Guard | Task 13 删除 |
+| `SystemChannelRegistryTest` | 当前主要覆盖 `@IgnoreTenant`，显式 `TenantSystemScope.call/run` 需要额外证据 | 扩展系统通道登记或增加等价静态清单，保证显式调用也可审计 |
 
-**系统作用域跳过注入**：在 `TenantLineSqlHandler.ignoreTable` 开头增加：
+### 3.3 当前租户与系统通道口径
 
-```java
-if (TenantDatabaseScope.isSystem()) {
-    return true;
-}
-```
+- A 类普通租户表：TenantLine 注入 SELECT/INSERT/UPDATE/DELETE，RLS 兜底。
+- B 类共享目录表：`skills/models/mcp_services/custom_agents`；只有经过 SQL 审查并登记的语句可跳过等值注入。当前清单是 10 条，不凭表分类推导新的共享读。
+- C 类租户主体表：`tenants`；不写 `tenant_id`，按 `id` 与 RLS 隔离。
+- D 类全局表：`users/auth_tokens/passports/system_settings`；只走受控系统通道。
+- 系统维护/启动恢复：复用 `TenantSystemScope` 与现有 TenantLine system skip；普通作用域仍必须注入。
+- retrieval-engine：服务于索引命中和向量写入的 `tenant_id/knowledge_base_id` 谓词可以保留，但 engine 不得再直查 `knowledge_bases` 等业务属主表。
 
-这是把启动恢复/维护任务从 `JdbcTemplate` 迁回 Mapper 的前提；必须配 `TenantLineSystemScopeTest`（系统作用域无租户条件可执行；普通作用域仍注入）。
+## 4. 目标结构与规则
 
-**B 类语句 ID 保持不变**：
+### 4.1 XML Mapper
 
-- `com.ragagent.model.mapper.ModelMapper.selectOne/selectList`
-- `com.ragagent.agentmanagement.skill.mapper.SkillMapper.selectOne/selectList`
-- `com.ragagent.mcp.mapper.McpServiceMapper.getByIdForTenant/listForTenant/listEnabledForTenant/listByIdsForTenant`
+- 路径：`backend/app/src/main/resources/mapper/<domain>/**/*.xml`；`namespace` 为 Mapper 全限定名。
+- `mapper-locations: classpath*:/mapper/**/*.xml`；statement 以全限定 ID 判重，不能误判不同 namespace 下的同名方法。
+- 不使用 `SELECT *`；实体使用显式 `resultMap`，聚合/统计使用专用投影。
+- jsonb/vector/halfvec 同时处理两个方向：
+  - 读取：`resultMap` 的 `<result>` 显式挂 TypeHandler；
+  - 写入：INSERT/UPDATE/upsert 的 `#{...}` 显式挂 `typeHandler`，必要时加 `jdbcType=OTHER` 或服务端 cast。
+- `@TableName(autoResultMap = true)` 只帮助 BaseMapper，不替代自定义 XML 的读写映射。
+- 动态 SQL 使用 `<if>/<foreach>/<choose>/<trim>`；空集合、全 false 分支、NULL 和排序破平局必须有表征测试。
+- XML 中的 `<=>`、`<=`、`<>`、`&` 等按 XML 规则转义；迁后必须比较实际 `BoundSql`，不能只验证 XML 能解析。
+- 方法名表达业务含义；不返回 `Map<String,Object>`，不使用 `${}` 拼接租户或排序输入。
 
-迁 XML 时如果改了 statement id，必须同步 `SharedCatalogStatements`，否则平台内置行会被隐藏或 SQL 被重复加条件。
+### 4.2 Repository 与跨域 API
 
-### 3.4 JdbcTemplate 白名单
+1. Mapper 的判定使用 `@Mapper` 或继承 `BaseMapper`，不得用 `*Mapper` 简单名称匹配，以免误伤 Jackson `ObjectMapper`。
+2. 简单 Wrapper 查询只出现在所属域 Repository；Wrapper 中的字符串 `tenant_id` 和 Lambda `getTenantId` 条件同样纳入租户清零。
+3. 每张表有唯一写属主；跨域只读走属主域 `api`，跨域写通过属主用例，不在其他域 SQL 中更新该表。
+4. `ModelReferenceProvider` 由 knowledge 与 agentmanagement 分别提供引用结果；`VectorStoreReferenceProvider`、`StorageReferenceProvider` 由 knowledge 提供知识库绑定结果。
+5. Agent 推荐问题所需 chunk/KB/tag 查询由 knowledge `api` 提供专用 Condition/Projection；agentmanagement 不再持有 knowledge 表 Mapper。
+6. `VectorStoreService` 的向量读写留在 engine；知识库租户解析通过 retrieval `spi` 的窄端口或由 app 在写命令中显式提供。KB ID 在 engine SPI 边界继续使用 String，进入 JDBC 前再由 `IdCodec` 解析；不得在 SPI 新增 `config(long id)` 这类不匹配职责的接口。
+7. 白名单类中的 SQL 也受表属主约束：pgvector 类只能访问登记的向量/索引表及系统元数据，不得借白名单读取其他业务表。
 
-允许保留 `JdbcTemplate`/`JdbcClient` 的包/类：
+### 4.3 事务与软删
 
-1. `com.ragagent.retrieval.engine.pgvector..`（pgvector 检索/写入）。
-2. `com.ragagent.agenttools.sql.DatabaseQueryTool` 与 `com.ragagent.session.qa.tool.AgentToolDataBackends` 两个类（受控 SQL 工具；只读账号 + `statement_timeout` + RLS）。
-3. `com.ragagent.framework.persistence..`（数据源绑定、方言探测、守卫基础设施）。
-4. `com.ragagent.config..`（装配：把 JdbcTemplate 注入 pgvector 引擎；不直接执行业务 SQL）。
-5. 测试代码。
+- Service 公开方法定义事务边界；Repository 提供 `lockXxx`、upsert、批量写等原子操作。
+- 需要“锁主体行 → 多次读写 → 提交”的 Memory 用例上移事务到对应 Service；`MemoryItemStore`、`MemoryVectorStore`、`MemoryIndexStore` 只保留持久化协作，不持有事务模板。
+- 事务测试必须证明：异常时所有表回滚、锁直到事务结束才释放、并发租约只有一个获胜者、提交后动作不在回滚路径执行。
+- 软删按 D2 的批准结论执行。若采用显式过滤，系统通道读已删行必须逐语句登记；SoftDeleteFilterGuard 不能替代语义测试。
 
-其余主码禁止字段/构造器依赖 `JdbcTemplate`/`JdbcClient`；ArchUnit 测试按包白名单校验。
+### 4.4 JDBC 精确白名单
 
-### 3.5 Repository 收口规则
+| 类/范围 | 允许职责 | 明确禁止 |
+|---|---|---|
+| `com.ragagent.retrieval.engine.pgvector..` | pgvector 检索、写入、重建和索引维护 | 查询 knowledge 等业务属主表获取业务归属 |
+| `com.ragagent.retrieval.engine.VectorStoreService` | `embeddings` 向量写入、更新、删除 | `knowledge_bases` 等直查；归属解析必须移出 |
+| `DatabaseQueryTool`、`AgentToolDataBackends` | 受控只读 SQL 执行 | 未授权写、无超时、生产回退主账号、系统通道放大 |
+| `TenantDataSourceWiring`、`EngineAssemblyConfig` | 数据源与引擎装配 | 直接执行业务 SQL |
+| framework persistence 中经清单列出的基础设施类 | 方言、连接绑定、守卫等框架职责 | 整个包无限豁免或新增业务 DAO |
+| 测试代码 | 测试播种、验证与容器基础设施 | 以测试白名单反推主码例外 |
 
-1. **Mapper 只被 Repository 引用**：Controller/Service/Adapter 不得直接注入 `*Mapper`；需要数据时调用所属域 Repository 或跨域 `api`。
-2. **每张表一个写属主**：写操作只出现在属主域 Repository；跨域只读走 `api`。
-3. **事务在 Service 公开方法上**：Repository 提供 `lockXxx` 行锁方法，Service 在事务内调用；删除 `MemoryTxTemplate`。
-4. **单表聚合根**：被本轮触碰的仓储优先 `extends ServiceImpl<Mapper, Entity>`；多表聚合仍组合注入 Mapper。未触碰的 91 个仓储不在本轮机械改造；在 HANDOFF 登记余量。
-5. **跨域引用计数**：`model`/`vectorstore`/`storage` 需要“哪些知识库引用了我”时，在各自 `api` 声明 `ModelReferenceProvider`/`VectorStoreReferenceProvider`/`StorageReferenceProvider`，由 knowledge 实现；禁止直接查 `knowledge_bases`。
-6. **JdbcTemplate 例外**：`VectorStoreService`（engine）改为 `spi/VectorStoreConfigPort`；`StorageBackendRepository`/`ResourceRepository` 的 `UPDATE tenants` 改走 tenant `api`；`AgentToolKbBackends` 的 grep 改走 knowledge `api`。
+ArchUnit 按精确类/包与依赖类型检查；`SqlTableOwnershipTest` 再检查白名单类的 SQL 内容，防止“类合法、SQL 越权”。
 
-## 4. 任务分解
+## 5. 守卫与测试设计
 
-> 每个任务以“失败测试 -> 迁 SQL -> 该域测试 -> PG IT -> 提交”执行。每个任务结束必须保持 `mvn -B -pl backend/app -am test-compile` 通过；全量 `verify` 在 Task 13 收口。
+### 5.1 新增或收紧的 Java 守卫
 
-### Task 0：基线与失败守卫
+1. **MapperSqlAnnotationsTest**：扫描全部后端主码，而非只扫 `..mapper..`；初始使用现有存量基线，最终为零。
+2. **DirectMapperInjectionTest**：按真实 MyBatis Mapper 判定；只允许所属域 Repository/Mapper 基础设施依赖，初始登记 v1 盘点的直接注入类并在 Task 0 重新核实。
+3. **JdbcTemplateWhitelistTest**：与 A7 共用一份精确白名单来源，避免两套清单漂移；覆盖 JdbcTemplate/JdbcClient，A7 继续覆盖其他裸 JDBC。
+4. **TenantConditionManifestTest**：覆盖 XML、注解、Wrapper、Java/JDBC SQL；解析 XML `<sql>/<include>` 后再归属 statement。例外来自实际 SQL、表分类、系统通道和 SharedCatalogStatements。
+5. **SqlTableOwnershipTest**：从所有数据访问语句提取物理表，按表属主清单校验读写域；跨域端口迁移后删除旧 Mapper 和基线条目。无法识别的 SQL 必须显式 review，不得静默跳过。
+6. **MapperXmlContractTest**：通过真实 MyBatis `Configuration` 解析全部 XML，校验 namespace、方法签名、全限定 statement ID、resultMap、TypeHandler 和 `<include>` 引用；不能只调用孤立 XML 解析器后宣称 SQL 可执行。
 
-**Files**
+### 5.2 绿色棘轮
 
-- Create：`backend/app/src/test/java/com/ragagent/arch/MapperSqlAnnotationsTest.java`
-- Create：`backend/app/src/test/java/com/ragagent/arch/JdbcTemplateWhitelistTest.java`
-- Create：`backend/app/src/test/java/com/ragagent/arch/DirectMapperInjectionTest.java`
-- Create：`backend/app/src/test/java/com/ragagent/arch/TenantConditionManifestTest.java`
+- 复用项目现有“双向集合/计数棘轮”，不引入另一套长期失败机制。
+- 初始基线必须让全量测试绿色，同时阻止任何新增违例。
+- 每域完成时同步删除基线条目；基线未收紧也失败，防止测试空转。
+- 每个守卫增加一个探针或最小反例测试，证明导入面非空、规则确实能抓到违例。
+- `tenant-sql-exceptions.json`、`sql-table-ownership.json` 和白名单只能随实际清理收紧；新增例外必须回到架构评审，而不是实施 Agent 自行登记。
+
+### 5.3 语句覆盖矩阵
+
+Task 0 生成 `data-access-statement-coverage.json`，至少记录：
+
+- statement ID、所属域、物理表、SQL 形态、原测试、迁移后测试、真 PG 证据；
+- 动态分支组合、空集合/NULL、排序与分页、软删、租户与系统通道；
+- upsert 冲突、锁持有、并发竞争、jsonb 读写、halfvec 排名等专项证据。
+
+不要求机械地“一语句一个新测试类”，但**不允许只有 XML 解析或每域一个复杂 SQL 用例就声明等价迁移完成**。覆盖矩阵不得存在未解释的空白项。
+
+## 6. 任务分解
+
+### 统一完成门槛
+
+每个提交至少通过：受影响测试、全部架构守卫、`mvn -B -pl backend/app -am test-compile`。
+
+每个 Task 结束至少通过：`mvn -B clean verify`、受影响真 PG 用例和语句覆盖矩阵检查。涉及 HTTP/UI/检索的域，还要通过对应 API 冒烟、既有 UI 端到端与检索回归。禁止以“后续 Task 会修”为由提交红态。
+
+### Task 0：决策门、机器盘点与绿色基线
+
+**主要文件**
+
 - Create：`scripts/tenant-sql-exceptions.json`
-- Modify：`docs/internal/HANDOFF.md`（登记起点数字与余量）
-
-**Interfaces**
-
-- `MapperSqlAnnotationsTest`：`noMethods().that().areDeclaredInClassesThat().resideInAPackage("..mapper..").should().beAnnotatedWith(Select/Insert/Update/Delete.class)`。
-- `JdbcTemplateWhitelistTest`：`noClasses().that().resideOutsideOfPackages(白名单).should().dependOnClassesThat().areAssignableTo(JdbcTemplate/JdbcClient.class)`。
-- `DirectMapperInjectionTest`：`noClasses().that().resideOutsideOfPackages("..repository..", "..mapper..").should().dependOnClassesThat().haveSimpleNameEndingWith("Mapper")`。
-- `TenantConditionManifestTest`：扫描 `backend/app/src/main/resources/mapper/**/*.xml` 与迁移期剩余的注解 SQL；任何 `tenant_id` 字样必须对应 `scripts/tenant-sql-exceptions.json` 的 statement id。
-- `tenant-sql-exceptions.json` 初始登记 B/D/系统通道/共享目录语句；只许减不许增。
-
-**Steps**
-
-- [ ] 写四个测试，当前应失败：注解 SQL 298 个方法、JdbcTemplate 18 个实际使用文件（21 个文本命中，3 个仅注释/package-info）、直接注入 Mapper 12 个类、租户条件基线非空。
-- [ ] 生成 `tenant-sql-exceptions.json` 初始清单（从当前 73 条 Guard 白名单 + `SharedCatalogStatements` 8 条 + 系统通道）。
-- [ ] `mvn -B -pl backend/app -am test -Dtest='com.ragagent.arch.*'` 预期红；记录失败计数到 HANDOFF。
-- [ ] 提交 `test(arch): 数据访问治理四条守卫与租户条件基线`。
-
-### Task 1：XML 基础设施 + favorite 试点
-
-**Files**
-
-- Modify：`backend/app/src/main/resources/application.yml`（`mapper-locations`）
-- Create：`backend/app/src/main/resources/mapper/favorite/UserResourceFavoriteMapper.xml`
-- Modify：`favorite/mapper/UserResourceFavoriteMapper.java`（删除 4 个注解 SQL）
-- Create：`backend/app/src/test/java/com/ragagent/mapper/MapperXmlContractTest.java`
-- Modify：`backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java`（切到 tenant-line auto）
-- Modify：`backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java`（扩为迁移期主隔离用例）
-- Modify：`run-guards.sh`（如需要新增 XML 解析检查；本任务先不加）
-
-**Interfaces**
-
-- `MapperXmlContractTest` 用 MyBatis `XMLMapperBuilder` 解析所有 XML；断言 namespace 对应接口存在、无重复 statement id、无未解析的 `resultMap`。
-- `UserResourceFavoriteMapper` 只保留 `BaseMapper` + 4 个方法声明；XML 实现 `selectByUserAndResource`、`insertIgnore`、`delete`、`listByUser`（以实际方法名为准）。
-
-**Steps**
-
-- [ ] 写 `MapperXmlContractTest`，当前无 XML，预期空/失败（先让它能扫描到 `mapper/` 目录）。
-- [ ] 把 `PostgresTenantIsolationIT` 切到 `tenant-line auto`（手写条件仍在时，插件再叠一条同值条件不影响结果；迁完后自然只剩插件条件）。
-- [ ] 把 `PostgresTenantLineAutoIT` 扩成迁移期主隔离用例：`tenant-line auto` + RLS + A/B/D 三类代表查询；每个域迁完后都跑它，不等到 Task 12。
-- [ ] 写 favorite XML，删除注解 SQL；`mvn -B -pl backend/app -am test -Dtest='com.ragagent.favorite.*,com.ragagent.mapper.*'`。
-- [ ] `TenantConditionManifestTest` 只允许 favorite 的例外（如有）；favorite 是 A 类表，预期 `tenant_id` 清零。
-- [ ] 提交 `refactor(favorite): 注解 SQL 迁 XML（试点）`。
-
-### Task 2：小域批量（model / vectorstore / websearch / customer）
-
-**Files**
-
-- `model/mapper/ModelUsageMapper.java` + `mapper/model/ModelUsageMapper.xml`（2 个方法）
-- `vectorstore/mapper/VectorStoreMapper.java` + XML（6 个方法；jsonb TypeHandler）
-- `websearch/mapper/WebSearchProviderMapper.java` + XML（6 个方法）
-- `customer/mapper/CustomerMapper.java`、`PassportMapper.java` + XML（8 个方法）
-
-**要点**
-
-- `ModelUsageMapper` 是 B 类 `models` 的共享目录读；保留本租户 + `is_builtin` 条件，登记 `SharedCatalogStatements`（若语句 id 属于 model mapper）。
-- `PassportMapper` 是 D 类全局身份；`@IgnoreTenant`/系统通道保留，无 tenant 条件。
-- `CustomerMapper` A 类：删除手写 `tenant_id`；由 TenantLine 注入。
-- `VectorStoreMapper`/`WebSearchProviderMapper` A 类：jsonb 列在 `resultMap` 显式挂 TypeHandler；删除手写 `deleted_at`？不，软删显式保留。
-
-**Steps**
-
-- [ ] 每个域先加/扩 PG IT：model 的 usage 查询、vectorstore jsonb 往返、websearch jsonb、customer 的 passport 系统读 + customer 租户读。
-- [ ] 迁 4 个 XML；删除 22 个注解 SQL 方法。
-- [ ] 更新 `tenant-sql-exceptions.json`：只保留 model 的 B 类语句；其余 A/D 按规则。
-- [ ] 跑四域测试 + `PostgresTenantLineAutoIT`（auto + RLS）。
-- [ ] 提交 `refactor(model,vectorstore,websearch,customer): 注解 SQL 迁 XML（小域批）`。
-
-### Task 3：auth / datasource / agentmanagement
-
-**Files**
-
-- `auth/apikey/mapper/TenantAPIKeyMapper.java`（12）+ `auth/mapper/TenantMapper.java`（1）
-- `datasource/mapper/SyncLogMapper.java`（7）+ `DataSourceMapper.java`（5）
-- `agentmanagement/mapper/CustomAgentMapper.java`（5）+ `AgentQuestionMapper.java`（5）
-- 对应 XML
-
-**要点**
-
-- `TenantAPIKeyMapper`：平台 Key 的 `tenant_id IS NULL` 语义保留；平台 Key 查询走系统通道；租户 Key 查询由 TenantLine 注入。
-- `TenantMapper.adjustStorageUsed`（原 JdbcTemplate）迁 XML；`UPDATE tenants SET storage_used=...` 是 C 类主键条件，不要加 tenant_id。
-- `CustomAgentMapper` 是 B 类共享目录；保留 `is_builtin`/`tenant_id IS NULL` 条件；语句 id 与 `SharedCatalogStatements` 对齐。
-- `AgentQuestionMapper` 的候选 chunk 查询跨 knowledge 表？当前在 agentmanagement；若直接查 `chunks`，改为 knowledge `api`，不在本任务硬迁。
-- `SyncLogMapper` 的 jsonb `result` 列挂 TypeHandler；`DataSourceMapper` A 类删除 tenant 条件。
-
-**Steps**
-
-- [ ] 加/扩 PG IT：API Key 平台/租户两条路径、storage quota 更新、custom agent 内置/租户读、data source/sync log jsonb。
-- [ ] 迁 35 个方法；删除注解 SQL。
-- [ ] 更新 `tenant-sql-exceptions.json`；B 类只留登记语句。
-- [ ] 跑 auth/datasource/agentmanagement 测试 + PG IT。
-- [ ] 提交 `refactor(auth,datasource,agentmanagement): 注解 SQL 迁 XML`。
-
-### Task 4：session / channel
-
-**Files**
-
-- `session/mapper/SessionMapper.java`（12）、`MessageMapper.java`（7）、`MessageSuggestionMapper.java`（3）
-- `channel/mapper/ImChannelMapper.java`（10）、`EmbedChannelMapper.java`（8）、`ChannelSessionMapper.java`（6）
-- 对应 XML
-
-**要点**
-
-- `SessionMapper`/`MessageMapper` 的 9 个 jsonb 列、`agent_config/context_config/summary_parameters` 等必须在 `resultMap` 显式挂 TypeHandler；`MessageMapper` 的 artifacts 投影行用 `<resultMap>` 或专用投影。
-- `MessageSuggestionMapper` 的 `ON CONFLICT` 保留；删除 H2 方言分支（`DatabaseDialects`），统一 PostgreSQL 语法。
-- `Session`/`Message` 的 `agent_id`、`user_id` 是公共字符串引用；不要加 tenant 条件，也不要把它们当对象 ID。
-- `SessionRepository` 的 owner scope（`user_id = ? OR user_id IS NULL OR user_id = ''`）保留业务语义；不属于租户隔离条件。
-- 渠道表的 `agent_id` 允许内建键；`ImChannelMapper` 的 10 个方法中有 B 类 `mcp_services`? 无；按 A 类处理。
-
-**Steps**
-
-- [ ] 加/扩 PG IT：会话列表 owner scope、消息 jsonb 往返、建议集 ON CONFLICT、渠道 CRUD、`ChannelSession` 唯一键。
-- [ ] 迁 46 个方法；删除 `<script>` 注解，XML 用 `<if>/<foreach>`。
-- [ ] 更新 `tenant-sql-exceptions.json`；A 类 `tenant_id` 清零。
-- [ ] 跑 session/channel 测试 + PG IT。
-- [ ] 提交 `refactor(session,channel): 注解 SQL 迁 XML`。
-
-### Task 5：mcp
-
-**Files**
-
-- `mcp/mapper/McpMetadataMapper.java`（7）、`McpServiceMapper.java`（6）、`McpToolApprovalMapper.java`（5）、`McpOAuthTokenMapper.java`（5）、`McpOAuthClientMapper.java`（3）
-- 对应 XML
-
-**要点**
-
-- `McpServiceMapper` 是 B 类共享目录；`getByIdForTenant/listForTenant/listEnabledForTenant/listByIdsForTenant` 的 statement id 必须保持不变（`SharedCatalogStatements` 依赖）。
-- `McpMetadataMapper`/`McpOAuthTokenMapper`/`McpOAuthClientMapper` 的 `ON CONFLICT ... DO UPDATE` 原样迁 XML；`synced_at` 版本护栏保留。
-- `McpToolApprovalMapper` 的审批状态机 SQL 保留；软删？当前不软删。
-- OAuth 外部 `client_id/user_id/principal_id` 保持字符串。
-
-**Steps**
-
-- [ ] 加/扩 PG IT：metadata upsert、OAuth token upsert、approval 状态迁移、B 类服务读。
-- [ ] 迁 26 个方法；删除注解 SQL。
-- [ ] 更新 `tenant-sql-exceptions.json`；B 类 4 条语句保留，其余 A 类清零。
-- [ ] 跑 mcp 测试 + PG IT。
-- [ ] 提交 `refactor(mcp): 注解 SQL 迁 XML`。
-
-### Task 6：knowledge（wiki 部分，53 个方法）
-
-**Files**
-
-- `knowledge/wiki/mapper/WikiPageMapper.java`（31）
-- `WikiFolderMapper.java`（8）
-- `WikiPageRevisionMapper.java`（7）
-- `TaskPendingOpMapper.java`（4）
-- `WikiPageIssueMapper.java`（3）
-- 对应 XML
-
-**要点**
-
-- `WikiPageMapper` 是最大单文件；按“页面 CRUD / 树查询 / 链接图 / 统计 / 维护”拆 XML `<sql>` 片段，不要一个 31 条语句的巨块。
-- `TaskPendingOpMapper` 的 `FOR UPDATE SKIP LOCKED` 保留；这是知识库任务队列的领取语义。
-- `WikiPageRevision` 的唯一索引 `(page_id, version)` 不软删（revision 是追加表）；SQL 不要误加 `deleted_at`。
-- `WikiFolder`/`WikiPage` 是 A 类；删除手写 `tenant_id`。
-- jsonb 列（如有）挂 TypeHandler。
-
-**Steps**
-
-- [ ] 加/扩 PG IT：wiki 页面树、版本追加、任务领取 `SKIP LOCKED`、页面软删。
-- [ ] 迁 53 个方法；删除注解 SQL。
-- [ ] 更新 `tenant-sql-exceptions.json`；A 类清零。
-- [ ] 跑 wiki 测试 + PG IT。
-- [ ] 提交 `refactor(knowledge): Wiki Mapper 注解 SQL 迁 XML`。
-
-### Task 7：knowledge（tag/chunk，27 个方法）
-
-**Files**
-
-- `knowledge/mapper/KnowledgeTagMapper.java`（23）
-- `knowledge/mapper/ChunkMapper.java`（4）
-- 对应 XML
-
-**要点**
-
-- `KnowledgeTagMapper` 的引用统计/seq_id/软删唯一键查询保留；`selectSeqIdById` 等返回 `Long`（若基线已改 ID）。
-- `ChunkMapper` 的 `chunks` 表 `seq_id` 生成、软删过滤、`knowledge_id/knowledge_base_id` 条件保留**索引谓词**；`tenant_id` 不写（A 类）。
-- `KnowledgeTagMapper` 的 `tenant_id` 不写；`seq_id` 仍用 sequence。
-- 所有分页查询用现有 `PageRequests`/`PageResult` 语义，不在 XML 里手写 limit/offset 之外的新分页。
-
-**Steps**
-
-- [ ] 加/扩 PG IT：标签引用计数、分页、chunk 软删/重建。
-- [ ] 迁 27 个方法；删除注解 SQL。
-- [ ] 更新 `tenant-sql-exceptions.json`；A 类清零。
-- [ ] 跑 knowledge 测试 + PG IT。
-- [ ] 提交 `refactor(knowledge): 标签/分块 Mapper 注解 SQL 迁 XML`。
-
-### Task 8：memory（item/topic/subject，49 个方法）
-
-**Files**
-
-- `memory/mapper/MemoryItemMapper.java`（24）
-- `MemoryTopicStatMapper.java`（14）
-- `MemorySubjectMapper.java`（11）
-- 对应 XML
-
-**要点**
-
-- `MemoryItemMapper` 的 4 条注释语义（`notExpired` 括号、`id DESC` 破平局、`COALESCE`、子查询 scope）必须原样保留；XML 注释写清楚。
-- `MemorySubjectMapper` 的 `SELECT ... FOR UPDATE` 保留；行锁方法命名 `lockBySubject`。
-- `MemoryTopicStatMapper` 的 `ON CONFLICT DO NOTHING` 保留。
-- `subject_id` 是公共主体字符串；`tenant_id` A 类不写；`knowledge_id` 等对象 ID 随基线方案变 `Long`。
-- `MemoryTxTemplate` 不在本任务删除（Task 11）。
-
-**Steps**
-
-- [ ] 加/扩 PG IT：活跃条目排序、容量归档、行锁、topic upsert、向量积压子查询。
-- [ ] 迁 49 个方法；删除注解 SQL。
-- [ ] 更新 `tenant-sql-exceptions.json`；A 类清零。
-- [ ] 跑 memory 测试 + PG IT。
-- [ ] 提交 `refactor(memory): 条目/主题/主体 Mapper 注解 SQL 迁 XML`。
-
-### Task 9：memory 其余（36 个方法）
-
-**Files**
-
-- `MemoryItemEmbeddingMapper.java`（10）
-- `MemoryDocAffinityMapper.java`（10）
-- `MemoryExtractionSessionMapper.java`（9）
-- `MemoryTombstoneMapper.java`（7）
-- 对应 XML
-
-**要点**
-
-- 复合键表（`memory_item_embeddings`、`memory_extraction_sessions`）的 SQL 不引入 `id`；保留复合条件。
-- `memory_item_embeddings` 的 vector/halfvec 列不在 MyBatis 映射？若只读写 `bytea`/`halfvec`，保持 JdbcTemplate 或挂专用 TypeHandler；本域若必须保留 JdbcTemplate，登记白名单并说明（优先 TypeHandler + XML）。
-- `MemoryExtractionSessionMapper` 的游标/失败区间查询保留；`subject_id` 字符串、`session_id` Long。
-- `MemoryTombstoneMapper` 的 `ON CONFLICT`/指纹查询保留。
-
-**Steps**
-
-- [ ] 加/扩 PG IT：embedding upsert、affinity 统计、extraction 游标、tombstone 去重。
-- [ ] 迁 36 个方法；删除注解 SQL。
-- [ ] 更新 `tenant-sql-exceptions.json`；A 类清零。
-- [ ] 跑 memory 测试 + PG IT。
-- [ ] 提交 `refactor(memory): 向量/亲和/抽取 Mapper 注解 SQL 迁 XML`。
-
-### Task 10：JdbcTemplate 收敛
-
-**Files**
-
-- Modify：`retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreService.java`
-- Create：`retrieval-engine/src/main/java/com/ragagent/retrieval/spi/VectorStoreConfigPort.java`
-- Create：`app/vectorstore` 侧实现（读 `vector_stores` 配置）
-- Modify：`app/.../auth/adapter/TenantStorageQuotaAdapter.java`
-- Modify：`app/.../knowledge/repository/KnowledgeSpanRepository.java`
-- Modify：`app/.../knowledge/service/HousekeepingService.java`
-- Modify：`app/.../knowledge/recovery/KnowledgeStartupRecovery.java`
-- Modify：`app/.../config/StartupTaskRecovery.java`
-- Modify：`app/.../storage/repository/StorageBackendRepository.java`
-- Modify：`app/.../storage/repository/ResourceRepository.java`
-- Modify：`app/.../vectorstore/service/VectorStoreConfigService.java`
-- Modify：`app/.../agentmanagement/skill/SkillCatalogService.java`
-- Modify：`app/.../session/qa/tool/AgentToolKbBackends.java`
-- Modify：`app/.../session/qa/agent/AgentWebPages.java`
-- Modify：`framework/persistence/TenantLineSqlHandler.java`（system scope skip）
-- Create：`app/src/test/java/com/ragagent/persistence/TenantLineSystemScopeTest.java`
-
-**要点**
-
-- `VectorStoreService`：定义 `spi/VectorStoreConfigPort`（`VectorStoreConnectionConfig config(long id)`），app 用 `VectorStoreRepository` 实现；engine 不再直查业务表。
-- `TenantStorageQuotaAdapter`：`adjustUsed` 改 `TenantMapper` XML（`UPDATE tenants ...`）。
-- `KnowledgeSpanRepository`：批量 upsert/查询迁 `KnowledgeSpanMapper` XML；`NamedParameterJdbcTemplate` 的 `<foreach>` 改 MyBatis `<foreach>`。
-- `HousekeepingService`/`StartupTaskRecovery`/`KnowledgeStartupRecovery`：用 `TenantSystemScope.call(purpose, ...)` 包裹 Repository 调用；SQL 无 tenant 条件；由 RLS `system_only`/`ragagent_system_scope()` 放行。
-- `StorageBackendRepository`/`ResourceRepository`：`JdbcClient` -> Mapper XML；`UPDATE tenants` 改 tenant `api`；`DatabaseDialects` 分支删除（只支持 PostgreSQL）。
-- `VectorStoreConfigService`：引用计数改 knowledge `api` 的 `VectorStoreReferenceProvider`（或 `KnowledgeReferenceQuery`）。
-- `SkillCatalogService`：引用检查改 `SkillRepository` + `CustomAgentMapper` 的 jsonb 查询 XML。
-- `AgentToolKbBackends`：grep 直查 `chunks/knowledges` 改 knowledge `api` 的 `KnowledgeGrepPort`；agenttools 只依赖端口。
-- `AgentWebPages`：网页引用统计改 websearch/knowledge `api`；不保留 JdbcTemplate。
-- `DatabaseQueryTool`/`AgentToolDataBackends` 保留工具白名单：只读账号、`statement_timeout`、RAGENT_TOOL RLS；删除手写租户条件（若仍有）。
-
-**Steps**
-
-- [ ] 写 `TenantLineSystemScopeTest`：普通作用域缺租户上下文 -> 抛错；`TenantSystemScope` 内无 tenant 条件的 SELECT 成功；RLS 以 `app.tenant_id='system'` 放行。
-- [ ] 逐文件迁 JdbcTemplate；每迁一个文件跑该域 Repository 测试。
-- [ ] `JdbcTemplateWhitelistTest` 收紧到白名单类/包 + 测试；预期 18 -> 0（非白名单）。
-- [ ] `mvn -B -pl backend/app -am test -Dtest='com.ragagent.knowledge.*,com.ragagent.storage.*,com.ragagent.auth.*'` + PG IT。
-- [ ] 提交 `refactor(data): JdbcTemplate 收敛到 pgvector/工具白名单`。
-
-### Task 11：Repository 收口与 `MemoryTxTemplate` 删除
-
-**Files**
-
-- 12 个直接注入 Mapper 的类（见 2.3）
-- Create：`agentmanagement/skill/SkillRepository.java`
-- Modify：`memory/repository/MemoryRepository.java`、`MemoryVectorStore.java`、`MemoryIndexStore.java`
-- Delete：`memory/repository/MemoryTxTemplate.java`
-- Modify：`memory/repository/package-info.java`
-- Create：`arch/DirectMapperInjectionTest` 收紧（Task 0 已有）
-
-**要点**
-
-- 12 个类改为注入 Repository；Repository 方法用 Entity/Condition 出入参，不暴露 Mapper。重点：`KnowledgeBaseLookupAdapter` 改 `KnowledgeBaseRepository`；`McpOAuthWiring` 改注入 `McpServiceRepository` 而不是 Mapper。
-- `MemoryRepository` 的公开写方法加 `@Transactional`；`MemoryVectorStore`/`MemoryIndexStore` 改用 `TransactionTemplate` 或调用 Repository 的 `@Transactional` 方法；删除 `MemoryTxTemplate` bean 与所有 `tx.withSubject` 调用。
-- 单表聚合根：被触碰的 `SkillRepository`/`TenantRepository`/`UserRepository`/`SessionRepository` 等优先 `extends ServiceImpl<Mapper, Entity>`；多表聚合保留组合注入。
-- 跨域 Adapter 只调用 `api`/Repository，不直接查对方表。
-- 更新 `docs/architecture/port-map.md`（新增 grep/config/reference 端口）。
-
-**Steps**
-
-- [ ] 先加 `DirectMapperInjectionTest` 的失败断言（12 个类）。
-- [ ] 逐个改 12 个类；每改一个跑该类测试。
-- [ ] 删除 `MemoryTxTemplate`；跑 memory 全部测试 + PG IT。
-- [ ] 收口 `DirectMapperInjectionTest` 到 0；`mvn -B -pl backend/app -am test-compile`。
-- [ ] 提交 `refactor(repository): Mapper 访问入口收口并删除 MemoryTxTemplate`。
-
-### Task 12：租户条件清零与 `TenantFilterGuard` 退役
-
-**Files**
-
-- Modify：`backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java`（删除 off+guard 遗留断言，保留 auto + RLS）
-- Modify：`backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java`（扩面）
-- Modify：`scripts/tenant-sql-exceptions.json`（只留 B/D/系统）
-- Modify：`TenantFilterGuard.java`（删 `ALLOWED_STATEMENTS`，或整体删除）
-- Modify：`MybatisPlusConfig.java`（移除 Guard 注册）
-- Delete：`TenantFilterGuardWhitelistTest.java`
-- Modify：`scripts/check-tenant-table-classification.py`（去掉 `TenantFilterGuard.TENANT_TABLES` 依赖，保留 migrations ↔ 分类 JSON 对账）
-- Modify：`run-guards.sh`（删除相关条目，如适用）
-
-**要点**
-
-- `PostgresTenantLineAutoIT` 是迁移期与最终的主隔离用例（auto + RLS）；`PostgresTenantIsolationIT` 在 Task 1 已切 auto，Task 12 删除其中“off+guard 才能过”的遗留断言，不得留下测试假象。
-- 保留 `PostgresTenantLineAutoIT` 对共享目录/B 类/D 类的覆盖。
-- `tenant-sql-exceptions.json` 最终只允许：
-  - `SharedCatalogStatements` 8 条 B 类；
-  - D 类系统通道（`users/auth_tokens/passports/system_settings/tenants`）；
-  - 系统维护/启动恢复语句；
-  - 不含任何 A/C 业务查询。
-- 删除 `TenantFilterGuard` 前必须满足：A/C SQL 零 `tenant_id`；所有域 PG IT 绿；RLS 隔离矩阵绿；`PostgresTenantLineAutoIT` 覆盖 INSERT/UPDATE/DELETE。
-- 保留 `SoftDeleteFilterGuard`/`FullTableWriteGuard`；它们不依赖手写租户条件。
-
-**Steps**
-
-- [ ] 以 `PostgresTenantLineAutoIT` 为主用例跑全量隔离；删除 `PostgresTenantIsolationIT` 的 off+guard 遗留断言；预期先红（部分 SQL 仍手写条件/插件未覆盖），逐域修。
-- [ ] 用 `tenant-sql-exceptions.json` 收紧清单；每删一条跑对应域 IT。
-- [ ] 删除 `TenantFilterGuard` 与配置注册；同步 `check-tenant-table-classification.py` 去掉对其 `TENANT_TABLES` 的三方对账（保留 migrations ↔ 分类 JSON）；`mvn -B clean verify` + PG IT。
-- [ ] 提交 `refactor(tenant): 删除手写租户条件与 TenantFilterGuard`。
-
-### Task 13：收尾、守卫替换、全量验证
-
-**Files**
-
-- Delete：`scripts/check-mapper-annotations.py`（被 `MapperSqlAnnotationsTest` 取代）
-- Modify：`scripts/run-guards.sh`（移除该守卫）
+- Create：`scripts/sql-table-ownership.json`
+- Create：`scripts/data-access-statement-coverage.json`
+- Create/Modify：第 5.1 节 Java 守卫及探针测试
+- Modify：现有 R-2、A7，使其与新守卫共用口径
 - Modify：`docs/internal/HANDOFF.md`
-- Modify：`docs/architecture/packages.md`/`port-map.md`（生成器重跑）
-- Modify：`README.md`（数据访问口径，如有）
+- Modify：蓝图/基线方案中的 D1、D2、D3 决策记录
 
-**Steps**
+**步骤**
 
-- [ ] 确认 4 个 ArchUnit 测试全绿；`scripts/check-mapper-annotations.py` 删除后 `run-guards.sh` 绿。
-- [ ] `mvn -B process-test-classes`；`mvn -B clean verify`；`RAGAGENT_PG_IT=true mvn -Pit -pl backend/app verify`。
-- [ ] `python3 scripts/check-schema-parity.py`、`check-tenant-table-classification.py`、`check-tenant-rls-policies.py` 绿。
-- [ ] 前端 `npm run type-check && npm test`（Mapper 迁移不应改 API，但 OpenAPI 快照门要过）。
-- [ ] 更新 HANDOFF：完成域、剩余仓储、JdbcTemplate 白名单、PG IT 条数、后续事项。
-- [ ] 提交 `docs(data): 数据访问治理收尾与守卫替换`。
+- [ ] 完成 D1、D2、D3 评审并同步文档；未通过则停止。
+- [ ] 机器盘点注解 SQL，解释 v1 的 298 与 R-2 的 299 差异，形成唯一基线。
+- [ ] 逐条核对 SharedCatalogStatements 当前 10 条及真实 SQL，不从旧 TenantFilterGuard 白名单生成新例外。
+- [ ] 生成语句—表—属主—端口—测试矩阵，特别登记 ModelUsage、AgentQuestion、VectorStoreService。
+- [ ] 列出本专项确需继承 `ServiceImpl` 的单表聚合根 Repository 精确清单。
+- [ ] 新守卫以绿色双向棘轮合入；全量 `mvn -B clean verify` 通过。
+- [ ] 保留现有 off+guard 安全网，新增 auto+RLS 对照证据，不在本任务全局替换主隔离测试。
+- [ ] 提交 `test(data): 建立数据访问治理绿色棘轮与语句属主基线`。
 
-## 5. 验收清单
+### Task 1：XML 基础设施与 favorite 试点
 
-1. `backend/app/src/main/java/**/mapper/*.java` 中 `@Select/@Insert/@Update/@Delete` 为 0；`MapperSqlAnnotationsTest` 绿。
-2. 所有自定义 SQL 在 `src/main/resources/mapper/**/*.xml`；`MapperXmlContractTest` 解析全部 XML，无重复/孤儿 statement。
-3. `JdbcTemplateWhitelistTest` 绿：非白名单包 0 个 JdbcTemplate/JdbcClient；白名单仅 pgvector、`agenttools.sql`、framework persistence、config 装配、测试。
-4. `DirectMapperInjectionTest` 绿：Repository/Mapper 之外 0 个 Mapper 依赖。
-5. `tenant-sql-exceptions.json` 只含 B/D/系统通道语句；A/C 业务 SQL 无 `tenant_id`。
-6. `PostgresTenantIsolationIT` 在 tenant-line auto + RLS 下通过；跨租户读写被拒；系统通道可按 purpose 跨租户。
-7. `TenantFilterGuard` 删除；`SoftDeleteFilterGuard`/`FullTableWriteGuard` 保留；`SharedCatalogStatements` 8 条语义不变。
-8. `MemoryTxTemplate` 删除；memory 事务边界在 Repository/Service 公开方法上；memory PG IT 绿。
-9. `scripts/check-mapper-annotations.py` 删除；`run-guards.sh` 全绿；`mvn -B clean verify` 绿；PG IT 0 失败/0 跳过（环境缺失除外）。
-10. 文档：HANDOFF 记录完成域/余量；`docs/architecture/port-map.md` 与新增端口同步；README 数据访问口径更新。
+- [ ] 配置 `mapper-locations`，完成真实 MyBatis `MapperXmlContractTest`。
+- [ ] 迁移 favorite 4 个方法，验证显式列、结果映射、租户自动注入与跨租户 CRUD。
+- [ ] 同步下调 R-2 和覆盖矩阵，删除对应基线条目。
+- [ ] 完成域测试、全量架构守卫、`mvn -B clean verify` 与真 PG。
+- [ ] 暂停评审 XML、TypeHandler、覆盖矩阵形状，批准后再批量推进。
+- [ ] 提交 `refactor(favorite): 注解 SQL 迁 XML 试点`。
 
-## 6. 风险与回退
+### Task 2：跨域属主前置改造
 
-| 风险 | 影响 | 缓解 |
-|---|---|---|
-| XML 重写改变 SQL 语义（排序/软删/租户范围） | 业务结果变化，测试可能未覆盖 | 每域先加表征测试；复杂 SQL（ON CONFLICT/FOR UPDATE/jsonb/分页）必做 PG IT；禁止顺手优化 |
-| MyBatis XML 的 jsonb TypeHandler 漏挂 | 写入报 `jsonb vs varchar`，或读回 null | 每个 jsonb 列在 `resultMap` 显式挂 handler；PG 往返测试 |
-| 删除手写 `tenant_id` 后 TenantLine 未覆盖某 SQL | 越权/全表读 | 插件 auto + RLS 双保险；`tenant-sql-exceptions.json` 棘轮；每域隔离测试 |
-| 系统维护迁 Mapper 后缺租户上下文 | 启动恢复失败 | `TenantLineSqlHandler` 系统作用域跳过 + `TenantSystemScope`；启动 IT |
-| B 类共享目录条件被误删 | 平台内置 Agent/模型/技能不可见 | `SharedCatalogStatements` 8 条保持；B 类语句 PG IT |
-| `TenantFilterGuard` 删除过早 | 失去运行期兜底 | 最后一步删除；先完成 A/C 清零 + RLS + auto 测试；保留 `FullTableWriteGuard` |
-| `JdbcTemplate` 白名单扩大 | 绕过 RLS/审计 | 白名单按包收紧；ArchUnit 守卫；新增例外需评审 |
-| Repository 收口改坏事务边界 | 部分写失败/锁失效 | `@Transactional` 只加在公开方法；`MemoryTxTemplate` 删除前跑 memory 全部测试；行锁方法在事务内调用 |
-| 与 V1/ID 方案并行冲突 | 同一 Mapper 二次改写/合并冲突 | 同一域顺序：ID 迁移 -> XML 迁移 -> PG IT；两方案共享域顺序 |
+**Model/Agent**
 
-**回退**：
+- [ ] 在 model `api` 定义 `ModelReferenceProvider` 与专用投影，由 knowledge、agentmanagement 分别实现。
+- [ ] 删除 `ModelUsageMapper`，ModelService 改为聚合各 Provider 结果，保持占用详情和排序语义。
+- [ ] 将 AgentQuestion 的 chunk/KB/tag 查询迁入 knowledge `api`，定义 Condition 与专用 Projection。
+- [ ] 删除 `AgentQuestionMapper`，agentmanagement 只调用 knowledge `api`；覆盖动态范围、随机候选池、空集合及无结果语义。
 
-- 每个域独立提交；单域失败只回退该域 XML/Repository 改动，不影响其他域。
-- `TenantFilterGuard` 删除是最后一步；删除前保留分支 tag，必要时恢复 guard 与白名单。
-- `MemoryTxTemplate` 删除前保留提交锚点；事务边界回归时优先恢复模板，不直接改业务 Service。
-- 若 TenantLine 在复杂 XML 上出现解析失败，先保留该语句的显式 `tenant_id` 并登记例外，RLS 继续兜底；不要直接关闭 RLS 或改用超级用户。
+**VectorStoreService**
 
-## 7. 工作量与执行顺序
+- [ ] 将知识库租户解析移出 engine：采用 retrieval `spi` 窄端口，或由 app 在索引写命令中提供已验证的租户；SPI 的 KB ID 保持 String。
+- [ ] 删除 engine 对 `knowledge_bases` 的 JDBC 查询；保留 embeddings 向量 JDBC 并加入精确白名单。
+- [ ] 验证同批跨租户拒绝、KB 不存在拒绝、正常向量写入和跨租户 RLS。
+- [ ] 更新 R-1/A7/表属主清单及覆盖矩阵。
+- [ ] 提交 `refactor(data): 跨域引用与向量索引归属先收回属主端口`。
 
-| 阶段 | 内容 | 估算（1 人） |
-|---|---|---:|
-| B0 | Task 0~1 守卫/XML 基建/favorite 试点 | 3~4 天 |
-| B1 | Task 2~5 小域/auth/session/channel/mcp（129 个方法；含 favorite 试点 4 个共 133） | 8~12 天 |
-| B2 | Task 6~9 knowledge/memory（165 个方法） | 10~14 天 |
-| B3 | Task 10~12 JdbcTemplate/Repository/租户 Guard | 6~9 天 |
-| B4 | Task 13 收尾/全量 | 2~3 天 |
-| 合计 | | **约 29~42 人日** |
+### Task 3：model / vectorstore / websearch / customer
 
-建议顺序：**Task 0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 13**。Task 1 完成后暂停评审，确认 XML 形状与 TypeHandler 约定；Task 5 完成后暂停，确认 B 类共享目录与 MCP upsert；Task 12 是风险最高的一步，必须在所有域 PG IT 绿后执行。
+- [ ] ModelUsage 已在 Task 2 删除，不再创建对应 XML；本任务处理 VectorStore、WebSearchProvider、Customer、Passport 的实际剩余语句。
+- [ ] Model 引用检查使用 Task 2 的 `ModelReferenceProvider`；本任务新增 `VectorStoreReferenceProvider` 并由 knowledge 实现，不保留 knowledge_bases/custom_agents 直查。
+- [ ] vectorstore/websearch 的 jsonb 读写同时配置 resultMap 与参数 TypeHandler。
+- [ ] Passport 继续走受控系统通道；Customer 删除手写租户条件。
+- [ ] 跑域测试、真 PG、架构守卫及必要的 API 冒烟。
+- [ ] 提交 `refactor(base-data): 小域数据访问与跨域引用收口`。
 
-## 8. 与基线方案的域顺序对齐
+### Task 4：auth / datasource / agentmanagement
 
-| 顺序 | 基线方案（ID/DDL） | 数据访问方案（XML/租户） |
-|---|---|---|
-| 1 | Task 0~6（V1 重建） | — |
-| 2 | Task 7 customer 试点 | Task 1 favorite 试点 |
-| 3 | Task 8 auth/tenant | Task 2 model/vectorstore/websearch/customer |
-| 4 | Task 9 knowledge | Task 3 auth/datasource/agentmanagement |
-| 5 | Task 10 session | Task 4 session/channel |
-| 6 | Task 11 agent/mcp/channel | Task 5 mcp |
-| 7 | Task 12 memory/model/vector | Task 6~9 knowledge/memory |
-| 8 | Task 13 JSON/边界 | Task 10 JdbcTemplate |
-| 9 | Task 14 TestSchema/全量 | Task 11~13 Repository/Guard/收尾 |
+- [ ] AgentQuestionMapper 已在 Task 2 删除，不在本任务硬迁 5 个方法。
+- [ ] 迁移 TenantAPIKey、Tenant、DataSource、SyncLog、CustomAgent 的实际剩余语句。
+- [ ] 平台 Key 的 `tenant_id IS NULL` 只保留在已登记平台系统通道；租户 Key 由 TenantLine 注入。
+- [ ] CustomAgent 只保留当前本租户 CRUD 语义，不新增共享目录 OR 条件。
+- [ ] `TenantStorageQuotaAdapter` 最终调用 TenantRepository/tenant api，不在 Adapter 直接依赖 Mapper。
+- [ ] 完成 jsonb 往返、平台/租户 Key、配额更新和共享目录真实调用路径测试。
+- [ ] 提交 `refactor(auth-data): 认证数据源与 Agent 数据访问收口`。
 
-同一域内推荐顺序：**DDL/V1 已就位 -> ID 类型迁移 -> XML 迁移 -> 该域 PG IT**。如果两条线由不同人执行，先完成基线方案全量，再执行本方案；Mapper 注解 SQL 会在第二步被 XML 替换，返工仅为接口签名，不产生行为变化。
+### Task 5：session / channel
+
+- [ ] 迁移 Session、Message、MessageSuggestion、IM/Embed/ChannelSession Mapper。
+- [ ] 保留 owner scope、公共 String ID、唯一键、排序和 upsert 语义。
+- [ ] 按 D1 决定处理 H2；若去 H2，先迁移受影响测试到 PG，再删除方言分支。
+- [ ] 覆盖全部 jsonb 读写、动态分支、空集合、建议集冲突和渠道 CRUD。
+- [ ] 提交 `refactor(session-data): 会话与渠道 Mapper 迁 XML`。
+
+### Task 6：mcp
+
+- [ ] 迁移 metadata、service、approval、OAuth token/client Mapper。
+- [ ] 保留 upsert、版本护栏、审批状态机和外部 String ID。
+- [ ] 共享目录以实际登记语句为准，不机械维持 v1 的 8 条。
+- [ ] 覆盖冲突更新、状态并发、内置/租户可见性与跨租户写入。
+- [ ] 完成后暂停审查 B 类目录清单，再进入大域。
+- [ ] 提交 `refactor(mcp): MCP Mapper 与共享目录语义迁移`。
+
+### Task 7：knowledge（wiki）
+
+- [ ] 迁移 WikiPage、WikiFolder、WikiPageRevision、TaskPendingOp、WikiPageIssue。
+- [ ] 保留树查询、链接图、版本追加、软删与 `FOR UPDATE SKIP LOCKED`。
+- [ ] 用并发测试证明任务领取不重复，不只验证 SQL 字符串含 SKIP LOCKED。
+- [ ] 清理 A 类租户条件并同步例外/覆盖矩阵。
+- [ ] 提交 `refactor(wiki): Wiki Mapper 与任务领取语义迁移`。
+
+### Task 8：knowledge（tag/chunk/span）
+
+- [ ] 迁移 KnowledgeTag、Chunk；KnowledgeSpan 的 JDBC 批量 upsert 一并迁 XML。
+- [ ] 保留 seq_id、软删、引用统计、KB/knowledge/tag 索引谓词与分页语义。
+- [ ] grep 工具需要的知识检索由 knowledge `api` 提供，session/agenttools 不再直查表。
+- [ ] 覆盖空集合、批量计数补零、软删引用、chunk 重建与 Span 批量写。
+- [ ] 提交 `refactor(knowledge): 标签分块 Span 与检索端口收口`。
+
+### Task 9：memory（item/topic/subject）
+
+- [ ] 迁移 MemoryItem、MemoryTopicStat、MemorySubject Mapper。
+- [ ] 保留括号优先级、排序破平局、COALESCE、scope 子查询、行锁和 upsert。
+- [ ] 行锁方法只提供 Repository 原子操作，事务在 Task 12 的 Service 用例收口；本任务不得先给 Repository 批量加事务。
+- [ ] 完成活跃条目、归档、锁、topic upsert 和向量积压子查询真 PG 测试。
+- [ ] 提交 `refactor(memory): 条目主题主体 Mapper 迁 XML`。
+
+### Task 10：memory（embedding/affinity/extraction/tombstone）
+
+- [ ] 迁移其余 Memory Mapper，复合键不引入代理 `id`。
+- [ ] halfvec 使用 XML 文本 cast 或明确的专用 TypeHandler，不新增 memory JDBC 白名单。
+- [ ] 新增真实 PG 的 `<=>` 数据库排名、向量列回填、维度过滤、跨主体/跨租户隔离测试，覆盖当前测试盲区。
+- [ ] 保留游标、失败区间、affinity 与 tombstone 语义。
+- [ ] 提交 `refactor(memory): 向量亲和抽取 Mapper 与 PG 证据补齐`。
+
+### Task 11：其余 JDBC 收敛与工具 fail-closed
+
+- [ ] 收敛 HousekeepingService、KnowledgeStartupRecovery、StartupTaskRecovery、StorageBackendRepository、ResourceRepository、VectorStoreConfigService、SkillCatalogService、AgentToolKbBackends、AgentWebPages。
+- [ ] 系统维护复用现有 TenantLine system skip 和 TenantSystemScope，补齐显式系统调用注册及真实 PG 启动/维护测试。
+- [ ] storage 对 tenants 的写改走 tenant `api`；storage/vectorstore 引用计数走对应 Provider。
+- [ ] 按 D3 删除生产工具主数据源回退，验证 ragagent_tool 非特权、只读、statement timeout、RLS 与无系统放大。
+- [ ] 每迁一个文件同步收紧 A7/JdbcTemplate 白名单与表属主清单。
+- [ ] 提交 `refactor(jdbc): 业务 JDBC 收敛与工具只读账号强制`。
+
+### Task 12：Repository 收口与 Memory Service 事务
+
+- [ ] 重新核实并清理全部非 Repository 的 MyBatis Mapper 注入，含 Adapter、Service、OAuthManager 和 Wiring。
+- [ ] Repository 出入参使用 Entity/Condition/专用投影，不暴露 Mapper，不返回 Map。
+- [ ] 按 Task 0 精确清单改造单表聚合根 ServiceImpl；多表聚合继续组合 Mapper。
+- [ ] 将 Memory 需要锁与多表原子写的用例事务移到 Service 公开方法。
+- [ ] 修改 MemoryRepository、MemoryItemStore、MemoryVectorStore、MemoryIndexStore 及实际 Service 调用方，删除 MemoryTxTemplate 和所有 `tx.withSubject`。
+- [ ] 增加异常回滚、锁持有、并发租约、提交后动作测试；事务内不得引入外部调用。
+- [ ] 提交 `refactor(repository): Mapper 入口收口与 Memory Service 事务重建`。
+
+### Task 13：租户例外清零与 TenantFilterGuard 退役
+
+- [ ] 确认各域 A/C 手写租户条件已在对应域清零，本任务不再承担集中补迁。
+- [ ] 将 PostgresTenantIsolationIT/PostgresTenantLineAutoIT 的 auto+RLS 覆盖扩至 A/B/C/D、INSERT/UPDATE/DELETE、系统通道和工具角色；旧 off+guard 断言在新证据等价后删除。
+- [ ] 最终例外只保留经审查的 B 类共享读、D 类系统通道、登记的系统维护和 retrieval-engine 索引谓词；tenants 始终按 C 类统计。
+- [ ] 删除 TenantFilterGuard 与 MybatisPlusConfig 注册。
+- [ ] 同步处理 TenantFilterGuardTest、TenantFilterGuardWhitelistTest、FullTableWriteGuardTest、MapperGuardReferenceTest 及相关脚本/配置。
+- [ ] 保留 SoftDeleteFilterGuard/FullTableWriteGuard，并验证目标拦截器顺序。
+- [ ] 全量测试与 PG 隔离矩阵绿色后才允许提交；本任务没有“预期先红、以后再修”的步骤。
+- [ ] 提交 `refactor(tenant): 退役 TenantFilterGuard 并固化 auto RLS 证据`。
+
+### Task 14：收尾与蓝图验收衔接
+
+- [ ] 注解 SQL、Map 返回、跨域表访问、非白名单 JDBC、非属主写、A/C 手写租户条件全部清零。
+- [ ] 删除 `scripts/check-mapper-annotations.py` 及 run-guards 对应条目，保留其他专项仍需要的守卫。
+- [ ] 语句覆盖矩阵无未解释空白；所有基线集合为空或只剩批准的精确例外。
+- [ ] 更新 HANDOFF、packages/port-map、README 及 D1/D2/D3 决策回写。
+- [ ] 执行完整验证：
+
+```bash
+mvn -B process-test-classes
+mvn -B clean verify
+RAGAGENT_PG_IT=true mvn -Pit -pl backend/app verify
+python3 scripts/check-schema-parity.py
+python3 scripts/check-tenant-table-classification.py
+python3 scripts/check-tenant-rls-policies.py
+cd frontend && npm run type-check && npm test
+```
+
+- [ ] 对涉及域执行蓝图要求的 API 冒烟、既有 UI 端到端与检索回归；不得用前端单测替代这些证据。
+- [ ] 提交 `docs(data): 数据访问治理收尾与验收证据回写`。
+
+## 7. 最终验收清单
+
+1. 全部后端主码无 SQL 注解；所有自定义 SQL 位于 Mapper XML，真实 MyBatis 配置解析通过。
+2. Mapper 只由所属域 Repository/Mapper 基础设施引用，无误伤 ObjectMapper 的宽松规则。
+3. XML、注解、Wrapper、Java/JDBC SQL 均无未批准跨域表访问；每张表只有一个写属主。
+4. Mapper/Repository 不返回 `Map<String,Object>`；jsonb/vector 读写两侧 TypeHandler 或 cast 证据完整。
+5. A/C 业务 SQL 无手写 `tenant_id`；B/C/D、系统通道和 engine 例外分类一致、逐条有测试。
+6. JDBC 只剩精确白名单；VectorStoreService 不再直查 knowledge_bases；白名单类也无越权 SQL。
+7. 生产受控 SQL 无主播 DataSource 回退；ragagent_tool、只读、超时、RLS 与系统通道限制均有真 PG 证据。
+8. MemoryTxTemplate 删除；Memory 事务位于 Service，回滚、锁和并发用例通过。
+9. R-2/A7/新守卫全部绿色且基线收紧；TenantFilterGuard 及其全部测试、配置和脚本引用同步退役。
+10. 语句覆盖矩阵完整；halfvec 数据库排名、upsert、锁、动态分支、空集合、软删、跨租户 CRUD 无未解释空白。
+11. D1/D2/D3 已批准并回写；蓝图/基线方案不再互相矛盾。
+12. 全量 Maven、真 PG、schema/RLS 守卫、前端检查及涉及域的 API/UI/检索回归通过。
+
+## 8. 风险与回退
+
+| 风险 | 处理原则 |
+|---|---|
+| XML 改写改变语义 | 先表征测试和 BoundSql 对比，再做真 PG；动态分支必须逐支验证 |
+| jsonb/vector 只配读不配写 | 同时审查 resultMap 与参数 TypeHandler/cast，做往返测试 |
+| TenantLine 无法解析复杂 SQL | 阻止该域验收并回退本域；不得新增 A/C 永久例外或关闭 RLS |
+| 跨域端口改变结果形状/排序 | 使用专用投影与表征测试，Provider 分别覆盖 knowledge 与 agentmanagement |
+| 系统维护跨租户放大 | 显式系统通道注册、purpose、非工具角色和启动/维护真 PG 测试 |
+| 共享目录内置行不可见 | 以实际语句审查 SharedCatalogStatements，覆盖普通读与 selectWithCursor |
+| Memory 锁提前释放或部分提交 | Service 事务、并发与回滚测试未通过不得删除 MemoryTxTemplate |
+| 工具账号未配置导致权限放大 | 生产 fail-closed；不得恢复默认主数据源回退 |
+| 共享基础设施回退影响其他域 | application 配置、TenantLine、DataSource、Guard、事务等共享改动必须整体回退，不能声称只回退单域 |
+
+回退单位是“域代码 + XML + 端口 + 测试 + 守卫基线 + 配置”的完整提交。删除 Guard、切换工具数据源或修改共享事务边界前保留提交锚点；恢复旧 Guard 时必须同时恢复其测试与配置，不能只恢复一个 Java 文件。
+
+## 9. 执行顺序与估算口径
+
+推荐顺序：
+
+**决策门 → Task 0 → Task 1 试点评审 → Task 2 跨域前置 → Task 3～10 按域迁移 → Task 11 JDBC → Task 12 Repository/事务 → Task 13 Guard 退役 → Task 14 全量验收。**
+
+v1 的 29～42 人日估算撤回。Task 0 形成准确的语句、跨域端口、H2 测试迁移和既有守卫改造清单后重新估算；Task 1、Task 2 完成后再校准一次。估算必须单独计入：
+
+- Model/Agent/VectorStoreService 跨域端口改造；
+- H2 → Testcontainers PostgreSQL 的测试迁移；
+- 298/299 基线差异核对与语句覆盖矩阵；
+- Memory Service 事务与并发测试；
+- API/UI/检索回归及既有守卫同步修改。
