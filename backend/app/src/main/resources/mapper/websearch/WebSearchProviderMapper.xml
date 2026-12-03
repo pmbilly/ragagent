@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  联网搜索提供方：Task 3 迁入。parameters jsonb 两向：resultMap 读 + #{...} 写。
+  列表 created_at ASC（与 vector_stores 的 DESC 刻意不同，既有行为）。
+-->
+<mapper namespace="com.ragagent.websearch.mapper.WebSearchProviderMapper">
+
+    <sql id="cols">
+        id, tenant_id, name, provider, description, parameters, is_default,
+        created_at, updated_at, deleted_at
+    </sql>
+
+    <resultMap id="wspRow" type="com.ragagent.websearch.domain.WebSearchProviderEntity">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="name" property="name"/>
+        <result column="provider" property="provider"/>
+        <result column="description" property="description"/>
+        <result column="parameters" property="parameters"
+                typeHandler="com.ragagent.websearch.domain.WebSearchParamsTypeHandler"/>
+        <result column="is_default" property="isDefault"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted_at" property="deletedAt"/>
+    </resultMap>
+
+    <select id="getById" resultMap="wspRow">
+        SELECT <include refid="cols"/> FROM web_search_providers
+        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+    </select>
+
+    <select id="list" resultMap="wspRow">
+        SELECT <include refid="cols"/> FROM web_search_providers
+        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        ORDER BY created_at ASC
+    </select>
+
+    <insert id="create">
+        INSERT INTO web_search_providers (<include refid="cols"/>) VALUES (
+            #{p.id}, #{p.tenantId}, #{p.name}, #{p.provider}, #{p.description},
+            #{p.parameters,typeHandler=com.ragagent.websearch.domain.WebSearchParamsTypeHandler},
+            #{p.isDefault}, #{now}, #{now}, NULL)
+    </insert>
+
+    <update id="update">
+        UPDATE web_search_providers SET
+            tenant_id = #{p.tenantId},
+            name = #{p.name},
+            provider = #{p.provider},
+            description = #{p.description},
+            parameters =
+                #{p.parameters,typeHandler=com.ragagent.websearch.domain.WebSearchParamsTypeHandler},
+            is_default = #{p.isDefault},
+            created_at = NULL,
+            deleted_at = NULL,
+            updated_at = #{now}
+        WHERE id = #{p.id} AND tenant_id = #{p.tenantId}
+    </update>
+
+    <update id="delete">
+        UPDATE web_search_providers SET deleted_at = NOW()
+        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+    </update>
+
+    <update id="clearDefault">
+        UPDATE web_search_providers
+        SET is_default = FALSE, updated_at = NOW()
+        WHERE tenant_id = #{tenantId}
+          AND is_default = TRUE
+          AND deleted_at IS NULL
+          AND (#{excludeId} IS NULL OR id != #{excludeId})
+    </update>
+
+</mapper>

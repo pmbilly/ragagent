@@ -9,17 +9,17 @@
 
 | 种类 | 域数 | 文件 | 控制器 | 说明 |
 |---|---:|---:|---:|---|
-| **产品能力** | 6 | 1151 | 30 | 直接产生用户价值、按产品需求演进的业务能力。 |
+| **产品能力** | 6 | 1152 | 30 | 直接产生用户价值、按产品需求演进的业务能力。 |
 | **集成适配** | 5 | 727 | 18 | 对接外部系统/渠道，变更主要由第三方 API 与协议驱动。 |
 | **控制面** | 3 | 266 | 15 | 租户、身份、系统设置与审计，变更主要由安全合规驱动。 |
-| **能力配置** | 2 | 89 | 5 | 模型/检索等运行时能力的配置面，本身不实现运行时。 |
+| **能力配置** | 2 | 90 | 5 | 模型/检索等运行时能力的配置面，本身不实现运行时。 |
 | **初始化向导** | 1 | 22 | 1 | 首次配置的编排面，只调契约端口，不承载业务规则。 |
 
 ## 域明细
 
 | 域 | 种类 | 文件 | 控制器 | 对外契约面 | 前端页面 |
 |---|---|---:|---:|---:|---|
-| `knowledge` | 产品能力 | 634 | 18 | — | `views/knowledge · views/knowledge/wiki` |
+| `knowledge` | 产品能力 | 635 | 18 | — | `views/knowledge · views/knowledge/wiki` |
 | `session` | 产品能力 | 259 | 8 | — | `views/chat` |
 | `memory` | 产品能力 | 121 | 1 | — | `views/settings/MemorySettings.vue · views/settings/MemoryWorkspaceSettings.vue` |
 | `agenttools` | 产品能力 | 68 | — | — | `views/chat（工具结果渲染）` |
@@ -34,7 +34,7 @@
 | `audit` | 控制面 | 34 | 1 | — | `views/settings/panels/SystemAuditLog.vue` |
 | `customer` | 控制面 | 24 | 1 | — | `views/settings（客户管理分区，C5 落地）` |
 | `model` | 能力配置 | 59 | 4 | — | `views/settings/ModelSettings.vue` |
-| `vectorstore` | 能力配置 | 30 | 1 | — | `views/settings/VectorStoreSettings.vue` |
+| `vectorstore` | 能力配置 | 31 | 1 | — | `views/settings/VectorStoreSettings.vue` |
 | `initialization` | 初始化向导 | 22 | 1 | — | `views/settings/OllamaSettings.vue · views/settings/ParserEngineSettings.vue` |
 
 > 文件数含 `package-info`，与 `module-package-map.md` 同口径；契约面含 `*Port` 与 `*Gateway`（后者在 C5b 统一为 `*Port`）。

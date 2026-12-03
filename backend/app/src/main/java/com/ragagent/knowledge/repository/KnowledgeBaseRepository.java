@@ -45,6 +45,13 @@ public class KnowledgeBaseRepository {
                 .isNull(KnowledgeBase::getDeletedAt));
     }
 
+    /** 绑定到指定向量库的未软删 KB 数（vectorstore 引用检查；租户由 TenantLine/RLS 限定）。 */
+    public long countByVectorStoreId(long vectorStoreId) {
+        return kbMapper.selectCount(new LambdaQueryWrapper<KnowledgeBase>()
+                .eq(KnowledgeBase::getVectorStoreId, vectorStoreId)
+                .isNull(KnowledgeBase::getDeletedAt));
+    }
+
     public void insert(KnowledgeBase kb) {
         kbMapper.insert(kb);
     }

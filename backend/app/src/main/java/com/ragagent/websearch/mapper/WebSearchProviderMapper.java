@@ -1,74 +1,37 @@
 package com.ragagent.websearch.mapper;
 
-import com.ragagent.websearch.domain.WebSearchParamsTypeHandler;
 import com.ragagent.websearch.domain.WebSearchProviderEntity;
 import java.time.OffsetDateTime;
 import java.util.List;
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
 
 /**
  * web_search_providers 表的数据访问。
  *
  * <p>软删走显式 {@code deleted_at IS NULL} 条件（不用 @TableLogic）。
  * List 排序 {@code created_at ASC}（vector/storage 是 DESC，此处刻意不同）。
- * 自定义 SQL 的 parameters 列必须显式声明 typeHandler（注解 SQL 不套实体注解）。</p>
+ * SQL 在 {@code resources/mapper/websearch/WebSearchProviderMapper.xml}：
+ * parameters jsonb 两向映射由 resultMap 与参数 TypeHandler 显式承担。</p>
  */
 @Mapper
 public interface WebSearchProviderMapper {
 
-    String COLS = "id, tenant_id, name, provider, description, parameters, is_default, "
-            + "created_at, updated_at, deleted_at";
-
-    String PARAMS_TH = "com.ragagent.websearch.domain.WebSearchParamsTypeHandler";
-
-    @Select("SELECT " + COLS + " FROM web_search_providers "
-            + "WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL")
-    @Results(id = "wspRow", value = {
-            @Result(column = "parameters", property = "parameters",
-                    typeHandler = WebSearchParamsTypeHandler.class)
-    })
     WebSearchProviderEntity getById(@Param("tenantId") long tenantId, @Param("id") Long id);
 
-    /** 列表查询：created_at ASC */
-    @Select("SELECT " + COLS + " FROM web_search_providers "
-            + "WHERE tenant_id = #{tenantId} AND deleted_at IS NULL ORDER BY created_at ASC")
-    @Results(value = {
-            @Result(column = "parameters", property = "parameters",
-                    typeHandler = WebSearchParamsTypeHandler.class)
-    })
+    /** 列表查询：created_at ASC。 */
     List<WebSearchProviderEntity> list(@Param("tenantId") long tenantId);
 
-    @Insert("INSERT INTO web_search_providers (" + COLS + ") VALUES ("
-            + "#{p.id}, #{p.tenantId}, #{p.name}, #{p.provider}, #{p.description}, "
-            + "#{p.parameters,typeHandler=" + PARAMS_TH + "}, #{p.isDefault}, "
-            + "#{now}, #{now}, NULL)")
     int create(@Param("p") WebSearchProviderEntity provider, @Param("now") OffsetDateTime now);
 
     /**
      * 全列覆盖更新：created_at 写 SQL NULL（见实体注释）、
      * deleted_at 写 NULL、updated_at 写 now。
      */
-    @Update("UPDATE web_search_providers SET tenant_id = #{p.tenantId}, name = #{p.name}, "
-            + "provider = #{p.provider}, description = #{p.description}, "
-            + "parameters = #{p.parameters,typeHandler=" + PARAMS_TH + "}, "
-            + "is_default = #{p.isDefault}, created_at = NULL, deleted_at = NULL, "
-            + "updated_at = #{now} "
-            + "WHERE id = #{p.id} AND tenant_id = #{p.tenantId}")
     int update(@Param("p") WebSearchProviderEntity provider, @Param("now") OffsetDateTime now);
 
-    @Update("UPDATE web_search_providers SET deleted_at = NOW() "
-            + "WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL")
     int delete(@Param("tenantId") long tenantId, @Param("id") Long id);
 
-    /** 清同租户全部默认（可排除一个 id）；同语句刷新 updated_at */
-    @Update("UPDATE web_search_providers SET is_default = FALSE, updated_at = NOW() "
-            + "WHERE tenant_id = #{tenantId} AND is_default = TRUE AND deleted_at IS NULL "
-            + "AND (#{excludeId} IS NULL OR id != #{excludeId})")
+    /** 清同租户全部默认（可排除一个 id）；同语句刷新 updated_at。 */
     int clearDefault(@Param("tenantId") long tenantId, @Param("excludeId") Long excludeId);
 }

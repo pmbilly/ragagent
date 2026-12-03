@@ -274,15 +274,6 @@
    "tables": []
   },
   {
-   "class": "com.ragagent.vectorstore.service.VectorStoreConfigService",
-   "file": "backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java",
-   "domain": "vectorstore",
-   "tables": [
-    "knowledge_bases",
-    "vector_stores"
-   ]
-  },
-  {
    "class": "com.ragagent.memory.repository.MemoryVectorStore",
    "file": "backend/app/src/main/java/com/ragagent/memory/repository/MemoryVectorStore.java",
    "domain": "memory",
@@ -430,15 +421,6 @@
    "domain": "storage",
    "table": "tenants",
    "owner": "auth",
-   "status": "legacy",
-   "resolution": "Task 11",
-   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
-  },
-  {
-   "source": "com.ragagent.vectorstore.service.VectorStoreConfigService",
-   "domain": "vectorstore",
-   "table": "knowledge_bases",
-   "owner": "knowledge",
    "status": "legacy",
    "resolution": "Task 11",
    "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"

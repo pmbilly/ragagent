@@ -12,6 +12,7 @@ import com.ragagent.retrieval.api.VectorStoreEngineCatalogPort;
 import com.ragagent.retrieval.api.VectorStoreEngineRules;
 import com.ragagent.retrieval.api.VectorStoreRequiredField;
 import com.ragagent.vectorstore.api.VectorStoreCode;
+import com.ragagent.vectorstore.api.VectorStoreReferenceProvider;
 import com.ragagent.vectorstore.config.EnvVectorStores;
 import com.ragagent.vectorstore.domain.VectorStore;
 import com.ragagent.vectorstore.domain.VectorStoreEngines;
@@ -22,7 +23,6 @@ import java.util.List;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -52,7 +52,6 @@ public class VectorStoreConfigService {
 
     /** 引擎目录（规则与探测体在 retrieval-engine，本类只做校验 + 委托 + 包装）。 */
     private final VectorStoreEngineCatalogPort engineCatalog;
-    private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     /** 构造期派生一次的 env stores */
     private final EnvVectorStores.EnvLookup envLookup;
@@ -61,18 +60,21 @@ public class VectorStoreConfigService {
     private final RetrievalDriverProperties driverProperties;
 
     private final List<VectorStore> envStores;
+    /** knowledge 实现的引用计数（vectorstore 不直查 knowledge_bases）。 */
+    private final VectorStoreReferenceProvider referenceProvider;
 
     public VectorStoreConfigService(VectorStoreRepository repo, SsrfGuard ssrfGuard,
             VectorStoreEngineCatalogPort engineCatalog,
-            JdbcTemplate jdbc, TransactionTemplate tx,
-            RetrievalDriverProperties driverProperties, EnvVectorStores.EnvLookup envLookup) {
+            TransactionTemplate tx,
+            RetrievalDriverProperties driverProperties, EnvVectorStores.EnvLookup envLookup,
+            VectorStoreReferenceProvider referenceProvider) {
         this.repo = repo;
         this.ssrfGuard = ssrfGuard;
         this.engineCatalog = engineCatalog;
-        this.jdbc = jdbc;
         this.tx = tx;
         this.envLookup = envLookup;
         this.driverProperties = driverProperties;
+        this.referenceProvider = referenceProvider;
         this.envStores = EnvVectorStores.build(driverProperties.driver(), envLookup);
     }
 
@@ -243,22 +245,15 @@ throw BizException.of(VectorStoreCode.ENV_DUPLICATE, 409);
     public void delete(long tenantId, String id) {
         Long storeId = IdCodec.optional(id, "id");
         Integer deleted = tx.execute(status -> {
-            Integer count = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM vector_stores WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL",
-                    Integer.class, storeId, tenantId);
-            if (count == null || count == 0) {
+            VectorStore existing = repo.getById(tenantId, storeId);
+            if (existing == null) {
                 throw BizException.of(VectorStoreCode.NOT_FOUND, 404);
             }
-            Integer bound = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM knowledge_bases WHERE tenant_id = ? AND vector_store_id = ? "
-                            + "AND deleted_at IS NULL",
-                    Integer.class, tenantId, storeId);
-            if (bound != null && bound > 0) {
-throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
+            long bound = referenceProvider.countBoundKnowledgeBases(String.valueOf(storeId));
+            if (bound > 0) {
+                throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
             }
-            jdbc.update("UPDATE vector_stores SET deleted_at = NOW() "
-                    + "WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL", storeId, tenantId);
-            return 1;
+            return repo.delete(tenantId, storeId);
         });
         if (deleted == null || deleted == 0) {
             throw BizException.of(VectorStoreCode.NOT_FOUND, 404);

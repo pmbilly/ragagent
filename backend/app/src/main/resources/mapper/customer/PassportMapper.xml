@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  全局身份：Task 3 迁入。D 类全局表，业务查询一律显式 deleted_at IS NULL；
+  BaseMapper 只用于按主键读写（系统通道语义不变）。
+-->
+<mapper namespace="com.ragagent.customer.mapper.PassportMapper">
+
+    <select id="findActive" resultType="com.ragagent.customer.domain.Passport">
+        SELECT id, kind, identifier, credential_hash, status, created_at, updated_at, deleted_at
+        FROM passports
+        WHERE kind = #{kind} AND identifier = #{identifier} AND deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+</mapper>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  客户档案：Task 3 迁入。A 类业务 SQL 不再手写 tenant_id（TenantLine 注入 + RLS 兜底；
+  调用方仍传 tenantId 参数用于日志/审计，SQL 不消费）。软删显式 deleted_at IS NULL。
+-->
+<mapper namespace="com.ragagent.customer.mapper.CustomerMapper">
+
+    <sql id="cols">
+        id, tenant_id, passport_id, display_name, avatar, status,
+        created_at, updated_at, deleted_at
+    </sql>
+
+    <select id="findActive" resultType="com.ragagent.customer.domain.Customer">
+        SELECT <include refid="cols"/> FROM customers
+        WHERE passport_id = #{passportId} AND deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+    <select id="findActiveById" resultType="com.ragagent.customer.domain.Customer">
+        SELECT <include refid="cols"/> FROM customers
+        WHERE id = #{id} AND deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+    <select id="listPaged" resultType="com.ragagent.customer.domain.Customer">
+        SELECT <include refid="cols"/> FROM customers
+        WHERE deleted_at IS NULL
+        <if test='status != null and status != ""'> AND status = #{status}</if>
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countPaged" resultType="long">
+        SELECT COUNT(1) FROM customers
+        WHERE deleted_at IS NULL
+        <if test='status != null and status != ""'> AND status = #{status}</if>
+    </select>
+
+    <update id="updateStatus">
+        UPDATE customers SET status = #{status}, updated_at = #{now}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <update id="updateProfile">
+        UPDATE customers SET display_name = #{displayName}, updated_at = #{now}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <update id="softDelete">
+        UPDATE customers SET deleted_at = #{now}, updated_at = #{now}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+</mapper>

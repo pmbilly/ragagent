@@ -55,13 +55,6 @@
   "com.ragagent.channel.mapper.ImChannelMapper#listByAgent",
   "com.ragagent.channel.mapper.ImChannelMapper#listByTenantWithAgent",
   "com.ragagent.channel.mapper.ImChannelMapper#softDelete",
-  "com.ragagent.customer.mapper.CustomerMapper#countPaged",
-  "com.ragagent.customer.mapper.CustomerMapper#findActive",
-  "com.ragagent.customer.mapper.CustomerMapper#findActiveById",
-  "com.ragagent.customer.mapper.CustomerMapper#listPaged",
-  "com.ragagent.customer.mapper.CustomerMapper#softDelete",
-  "com.ragagent.customer.mapper.CustomerMapper#updateProfile",
-  "com.ragagent.customer.mapper.CustomerMapper#updateStatus",
   "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#delete",
   "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#find",
   "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#insert",
@@ -329,10 +322,6 @@
    "lambdaConditions": 0
   },
   "backend/app/src/main/java/com/ragagent/session/qa/agent/AgentWebPages.java": {
-   "tenantIdTokens": 3,
-   "lambdaConditions": 0
-  },
-  "backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java": {
    "tenantIdTokens": 3,
    "lambdaConditions": 0
   },

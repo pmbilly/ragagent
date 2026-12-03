@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  向量库配置：Task 3 迁入。jsonb 两向：resultMap 显式挂读 TypeHandler，
+  INSERT/UPDATE 的 #{...} 显式挂写 TypeHandler。显式列，禁止 SELECT *。
+-->
+<mapper namespace="com.ragagent.vectorstore.mapper.VectorStoreMapper">
+
+    <sql id="cols">
+        id, tenant_id, name, engine_type, connection_config, index_config,
+        created_at, updated_at, deleted_at
+    </sql>
+
+    <resultMap id="vsRow" type="com.ragagent.vectorstore.domain.VectorStore">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="name" property="name"/>
+        <result column="engine_type" property="engineType"/>
+        <result column="connection_config" property="connectionConfig"
+                typeHandler="com.ragagent.vectorstore.domain.ConnectionConfigTypeHandler"/>
+        <result column="index_config" property="indexConfig"
+                typeHandler="com.ragagent.vectorstore.domain.IndexConfigTypeHandler"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted_at" property="deletedAt"/>
+    </resultMap>
+
+    <select id="getById" resultMap="vsRow">
+        SELECT <include refid="cols"/> FROM vector_stores
+        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+    </select>
+
+    <select id="list" resultMap="vsRow">
+        SELECT <include refid="cols"/> FROM vector_stores
+        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="create">
+        INSERT INTO vector_stores (<include refid="cols"/>) VALUES (
+            #{s.id}, #{s.tenantId}, #{s.name}, #{s.engineType},
+            #{s.connectionConfig,typeHandler=com.ragagent.vectorstore.domain.ConnectionConfigTypeHandler},
+            #{s.indexConfig,typeHandler=com.ragagent.vectorstore.domain.IndexConfigTypeHandler},
+            #{now}, #{now}, NULL)
+    </insert>
+
+    <update id="updateName">
+        UPDATE vector_stores SET name = #{s.name}, updated_at = #{now}
+        WHERE id = #{s.id} AND tenant_id = #{s.tenantId}
+    </update>
+
+    <update id="updateConnectionConfig">
+        UPDATE vector_stores
+        SET connection_config =
+            #{s.connectionConfig,typeHandler=com.ragagent.vectorstore.domain.ConnectionConfigTypeHandler},
+            updated_at = NOW()
+        WHERE id = #{s.id} AND tenant_id = #{s.tenantId}
+    </update>
+
+    <update id="delete">
+        UPDATE vector_stores SET deleted_at = NOW()
+        WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL
+    </update>
+
+</mapper>

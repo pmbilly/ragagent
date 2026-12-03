@@ -94,9 +94,12 @@ class PackageRestructureBoundaryTest {
      * 四条语句迁入 knowledge（表属主），{@code findKbs} 改走 KnowledgeBaseRepository 的
      * BaseMapper 查询（不再产生注解语句）。</p>
      *
+     * <p>2026-12-03 下调 292 → 272：Task 3 vectorstore 6 + websearch 6 + customer 7 +
+     * passport 1 条语句迁 XML（jsonb 两向映射；customer 手写租户条件清零）。</p>
+     *
      * <p>只拦增量：分包重构（移动包、合并 Ops）不应该改变这个数字。</p>
      */
-    private static final long ANNOTATED_SQL_BASELINE = 292L;
+    private static final long ANNOTATED_SQL_BASELINE = 272L;
 
     /** 与 {@link DataAccessManifests} 共用一份注解口径（全限定写法同样命中）。 */
     private static final Set<Class<? extends java.lang.annotation.Annotation>> SQL_ANNOTATIONS =

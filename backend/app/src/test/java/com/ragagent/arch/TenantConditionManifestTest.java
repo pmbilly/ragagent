@@ -30,6 +30,15 @@ import org.junit.jupiter.api.Test;
 class TenantConditionManifestTest {
 
     private static final Pattern TENANT_ID = Pattern.compile("\\btenant_id\\b", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * XML 侧只看「谓词」：列清单里的 tenant_id（SELECT/INSERT 列）不是手写隔离条件。
+     * 形如 {@code tenant_id = ?}、{@code tenant_id IS NULL}、{@code WHERE/AND/OR tenant_id}。
+     */
+    private static final Pattern TENANT_CONDITION = Pattern.compile(
+            "(?is)\\btenant_id\\s*(?:=|!=|<>|<=?|>=?|\\bIS\\b|\\bIN\\b|\\bNOT\\s+IN\\b)"
+                    + "|\\b(?:AND|OR|WHERE)\\s+(?:[a-z_][a-z0-9_]*\\.)?tenant_id\\b");
+
     private static final Pattern LAMBDA_TENANT = Pattern.compile("::getTenantId\\b");
 
     private static final Set<String> APPROVED_CLASSES = Set.of("B-shared", "D-system", "engine-index", "system-maintenance");
@@ -132,20 +141,19 @@ class TenantConditionManifestTest {
         Set<String> actual = new TreeSet<>();
         for (Path file : DataAccessManifests.mapperXmlFiles()) {
             DataAccessManifests.xmlStatements(file).forEach((id, sql) -> {
-                if (TENANT_ID.matcher(sql).find()) {
+                if (TENANT_CONDITION.matcher(sql).find()) {
                     int dot = id.lastIndexOf('.');
                     actual.add(id.substring(0, dot) + "#" + id.substring(dot + 1));
                 }
             });
         }
-        assertThat(actual).as("XML 语句出现未登记的手写 tenant_id：%s", actual)
+        assertThat(actual).as("XML 语句出现未登记的手写租户条件：%s", actual)
                 .isSubsetOf(registered);
         assertThat(actual)
-                .as("探针：favorite 试点四条 XML 语句全部带 tenant_id，必须被识别")
+                .as("探针：favorite 三条带 WHERE tenant_id 的 XML 语句必须被识别（insert 的列清单不算条件）")
                 .contains(
                         "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#list",
                         "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#find",
-                        "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#insert",
                         "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#delete");
     }
 

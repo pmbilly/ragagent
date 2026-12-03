@@ -2,7 +2,7 @@
 
 - 初版日期：2026-12-02
 - v2 修订：2026-12-03
-- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0/1 已提交；Task 2 已执行待提交**
+- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0/1/2 已提交；Task 3 已执行待提交**
 - 对应蓝图：D5、D14、D22、D25、5.5、5.7、5.11、6、7
 - 关联方案：《新 V1 基线重建与主键/时间/软删统一实施方案》
 - 本方案性质：只规定实施方案；本次修订不修改 Java、SQL、应用配置，也不以文档评审代替项目测试
@@ -104,6 +104,21 @@
 - **验证**：`mvn -B clean verify` 绿；真 PG `PostgresTenantLineAutoIT` **6/6**（新增
   `vectorStoreResolvesTenantThroughSpi`：SPI 解析、embeddings 写入、RLS 跨租户不可见、系统通道下
   同批跨租户拒绝）与 `PostgresTenantIsolationIT` **20/20**。
+
+### 1.5 Task 3 小域记录（2026-12-03，待提交）
+
+- **XML**：`vectorstore/VectorStoreMapper.xml`（6 条）、`websearch/WebSearchProviderMapper.xml`（6 条）、
+  `customer/CustomerMapper.xml`（7 条）、`customer/PassportMapper.xml`（1 条）。显式列 + `<sql>/<include>`；
+  jsonb 两向分别由 resultMap 与 `#{...,typeHandler=}` 承担；金额/H2 不涉及。
+- **租户条件**：customer 7 条删除手写 `tenant_id`（TenantLine 注入 + RLS）；方法参数暂保留供审计，
+  SQL 不消费。vectorstore/websearch 的租户谓词留到 Task 13 统一收口（本轮保持行为不变）。
+- **引用端口**：新增 `vectorstore.api.VectorStoreReferenceProvider`，knowledge 实现
+  `VectorStoreReferenceAdapter`（`KnowledgeBaseRepository.countByVectorStoreId`）；vectorstore 删除
+  `knowledge_bases` JDBC 与自身 `JdbcTemplate` 依赖（构造 7 参，A7/JdbcTemplate 白名单同步摘除）。
+- **验证**：H2 `VectorStoreXmlJsonbTest`/`WebSearchXmlJsonbTest`（jsonb 往返）、
+  `CustomerXmlTenantLineTest`（显式 B + 上下文 A 仍返回 A）、契约测试 4/4 + 7/7；真 PG
+  `PostgresTenantLineAutoIT#vectorStoreXmlJsonbRoundTripOnPostgres` **7/7**；R-2 292→**272**，
+  跨域基线 14→**13**；`mvn -B clean verify` 绿。
 
 ## 2. 目标与非目标
 

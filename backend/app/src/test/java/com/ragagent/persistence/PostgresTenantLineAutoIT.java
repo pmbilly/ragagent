@@ -15,8 +15,12 @@ import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseTenantResolverAdapter;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.mapper.ModelMapper;
+import com.ragagent.retrieval.api.ConnectionConfig;
+import com.ragagent.retrieval.api.IndexConfig;
 import com.ragagent.retrieval.api.IndexRow;
 import com.ragagent.retrieval.engine.VectorStoreService;
+import com.ragagent.vectorstore.domain.VectorStore;
+import com.ragagent.vectorstore.repository.VectorStoreRepository;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
@@ -59,9 +63,9 @@ class PostgresTenantLineAutoIT {
             MybatisPlusAutoConfiguration.class})
     @Import({TenantDataSourceWiring.class, MybatisPlusConfig.class,
             KnowledgeBaseRepository.class, KnowledgeBaseTenantResolverAdapter.class,
-            VectorStoreService.class})
+            VectorStoreService.class, VectorStoreRepository.class})
     @MapperScan({"com.ragagent.knowledge.mapper", "com.ragagent.model.mapper",
-            "com.ragagent.favorite.mapper"})
+            "com.ragagent.favorite.mapper", "com.ragagent.vectorstore.mapper"})
     static class ItConfig {
     }
 
@@ -75,6 +79,8 @@ class PostgresTenantLineAutoIT {
     private com.ragagent.favorite.mapper.UserResourceFavoriteMapper favoriteMapper;
     @Autowired
     private VectorStoreService vectorStoreService;
+    @Autowired
+    private VectorStoreRepository vectorStoreRepository;
 
     private static final AtomicInteger TENANT_SEQ = new AtomicInteger(9700);
 
@@ -343,6 +349,51 @@ class PostgresTenantLineAutoIT {
                 .as("系统通道可见两库后，同批跨租户仍必须拒绝")
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("同一批 embeddings 跨租户");
+    }
+
+    @Test
+    @DisplayName("auto 档：vector_stores XML jsonb 在真 PG 往返（resultMap 读 + 参数 TypeHandler 写）")
+    void vectorStoreXmlJsonbRoundTripOnPostgres() {
+        int tenant = TENANT_SEQ.incrementAndGet();
+        long storeId = 7700019000000000001L + tenant;
+        var admin = adminJdbc();
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenant, "it-vs");
+        admin.update("INSERT INTO knowledge_bases (id, name, tenant_id) VALUES (?, ?, ?)",
+                tenant * 1000L + 1, "it-vs-kb", tenant);
+
+        TenantContext.set((long) tenant, null, null, false, null, false);
+        try {
+            VectorStore store = new VectorStore();
+            store.setId(storeId);
+            store.setTenantId((long) tenant);
+            store.setName("it-vector-store");
+            store.setEngineType("postgres");
+            ConnectionConfig connection = new ConnectionConfig();
+            connection.addr = "127.0.0.1:5432";
+            connection.database = "ragagent";
+            connection.version = "16.2";
+            store.setConnectionConfig(connection);
+            IndexConfig index = new IndexConfig();
+            index.indexName = "it_embeddings";
+            index.numberOfShards = 2;
+            store.setIndexConfig(index);
+            assertThat(vectorStoreRepository.create(store, java.time.OffsetDateTime.now()))
+                    .isEqualTo(1);
+
+            VectorStore read = vectorStoreRepository.getById(tenant, storeId);
+            assertThat(read).isNotNull();
+            assertThat(read.getConnectionConfig().addr).isEqualTo("127.0.0.1:5432");
+            assertThat(read.getConnectionConfig().version).isEqualTo("16.2");
+            assertThat(read.getIndexConfig().indexName).isEqualTo("it_embeddings");
+
+            read.setConnectionConfig(new ConnectionConfig());
+            read.getConnectionConfig().version = "16.3";
+            assertThat(vectorStoreRepository.updateConnectionConfig(read)).isEqualTo(1);
+            assertThat(vectorStoreRepository.getById(tenant, storeId)
+                    .getConnectionConfig().version).isEqualTo("16.3");
+        } finally {
+            TenantContext.clear();
+        }
     }
 
     private static IndexRow vectorRow(long kbId, long chunkId) {

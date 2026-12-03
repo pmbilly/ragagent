@@ -964,7 +964,7 @@
    "id": "com.ragagent.customer.mapper.CustomerMapper#countPaged",
    "domain": "customer",
    "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "customers"
@@ -983,7 +983,7 @@
    "id": "com.ragagent.customer.mapper.CustomerMapper#findActive",
    "domain": "customer",
    "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "customers"
@@ -1003,7 +1003,7 @@
    "id": "com.ragagent.customer.mapper.CustomerMapper#findActiveById",
    "domain": "customer",
    "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "customers"
@@ -1023,7 +1023,7 @@
    "id": "com.ragagent.customer.mapper.CustomerMapper#listPaged",
    "domain": "customer",
    "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "customers"
@@ -1046,7 +1046,7 @@
    "id": "com.ragagent.customer.mapper.CustomerMapper#softDelete",
    "domain": "customer",
    "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "customers"
@@ -1068,7 +1068,7 @@
    "id": "com.ragagent.customer.mapper.CustomerMapper#updateProfile",
    "domain": "customer",
    "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "customers"
@@ -1089,7 +1089,7 @@
    "id": "com.ragagent.customer.mapper.CustomerMapper#updateStatus",
    "domain": "customer",
    "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "customers"
@@ -1109,7 +1109,7 @@
    "id": "com.ragagent.customer.mapper.PassportMapper#findActive",
    "domain": "customer",
    "file": "backend/app/src/main/java/com/ragagent/customer/mapper/PassportMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "passports"
@@ -5841,7 +5841,7 @@
    "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#create",
    "domain": "vectorstore",
    "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "vector_stores"
@@ -5880,7 +5880,7 @@
    "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#delete",
    "domain": "vectorstore",
    "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "vector_stores"
@@ -5919,7 +5919,7 @@
    "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#getById",
    "domain": "vectorstore",
    "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "vector_stores"
@@ -5947,7 +5947,7 @@
    "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#list",
    "domain": "vectorstore",
    "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "vector_stores"
@@ -5986,7 +5986,7 @@
    "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#updateConnectionConfig",
    "domain": "vectorstore",
    "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "vector_stores"
@@ -6006,7 +6006,7 @@
    "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#updateName",
    "domain": "vectorstore",
    "file": "backend/app/src/main/java/com/ragagent/vectorstore/mapper/VectorStoreMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "vector_stores"
@@ -6026,7 +6026,7 @@
    "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#clearDefault",
    "domain": "websearch",
    "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "web_search_providers"
@@ -6046,7 +6046,7 @@
    "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#create",
    "domain": "websearch",
    "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "web_search_providers"
@@ -6085,7 +6085,7 @@
    "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#delete",
    "domain": "websearch",
    "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "web_search_providers"
@@ -6124,7 +6124,7 @@
    "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#getById",
    "domain": "websearch",
    "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "web_search_providers"
@@ -6152,7 +6152,7 @@
    "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#list",
    "domain": "websearch",
    "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "web_search_providers"
@@ -6191,7 +6191,7 @@
    "id": "com.ragagent.websearch.mapper.WebSearchProviderMapper#update",
    "domain": "websearch",
    "file": "backend/app/src/main/java/com/ragagent/websearch/mapper/WebSearchProviderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "web_search_providers"
