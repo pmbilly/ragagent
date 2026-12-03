@@ -17,9 +17,11 @@ public final class SharedCatalogStatements {
     public static final Set<String> IDS = Set.of(
             // models：本租户 + is_builtin
             "com.ragagent.model.mapper.ModelMapper.selectOne",
+            "com.ragagent.model.mapper.ModelMapper.selectWithCursor",
             "com.ragagent.model.mapper.ModelMapper.selectList",
             // skills：tenant_id IS NULL（平台内置）+ 本租户
             "com.ragagent.agentmanagement.skill.mapper.SkillMapper.selectOne",
+            "com.ragagent.agentmanagement.skill.mapper.SkillMapper.selectWithCursor",
             "com.ragagent.agentmanagement.skill.mapper.SkillMapper.selectList",
             // mcp_services：tenant_id = ? OR is_builtin
             "com.ragagent.mcp.mapper.McpServiceMapper.getByIdForTenant",

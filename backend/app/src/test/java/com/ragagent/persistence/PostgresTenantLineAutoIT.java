@@ -4,11 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ragagent.config.MybatisPlusConfig;
 import com.ragagent.config.TenantDataSourceWiring;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.domain.KnowledgeTag;
 import com.ragagent.knowledge.mapper.KnowledgeTagMapper;
+import com.ragagent.model.domain.Model;
+import com.ragagent.model.mapper.ModelMapper;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
@@ -48,7 +51,7 @@ class PostgresTenantLineAutoIT {
             DataSourceTransactionManagerAutoConfiguration.class,
             MybatisPlusAutoConfiguration.class})
     @Import({TenantDataSourceWiring.class, MybatisPlusConfig.class})
-    @MapperScan("com.ragagent.knowledge.mapper")
+    @MapperScan({"com.ragagent.knowledge.mapper", "com.ragagent.model.mapper"})
     static class ItConfig {
     }
 
@@ -56,6 +59,8 @@ class PostgresTenantLineAutoIT {
     private DataSource dataSource;
     @Autowired
     private KnowledgeTagMapper tagMapper;
+    @Autowired
+    private ModelMapper modelMapper;
 
     private static final AtomicInteger TENANT_SEQ = new AtomicInteger(9700);
 
@@ -216,4 +221,30 @@ class PostgresTenantLineAutoIT {
         return new JdbcTemplate(new DriverManagerDataSource(pg.getJdbcUrl(),
                 PostgresTenantIsolationInfra.ADMIN_USER, PostgresTenantIsolationInfra.ADMIN_PASSWORD));
     }
+
+    @Test
+    @DisplayName("auto 档：平台内置模型按 id 读取不被 TenantLine 隐藏（selectWithCursor 白名单）")
+    void builtinModelSelectOneStaysVisible() {
+        int tenantA = TENANT_SEQ.incrementAndGet();
+        long modelId = 2129000000000000000L + tenantA;
+        var admin = adminJdbc();
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenantA, "t-model");
+        admin.update("""
+                INSERT INTO models (id, code, tenant_id, name, type, source, parameters, is_builtin)
+                VALUES (?, ?, 10000, 'it-builtin', 'KnowledgeQA', 'remote', '{}'::jsonb, TRUE)
+                """, modelId, "it-builtin-" + tenantA);
+
+        TenantContext.set((long) tenantA, null, null, false, null, false);
+        try {
+            Model found = modelMapper.selectOne(new LambdaQueryWrapper<Model>()
+                    .eq(Model::getId, modelId)
+                    .and(w -> w.eq(Model::getTenantId, tenantA).or().eq(Model::isIsBuiltin, true))
+                    .last("LIMIT 1"));
+            assertThat(found).as("内置模型必须对任意租户可见").isNotNull();
+            assertThat(found.getId()).isEqualTo(modelId);
+        } finally {
+            TenantContext.clear();
+        }
+    }
+
 }
