@@ -724,7 +724,16 @@ export default {
     processConfig: {
       title: '本次執行的解析設定',
       kbDefault: '使用知識庫預設值',
-      graph: '知識圖譜'
+      graph: '知識圖譜',
+      on: '開啟',
+      off: '關閉',
+      chunking: '分塊',
+      chunkSize: '塊大小 {n}',
+      parentChildOn: '父子分塊',
+      parentChildOff: '無父子分塊',
+      parser: '解析器',
+      question: '推薦問題',
+      questionOn: '{n} 個'
     },
     attempt: '第 {n} 次嘗試',
     retry: '重試解析',

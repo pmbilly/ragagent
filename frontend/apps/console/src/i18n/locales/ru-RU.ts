@@ -5419,7 +5419,16 @@ export default {
     processConfig: {
       title: 'Конфигурация обработки',
       kbDefault: 'Используются настройки базы знаний по умолчанию',
-      graph: 'Граф знаний'
+      graph: 'Граф знаний',
+      on: 'Вкл.',
+      off: 'Выкл.',
+      chunking: 'Чанкинг',
+      chunkSize: 'размер {n}',
+      parentChildOn: 'родитель-потомок',
+      parentChildOff: 'без родитель-потомка',
+      parser: 'Парсер',
+      question: 'Рекомендуемые вопросы',
+      questionOn: '{n} вопросов'
     }
   },
   uploadConfirm: {

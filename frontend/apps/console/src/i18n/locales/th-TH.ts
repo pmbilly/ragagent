@@ -724,7 +724,16 @@ export default {
     processConfig: {
       title: 'กำหนดค่าการแปลงไฟล์สำหรับรอบนี้',
       kbDefault: 'ใช้ค่าเริ่มต้นของฐานความรู้',
-      graph: 'กราฟความรู้'
+      graph: 'กราฟความรู้',
+      on: 'เปิด',
+      off: 'ปิด',
+      chunking: 'การแบ่งชิ้น',
+      chunkSize: 'ขนาด {n}',
+      parentChildOn: 'parent-child',
+      parentChildOff: 'ไม่ใช้ parent-child',
+      parser: 'ตัวแยกวิเคราะห์',
+      question: 'คำถามแนะนำ',
+      questionOn: '{n} คำถาม'
     },
     attempt: 'ครั้งที่ {n}',
     retry: 'ลองแปลงไฟล์อีกครั้ง',

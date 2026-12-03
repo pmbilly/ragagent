@@ -5421,7 +5421,16 @@ export default {
     processConfig: {
       title: '本次解析配置',
       kbDefault: '使用知识库默认配置',
-      graph: '知识图谱'
+      graph: '知识图谱',
+      on: '开启',
+      off: '关闭',
+      chunking: '分块',
+      chunkSize: '块大小 {n}',
+      parentChildOn: '父子分块',
+      parentChildOff: '无父子分块',
+      parser: '解析器',
+      question: '推荐问题',
+      questionOn: '{n} 个'
     }
   },
   uploadConfirm: {

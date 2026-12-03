@@ -1530,15 +1530,41 @@ const answerFullyRendered = computed(
     isSegmentDone.value &&
     typedAnswer.value.length >= activeAnswerMarkdown.value.length,
 );
+
+// The assistant message row is persisted by the server-side finalizer AFTER the
+// complete event is put on the wire. A file fetch right after the final reveal
+// can therefore still 403 ("message does not reference this file" because the
+// DB content is empty). Clear the 5s failure cooldown and retry a few times to
+// cover that persistence window; once hydrated, the blob cache makes the extra
+// passes no-ops.
+const FINAL_MEDIA_RETRY_DELAYS_MS = [0, 700, 2000, 4000];
+
+function hasPendingProtectedMedia(root: ParentNode | null): boolean {
+  if (!root) return false;
+  return Boolean(root.querySelector(
+    'img[data-protected-src][data-auth-hydrated="0"], '
+      + 'video[data-protected-src]:not([src^="blob:"]):not([src^="data:"])',
+  ));
+}
+
 watch(answerFullyRendered, (ready) => {
   emit('render-complete-change', ready);
   if (!ready) return;
-  // Clear before this reactive update renders, so a source that returned 404
-  // mid-stream gets one real final-attempt <img> node instead of remaining
-  // suppressed by the missing-source cache.
-  clearProtectedFileFailureCache();
   nextTick(async () => {
-    await hydrateProtectedFileImages(rootElement.value, protectedFileAccess.value);
+    for (let i = 0; i < FINAL_MEDIA_RETRY_DELAYS_MS.length; i++) {
+      const delay = FINAL_MEDIA_RETRY_DELAYS_MS[i];
+      if (delay > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+      const root = rootElement.value;
+      if (!root) return;
+      // Clear before each attempt so a 404/403 mid-stream does not suppress the
+      // retry through the failure cooldown (and a missing source gets a fresh
+      // final-attempt <img> node instead of staying suppressed).
+      clearProtectedFileFailureCache();
+      await hydrateProtectedFileImages(root, protectedFileAccess.value);
+      if (!hasPendingProtectedMedia(root)) break;
+    }
     await enhanceMarkdownContainer(rootElement.value);
   });
 }, { immediate: true });

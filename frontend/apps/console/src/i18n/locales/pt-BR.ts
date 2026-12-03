@@ -724,7 +724,16 @@ export default {
     processConfig: {
       title: 'Configuração de processamento para esta execução',
       kbDefault: 'Usando padrões da base de conhecimento',
-      graph: 'Grafo de conhecimento'
+      graph: 'Grafo de conhecimento',
+      on: 'Ativado',
+      off: 'Desativado',
+      chunking: 'Divisão em blocos',
+      chunkSize: 'tamanho {n}',
+      parentChildOn: 'pai-filho',
+      parentChildOff: 'sem pai-filho',
+      parser: 'Analisador',
+      question: 'Perguntas sugeridas',
+      questionOn: '{n} perguntas'
     },
     attempt: 'Tentativa {n}',
     retry: 'Tentar processamento novamente',

@@ -724,7 +724,16 @@ export default {
     processConfig: {
       title: 'Parse config for this run',
       kbDefault: 'Using knowledge base defaults',
-      graph: 'Knowledge graph'
+      graph: 'Knowledge graph',
+      on: 'On',
+      off: 'Off',
+      chunking: 'Chunking',
+      chunkSize: 'size {n}',
+      parentChildOn: 'parent-child',
+      parentChildOff: 'no parent-child',
+      parser: 'Parser',
+      question: 'Suggested questions',
+      questionOn: '{n} questions'
     },
     attempt: 'Attempt {n}',
     retry: 'Retry parsing',

@@ -724,7 +724,16 @@ export default {
     processConfig: {
       title: 'Configuración de análisis para esta ejecución',
       kbDefault: 'Usando valores predeterminados de la base de conocimiento',
-      graph: 'Grafo de conocimiento'
+      graph: 'Grafo de conocimiento',
+      on: 'Activado',
+      off: 'Desactivado',
+      chunking: 'Fragmentación',
+      chunkSize: 'tamaño {n}',
+      parentChildOn: 'padre-hijo',
+      parentChildOff: 'sin padre-hijo',
+      parser: 'Analizador',
+      question: 'Preguntas sugeridas',
+      questionOn: '{n} preguntas'
     },
     attempt: 'Intento {n}',
     retry: 'Reintentar análisis',

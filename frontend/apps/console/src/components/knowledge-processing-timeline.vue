@@ -1339,18 +1339,22 @@ function getFileTypeFromName(name: string): string {
 }
 
 function formatParserRulesForCurrentFile(
-  rules: Array<{ file_types?: string[]; engine?: string }>,
+  rules: Array<{ fileTypes?: string[]; file_types?: string[]; engine?: string }>,
 ): string {
+  // 落库键是 camelCase `fileTypes`（KnowledgeProcessOverrides 的显式契约）；
+  // 旧的 snake 分支只留给可能的历史 metadata 行。
+  const fileTypesOf = (rule: { fileTypes?: string[]; file_types?: string[] }) =>
+    rule.fileTypes ?? rule.file_types ?? []
   const currentType = currentKnowledgeFileType.value
   if (currentType) {
     const matched = rules.find((rule) =>
-      (rule.file_types || []).some((ft) => normalizeFileType(ft) === currentType),
+      fileTypesOf(rule).some((ft) => normalizeFileType(ft) === currentType),
     )
     if (matched?.engine) {
       return `${currentType}→${matched.engine}`
     }
   }
-  return rules.map(r => `${(r.file_types || []).join('/')}→${r.engine}`).join(', ')
+  return rules.map(r => `${fileTypesOf(r).join('/')}→${r.engine}`).join(', ')
 }
 
 // Human-readable summary of the per-upload parse overrides stored in

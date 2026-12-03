@@ -433,7 +433,14 @@
 
     function isTrustedOrigin(origin) {
       if (!origin || origin === 'null') return false;
-      return origin === embedOrigin;
+      if (iframeOrigin) return origin === iframeOrigin;
+      // First message from the iframe window we created/selected: pin its actual
+      // origin. `embedOrigin` is derived from the configured URL, which may 302
+      // to another origin (console dev redirect, CDN/domain redirects); the
+      // final document origin is only knowable from this first message.
+      // Callers verify `e.source` first, so a foreign window cannot pin this.
+      iframeOrigin = origin;
+      return true;
     }
 
     function targetWindow() {
@@ -447,9 +454,9 @@
     function postToIframe(message) {
       var frame = targetWindow();
       if (!frame || !frame.contentWindow) return;
-      // Always target the known embed origin; never fall back to '*' so the
-      // publish token can't leak to an unexpected document.
-      frame.contentWindow.postMessage(message, embedOrigin || '/');
+      // Prefer the origin observed from the iframe itself; never fall back to '*'
+      // so the publish token can't leak to an unexpected document.
+      frame.contentWindow.postMessage(message, iframeOrigin || embedOrigin || '/');
     }
 
     // Token fetch failed at the integrator's endpoint: 401 means "sign in first"
@@ -533,15 +540,13 @@
     }
 
     function onMessage(e) {
-      // Only trust messages coming from our own iframe window and origin.
+      // Only trust messages coming from our own iframe window. Its origin is
+      // pinned on the first message (see isTrustedOrigin), which covers embed
+      // URLs that redirect to another origin.
       if (e.source !== iframe.contentWindow) return;
       if (!isTrustedOrigin(e.origin)) return;
       if (!e.data || e.data.source !== EMBED_SOURCE) return;
       if (e.data.channel_id && e.data.channel_id !== channelId) return;
-
-      if (!iframeOrigin) {
-        iframeOrigin = e.origin;
-      }
 
       switch (e.data.type) {
         case 'bootstrap_request':
@@ -628,10 +633,12 @@
 
     launcher.addEventListener('click', toggle);
     iframe.addEventListener('load', function () {
-      // The embed page lives at embedOrigin; we cannot (and need not) read the
-      // cross-origin contentWindow.location. Just (re)provide the token.
-      iframeOrigin = embedOrigin;
-      provideToken();
+      // Do not assume the final document origin here: the embed URL may have
+      // redirected (dev 302 / CDN). The embed sends bootstrap_request/ready from
+      // its real origin; isTrustedOrigin pins it, then provideToken targets it.
+      // Only provide early when the handshake already pinned the origin — a
+      // doomed post to the configured origin would just log an error.
+      if (iframeOrigin) provideToken();
       // embed 文档已就绪（它自己也有同形骨架），这层遮罩可以撤了。
       hideBootShield();
     });
