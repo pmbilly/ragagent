@@ -5,11 +5,13 @@ import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import com.ragagent.memory.domain.item.MemoryItem;
 import com.ragagent.memory.domain.item.MemoryItemEmbedding;
 import com.ragagent.memory.domain.scope.MemoryScope;
+import com.ragagent.memory.domain.scope.MemorySubject;
 import com.ragagent.memory.domain.vector.MemoryVectorHit;
 import com.ragagent.memory.domain.vector.MemoryVectorQuery;
 import com.ragagent.memory.domain.vector.MemoryVectors;
 import com.ragagent.memory.mapper.MemoryItemEmbeddingMapper;
 import com.ragagent.memory.mapper.MemoryItemMapper;
+import com.ragagent.memory.mapper.MemorySubjectMapper;
 import com.ragagent.memory.mapper.VectorHitRow;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -20,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,24 +39,29 @@ final class MemoryVectorStore {
     private static final Logger log = LoggerFactory.getLogger(MemoryVectorStore.class);
 
     private final DataSource dataSource;
+    private final MemorySubjectMapper subjectMapper;
     private final MemoryItemEmbeddingMapper embeddingMapper;
     private final MemoryItemMapper itemMapper;
-    private final MemoryTxTemplate tx;
     private final boolean postgres;
+
+    /** 主体行锁后执行读写；事务边界由 Service（{@code MemoryLockedOperations}）开启。 */
+    private <T> T withLock(MemoryScope scope, Function<MemorySubject, T> work) {
+        return work.apply(MemorySubjectLock.acquire(subjectMapper, scope));
+    }
 
     /** 向量列探测结果（随本 store 走：谁探测谁缓存，父仓储不再持有）。 */
     volatile boolean vectorProbed;
     volatile boolean vectorColumn;
 
     MemoryVectorStore(DataSource dataSource,
+                      MemorySubjectMapper subjectMapper,
                       MemoryItemEmbeddingMapper embeddingMapper,
                       MemoryItemMapper itemMapper,
-                      MemoryTxTemplate tx,
                       boolean postgres) {
         this.dataSource = dataSource;
+        this.subjectMapper = subjectMapper;
         this.embeddingMapper = embeddingMapper;
         this.itemMapper = itemMapper;
-        this.tx = tx;
         this.postgres = postgres;
     }
 
@@ -81,7 +89,7 @@ final class MemoryVectorStore {
             embedding.setCreatedAt(now);
         }
 
-        tx.withSubject(scope, subject -> {
+        withLock(scope, subject -> {
             if (!embedding.getSourceContent().isEmpty()) {
                 MemoryItem current = itemMapper.selectScoped(scope.tenantId(), scope.subjectId(),
                         embedding.getItemId());

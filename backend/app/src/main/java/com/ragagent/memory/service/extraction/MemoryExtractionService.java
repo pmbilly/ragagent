@@ -27,6 +27,7 @@ import com.ragagent.memory.domain.scope.MemorySubject;
 import com.ragagent.memory.repository.MemoryRepository;
 import com.ragagent.memory.runtime.MemoryTrace;
 import com.ragagent.memory.service.MemoryConsolidationService;
+import com.ragagent.memory.service.MemoryLockedOperations;
 import com.ragagent.memory.service.MemoryRunBudget;
 import com.ragagent.memory.service.MemoryService;
 import com.ragagent.memory.service.MemoryVectorService;
@@ -124,6 +125,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
     }
 
     final MemoryRepository repo;
+    final MemoryLockedOperations lockedOps;
     final MemoryService memoryService;
     final MemoryVectorService vectorService;
     final MessageTranscriptPort sessionMessages;
@@ -137,12 +139,14 @@ public class MemoryExtractionService implements MemoryExtractHandler {
     final MemoryTranscriptReader transcriptReader;
 
     public MemoryExtractionService(MemoryRepository repo,
+                                   MemoryLockedOperations lockedOps,
                                    MemoryService memoryService,
                                    MemoryVectorService vectorService,
                                    MessageTranscriptPort sessionMessages,
                                    MemoryConsolidationService consolidationService,
                                    ObjectProvider<MemoryExtractTaskQueue> queueProvider) {
         this.repo = repo;
+        this.lockedOps = lockedOps;
         this.memoryService = memoryService;
         this.vectorService = vectorService;
         this.sessionMessages = sessionMessages;
@@ -202,7 +206,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
         }
         MemoryRepository.EnqueueResult enqueued;
         try {
-            enqueued = repo.enqueuePendingSession(scope, sessionKey,
+            enqueued = lockedOps.enqueuePendingSession(scope, sessionKey,
                     cfg.extractMinInterval().plus(delay).plus(EXTRACT_IN_FLIGHT_GRACE));
         } catch (RuntimeException e) {
             log.warn("memory: record pending session failed", e);
@@ -259,7 +263,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
     /** 释放"在途"槽位。 */
     void releaseSlot(MemoryScope scope) {
         try {
-            repo.releaseExtractionSlot(scope, "");
+            lockedOps.releaseExtractionSlot(scope, "");
         } catch (RuntimeException e) {
             log.warn("memory: release extraction slot failed", e);
         }
@@ -318,7 +322,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
         String leaseId = UUID.randomUUID().toString();
         MemoryExtractionBatch batch;
         try {
-            batch = repo.claimPendingSessions(scope, IdCodec.optional(payload.sessionId(), "sessionId"), leaseId,
+            batch = lockedOps.claimPendingSessions(scope, IdCodec.optional(payload.sessionId(), "sessionId"), leaseId,
                     EXTRACT_IN_FLIGHT_GRACE);
         } catch (RuntimeException e) {
             throw new IllegalStateException("claim pending sessions: " + e.getMessage(), e);
@@ -349,7 +353,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
                 MemoryTranscriptReader.CollectedSegments collected = transcriptReader.collectSessionSegments(session);
                 List<TranscriptSegment> segments = collected.segments();
                 if (segments.isEmpty()) {
-                    repo.checkpointExtraction(scope, leaseId, session, session.getCursor(), true);
+                    lockedOps.checkpointExtraction(scope, leaseId, session, session.getCursor(), true);
                     continue;
                 }
                 boolean more = collected.more();
@@ -364,7 +368,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
                                     new MemoryExtractionFailure(session, cursor, "invalid_model_output");
                             boolean skip;
                             try {
-                                skip = repo.recordExtractionFailure(scope, leaseId, failure);
+                                skip = lockedOps.recordExtractionFailure(scope, leaseId, failure);
                             } catch (RuntimeException recordErr) {
                                 throw new IllegalStateException(recordErr.getMessage(), recordErr);
                             }
@@ -378,7 +382,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
                                     session.getSessionId());
                         }
                     }
-                    repo.checkpointExtraction(scope, leaseId, session, cursor,
+                    lockedOps.checkpointExtraction(scope, leaseId, session, cursor,
                             !more && i == segments.size() - 1);
                     // 游标推进只对下一次迭代有意义，
                     // 而外层循环随后就换到下一个会话了，所以共享引用没有副作用。
@@ -392,7 +396,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
                     break;
                 }
             }
-            repo.finishExtraction(scope, leaseId);
+            lockedOps.finishExtraction(scope, leaseId);
             scheduleFollowUpIfNeeded(scope, cfg, payload);
             if (retryErr != null && queueProvider.getIfAvailable() == null) {
                 throw retryErr;
@@ -401,7 +405,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
                     memoryService.extractionModelId(cfg, payload), budget);
         } finally {
             try {
-                repo.releaseExtractionSlot(scope, leaseId);
+                lockedOps.releaseExtractionSlot(scope, leaseId);
             } catch (RuntimeException e) {
                 log.warn("memory: release worker lease failed", e);
             }
@@ -484,7 +488,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
         // 为后继任务再抢一次槽位；FinishExtraction 刚刚把它清掉。
         MemoryRepository.EnqueueResult enqueued;
         try {
-            enqueued = repo.enqueuePendingSession(scope, IdCodec.optional(sessionId, "sessionId"),
+            enqueued = lockedOps.enqueuePendingSession(scope, IdCodec.optional(sessionId, "sessionId"),
                     cfg.extractMinInterval().plus(cfg.extractDelay()).plus(EXTRACT_IN_FLIGHT_GRACE));
         } catch (RuntimeException e) {
             throw new IllegalStateException(e.getMessage(), e);
@@ -699,7 +703,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
                 // 用"没有替代"来取代，能让这条笔记在记忆管理器里以"不再成立"的样子留下来，
                 // 这比它毫无解释地消失有用。
                 try {
-                    repo.supersedeItem(scope, target.getId(), null);
+                    lockedOps.supersedeItem(scope, target.getId(), null);
                 } catch (RuntimeException e) {
                     throw new IllegalStateException("delete memory decision: " + e.getMessage(), e);
                 }

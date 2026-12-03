@@ -17,8 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
  * 同一个事务（{@code DataSourceTransactionManager} + MyBatis 的
  * {@code SpringManagedTransaction}）。</p>
  *
- * <p>需要行锁语义时不要用本类——见 memory 域的 {@code MemoryTxTemplate}
- * （它在事务里先 {@code FOR UPDATE} 锁主体行）。</p>
+ * <p>需要行锁语义时不要用本类——见 memory 域的事务 Service 与
+ * {@code MemorySubjectLock}（Service 事务内先 {@code FOR UPDATE} 锁主体行）。</p>
  */
 @Component
 public class TxTemplate {

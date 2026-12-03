@@ -95,6 +95,7 @@ public class MemoryService {
     final MemoryUsageWriter usageWriter;
 
     public MemoryService(MemoryRepository repo,
+                         MemoryLockedOperations lockedOps,
                          TenantConfigLookup tenantService,
                          MemoryVectorService vectorService,
                          MemoryRecallSelector recallSelector,
@@ -102,10 +103,10 @@ public class MemoryService {
                          MemoryModelResolver modelResolver) {
         this.repo = repo;
         this.scopeGate = new MemoryScopeGate(repo, tenantService);
-        this.writePipeline = new MemoryWritePipeline(repo, vectorService);
+        this.writePipeline = new MemoryWritePipeline(repo, lockedOps, vectorService);
         this.extractionModelResolver = new MemoryExtractionModelResolver(modelResolver);
         this.usageWriter = new MemoryUsageWriter(repo);
-        this.catalogService = new MemoryCatalogService(repo, scopeGate, writePipeline, vectorService);
+        this.catalogService = new MemoryCatalogService(repo, lockedOps, scopeGate, writePipeline, vectorService);
         this.insightService = new MemoryInsightService(repo, scopeGate, recallSelector, topicResolver,
                 extractionModelResolver, usageWriter, catalogService);
         this.recallService = new MemoryRecallService(repo, scopeGate, recallSelector, usageWriter);

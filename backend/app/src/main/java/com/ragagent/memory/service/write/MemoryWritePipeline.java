@@ -8,6 +8,7 @@ import com.ragagent.memory.domain.MemoryText;
 import com.ragagent.memory.domain.item.MemoryItem;
 import com.ragagent.memory.domain.scope.MemoryScope;
 import com.ragagent.memory.repository.MemoryRepository;
+import com.ragagent.memory.service.MemoryLockedOperations;
 import com.ragagent.memory.service.MemoryService;
 import com.ragagent.memory.service.MemoryVectorService;
 import com.ragagent.memory.support.MemoryConflictException;
@@ -27,10 +28,13 @@ public final class MemoryWritePipeline {
     private static final Logger log = LoggerFactory.getLogger(MemoryWritePipeline.class);
 
     private final MemoryRepository repo;
+    private final MemoryLockedOperations lockedOps;
     private final MemoryVectorService vectorService;
 
-    public MemoryWritePipeline(MemoryRepository repo, MemoryVectorService vectorService) {
+    public MemoryWritePipeline(MemoryRepository repo, MemoryLockedOperations lockedOps,
+            MemoryVectorService vectorService) {
         this.repo = repo;
+        this.lockedOps = lockedOps;
         this.vectorService = vectorService;
     }
 
@@ -126,7 +130,7 @@ public final class MemoryWritePipeline {
         if (existing != null) {
             targetId = existing.getId();
         }
-        repo.saveItem(scope, stored, targetId);
+        lockedOps.saveItem(scope, stored, targetId);
 
         enforceCapacity(scope, cfg);
         rebuildBlock(scope);

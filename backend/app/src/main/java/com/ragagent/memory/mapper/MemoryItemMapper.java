@@ -26,8 +26,8 @@ import org.apache.ibatis.annotations.Param;
  *       {@code tenant_id}/{@code subject_id}，否则会看到别的 subject 的向量。</li>
  * </ul>
  *
- * <p>所有方法都不带事务注解：它们由 {@link com.ragagent.memory.repository.MemoryRepository} 在
- * {@code MemoryTxTemplate.withSubject} 的事务里调用。</p>
+ * <p>所有方法都不带事务注解：它们由 Service 事务内的
+ * {@link com.ragagent.memory.repository.MemoryRepository} 锁定路径调用。</p>
  */
 @Mapper
 public interface MemoryItemMapper extends BaseMapper<MemoryItem> {

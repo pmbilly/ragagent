@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * 记忆索引侧读写：**话题统计、文档亲和、抽取进度**，以及本类与仓储共用的内部工具
@@ -47,21 +48,23 @@ final class MemoryIndexStore {
     private final MemoryTopicStatMapper topicMapper;
     private final MemoryDocAffinityMapper affinityMapper;
     private final MemoryExtractionSessionMapper extractionMapper;
-    private final MemoryTxTemplate tx;
     private final boolean postgres;
 
     MemoryIndexStore(MemorySubjectMapper subjectMapper,
                      MemoryTopicStatMapper topicMapper,
                      MemoryDocAffinityMapper affinityMapper,
                      MemoryExtractionSessionMapper extractionMapper,
-                     MemoryTxTemplate tx,
                      boolean postgres) {
         this.subjectMapper = subjectMapper;
         this.topicMapper = topicMapper;
         this.affinityMapper = affinityMapper;
         this.extractionMapper = extractionMapper;
-        this.tx = tx;
         this.postgres = postgres;
+    }
+
+    /** 主体行锁后执行读写；事务边界由 Service（{@code MemoryLockedOperations}）开启。 */
+    private <T> T withLock(MemoryScope scope, Function<MemorySubject, T> work) {
+        return work.apply(MemorySubjectLock.acquire(subjectMapper, scope));
     }
 
     // ── 话题统计 ───────────────────────────────────────────────────────────
@@ -343,7 +346,7 @@ final class MemoryIndexStore {
      */
     public MemoryRepository.EnqueueResult enqueuePendingSession(MemoryScope scope, Long sessionId, Duration timeout) {
         boolean[] shouldSend = {false};
-        MemorySubject snapshot = tx.withSubject(scope, subject -> {
+        MemorySubject snapshot = withLock(scope, subject -> {
             MemorySubject before = subject.copy();
             importLegacySessions(scope, subject);
             enqueueExtractionSession(scope, subject, sessionId, true);
@@ -371,7 +374,7 @@ final class MemoryIndexStore {
      */
     public MemoryExtractionBatch claimPendingSessions(MemoryScope scope, Long fallbackSession,
                                                       String leaseId, Duration ttl) {
-        return tx.withSubject(scope, subject -> {
+        return withLock(scope, subject -> {
             OffsetDateTime now = OffsetDateTime.now();
             if (!subject.getExtractionState().getLeaseId().isEmpty()
                     && subject.getExtractionState().leaseUntilAfter(now)) {
@@ -402,7 +405,7 @@ final class MemoryIndexStore {
      */
     public void checkpointExtraction(MemoryScope scope, String leaseId, MemoryExtractionSession session,
                                      MemoryMessageCursor cursor, boolean drained) {
-        tx.withSubject(scope, subject -> {
+        withLock(scope, subject -> {
             if (!validExtractionLease(subject, leaseId)) {
                 throw new MemoryExtractionLeaseLostException();
             }
@@ -435,7 +438,7 @@ final class MemoryIndexStore {
     public boolean recordExtractionFailure(MemoryScope scope, String leaseId,
                                            MemoryExtractionFailure failure) {
         boolean[] skip = {false};
-        tx.withSubject(scope, subject -> {
+        withLock(scope, subject -> {
             if (!validExtractionLease(subject, leaseId)) {
                 throw new MemoryExtractionLeaseLostException();
             }
@@ -468,7 +471,7 @@ final class MemoryIndexStore {
      * {@link #validExtractionLease} 不同，别统一。</p>
      */
     public void finishExtraction(MemoryScope scope, String leaseId) {
-        tx.withSubject(scope, subject -> {
+        withLock(scope, subject -> {
             if (!subject.getExtractionState().getLeaseId().equals(leaseId)) {
                 throw new MemoryExtractionLeaseLostException();
             }
@@ -488,7 +491,7 @@ final class MemoryIndexStore {
      * 绝不该释放一个正在跑的 worker。
      */
     public void releaseExtractionSlot(MemoryScope scope, String leaseId) {
-        tx.withSubject(scope, subject -> {
+        withLock(scope, subject -> {
             if (!subject.getExtractionState().getLeaseId().equals(leaseId)) {
                 return null;
             }

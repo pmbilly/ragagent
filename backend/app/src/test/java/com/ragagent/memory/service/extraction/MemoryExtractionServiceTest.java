@@ -121,7 +121,9 @@ class MemoryExtractionServiceTest {
         TenantContext.set(TENANT, new TenantContext.Principal(
                 TenantContext.PrincipalTypes.WEB_USER, "u1"), "user", false, "u1", false);
         when(queueProvider.getIfAvailable()).thenReturn(queue);
-        service = new MemoryExtractionService(repo, memoryService, vectorService, sessionMessages,
+        service = new MemoryExtractionService(repo,
+                new com.ragagent.memory.service.MemoryLockedOperations(repo),
+                memoryService, vectorService, sessionMessages,
                 consolidation, queueProvider);
         when(memoryService.workspaceConfig(TENANT)).thenReturn(autoCfg());
     }

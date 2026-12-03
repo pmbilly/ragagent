@@ -81,10 +81,13 @@ public class MemoryVectorService {
     private static final ExecutorService EMBEDS = Executors.newVirtualThreadPerTaskExecutor();
 
     private final MemoryRepository repo;
+    private final MemoryLockedOperations lockedOps;
     private final MemoryModelResolver modelResolver;
 
-    public MemoryVectorService(MemoryRepository repo, MemoryModelResolver modelResolver) {
+    public MemoryVectorService(MemoryRepository repo, MemoryLockedOperations lockedOps,
+            MemoryModelResolver modelResolver) {
         this.repo = repo;
+        this.lockedOps = lockedOps;
         this.modelResolver = modelResolver;
     }
 
@@ -170,7 +173,7 @@ public class MemoryVectorService {
             return;
         }
         try {
-            repo.upsertItemEmbedding(scope, newEmbedding(item, modelKey, vector));
+            lockedOps.upsertItemEmbedding(scope, newEmbedding(item, modelKey, vector));
         } catch (RuntimeException e) {
             log.warn("memory: store embedding failed", e);
         }
@@ -389,7 +392,7 @@ public class MemoryVectorService {
                 break;
             }
             try {
-                repo.upsertItemEmbedding(scope, newEmbedding(item, modelKey, vector));
+                lockedOps.upsertItemEmbedding(scope, newEmbedding(item, modelKey, vector));
             } catch (RuntimeException e) {
                 log.warn("memory: backfill embedding failed", e);
                 continue;

@@ -7,15 +7,18 @@ import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.memory.domain.item.MemoryItem;
 import com.ragagent.memory.domain.item.MemoryTombstone;
 import com.ragagent.memory.domain.scope.MemoryScope;
+import com.ragagent.memory.domain.scope.MemorySubject;
 import com.ragagent.memory.domain.scope.MemorySubjectMissingException;
 import com.ragagent.memory.mapper.MemoryItemEmbeddingMapper;
 import com.ragagent.memory.mapper.MemoryItemMapper;
+import com.ragagent.memory.mapper.MemorySubjectMapper;
 import com.ragagent.memory.mapper.MemoryTombstoneMapper;
 import com.ragagent.memory.support.MemoryConflictException;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * 记忆条目与墓碑的读写：条目 CRUD 与批量维护、召回所需的各类查询、
@@ -29,22 +32,27 @@ import java.util.List;
 final class MemoryItemStore {
 
 
+    private final MemorySubjectMapper subjectMapper;
     private final MemoryItemEmbeddingMapper embeddingMapper;
     private final MemoryItemMapper itemMapper;
     private final MemoryTombstoneMapper tombstoneMapper;
-    private final MemoryTxTemplate tx;
     private final boolean postgres;
 
-    MemoryItemStore(MemoryItemEmbeddingMapper embeddingMapper,
+    MemoryItemStore(MemorySubjectMapper subjectMapper,
+                    MemoryItemEmbeddingMapper embeddingMapper,
                     MemoryItemMapper itemMapper,
                     MemoryTombstoneMapper tombstoneMapper,
-                    MemoryTxTemplate tx,
                     boolean postgres) {
+        this.subjectMapper = subjectMapper;
         this.embeddingMapper = embeddingMapper;
         this.itemMapper = itemMapper;
         this.tombstoneMapper = tombstoneMapper;
-        this.tx = tx;
         this.postgres = postgres;
+    }
+
+    /** 主体行锁后执行读写；事务边界由 Service（{@code MemoryLockedOperations}）开启。 */
+    private <T> T withLock(MemoryScope scope, Function<MemorySubject, T> work) {
+        return work.apply(MemorySubjectLock.acquire(subjectMapper, scope));
     }
 
     // ── 条目：写 ───────────────────────────────────────────────────────────
@@ -74,7 +82,7 @@ final class MemoryItemStore {
     /** 内容更新：内容变了才删向量、作废提议，最后无条件覆盖五列。 */
     public void updateItemContent(MemoryScope scope, Long id, String content,
                                   String normalizedKey, int importance) {
-        tx.withSubject(scope, subject -> {
+        withLock(scope, subject -> {
             MemoryItem current = itemMapper.selectScoped(scope.tenantId(), scope.subjectId(), id);
             if (current == null) {
                 // 未命中 → 上抛"记录不存在"
@@ -94,7 +102,7 @@ final class MemoryItemStore {
 
     /** 取代单条（status 迁移由 mapper 定义）。 */
     public void supersedeItem(MemoryScope scope, Long id, Long supersededBy) {
-        tx.withSubject(scope, subject -> {
+        withLock(scope, subject -> {
             itemMapper.supersedeItem(scope.tenantId(), scope.subjectId(), id, supersededBy,
                     MemoryKinds.STATUS_ACTIVE, MemoryKinds.STATUS_PENDING,
                     MemoryKinds.STATUS_SUPERSEDED, OffsetDateTime.now());
@@ -109,7 +117,7 @@ final class MemoryItemStore {
      * 所以这里不软删、也不留墓碑（墓碑由 reject 路径单独写）。</p>
      */
     public void deleteItem(MemoryScope scope, Long id) {
-        tx.withSubject(scope, subject -> {
+        withLock(scope, subject -> {
             itemMapper.supersedePendingReplacements(scope.tenantId(), scope.subjectId(), id,
                     MemoryKinds.STATUS_PENDING, MemoryKinds.STATUS_SUPERSEDED, OffsetDateTime.now());
             embeddingMapper.deleteByItemId(scope.tenantId(), scope.subjectId(), id);
@@ -267,7 +275,7 @@ final class MemoryItemStore {
      * 调用方拿到的才是最终落库的那一行。</p>
      */
     public void saveItem(MemoryScope scope, MemoryItem item, Long replacesId) {
-        tx.withSubject(scope, subject -> {
+        withLock(scope, subject -> {
             long tenantId = scope.tenantId();
             String subjectId = scope.subjectId();
 
@@ -366,7 +374,7 @@ final class MemoryItemStore {
      * 目标已经不是 active → 冲突。</p>
      */
     public void confirmPendingItem(MemoryScope scope, Long id) {
-        tx.withSubject(scope, subject -> {
+        withLock(scope, subject -> {
             long tenantId = scope.tenantId();
             String subjectId = scope.subjectId();
 

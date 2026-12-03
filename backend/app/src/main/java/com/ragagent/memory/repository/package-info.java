@@ -6,7 +6,7 @@
  *   <li>{@code MemoryIndexStore} / {@code MemoryItemStore} — 索引侧与条目侧存储；</li>
  *   <li>{@code MemoryVectorStore} — 向量召回（{@code VectorHitRow} 行载体在 mapper 包，
  *       因被 {@code MemoryItemEmbeddingMapper} 使用）；</li>
- *   <li>{@code MemoryTxTemplate} — 复合写的事务模板。</li>
+ *   <li>{@code MemorySubjectLock} — 主体行锁的单一入口（事务边界在 Service）。</li>
  * </ul>
  */
 package com.ragagent.memory.repository;

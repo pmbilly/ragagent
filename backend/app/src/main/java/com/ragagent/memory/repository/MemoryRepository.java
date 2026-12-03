@@ -36,10 +36,8 @@ import org.springframework.stereotype.Component;
  * 长期记忆的存储契约。
  *
  * <h2>为什么是一个类而不是七个</h2>
- * <p>service 层只持有一个存储门面。
- * 更重要的是：{@code withSubject} 的事务语义横跨多张表（锁 {@code memory_subjects}、
- * 写 {@code memory_items} / {@code memory_item_embeddings} / {@code memory_extraction_sessions}），
- * 按表拆开会让这些事务散到不同 bean 里。所以这里保持"一个门面 + 七个 Mapper"的形状。</p>
+ * <p>service 层只持有一个存储门面；锁与多表原子写由 Service 的公开事务方法包围
+ * （{@code MemoryLockedOperations}），本类与协作者只提供带锁原子 SQL，不持有事务模板。</p>
  *
  * <h2>逐条落库语义（读代码前先看这几条）</h2>
  * <ol>
@@ -53,7 +51,7 @@ import org.springframework.stereotype.Component;
  *   <li><b>"查不到"一律是 {@code null} 而不是异常</b>：{@code getSubject} / {@code getItem} /
  *       {@code findActiveByKey} / {@code topicByKey} / {@code topicById} /
  *       {@code docAffinityById} 未命中都回 {@code null}。
- *       **例外**是 {@code withSubject} 里的主体行、{@code ConfirmPendingItem} 里的条目行
+ *       **例外**是锁定路径里的主体行、{@code ConfirmPendingItem} 里的条目行
  *       与 {@code UpdateItemContent} 里的当前行，它们把 not-found 原样上抛。</li>
  *   <li><b>空入参短路</b>：{@code normalizedKey == ""}、{@code fingerprint == ""}、
  *       {@code itemID == ""}、空的 id 列表——都提前返回 {@code null}
@@ -70,9 +68,9 @@ import org.springframework.stereotype.Component;
  *   <li><b>UPDATE 的列集</b>：只写调用方点名的列，**再加上**
  *       （仅当没显式给时才补的）{@code updated_at}。三处"隐式补
  *       updated_at"已经写进对应 Mapper 方法的注释，别按表面列数去核对。</li>
- *   <li><b>行锁只在 {@code withSubject} 里</b>：所有需要"读-改-写"原子性的方法都走
- *       {@link MemoryTxTemplate}（独立 bean，因此 {@code @Transactional} 真的生效）。
- *       纯单语句的写方法不带事务。</li>
+ *   <li><b>行锁只在锁定路径里</b>：所有需要"读-改-写"原子性的方法经
+ *       {@link MemorySubjectLock#acquire} 锁主体行；事务由调用方 Service 的公开方法开启，
+ *       Repository 不自建事务模板。</li>
  * </ol>
  */
 @Component
@@ -92,7 +90,6 @@ public class MemoryRepository {
     final MemoryTopicStatMapper topicMapper;
     final MemoryDocAffinityMapper affinityMapper;
     final MemoryExtractionSessionMapper extractionMapper;
-    final MemoryTxTemplate tx;
 
     /** 索引侧读写协作者（构造期装配）。 */
     final MemoryIndexStore indexStore;
@@ -118,7 +115,6 @@ public class MemoryRepository {
                             MemoryTopicStatMapper topicMapper,
                             MemoryDocAffinityMapper affinityMapper,
                             MemoryExtractionSessionMapper extractionMapper,
-                            MemoryTxTemplate tx,
                             DataSource dataSource) {
         this.subjectMapper = subjectMapper;
         this.itemMapper = itemMapper;
@@ -127,13 +123,14 @@ public class MemoryRepository {
         this.topicMapper = topicMapper;
         this.affinityMapper = affinityMapper;
         this.extractionMapper = extractionMapper;
-        this.tx = tx;
         this.dataSource = dataSource;
         this.postgres = DatabaseDialects.isPostgres(dataSource);
         this.indexStore = new MemoryIndexStore(subjectMapper, topicMapper, affinityMapper,
-                extractionMapper, tx, postgres);
-        this.vectorStore = new MemoryVectorStore(dataSource, embeddingMapper, itemMapper, tx, postgres);
-        this.itemStore = new MemoryItemStore(embeddingMapper, itemMapper, tombstoneMapper, tx, postgres);
+                extractionMapper, postgres);
+        this.vectorStore = new MemoryVectorStore(dataSource, subjectMapper, embeddingMapper,
+                itemMapper, postgres);
+        this.itemStore = new MemoryItemStore(subjectMapper, embeddingMapper, itemMapper,
+                tombstoneMapper, postgres);
     }
 
     // ── 返回值形状 ────────────────────────────────────────

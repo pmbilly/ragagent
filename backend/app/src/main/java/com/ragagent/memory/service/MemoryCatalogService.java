@@ -37,13 +37,16 @@ final class MemoryCatalogService {
     private static final Logger log = LoggerFactory.getLogger(MemoryCatalogService.class);
 
     private final MemoryRepository repo;
+    private final MemoryLockedOperations lockedOps;
     private final MemoryScopeGate scopeGate;
     private final MemoryWritePipeline writePipeline;
     private final MemoryVectorService vectorService;
 
-    MemoryCatalogService(MemoryRepository repo, MemoryScopeGate scopeGate,
+    MemoryCatalogService(MemoryRepository repo, MemoryLockedOperations lockedOps,
+                     MemoryScopeGate scopeGate,
                      MemoryWritePipeline writePipeline, MemoryVectorService vectorService) {
         this.repo = repo;
+        this.lockedOps = lockedOps;
         this.scopeGate = scopeGate;
         this.writePipeline = writePipeline;
         this.vectorService = vectorService;
@@ -315,7 +318,7 @@ final class MemoryCatalogService {
         // 而复用主题正是让这条更正能够取代未来某次抽取的原因。
         String normalizedKey = MemoryKeys.itemKey(existing.getTopic(), sanitized);
         int clamped = MemoryText.clampImportance(importance);
-        repo.updateItemContent(scope, id, sanitized, normalizedKey, clamped);
+        lockedOps.updateItemContent(scope, id, sanitized, normalizedKey, clamped);
     writePipeline.rebuildBlock(scope);
         MemoryItem updated = repo.getItem(scope, id);
         vectorService.storeItemEmbedding(scope, scopeGate.workspaceConfig(scope.tenantId()), updated);
@@ -339,7 +342,7 @@ final class MemoryCatalogService {
         } catch (RuntimeException e) {
             log.warn("memory: record tombstone failed", e);
         }
-        repo.deleteItem(scope, id);
+        lockedOps.deleteItem(scope, id);
     writePipeline.rebuildBlock(scope);
     }
 
@@ -435,7 +438,7 @@ final class MemoryCatalogService {
         if (existing == null) {
             throw new MemoryScopeExceptions.ItemNotFound();
         }
-        repo.confirmPendingItem(scope, id);
+        lockedOps.confirmPendingItem(scope, id);
     writePipeline.enforceCapacity(scope, scopeGate.workspaceConfig(scope.tenantId()));
     writePipeline.rebuildBlock(scope);
         return repo.getItem(scope, id);
@@ -497,7 +500,7 @@ final class MemoryCatalogService {
                 continue;
             }
             try {
-                repo.updateItemContent(scope, item.getId(), newLabel,
+                lockedOps.updateItemContent(scope, item.getId(), newLabel,
                         MemoryKeys.itemKey(newLabel, newLabel), item.getImportance());
             } catch (RuntimeException e) {
                 log.warn("memory: rename interest item failed", e);

@@ -88,8 +88,10 @@ class MemoryVectorLogicTest {
     @Test
     @DisplayName("embedder：三层前置短路（未启用 / 未配模型 / 没配就关）")
     void embedderShortCircuits() {
+        MemoryRepository repository = org.mockito.Mockito.mock(MemoryRepository.class);
         MemoryVectorService svc = new MemoryVectorService(
-                org.mockito.Mockito.mock(MemoryRepository.class),
+                repository,
+                new com.ragagent.memory.service.MemoryLockedOperations(repository),
                 org.mockito.Mockito.mock(MemoryModelResolver.class));
         assertThat(svc.embedder(null)).isNull();
 

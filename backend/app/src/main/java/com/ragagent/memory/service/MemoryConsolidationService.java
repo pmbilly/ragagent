@@ -120,15 +120,17 @@ public class MemoryConsolidationService {
             }""";
 
     private final MemoryRepository repo;
+    private final MemoryLockedOperations lockedOps;
     private final MemoryService memoryService;
     private final MemoryVectorService vectorService;
     private final MemoryModelResolver modelResolver;
 
-    public MemoryConsolidationService(MemoryRepository repo,
+    public MemoryConsolidationService(MemoryRepository repo, MemoryLockedOperations lockedOps,
                                       MemoryService memoryService,
                                       MemoryVectorService vectorService,
                                       MemoryModelResolver modelResolver) {
         this.repo = repo;
+        this.lockedOps = lockedOps;
         this.memoryService = memoryService;
         this.vectorService = vectorService;
         this.modelResolver = modelResolver;
@@ -293,7 +295,7 @@ public class MemoryConsolidationService {
                 continue;
             }
             try {
-                repo.updateItemContent(scope, item.getId(), item.getContent(),
+                lockedOps.updateItemContent(scope, item.getId(), item.getContent(),
                         item.getNormalizedKey(), 1);
             } catch (RuntimeException e) {
                 log.warn("memory: demote stale task failed", e);
@@ -370,7 +372,7 @@ public class MemoryConsolidationService {
                     continue;
                 }
                 try {
-                    repo.supersedeItem(scope, item.getId(), replacement.getId());
+                    lockedOps.supersedeItem(scope, item.getId(), replacement.getId());
                 } catch (RuntimeException e) {
                     log.warn("memory: supersede during consolidation failed", e);
                 }
