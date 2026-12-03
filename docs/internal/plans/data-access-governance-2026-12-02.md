@@ -2,7 +2,7 @@
 
 - 初版日期：2026-12-02
 - v2 修订：2026-12-03
-- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0~6 已提交；Task 7~10 已执行待提交（注解 SQL 清零）**
+- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0~10 已提交；Task 11 维护/技能/工具库切片已执行待提交；余 storage 端口与 12~14**
 - 对应蓝图：D5、D14、D22、D25、5.5、5.7、5.11、6、7
 - 关联方案：《新 V1 基线重建与主键/时间/软删统一实施方案》
 - 本方案性质：只规定实施方案；本次修订不修改 Java、SQL、应用配置，也不以文档评审代替项目测试
@@ -194,7 +194,23 @@
   `ByteArrayTypeHandler` 全保留。`MemoryExtractionSessionMapper` 删除仅供注解的
   `COLUMNS` 常量。
 - **注解 SQL 299→0**；R-2 基线 0；覆盖清单 314（含 span/grep 新 XML 语句）。
-- 验证：memory/wiki/chunk 相关 1221 项域测试与全量守卫通过；`mvn -B clean verify` 待终验。
+- 验证：memory/wiki/chunk 相关 1221 项域测试与全量守卫通过；`mvn -B clean verify` 绿。
+
+### 1.12 Task 11 第一批记录（维护/技能/工具库，2026-12-04，待提交）
+
+- `HousekeepingService` / `KnowledgeStartupRecovery` / `StartupTaskRecovery` 的
+  JdbcTemplate 语句迁 `KnowledgeMaintenanceMapper.xml`（10 条）与 `SyncLogRepository`
+  新增方法；`HousekeepingService`/`KnowledgeStartupRecovery` 经
+  `KnowledgeMaintenanceRepository` 依赖持久层（A16 service→mapper 不越界）；入口
+  `@IgnoreTenant`/system 作用域保持；恢复 SELECT 补 `deleted_at IS NULL` 以过软删守卫。
+- `SkillCatalogService` 引用检查（custom_agents）迁 `CustomAgentMapper.xml`；
+  B 类共享目录读登记批准例外。
+- D3：`AgentToolDataBackends` 无 `ragagent_tool` 且未显式
+  `ragagent.tools.db.allow-main-fallback=true` 时 fail-closed；新增负向探针测试；
+  测试 yml 显式 opt-in。
+- A7/直注/JDBC 租户基线同步收紧；覆盖清单 327；全量 `mvn -B clean verify` 绿。
+- **余量**：storage 的 tenants/knowledge 跨域端口、ResourceRepository/
+  StorageBackendRepository/AgentWebPages 的 JDBC 收敛；Task 12~14。
 
 ## 2. 目标与非目标
 

@@ -2,6 +2,7 @@ package com.ragagent.agentmanagement.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.ragagent.agentmanagement.domain.CustomAgentEntity;
+import com.ragagent.agentmanagement.mapper.row.SkillReferenceRow;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -30,4 +31,9 @@ public interface CustomAgentMapper extends BaseMapper<CustomAgentEntity> {
 
     /** 软删：UPDATE deleted_at。 */
     int softDelete(@Param("id") Long id, @Param("tenantId") long tenantId);
+
+    /** 技能引用检查（本空间 + 内建 agent；all 模式或点名 name/slug）。 */
+    List<SkillReferenceRow> listSkillReferences(@Param("tenantId") long tenantId,
+                                                @Param("name") String name,
+                                                @Param("slug") String slug);
 }

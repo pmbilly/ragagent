@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Param;
  * List 排序 created_at DESC（与 wsp 的 ASC 相反，既有行为如此）。
  *
  * <p>SQL 在 {@code resources/mapper/vectorstore/VectorStoreMapper.xml}：结果侧用 resultMap
- * 挂两个 jsonb TypeHandler，写入侧 {@code #{...}} 显式挂 TypeHandler（Task 3）。</p>
+ * 挂两个 jsonb TypeHandler，写入侧 {@code #{...}} 显式挂 TypeHandler。</p>
  */
 @Mapper
 public interface VectorStoreMapper {

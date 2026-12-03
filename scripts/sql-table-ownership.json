@@ -118,51 +118,16 @@
    "tables": []
   },
   {
-   "class": "com.ragagent.config.StartupTaskRecovery",
-   "file": "backend/app/src/main/java/com/ragagent/config/StartupTaskRecovery.java",
-   "domain": "config",
-   "tables": [
-    "sync_logs"
-   ]
-  },
-  {
    "class": "com.ragagent.config.TenantDataSourceWiring",
    "file": "backend/app/src/main/java/com/ragagent/config/TenantDataSourceWiring.java",
    "domain": "config",
    "tables": []
   },
   {
-   "class": "com.ragagent.knowledge.recovery.KnowledgeStartupRecovery",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/recovery/KnowledgeStartupRecovery.java",
-   "domain": "knowledge",
-   "tables": [
-    "knowledges",
-    "task_pending_ops"
-   ]
-  },
-  {
-   "class": "com.ragagent.agentmanagement.skill.SkillCatalogService",
-   "file": "backend/app/src/main/java/com/ragagent/agentmanagement/skill/SkillCatalogService.java",
-   "domain": "agentmanagement",
-   "tables": [
-    "custom_agents"
-   ]
-  },
-  {
    "class": "com.ragagent.agenttools.datasource.AnalysisDuckDbJdbc",
    "file": "backend/app/src/main/java/com/ragagent/agenttools/datasource/AnalysisDuckDbJdbc.java",
    "domain": "agenttools",
    "tables": []
-  },
-  {
-   "class": "com.ragagent.knowledge.service.HousekeepingService",
-   "file": "backend/app/src/main/java/com/ragagent/knowledge/service/HousekeepingService.java",
-   "domain": "knowledge",
-   "tables": [
-    "knowledge_processing_spans",
-    "knowledges",
-    "task_pending_ops"
-   ]
   },
   {
    "class": "com.ragagent.retrieval.engine.VectorStoreEngineCatalog",
@@ -281,15 +246,6 @@
   "com.ragagent.session.qa.tool.AgentToolDataBackends"
  ],
  "crossDomain": [
-  {
-   "source": "com.ragagent.config.StartupTaskRecovery",
-   "domain": "config",
-   "table": "sync_logs",
-   "owner": "datasource",
-   "status": "legacy",
-   "resolution": "Task 11",
-   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
-  },
   {
    "source": "com.ragagent.session.mapper.SessionMapper#countPaged",
    "domain": "session",

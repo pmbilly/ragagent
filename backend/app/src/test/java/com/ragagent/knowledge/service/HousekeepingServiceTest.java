@@ -3,6 +3,7 @@ package com.ragagent.knowledge.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.TestSchema;
+import com.ragagent.knowledge.repository.KnowledgeMaintenanceRepository;
 import com.ragagent.knowledge.task.ingest.KnowledgeTaskExecutor;
 import java.time.Duration;
 import java.util.UUID;
@@ -39,6 +40,8 @@ class HousekeepingServiceTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+    @Autowired
+    private KnowledgeMaintenanceRepository maintenance;
 
     @BeforeEach
     void seed() {
@@ -63,7 +66,7 @@ class HousekeepingServiceTest {
     }
 
     private HousekeepingService service(HousekeepingService.KnowledgeQueueInspector inspector) {
-        return new HousekeepingService(jdbc, inspector, TEST_DOCUMENT_PROCESS_TIMEOUT, true, new KnowledgeTaskExecutor());
+        return new HousekeepingService(maintenance, inspector, TEST_DOCUMENT_PROCESS_TIMEOUT, true, new KnowledgeTaskExecutor());
     }
 
     private HousekeepingService service() {
@@ -231,12 +234,12 @@ class HousekeepingServiceTest {
 
     @Test
     void staleThresholdFollowsDocumentProcessTimeoutWithFloorAndBuffer() {
-        assertThat(new HousekeepingService(jdbc, null, Duration.ofHours(1), true, new KnowledgeTaskExecutor()).staleThreshold())
+        assertThat(new HousekeepingService(maintenance, null, Duration.ofHours(1), true, new KnowledgeTaskExecutor()).staleThreshold())
                 .isEqualTo(Duration.ofMinutes(70));
         // 小于 1 小时下限 → 仍取 1h + 10min
-        assertThat(new HousekeepingService(jdbc, null, Duration.ofMinutes(30), true, new KnowledgeTaskExecutor()).staleThreshold())
+        assertThat(new HousekeepingService(maintenance, null, Duration.ofMinutes(30), true, new KnowledgeTaskExecutor()).staleThreshold())
                 .isEqualTo(Duration.ofMinutes(70));
-        assertThat(new HousekeepingService(jdbc, null, Duration.ofHours(3), true, new KnowledgeTaskExecutor()).staleThreshold())
+        assertThat(new HousekeepingService(maintenance, null, Duration.ofHours(3), true, new KnowledgeTaskExecutor()).staleThreshold())
                 .isEqualTo(Duration.ofMinutes(190));
     }
 
@@ -285,7 +288,7 @@ class HousekeepingServiceTest {
     void disabledServiceLogsAndDoesNotSweep() {
         String id = knowledge("processing", "none", 180, 0);
         HousekeepingService disabled =
-                new HousekeepingService(jdbc, null, TEST_DOCUMENT_PROCESS_TIMEOUT, false, new KnowledgeTaskExecutor());
+                new HousekeepingService(maintenance, null, TEST_DOCUMENT_PROCESS_TIMEOUT, false, new KnowledgeTaskExecutor());
         disabled.start();
 
         assertThat(disabled.enabled()).isFalse();

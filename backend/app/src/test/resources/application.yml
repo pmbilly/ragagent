@@ -18,6 +18,10 @@ ragagent:
     # 手写条件删除后探测在 H2 只会误报，故降为 alert（生产仍 enforce）
     tenant-line: "off"
     tenant-filter-guard: alert
+  tools:
+    db:
+      # 测试用主 DataSource（显式 opt-in；生产缺 ragagent_tool 时 fail-closed）
+      allow-main-fallback: true
   # /system/info 的固定值：build-info.properties 在测试 classpath 里同样存在，但
   # version/commit/build_time 随构建漂移会让 golden 不稳定 → 全部用配置固定。
   system:

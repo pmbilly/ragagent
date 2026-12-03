@@ -44,4 +44,12 @@ public interface SyncLogMapper extends BaseMapper<SyncLog> {
 
     /** 物理删除早于截止时刻的日志（全局、不按租户）。 */
     int deleteStartedBefore(@Param("cutoff") OffsetDateTime cutoff);
+
+    /** 启动恢复（分布式）：running 且 started_at 过窗口的日志判失败。 */
+    int failRunningStartedBefore(@Param("message") String message,
+                                 @Param("now") OffsetDateTime now,
+                                 @Param("cutoff") OffsetDateTime cutoff);
+
+    /** 启动恢复（单机）：全部 running 日志判失败。 */
+    int failAllRunning(@Param("message") String message, @Param("now") OffsetDateTime now);
 }

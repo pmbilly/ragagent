@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-03",
  "note": "Task 0 机器盘点：source=annotation 的条目与 MapperSqlAnnotationsTest 双向对账；迁移后改 source 或删除条目，基线不得空转。",
- "total": 314,
+ "total": 327,
  "statements": [
   {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#getByIdAndTenant",
@@ -67,6 +67,20 @@
    ],
    "pgEvidence": [],
    "migrationTask": "Task 4"
+  },
+  {
+   "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#listSkillReferences",
+   "domain": "agentmanagement",
+   "file": "com/ragagent/agentmanagement/mapper/CustomAgentMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "custom_agents"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
   },
   {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#softDelete",
@@ -1280,6 +1294,34 @@
    "migrationTask": "Task 4"
   },
   {
+   "id": "com.ragagent.datasource.mapper.SyncLogMapper#failAllRunning",
+   "domain": "datasource",
+   "file": "com/ragagent/datasource/mapper/SyncLogMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "sync_logs"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.datasource.mapper.SyncLogMapper#failRunningStartedBefore",
+   "domain": "datasource",
+   "file": "com/ragagent/datasource/mapper/SyncLogMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "sync_logs"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
    "id": "com.ragagent.datasource.mapper.SyncLogMapper#selectByDataSource",
    "domain": "datasource",
    "file": "backend/app/src/main/java/com/ragagent/datasource/mapper/SyncLogMapper.java",
@@ -1663,6 +1705,147 @@
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper#listAliveSpanKnowledgeIds",
+   "domain": "knowledge",
+   "file": "com/ragagent/knowledge/mapper/KnowledgeMaintenanceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper#listDurableQueueDedupKeys",
+   "domain": "knowledge",
+   "file": "com/ragagent/knowledge/mapper/KnowledgeMaintenanceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "task_pending_ops"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper#listResetKnowledgeIds",
+   "domain": "knowledge",
+   "file": "com/ragagent/knowledge/mapper/KnowledgeMaintenanceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledges"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper#listStuckKnowledgeIds",
+   "domain": "knowledge",
+   "file": "com/ragagent/knowledge/mapper/KnowledgeMaintenanceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledges"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper#listStuckKnowledgeIdsDistributed",
+   "domain": "knowledge",
+   "file": "com/ragagent/knowledge/mapper/KnowledgeMaintenanceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledges",
+    "task_pending_ops"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper#listStuckParseCandidates",
+   "domain": "knowledge",
+   "file": "com/ragagent/knowledge/mapper/KnowledgeMaintenanceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledges"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper#recoverStuckParse",
+   "domain": "knowledge",
+   "file": "com/ragagent/knowledge/mapper/KnowledgeMaintenanceMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "knowledges"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper#resetStuckKnowledge",
+   "domain": "knowledge",
+   "file": "com/ragagent/knowledge/mapper/KnowledgeMaintenanceMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "knowledges"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper#resetStuckSummary",
+   "domain": "knowledge",
+   "file": "com/ragagent/knowledge/mapper/KnowledgeMaintenanceMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "knowledges"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper#sweepStuckSummary",
+   "domain": "knowledge",
+   "file": "com/ragagent/knowledge/mapper/KnowledgeMaintenanceMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "knowledges"
+   ],
+   "shape": [],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
   },
   {
    "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#cancelAllOpen",

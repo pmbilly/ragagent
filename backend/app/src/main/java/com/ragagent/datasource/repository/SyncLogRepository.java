@@ -193,6 +193,16 @@ public class SyncLogRepository {
      * （{@code started_at < NOW() - INTERVAL ? DAY} 的 PG 写法 H2 不认；语义等价，
      * {@code NOW()} 与"调用时刻"的差别在微秒级）。</p>
      */
+    /** 启动恢复（分布式）：running 且 started_at 过窗口的日志判失败。 */
+    public int failRunningStartedBefore(String message, OffsetDateTime now, OffsetDateTime cutoff) {
+        return mapper.failRunningStartedBefore(message, now, cutoff);
+    }
+
+    /** 启动恢复（单机）：全部 running 日志判失败。 */
+    public int failAllRunning(String message, OffsetDateTime now) {
+        return mapper.failAllRunning(message, now);
+    }
+
     @IgnoreTenant(purpose = "同步日志全局清理")
     public void cleanupOldLogs(int retentionDays) {
         int days = retentionDays <= 0

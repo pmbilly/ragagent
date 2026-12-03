@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Param;
  * 租户内客户档案仓储。
  *
  * <h2>租户限定</h2>
- * <p>SQL 不再手写 {@code tenant_id}：TenantLine 注入 + RLS 兜底（Task 3 清理）。
+ * <p>SQL 不手写 {@code tenant_id}：TenantLine 注入 + RLS 兜底。
  * 方法参数保留 tenantId 供调用方审计/日志；软删行靠 SQL 显式 {@code deleted_at IS NULL} 过滤。</p>
  *
  * <p>SQL 在 {@code resources/mapper/customer/CustomerMapper.xml}。</p>

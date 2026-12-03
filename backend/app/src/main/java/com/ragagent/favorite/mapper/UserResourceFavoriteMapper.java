@@ -13,7 +13,7 @@ import org.apache.ibatis.annotations.Mapper;
  * 无 jsonb 列，无需方法级 resultMap（自动映射走 map-underscore-to-camel-case）。</p>
  *
  * <p>SQL 在 {@code resources/mapper/favorite/UserResourceFavoriteMapper.xml}：
- * Task 1 的注解 SQL 迁 XML 试点。</p>
+ * 自定义 SQL 已迁 XML。</p>
  */
 @Mapper
 public interface UserResourceFavoriteMapper {

@@ -52,4 +52,18 @@
         WHERE id = #{id} AND tenant_id = #{tenantId}
     </update>
 
+
+    <select id="listSkillReferences"
+            resultType="com.ragagent.agentmanagement.mapper.row.SkillReferenceRow">
+        SELECT id, name, is_builtin,
+               (config -&gt;&gt; 'skillsSelectionMode') = 'all' AS all_mode
+        FROM custom_agents
+        WHERE deleted_at IS NULL AND (tenant_id = #{tenantId} OR is_builtin) AND (
+            (config -&gt;&gt; 'skillsSelectionMode') = 'all'
+            OR jsonb_exists(config -&gt; 'selectedSkills', #{name})
+            OR jsonb_exists(config -&gt; 'selectedSkills', #{slug})
+        )
+        ORDER BY name
+    </select>
+
 </mapper>

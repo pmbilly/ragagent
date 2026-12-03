@@ -4,6 +4,7 @@ package com.ragagent.knowledge.service;
 import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.knowledge.config.HousekeepingProperties;
 import com.ragagent.knowledge.domain.Knowledge;
+import com.ragagent.knowledge.repository.KnowledgeMaintenanceRepository;
 import com.ragagent.knowledge.service.dispatch.KnowledgeTaskRunner;
 import jakarta.annotation.PreDestroy;
 import java.time.Duration;
@@ -19,9 +20,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -91,9 +89,7 @@ public class HousekeepingService {
     static final String WIKI_TASK_SCOPE = "knowledge_base";
     static final String WIKI_OP_INGEST = "ingest";
 
-    private final JdbcTemplate jdbc;
-    /** 动态 IN 与条件拼装用；由 {@link #jdbc} 派生，构造器签名不变。 */
-    private final NamedParameterJdbcTemplate namedJdbc;
+    private final KnowledgeMaintenanceRepository maintenance;
     private final KnowledgeQueueInspector inspector;
     private final Duration documentProcessTimeout;
     private final boolean enabled;
@@ -113,19 +109,19 @@ public class HousekeepingService {
     private final KnowledgeTaskRunner taskExecutor;
 
     @Autowired
-    public HousekeepingService(JdbcTemplate jdbc, KnowledgeTaskRunner taskExecutor,
+    public HousekeepingService(KnowledgeMaintenanceRepository maintenance,
+                               KnowledgeTaskRunner taskExecutor,
                                HousekeepingProperties properties) {
-        this(jdbc, null,
+        this(maintenance, null,
                 documentProcessTimeoutFromEnv(properties.documentProcessTimeout()),
                 housekeepingEnabledFromEnv(properties.enabledRaw()), taskExecutor);
     }
 
     /** 测试口：显式给阈值与开关/注入 inspector。 */
-    HousekeepingService(JdbcTemplate jdbc, KnowledgeQueueInspector inspector,
+    HousekeepingService(KnowledgeMaintenanceRepository maintenance, KnowledgeQueueInspector inspector,
                         Duration documentProcessTimeout, boolean enabled,
                         KnowledgeTaskRunner taskExecutor) {
-        this.jdbc = jdbc;
-        this.namedJdbc = new NamedParameterJdbcTemplate(jdbc);
+        this.maintenance = maintenance;
         this.inspector = inspector;
         this.documentProcessTimeout = documentProcessTimeout;
         this.enabled = enabled;
@@ -214,19 +210,11 @@ public class HousekeepingService {
      * pending_subtasks_count=0}（行仍处于可复位状态且未软删才生效）。
      */
     private void recoverStuckKnowledge(List<String> stuck, Duration threshold) {
-        MapSqlParameterSource params = new MapSqlParameterSource()
-                .addValue("failed", Knowledge.PARSE_FAILED)
-                .addValue("errorMessage", "task stuck in processing > " + threshold
-                        + ", recovered by housekeeping")
-                .addValue("zero", 0)
-                .addValue("ids", stuck)
-                .addValue("statuses", CANDIDATE_STATUSES);
         try {
-            int rows = namedJdbc.update("UPDATE knowledges SET parse_status = :failed,"
-                            + " error_message = :errorMessage, pending_subtasks_count = :zero"
-                            + " WHERE id IN (:ids) AND parse_status IN (:statuses)"
-                            + " AND deleted_at IS NULL",
-                    params);
+            int rows = maintenance.recoverStuckParse(stuck, Knowledge.PARSE_FAILED,
+                    "task stuck in processing > " + threshold + ", recovered by housekeeping",
+                    Knowledge.PARSE_PENDING, Knowledge.PARSE_PROCESSING,
+                    Knowledge.PARSE_FINALIZING);
             if (rows > 0) {
                 log.info("[Housekeeping] recovered {} stuck knowledge rows (threshold={})",
                         rows, threshold);
@@ -241,9 +229,7 @@ public class HousekeepingService {
      */
     private List<String> listStuckKnowledgeCandidates(OffsetDateTime cutoff) {
         try {
-            return jdbc.queryForList("SELECT id FROM knowledges WHERE parse_status IN (?, ?, ?) "
-                            + "AND updated_at < ? AND deleted_at IS NULL",
-                    String.class,
+            return maintenance.listStuckParseCandidates(
                     Knowledge.PARSE_PENDING, Knowledge.PARSE_PROCESSING,
                     Knowledge.PARSE_FINALIZING, cutoff);
         } catch (RuntimeException e) {
@@ -263,13 +249,7 @@ public class HousekeepingService {
         }
         Set<String> alive;
         try {
-            MapSqlParameterSource params = new MapSqlParameterSource()
-                    .addValue("ids", candidates)
-                    .addValue("cutoff", cutoff);
-            alive = new LinkedHashSet<>(namedJdbc.queryForList(
-                    "SELECT DISTINCT knowledge_id FROM knowledge_processing_spans "
-                            + "WHERE knowledge_id IN (:ids) AND updated_at > :cutoff",
-                    params, String.class));
+            alive = new LinkedHashSet<>(maintenance.listAliveSpanKnowledgeIds(candidates, cutoff));
         } catch (RuntimeException e) {
             log.warn("[Housekeeping] span heartbeat query failed (will fail safe and recover all candidates)", e);
             return candidates;
@@ -295,16 +275,8 @@ public class HousekeepingService {
         }
         Set<String> durable;
         try {
-            MapSqlParameterSource params = new MapSqlParameterSource()
-                    .addValue("taskType", WIKI_TASK_TYPE)
-                    .addValue("scope", WIKI_TASK_SCOPE)
-                    .addValue("op", WIKI_OP_INGEST)
-                    .addValue("dedupKeys", candidates);
-            durable = new LinkedHashSet<>(namedJdbc.queryForList(
-                    "SELECT DISTINCT dedup_key FROM task_pending_ops "
-                            + "WHERE task_type = :taskType AND scope = :scope AND op = :op"
-                            + " AND dedup_key IN (:dedupKeys)",
-                    params, String.class));
+            durable = new LinkedHashSet<>(maintenance.listDurableQueueDedupKeys(
+                    WIKI_TASK_TYPE, WIKI_TASK_SCOPE, WIKI_OP_INGEST, candidates));
         } catch (RuntimeException e) {
             log.warn("[Housekeeping] durable queue probe failed (deferring {} candidate(s))", candidates.size(), e);
             skippedHolder[0] = candidates.size();
@@ -345,8 +317,7 @@ public class HousekeepingService {
                 .minus(SUMMARY_STALE_THRESHOLD);
         int rows;
         try {
-            rows = jdbc.update("UPDATE knowledges SET summary_status = ? "
-                            + "WHERE summary_status = ? AND updated_at < ? AND deleted_at IS NULL",
+            rows = maintenance.sweepStuckSummary(
                     SUMMARY_STATUS_FAILED, SUMMARY_STATUS_PROCESSING, summaryCutoff);
         } catch (RuntimeException e) {
             log.warn("[Housekeeping] summary sweep failed", e);

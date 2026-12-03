@@ -17,6 +17,7 @@
     "com.ragagent.knowledge.mapper.ChunkRevisionMapper",
     "com.ragagent.knowledge.mapper.GrepChunkMapper",
     "com.ragagent.knowledge.mapper.KnowledgeBaseMapper",
+    "com.ragagent.knowledge.mapper.KnowledgeMaintenanceMapper",
     "com.ragagent.knowledge.mapper.KnowledgeMapper",
     "com.ragagent.knowledge.mapper.KnowledgeSpanMapper",
     "com.ragagent.knowledge.mapper.KnowledgeTagMapper",

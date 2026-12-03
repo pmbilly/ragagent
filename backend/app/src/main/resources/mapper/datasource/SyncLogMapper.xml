@@ -79,4 +79,14 @@
         DELETE FROM sync_logs WHERE started_at &lt; #{cutoff}
     </delete>
 
+    <update id="failRunningStartedBefore">
+        UPDATE sync_logs SET status = 'failed', error_message = #{message}, finished_at = #{now}
+        WHERE status = 'running' AND started_at &lt; #{cutoff}
+    </update>
+
+    <update id="failAllRunning">
+        UPDATE sync_logs SET status = 'failed', error_message = #{message}, finished_at = #{now}
+        WHERE status = 'running'
+    </update>
+
 </mapper>

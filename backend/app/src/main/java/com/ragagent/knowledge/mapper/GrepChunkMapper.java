@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
- * grep 工具的知识检索（Task 8：从 AgentToolKbBackends 收回 knowledge 属主域）。
+ * grep 工具的知识检索（knowledge 属主域）。
  *
  * <p>正则方言三档：PG {@code ~*}、通用 {@code REGEXP}、H2 {@code REGEXP_LIKE(...,'i')}。
  * 范围三类 OR 组合（knowledge id / kb+tenant / kb+tenant+tag）；500 条上限与原 SQL 一致。</p>

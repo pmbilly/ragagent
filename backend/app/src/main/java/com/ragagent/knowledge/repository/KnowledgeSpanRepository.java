@@ -13,7 +13,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * 每次尝试一棵 span 树的持久化（Task 8：SQL 迁入 {@link KnowledgeSpanMapper} XML）。
+ * 每次尝试一棵 span 树的持久化（SQL 在 {@link KnowledgeSpanMapper} XML）。
  *
  * <ul>
  *   <li>{@code upsert} 覆盖 Begin/End/Fail/Skip 的全部状态迁移；input/output/metadata

@@ -3,6 +3,11 @@
  "note": "A/C 手写租户条件清零基线。approvedStatements 只含逐条审查过的 B/D/engine 例外；其余全部 legacy，按域清理。",
  "approvedStatements": [
   {
+   "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#listSkillReferences",
+   "class": "B-shared",
+   "reason": "技能引用检查：本空间 + 内建 agent（tenant_id OR is_builtin）的共享目录读"
+  },
+  {
    "id": "com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper#insert",
    "class": "D-system",
    "reason": "平台 Key 需要显式写 NULL tenant_id（租户 Key 共用同一语句）"
@@ -311,10 +316,6 @@
   "backend/framework/src/main/java/com/ragagent/framework/persistence/TenantAwareDataSource.java": {
    "tenantIdTokens": 2,
    "lambdaConditions": 0
-  },
-  "backend/app/src/main/java/com/ragagent/agentmanagement/skill/SkillCatalogService.java": {
-   "tenantIdTokens": 1,
-   "lambdaConditions": 3
   },
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/pgvector/PgVectorEngineRepository.java": {
    "tenantIdTokens": 3,

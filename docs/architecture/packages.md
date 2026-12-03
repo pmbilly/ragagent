@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-423 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+424 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -28,6 +28,7 @@
 | `:app` | `com.ragagent.agentmanagement.domain` | 智能体管理实体（@TableName 跟随表名）。 |
 | `:app` | `com.ragagent.agentmanagement.dto` | 智能体管理面的响应装配类型（com.ragagent.agentmanagement.dto.AgentResponses）。 |
 | `:app` | `com.ragagent.agentmanagement.mapper` | 智能体管理面的 MyBatis-Plus 接口与 jsonb 原串 TypeHandler。 |
+| `:app` | `com.ragagent.agentmanagement.mapper.row` | agentmanagement Mapper 的查询投影（非实体、非 Domain）：只在 XML resultType 中使用。 |
 | `:app` | `com.ragagent.agentmanagement.repository` | Agent 定义与推荐问题的仓储门面：自定义 Agent 行与跨表取样的只读查询。 |
 | `:app` | `com.ragagent.agentmanagement.service` | 智能体管理用例实现：自定义智能体 CRUD（com.ragagent.agentmanagement.service.CustomAgentService）。 |
 | `:app` | `com.ragagent.agentmanagement.service.builtin` | 内置智能体面：BuiltinAgentRegistry——内置智能体定义、类型与提示词的注册表。 |

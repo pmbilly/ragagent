@@ -1,5 +1,6 @@
 package com.ragagent.config;
 
+import com.ragagent.datasource.repository.SyncLogRepository;
 import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.knowledge.recovery.KnowledgeStartupRecovery;
 import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
@@ -10,7 +11,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,8 +21,8 @@ import org.springframework.stereotype.Component;
 
  * <p><b>系统维护通道（显式声明）</b>：本类由 {@code ApplicationReadyEvent}（应用启动事件）
  * 触发，执行的是<b>有意的全局维护</b>——启动恢复/超时清理需要覆盖全部租户的数据，
- * SQL 不带 tenant 谓词属设计语义而非租户过滤遗漏。JdbcTemplate 直写绕开
- * {@code TenantFilterGuard}（MyBatis 通道守卫）是本类与 guard 的既定边界，非 guard 失效。
+ * SQL 不带 tenant 谓词属设计语义而非租户过滤遗漏。入口方法带 {@code @IgnoreTenant}
+ * （system 作用域），MyBatis/TenantFilterGuard 在该作用域跳过租户谓词检查。
  * 若将来引入 PostgreSQL 行级安全（RLS），本类路径必须走 {@code 'system'} 哨兵
  * （fail-closed 策略下不带谓词的 SQL 会被拒）。</p>
  *
@@ -72,7 +72,7 @@ public class StartupTaskRecovery {
     public static final String SYNC_INTERRUPTED_MESSAGE =
             "Sync interrupted due to application restart";
 
-    private final JdbcTemplate jdbc;
+    private final SyncLogRepository syncLogRepository;
     private final KnowledgeStartupRecovery knowledgeRecovery;
     private final KnowledgeRecycleService recycleService;
     /** 知识 Redis 面是否装配（= {@code KnowledgeRedisWiring} 的同一开关）。 */
@@ -80,12 +80,12 @@ public class StartupTaskRecovery {
     /** 数据源任务队列是否装配 Redis 版（= {@code DataSourceTaskQueueWiring} 的同一开关）。 */
     private final boolean datasourceRedisEnabled;
 
-    public StartupTaskRecovery(JdbcTemplate jdbc,
+    public StartupTaskRecovery(SyncLogRepository syncLogRepository,
             KnowledgeStartupRecovery knowledgeRecovery,
             KnowledgeRecycleService recycleService,
             @Value("${knowledge.redis-enabled:false}") boolean knowledgeRedisEnabled,
             @Value("${datasource.redis-enabled:false}") boolean datasourceRedisEnabled) {
-        this.jdbc = jdbc;
+        this.syncLogRepository = syncLogRepository;
         this.knowledgeRecovery = knowledgeRecovery;
         this.recycleService = recycleService;
         this.knowledgeRedisEnabled = knowledgeRedisEnabled;
@@ -130,14 +130,11 @@ public class StartupTaskRecovery {
 
 
     private void resetStuckSyncLogs(boolean distributed) {
-        Object cutoff = OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(STALE_WINDOW_MINUTES);
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+        OffsetDateTime cutoff = now.minusMinutes(STALE_WINDOW_MINUTES);
         int reset = distributed
-                ? jdbc.update("UPDATE sync_logs SET status = 'failed', error_message = ?, "
-                        + "finished_at = ? WHERE status = 'running' AND started_at < ?",
-                        SYNC_INTERRUPTED_MESSAGE, OffsetDateTime.now(ZoneOffset.UTC), cutoff)
-                : jdbc.update("UPDATE sync_logs SET status = 'failed', error_message = ?, "
-                        + "finished_at = ? WHERE status = 'running'",
-                        SYNC_INTERRUPTED_MESSAGE, OffsetDateTime.now(ZoneOffset.UTC));
+                ? syncLogRepository.failRunningStartedBefore(SYNC_INTERRUPTED_MESSAGE, now, cutoff)
+                : syncLogRepository.failAllRunning(SYNC_INTERRUPTED_MESSAGE, now);
         if (reset > 0) {
             log.info("Reset {} stuck data source sync tasks to failed state (distributed={})",
                     reset, distributed);

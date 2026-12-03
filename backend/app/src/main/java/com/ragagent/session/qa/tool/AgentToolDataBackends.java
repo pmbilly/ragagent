@@ -28,6 +28,7 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -37,7 +38,7 @@ import org.springframework.stereotype.Component;
  * data_analysis 的知识装载与文件物化、受控 SQL 的只读执行。
  *
  * <p>受控 SQL 专用只读模板 {@code ragagentToolJdbc} 未配置且未显式 opt-in
- * {@code ragagent.tools.db.allow-main-fallback=true} 时**fail-closed**（D3：生产不允许
+ * {@code ragagent.tools.db.allow-main-fallback=true} 时**fail-closed**（生产不允许
  * 回退主库）；本地显式 opt-in 的回落仍受连接级 READ ONLY + statement timeout 保护。</p>
  */
 @Component
@@ -64,7 +65,7 @@ final class AgentToolDataBackends {
                           KnowledgeContentWritePort contentWrite,
                           AgentToolKbBackends kbBackends,
                           DataSource dataSource,
-                          @org.springframework.beans.factory.annotation.Value(
+                          @Value(
                                   "${ragagent.tools.db.allow-main-fallback:false}")
                           boolean allowMainFallback) {
         this.entryRead = entryRead;

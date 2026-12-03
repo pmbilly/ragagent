@@ -5,16 +5,18 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.agentengine.api.Skill;
 import com.ragagent.agentengine.api.SkillValidationException;
 import com.ragagent.agentmanagement.api.BuiltinAgentIds;
+import com.ragagent.agentmanagement.mapper.CustomAgentMapper;
+import com.ragagent.agentmanagement.mapper.row.SkillReferenceRow;
 import com.ragagent.agentmanagement.skill.mapper.SkillMapper;
 import com.ragagent.framework.persistence.IdCodec;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 /**
@@ -97,11 +99,11 @@ public record SkillRow(
     static final int MAX_CONTENT_BYTES = 256 * 1024;
 
     private final SkillMapper mapper;
-    private final JdbcTemplate jdbc;
+    private final CustomAgentMapper agentMapper;
 
-    public SkillCatalogService(SkillMapper mapper, JdbcTemplate jdbc) {
+    public SkillCatalogService(SkillMapper mapper, CustomAgentMapper agentMapper) {
         this.mapper = mapper;
-        this.jdbc = jdbc;
+        this.agentMapper = agentMapper;
     }
 
     /** 目录/详情投影（不含 deletedAt；content 是完整 SKILL.md 原文）。 */
@@ -255,19 +257,13 @@ public record SkillRow(
         if (tenantId == null) {
             return List.of();
         }
-        String sql = "SELECT id, name, is_builtin,"
-                + " (config ->> 'skillsSelectionMode') = 'all' AS all_mode"
-                + " FROM custom_agents"
-                + " WHERE deleted_at IS NULL AND (tenant_id = ? OR is_builtin) AND ("
-                + "   (config ->> 'skillsSelectionMode') = 'all'"
-                + "   OR jsonb_exists(config -> 'selectedSkills', ?)"
-                + "   OR jsonb_exists(config -> 'selectedSkills', ?)"
-                + " )"
-                + " ORDER BY name";
-        return jdbc.query(sql, (rs, i) -> new SkillReference(
-                        externalAgentId(rs.getLong("id"), rs.getBoolean("is_builtin")),
-                        rs.getString("name"), rs.getBoolean("all_mode")),
-                tenantId, name == null ? "" : name, slug == null ? "" : slug);
+        List<SkillReference> out = new ArrayList<>();
+        for (SkillReferenceRow row : agentMapper.listSkillReferences(
+                tenantId, name == null ? "" : name, slug == null ? "" : slug)) {
+            out.add(new SkillReference(externalAgentId(row.getId(), row.isBuiltin()),
+                    row.getName(), row.isAllMode()));
+        }
+        return out;
     }
 
     /** 内建行回 {@code builtin-*} 键，自定义行回十进制字符串。 */

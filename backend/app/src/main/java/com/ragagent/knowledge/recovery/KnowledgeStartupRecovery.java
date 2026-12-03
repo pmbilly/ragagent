@@ -2,13 +2,11 @@ package com.ragagent.knowledge.recovery;
 
 import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.knowledge.domain.Knowledge;
+import com.ragagent.knowledge.repository.KnowledgeMaintenanceRepository;
 import com.ragagent.knowledge.repository.KnowledgeSpanRepository;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -35,11 +33,12 @@ public class KnowledgeStartupRecovery {
     public static final String RESTART_INTERRUPTED_MESSAGE =
             "Task interrupted due to application restart";
 
-    private final JdbcTemplate jdbc;
+    private final KnowledgeMaintenanceRepository maintenance;
     private final KnowledgeSpanRepository spanRepository;
 
-    public KnowledgeStartupRecovery(JdbcTemplate jdbc, KnowledgeSpanRepository spanRepository) {
-        this.jdbc = jdbc;
+    public KnowledgeStartupRecovery(KnowledgeMaintenanceRepository maintenance,
+                                    KnowledgeSpanRepository spanRepository) {
+        this.maintenance = maintenance;
         this.spanRepository = spanRepository;
     }
 
@@ -68,22 +67,13 @@ public class KnowledgeStartupRecovery {
      */
     private List<Long> listStuckKnowledgeIds(boolean distributed) {
         if (!distributed) {
-            return jdbc.queryForList("SELECT id FROM knowledges WHERE parse_status IN (?, ?, ?, ?)",
-                    Long.class,
+            return maintenance.listStuckKnowledgeIds(
                     Knowledge.PARSE_PENDING, Knowledge.PARSE_PROCESSING,
                     Knowledge.PARSE_FINALIZING, Knowledge.PARSE_DELETING);
         }
-        return jdbc.queryForList("SELECT id FROM knowledges WHERE parse_status IN (?, ?, ?, ?) "
-                + "AND NOT (parse_status = ? AND pending_subtasks_count = 1 AND EXISTS ("
-                + "SELECT 1 FROM task_pending_ops "
-                + "WHERE task_pending_ops.task_type = ? "
-                + "AND task_pending_ops.scope = ? "
-                + "AND task_pending_ops.dedup_key = CAST(knowledges.id AS varchar) "
-                + "AND task_pending_ops.op = ?))",
-                Long.class,
+        return maintenance.listStuckKnowledgeIdsDistributed(
                 Knowledge.PARSE_PENDING, Knowledge.PARSE_PROCESSING,
                 Knowledge.PARSE_FINALIZING, Knowledge.PARSE_DELETING,
-                Knowledge.PARSE_FINALIZING,
                 "wiki:ingest", "knowledge_base", "ingest");
     }
 
@@ -95,23 +85,16 @@ public class KnowledgeStartupRecovery {
         if (stuckIds.isEmpty()) {
             return;
         }
-        MapSqlParameterSource params = new MapSqlParameterSource()
-                .addValue("failed", Knowledge.PARSE_FAILED)
-                .addValue("errorMessage", RESTART_INTERRUPTED_MESSAGE)
-                .addValue("ids", stuckIds);
-        int reset = new NamedParameterJdbcTemplate(jdbc).update(
-                "UPDATE knowledges SET parse_status = :failed, error_message = :errorMessage,"
-                        + " pending_subtasks_count = 0 WHERE id IN (:ids)", params);
+        int reset = maintenance.resetStuckKnowledge(stuckIds, Knowledge.PARSE_FAILED,
+                RESTART_INTERRUPTED_MESSAGE);
         if (reset <= 0) {
             return;
         }
         log.info("Reset {} stuck knowledge parsing tasks to failed state (distributed=false)", reset);
         // 行复位为终态后才取消孤儿 span（防止 UI 在后续手动重试时出现重复的
         // running 子 span；重读成功复位的行，SELECT/UPDATE 缝隙里状态变化的行不误取消）
-        List<Long> resetIds = new NamedParameterJdbcTemplate(jdbc).queryForList(
-                "SELECT id FROM knowledges WHERE id IN (:ids) "
-                        + "AND parse_status = :failed AND error_message = :errorMessage",
-                params, Long.class);
+        List<Long> resetIds = maintenance.listResetKnowledgeIds(
+                stuckIds, Knowledge.PARSE_FAILED, RESTART_INTERRUPTED_MESSAGE);
         for (Long knowledgeId : resetIds) {
             int attempt = spanRepository.latestAttempt(knowledgeId);
             if (attempt <= 0) {
@@ -130,8 +113,7 @@ public class KnowledgeStartupRecovery {
         if (distributed) {
             return;
         }
-        int reset = jdbc.update("UPDATE knowledges SET summary_status = ? "
-                + "WHERE summary_status IN (?, ?)", "failed", "pending", "processing");
+        int reset = maintenance.resetStuckSummary("failed", "pending", "processing");
         if (reset > 0) {
             log.info("Reset {} stuck summary generation tasks to failed state (distributed=false)",
                     reset);

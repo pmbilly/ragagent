@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
- * 处理 span 树的持久化语句（Task 8 从 KnowledgeSpanRepository 的 JdbcTemplate 迁入）。
+ * 处理 span 树的持久化语句。
  *
  * <p>PG 用 upsertPostgres（ON CONFLICT，只对非 NULL 内容列 DO UPDATE）；H2 走
  * countByKey → updateDynamic/insertRow。jsonb 三列两向 TypeHandler。</p>

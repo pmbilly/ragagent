@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * grep 工具的知识检索端口（Task 8：session/agenttools 不再直查 chunks/knowledges）。
+ * grep 工具的知识检索端口（session/agenttools 不直查 chunks/knowledges）。
  *
  * <p>范围是旧 {@code AgentToolKbBackends.grepScopeClause} 的三类 OR 组合：knowledge id、
  * kb+tenant、kb+tenant+tag；正则方言（PG ~* / 通用 REGEXP / H2 REGEXP_LIKE）由实现选择。
