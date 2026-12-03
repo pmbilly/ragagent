@@ -110,9 +110,16 @@ class PackageRestructureBoundaryTest {
      * <p>2026-12-03 下调 195 → 169：Task 6 mcp 26 条（metadata 7 / service 6 / approval 5 /
      * OAuth token 5 / client 3）迁 XML。</p>
      *
+     * <p>2026-12-03 下调 169 → 138：Task 8 knowledge 31 条（Chunk 6 / KnowledgeTag 25）
+     * 迁 XML；KnowledgeSpanRepository 的 JDBC 语句另迁 KnowledgeSpanMapper XML。</p>
+     *
+     * <p>2026-12-03 下调 138 → 0：Task 7 wiki 53 + Task 9/10 memory 85 迁 XML
+     * （含 MemoryItemEmbeddingMapper 的 bytea/halfvec）。注解 SQL 清零终态；后续新增
+     * 自定义 SQL 必须走 XML。</p>
+     *
      * <p>只拦增量：分包重构（移动包、合并 Ops）不应该改变这个数字。</p>
      */
-    private static final long ANNOTATED_SQL_BASELINE = 169L;
+    private static final long ANNOTATED_SQL_BASELINE = 0L;
 
     /** 与 {@link DataAccessManifests} 共用一份注解口径（全限定写法同样命中）。 */
     private static final Set<Class<? extends java.lang.annotation.Annotation>> SQL_ANNOTATIONS =

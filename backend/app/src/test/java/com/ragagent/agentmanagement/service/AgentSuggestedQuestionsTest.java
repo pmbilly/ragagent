@@ -2,9 +2,8 @@ package com.ragagent.agentmanagement.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ragagent.knowledge.mapper.ChunkMapper;
-import java.lang.reflect.Method;
-import org.apache.ibatis.annotations.Select;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -55,30 +54,20 @@ class AgentSuggestedQuestionsTest {
     @Test
     @DisplayName("SQL 过滤：必须用 camel 键（%generatedQuestions%）——写错键名会让推荐问题恒空")
     void recommendedChunksQueryFiltersOnCamelKey() throws Exception {
-        // 逐条扫：凡是按生成问题键过滤的查询，都必须用 camel（单一词汇，不再容忍 snake）。
-        // 注意别只盯某一个方法——本映射里还有 FAQ 面的查询（按 chunk_type='faq' 过滤，
-        // 与生成问题无关），钉错方法会得到假红/假绿。
-        int checked = 0;
-        for (Method m : ChunkMapper.class.getDeclaredMethods()) {
-            Select select = m.getAnnotation(Select.class);
-            if (select == null) {
-                continue;
-            }
-            String sql = String.join(" ", select.value());
-            if (!sql.contains("generatedQuestions") && !sql.contains("generated_questions")
-                    && !sql.contains("generatedQuestion")) {
-                continue;
-            }
-            checked++;
-            assertThat(sql)
-                    .as("%s：键名以写入侧为准（camel generatedQuestions）", m.getName())
-                    .contains("'%generatedQuestions%'");
-            assertThat(sql)
-                    .as("%s：不得再出现 Go 期 snake 键（单一词汇）", m.getName())
-                    .doesNotContain("generated_questions");
+        // 注解 SQL 已清零（Task 8 迁 XML）：直接钉 XML 里的候选查询。
+        String xml;
+        try (InputStream in = getClass().getResourceAsStream("/mapper/knowledge/ChunkMapper.xml")) {
+            assertThat(in).as("ChunkMapper.xml 必须在测试 classpath").isNotNull();
+            xml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
-        assertThat(checked)
-                .as("应至少有一条按生成问题键过滤的查询（否则本守卫形同虚设）")
-                .isGreaterThan(0);
+        int start = xml.indexOf("id=\"listRecentDocumentChunksWithQuestions\"");
+        assertThat(start).as("候选查询 statement 必须存在").isGreaterThan(0);
+        String sql = xml.substring(start, xml.indexOf("</select>", start));
+        assertThat(sql)
+                .as("键名以写入侧为准（camel generatedQuestions）")
+                .contains("'%generatedQuestions%'");
+        assertThat(sql)
+                .as("不得再出现 Go 期 snake 键（单一词汇）")
+                .doesNotContain("generated_questions");
     }
 }

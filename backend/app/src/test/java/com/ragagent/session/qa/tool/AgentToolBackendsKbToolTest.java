@@ -14,6 +14,7 @@ import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
 import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
 import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
 import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
+import com.ragagent.knowledge.api.chunk.GrepChunkQueryPort;
 import com.ragagent.knowledge.wiki.api.WikiPagePort;
 import com.ragagent.memory.api.MemoryAccess;
 import com.ragagent.memory.api.MemorySearchHit;
@@ -60,9 +61,9 @@ class AgentToolBackendsKbToolTest {
         ChunkFaqReadPort chunkFaqRead = mock(ChunkFaqReadPort.class);
         AgentToolKbBackends kbBackends = new AgentToolKbBackends(entryRead, chunkFaqRead,
                 mock(KnowledgeBaseReadPort.class), mock(HybridSearchPort.class),
-                mock(ConversationProperties.class), mock(DataSource.class));
+                mock(ConversationProperties.class), mock(GrepChunkQueryPort.class));
         AgentToolDataBackends dataBackends = new AgentToolDataBackends(entryRead, chunkFaqRead,
-                mock(KnowledgeContentWritePort.class), kbBackends, mock(DataSource.class));
+                mock(KnowledgeContentWritePort.class), kbBackends, mock(DataSource.class), true);
         backends = new AgentToolBackends(
                 kbBackends,
                 new AgentToolWikiBackends(mock(WikiPagePort.class)),

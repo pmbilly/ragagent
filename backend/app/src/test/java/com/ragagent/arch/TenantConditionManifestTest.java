@@ -70,8 +70,7 @@ class TenantConditionManifestTest {
         assertThat(approved).doesNotContainAnyElementsOf(legacy);
         assertThat(actual).as("注解 SQL 手写 tenant_id 与基线不一致（新增即红，清理后未收紧也红）")
                 .isEqualTo(expected);
-        assertThat(actual).as("探针：推荐问题候选 SQL 带手写租户条件，必须被识别")
-                .contains("com.ragagent.knowledge.mapper.ChunkMapper#listRecommendedFaqChunks");
+        assertThat(actual).as("注解面已清零：租户条件只在 XML 侧校验").isEmpty();
 
         for (JsonNode entry : manifest.path("approvedStatements")) {
             assertThat(APPROVED_CLASSES).as("例外分类必须是已批准类别：%s", entry)

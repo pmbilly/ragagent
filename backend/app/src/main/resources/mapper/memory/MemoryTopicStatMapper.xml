@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  memory_topic_stats：Task 迁移。aliases 是 jsonb NOT NULL（空列表写 "[]"，绝不写 NULL）：
+  读路径 resultMap 显式挂 MemoryStringListTypeHandler，写路径每个 #{aliases} 同样挂 handler。
+  ON CONFLICT 的方言分叉保持：PG 用 ON CONFLICT DO NOTHING，H2 用 NOT EXISTS 条件插入。
+-->
+<mapper namespace="com.ragagent.memory.mapper.MemoryTopicStatMapper">
+
+    <sql id="cols">
+        id, tenant_id, subject_id, normalized_key, topic, aliases, hits, last_seen_at,
+        promoted_at, created_at, updated_at
+    </sql>
+
+    <resultMap id="memoryTopicStatResult" type="com.ragagent.memory.domain.MemoryTopicStat">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="subject_id" property="subjectId"/>
+        <result column="normalized_key" property="normalizedKey"/>
+        <result column="topic" property="topic"/>
+        <result column="aliases" property="aliases"
+                typeHandler="com.ragagent.memory.domain.MemoryStringListTypeHandler"/>
+        <result column="hits" property="hits"/>
+        <result column="last_seen_at" property="lastSeenAt"/>
+        <result column="promoted_at" property="promotedAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insertIfAbsentPostgres">
+        INSERT INTO memory_topic_stats
+            (id, tenant_id, subject_id, normalized_key, topic, aliases, hits, last_seen_at,
+             created_at, updated_at)
+        VALUES
+            (#{s.id}, #{s.tenantId}, #{s.subjectId}, #{s.normalizedKey}, #{s.topic},
+             #{s.aliases,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
+             #{s.hits}, #{s.lastSeenAt}, #{s.createdAt}, #{s.updatedAt})
+        ON CONFLICT (tenant_id, subject_id, normalized_key) DO NOTHING
+    </insert>
+
+    <insert id="insertIfAbsentOther">
+        INSERT INTO memory_topic_stats
+            (id, tenant_id, subject_id, normalized_key, topic, aliases, hits, last_seen_at,
+             created_at, updated_at)
+        SELECT #{s.id}, #{s.tenantId}, #{s.subjectId}, #{s.normalizedKey}, #{s.topic},
+               #{s.aliases,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
+               #{s.hits}, #{s.lastSeenAt}, #{s.createdAt}, #{s.updatedAt}
+        WHERE NOT EXISTS (SELECT 1 FROM memory_topic_stats
+            WHERE tenant_id = #{s.tenantId} AND subject_id = #{s.subjectId}
+              AND normalized_key = #{s.normalizedKey})
+    </insert>
+
+    <update id="bumpHits">
+        UPDATE memory_topic_stats SET hits = hits + 1, last_seen_at = #{now}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND normalized_key = #{normalizedKey}
+    </update>
+
+    <update id="updateAliases">
+        UPDATE memory_topic_stats SET
+            aliases = #{aliases,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
+            updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND normalized_key = #{normalizedKey}
+    </update>
+
+    <update id="rename">
+        UPDATE memory_topic_stats SET topic = #{newLabel}, normalized_key = #{newKey},
+            aliases = #{aliases,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
+            updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND normalized_key = #{oldKey}
+    </update>
+
+    <update id="markPromoted">
+        UPDATE memory_topic_stats SET promoted_at = #{now}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND normalized_key = #{normalizedKey}
+    </update>
+
+    <select id="selectByKey" resultMap="memoryTopicStatResult">
+        SELECT <include refid="cols"/> FROM memory_topic_stats
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND normalized_key = #{normalizedKey}
+    </select>
+
+    <select id="countByKey" resultType="long">
+        SELECT COUNT(*) FROM memory_topic_stats
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND normalized_key = #{normalizedKey}
+    </select>
+
+    <select id="selectScopedById" resultMap="memoryTopicStatResult">
+        SELECT <include refid="cols"/> FROM memory_topic_stats
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+    </select>
+
+    <select id="topTopics" resultMap="memoryTopicStatResult">
+        SELECT <include refid="cols"/> FROM memory_topic_stats
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        ORDER BY hits DESC, last_seen_at DESC
+        <if test="limit &gt; 0">LIMIT #{limit}</if>
+    </select>
+
+    <select id="countUnpromoted" resultType="long">
+        SELECT COUNT(*) FROM memory_topic_stats
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND promoted_at IS NULL
+    </select>
+
+    <select id="listUnpromoted" resultMap="memoryTopicStatResult">
+        SELECT <include refid="cols"/> FROM memory_topic_stats
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND promoted_at IS NULL
+        ORDER BY hits DESC, last_seen_at DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <delete id="deleteScoped">
+        DELETE FROM memory_topic_stats
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+    </delete>
+
+    <delete id="deleteAllInScope">
+        DELETE FROM memory_topic_stats WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </delete>
+
+</mapper>

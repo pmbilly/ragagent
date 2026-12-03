@@ -6,11 +6,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
 
 /**
  * wiki_folders 仓储语句。
@@ -27,50 +22,23 @@ import org.apache.ibatis.annotations.Update;
 @Mapper
 public interface WikiFolderMapper extends BaseMapper<WikiFolder> {
 
-    @Results(id = "wikiFolderResult", value = {
-            @Result(column = "id", property = "id"),
-            @Result(column = "tenant_id", property = "tenantId"),
-            @Result(column = "knowledge_base_id", property = "knowledgeBaseId"),
-            @Result(column = "parent_id", property = "parentId"),
-            @Result(column = "name", property = "name"),
-            @Result(column = "path", property = "path"),
-            @Result(column = "depth", property = "depth"),
-            @Result(column = "sort_order", property = "sortOrder"),
-            @Result(column = "created_at", property = "createdAt"),
-            @Result(column = "updated_at", property = "updatedAt"),
-            @Result(column = "deleted_at", property = "deletedAt"),
-    })
-    @Select("SELECT * FROM wiki_folders WHERE knowledge_base_id = #{kbId} AND id = #{id} "
-            + "AND deleted_at IS NULL LIMIT 1")
     WikiFolder selectFolderById(@Param("kbId") long kbId, @Param("id") long id);
 
     /** 按 (kb, parent, name) 取子目录。 */
-    @ResultMap("wikiFolderResult")
-    @Select("SELECT * FROM wiki_folders WHERE knowledge_base_id = #{kbId} AND parent_id = #{parentId} "
-            + "AND name = #{name} AND deleted_at IS NULL LIMIT 1")
     WikiFolder selectChildByName(@Param("kbId") long kbId,
                                  @Param("parentId") long parentId,
                                  @Param("name") String name);
 
     /** 直接子目录：sort_order ASC, name ASC */
-    @ResultMap("wikiFolderResult")
-    @Select("SELECT * FROM wiki_folders WHERE knowledge_base_id = #{kbId} AND parent_id = #{parentId} "
-            + "AND deleted_at IS NULL ORDER BY sort_order ASC, name ASC")
     List<WikiFolder> listChildFolders(@Param("kbId") long kbId, @Param("parentId") long parentId);
 
     /** 全部目录：depth ASC, path ASC */
-    @ResultMap("wikiFolderResult")
-    @Select("SELECT * FROM wiki_folders WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL "
-            + "ORDER BY depth ASC, path ASC")
     List<WikiFolder> listAllFolders(@Param("kbId") long kbId);
 
     /**
      * 显式列更新（绕开零值省略，
      * 于是重命名成空串 / 移动成根 {@code ""} 都能落库）。
      */
-    @Update("UPDATE wiki_folders SET parent_id = #{parentId}, name = #{name}, path = #{path}, "
-            + "depth = #{depth}, sort_order = #{sortOrder}, updated_at = #{updatedAt} "
-            + "WHERE id = #{id} AND deleted_at IS NULL")
     int updateFolder(WikiFolder folder);
 
     /**
@@ -81,27 +49,15 @@ public interface WikiFolderMapper extends BaseMapper<WikiFolder> {
      *
      * <p>返回 0 行时调用方再查一次是否存在，以区分"不存在"与"非空"。</p>
      */
-    @Update("UPDATE wiki_folders SET deleted_at = #{deletedAt} "
-            + "WHERE knowledge_base_id = #{kbId} AND id = #{id} AND deleted_at IS NULL "
-            + "AND NOT EXISTS (SELECT 1 FROM wiki_pages "
-            + "                WHERE knowledge_base_id = #{kbId} AND folder_id = #{id} "
-            + "                AND deleted_at IS NULL) "
-            + "AND NOT EXISTS (SELECT 1 FROM wiki_folders AS child "
-            + "                WHERE child.knowledge_base_id = #{kbId} AND child.parent_id = #{id} "
-            + "                AND child.deleted_at IS NULL)")
     int softDeleteIfEmpty(@Param("kbId") long kbId, @Param("id") long id,
                           @Param("deletedAt") OffsetDateTime deletedAt);
 
     /** 软删 0 行后的兜底计数：判定"不存在"而非"非空" */
-    @Select("SELECT COUNT(*) FROM wiki_folders WHERE knowledge_base_id = #{kbId} AND id = #{id} "
-            + "AND deleted_at IS NULL")
     long countLiveById(@Param("kbId") long kbId, @Param("id") long id);
 
     /**
      * 取物化路径，按 path 排序，
      * 截断到 maxPaths。folder 树是唯一真相来源，因此这里<b>不再扫页面行</b>。
      */
-    @Select("SELECT path FROM wiki_folders WHERE knowledge_base_id = #{kbId} AND path <> '' "
-            + "AND deleted_at IS NULL ORDER BY path ASC LIMIT #{maxPaths}")
     List<String> listDistinctPaths(@Param("kbId") long kbId, @Param("maxPaths") int maxPaths);
 }

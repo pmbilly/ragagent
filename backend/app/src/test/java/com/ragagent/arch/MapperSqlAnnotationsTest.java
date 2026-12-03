@@ -47,11 +47,11 @@ class MapperSqlAnnotationsTest {
                         DataAccessManifests.COVERAGE_JSON)
                 .isEqualTo(expected);
         assertThat(actualIds)
-                .as("导入面为空或过小：ArchitectureRulesTest.MAIN 失效时会静默通过")
-                .hasSizeGreaterThan(100);
-        assertThat(actualIds)
-                .as("探针：注解扫描面必须命中已知语句（防止反射导入失效）")
-                .contains("com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertTag");
+                .as("零注解终态：全部自定义 SQL 必须在 Mapper XML")
+                .isEmpty();
+        assertThat(ArchitectureRulesTest.MAIN.size())
+                .as("导入面失效时零注解会静默通过；MAIN 至少应覆盖全部主码类")
+                .isGreaterThan(500);
 
         List<String> tableMismatch = new ArrayList<>();
         for (DataAccessManifests.AnnotatedStatement statement : actual) {

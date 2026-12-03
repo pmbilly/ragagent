@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  grep 知识检索：Task 8 从 session/AgentToolKbBackends 收回 knowledge。
+  范围三类 OR；正则三档方言（PG ~* / 通用 REGEXP / H2 REGEXP_LIKE）；LIMIT 500。
+-->
+<mapper namespace="com.ragagent.knowledge.mapper.GrepChunkMapper">
+
+    <sql id="scopeClause">
+        <if test="(knowledgeIds != null and knowledgeIds.size() > 0)
+                  or (tagScopes != null and tagScopes.size() > 0)
+                  or (kbScopes != null and kbScopes.size() > 0)">
+            AND (
+            <trim prefixOverrides="OR ">
+                <if test="knowledgeIds != null and knowledgeIds.size() > 0">
+                    chunks.knowledge_id IN
+                    <foreach collection="knowledgeIds" item="kid" open="(" separator="," close=")">#{kid}</foreach>
+                </if>
+                <foreach collection="tagScopes" item="t">
+                    OR (chunks.knowledge_base_id = #{t.knowledgeBaseId}
+                        AND chunks.tenant_id = #{t.tenantId}
+                        AND EXISTS (SELECT 1 FROM knowledge_tag_relations ktr
+                                    WHERE ktr.knowledge_id = chunks.knowledge_id
+                                      AND ktr.tag_id IN
+                                      <foreach collection="t.tagIds" item="tid" open="(" separator="," close=")">#{tid}</foreach>))
+                </foreach>
+                <foreach collection="kbScopes" item="k">
+                    OR (chunks.knowledge_base_id = #{k.knowledgeBaseId}
+                        AND chunks.tenant_id = #{k.tenantId})
+                </foreach>
+            </trim>
+            )
+        </if>
+    </sql>
+
+    <sql id="selectHead">
+        SELECT chunks.id, chunks.content, chunks.chunk_index, chunks.knowledge_id,
+               chunks.knowledge_base_id, chunks.chunk_type, chunks.metadata,
+               knowledges.title AS knowledge_title
+        FROM chunks JOIN knowledges ON chunks.knowledge_id = knowledges.id
+        WHERE chunks.is_enabled = TRUE AND chunks.deleted_at IS NULL
+          AND knowledges.deleted_at IS NULL
+    </sql>
+
+    <select id="grepPostgres" resultType="com.ragagent.knowledge.mapper.row.GrepChunkRow">
+        <include refid="selectHead"/>
+        <include refid="scopeClause"/>
+        AND (
+            <foreach collection="patterns" item="q" separator=" OR ">chunks.content ~* #{q}</foreach>
+        )
+        ORDER BY chunks.created_at DESC LIMIT 500
+    </select>
+
+    <select id="grepGeneric" resultType="com.ragagent.knowledge.mapper.row.GrepChunkRow">
+        <include refid="selectHead"/>
+        <include refid="scopeClause"/>
+        AND (
+            <foreach collection="patterns" item="q" separator=" OR ">chunks.content REGEXP #{q}</foreach>
+        )
+        ORDER BY chunks.created_at DESC LIMIT 500
+    </select>
+
+    <select id="grepH2" resultType="com.ragagent.knowledge.mapper.row.GrepChunkRow">
+        <include refid="selectHead"/>
+        <include refid="scopeClause"/>
+        AND (
+            <foreach collection="patterns" item="q" separator=" OR ">REGEXP_LIKE(chunks.content, #{q}, 'i')</foreach>
+        )
+        ORDER BY chunks.created_at DESC LIMIT 500
+    </select>
+
+    <select id="countEnabledChunks" resultType="com.ragagent.knowledge.mapper.row.KnowledgeCountRow">
+        SELECT knowledge_id, COUNT(*) AS cnt FROM chunks
+        WHERE knowledge_id IN
+        <foreach collection="knowledgeIds" item="kid" open="(" separator="," close=")">#{kid}</foreach>
+          AND is_enabled = TRUE AND deleted_at IS NULL
+        GROUP BY knowledge_id
+    </select>
+
+    <select id="tagIdsByKnowledgeIds"
+            resultType="com.ragagent.knowledge.mapper.row.KnowledgeTagPairRow">
+        SELECT knowledge_id, tag_id FROM knowledge_tag_relations
+        WHERE knowledge_id IN
+        <foreach collection="knowledgeIds" item="kid" open="(" separator="," close=")">#{kid}</foreach>
+        ORDER BY knowledge_id, tag_id
+    </select>
+
+</mapper>

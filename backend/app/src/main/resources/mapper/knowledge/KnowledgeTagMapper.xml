@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  知识标签 + 关系：Task 8 迁入。列别名保持 camel（依赖 map-underscore-to-camel-case）；
+  动态 foreach/if 直接写在 statement 内。插入显式带 id；PG 序列分支保留 NEXTVAL。
+-->
+<mapper namespace="com.ragagent.knowledge.mapper.KnowledgeTagMapper">
+
+    <sql id="tagCols">
+        id, seq_id AS seqId, tenant_id AS tenantId, knowledge_base_id AS knowledgeBaseId,
+        name, color, sort_order AS sortOrder, created_at AS createdAt, updated_at AS updatedAt
+    </sql>
+
+    <select id="selectTagsWithKnowledgeId"
+            resultType="com.ragagent.knowledge.domain.KnowledgeTag">
+        SELECT ktr.knowledge_id AS knowledgeId, kt.id, kt.seq_id AS seqId,
+               kt.tenant_id AS tenantId, kt.knowledge_base_id AS knowledgeBaseId,
+               kt.name, kt.color, kt.sort_order AS sortOrder,
+               kt.created_at AS createdAt, kt.updated_at AS updatedAt
+        FROM knowledge_tag_relations ktr
+        JOIN knowledge_tags kt ON ktr.tag_id = kt.id
+        WHERE ktr.knowledge_id IN
+        <foreach collection="knowledgeIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <select id="selectByTenantAndIds"
+            resultType="com.ragagent.knowledge.domain.KnowledgeTag">
+        SELECT <include refid="tagCols"/> FROM knowledge_tags
+        WHERE deleted_at IS NULL AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <delete id="deleteRelations">
+        DELETE FROM knowledge_tag_relations WHERE knowledge_id = #{knowledgeId}
+    </delete>
+
+    <select id="selectKnowledgeIdsByTagIds" resultType="long">
+        SELECT DISTINCT k.id
+        FROM knowledges k
+        JOIN knowledge_tag_relations ktr ON k.id = ktr.knowledge_id
+        WHERE k.knowledge_base_id = #{kbId}
+          AND k.deleted_at IS NULL
+          AND ktr.tag_id IN
+        <foreach collection="tagIds" item="tid" open="(" separator="," close=")">#{tid}</foreach>
+    </select>
+
+    <select id="findTagsByIds" resultType="com.ragagent.knowledge.mapper.row.TagIdentityRow">
+        SELECT id, knowledge_base_id AS "knowledgeBaseId" FROM knowledge_tags
+        WHERE tenant_id = #{tenantId} AND id IN
+        <foreach item="i" collection="ids" open="(" separator="," close=")">#{i}</foreach>
+    </select>
+
+    <select id="listKnowledgeIdsByTagIdsForTenant" resultType="long">
+        SELECT DISTINCT k.id FROM knowledges k
+        JOIN knowledge_tag_relations ktr ON k.id = ktr.knowledge_id
+        WHERE k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId} AND ktr.tag_id IN
+        <foreach item="i" collection="tagIds" open="(" separator="," close=")">#{i}</foreach>
+    </select>
+
+    <insert id="insertRelation">
+        INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id)
+        VALUES (#{knowledgeId}, #{tagId}, #{tenantId})
+    </insert>
+
+    <select id="selectByTenantAndSeqId"
+            resultType="com.ragagent.knowledge.domain.KnowledgeTag">
+        SELECT <include refid="tagCols"/> FROM knowledge_tags
+        WHERE seq_id = #{seqId} LIMIT 1
+    </select>
+
+    <select id="selectByTenantAndSeqIds"
+            resultType="com.ragagent.knowledge.domain.KnowledgeTag">
+        SELECT <include refid="tagCols"/> FROM knowledge_tags
+        WHERE seq_id IN
+        <foreach collection="seqIds" item="s" open="(" separator="," close=")">#{s}</foreach>
+    </select>
+
+    <select id="selectByTenantKbAndName"
+            resultType="com.ragagent.knowledge.domain.KnowledgeTag">
+        SELECT <include refid="tagCols"/> FROM knowledge_tags
+        WHERE knowledge_base_id = #{kbId} AND name = #{name} LIMIT 1
+    </select>
+
+    <select id="listByKB" resultType="com.ragagent.knowledge.domain.KnowledgeTag">
+        SELECT <include refid="tagCols"/> FROM knowledge_tags
+        WHERE knowledge_base_id = #{kbId}
+        ORDER BY sort_order ASC, created_at DESC, seq_id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <insert id="insertTag">
+        INSERT INTO knowledge_tags
+            (id, seq_id, tenant_id, knowledge_base_id, name, color, sort_order, created_at, updated_at)
+        VALUES
+            (#{t.id}, #{t.seqId}, #{t.tenantId}, #{t.knowledgeBaseId}, #{t.name}, #{t.color},
+             #{t.sortOrder}, #{t.createdAt}, #{t.updatedAt})
+    </insert>
+
+    <insert id="insertTagPg">
+        INSERT INTO knowledge_tags
+            (id, seq_id, tenant_id, knowledge_base_id, name, color, sort_order, created_at, updated_at)
+        VALUES
+            (#{t.id}, NEXTVAL('knowledge_tags_seq_id_seq'), #{t.tenantId}, #{t.knowledgeBaseId},
+             #{t.name}, #{t.color}, #{t.sortOrder}, #{t.createdAt}, #{t.updatedAt})
+    </insert>
+
+    <select id="maxSeqId" resultType="long">
+        SELECT COALESCE(MAX(seq_id), 0) FROM knowledge_tags
+    </select>
+
+    <select id="selectSeqIdById" resultType="long">
+        SELECT seq_id FROM knowledge_tags WHERE id = #{id}
+    </select>
+
+    <delete id="deleteUnusedTags">
+        DELETE FROM knowledge_tags
+        WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId}
+          AND id NOT IN (SELECT DISTINCT ktr.tag_id FROM knowledge_tag_relations ktr
+                         JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL
+                         AND k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId})
+          AND id NOT IN (SELECT DISTINCT tag_id FROM chunks WHERE tenant_id = #{tenantId}
+                         AND knowledge_base_id = #{kbId} AND tag_id IS NOT NULL AND deleted_at IS NULL)
+    </delete>
+
+    <select id="selectByTenantAndId"
+            resultType="com.ragagent.knowledge.domain.KnowledgeTag">
+        SELECT <include refid="tagCols"/> FROM knowledge_tags
+        WHERE tenant_id = #{tenantId} AND id = #{id} LIMIT 1
+    </select>
+
+    <select id="listByKBKeyword" resultType="com.ragagent.knowledge.domain.KnowledgeTag">
+        SELECT <include refid="tagCols"/> FROM knowledge_tags
+        WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId}
+        <if test="escapedKeyword != null and escapedKeyword != ''">
+            AND name LIKE CONCAT('%', #{escapedKeyword}, '%')
+        </if>
+        ORDER BY sort_order ASC, created_at DESC, seq_id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByKB" resultType="long">
+        SELECT COUNT(*) FROM knowledge_tags
+        WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId}
+        <if test="escapedKeyword != null and escapedKeyword != ''">
+            AND name LIKE CONCAT('%', #{escapedKeyword}, '%')
+        </if>
+    </select>
+
+    <update id="updateTag">
+        UPDATE knowledge_tags SET
+            seq_id = #{t.seqId},
+            tenant_id = #{t.tenantId},
+            knowledge_base_id = #{t.knowledgeBaseId},
+            name = #{t.name},
+            color = #{t.color},
+            sort_order = #{t.sortOrder},
+            created_at = #{t.createdAt},
+            updated_at = #{t.updatedAt}
+        WHERE id = #{t.id}
+    </update>
+
+    <delete id="deleteByTenantAndId">
+        DELETE FROM knowledge_tags WHERE tenant_id = #{tenantId} AND id = #{id}
+    </delete>
+
+    <select id="countKnowledgeRefs" resultType="long">
+        SELECT COUNT(*) FROM knowledge_tag_relations ktr
+        JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL
+            AND k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId}
+        WHERE ktr.tag_id = #{tagId}
+    </select>
+
+    <select id="countChunkRefs" resultType="long">
+        SELECT COUNT(*) FROM chunks
+        WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId}
+          AND tag_id = #{tagId} AND deleted_at IS NULL
+    </select>
+
+    <select id="batchCountKnowledgeRefs"
+            resultType="com.ragagent.knowledge.mapper.KnowledgeTagMapper$TagCountRow">
+        SELECT ktr.tag_id AS tagId, COUNT(*) AS cnt
+        FROM knowledge_tag_relations ktr
+        JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL
+            AND k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId}
+        WHERE ktr.tag_id IN
+        <foreach collection="tagIds" item="tid" open="(" separator="," close=")">#{tid}</foreach>
+        GROUP BY ktr.tag_id
+    </select>
+
+    <select id="batchCountChunkRefs"
+            resultType="com.ragagent.knowledge.mapper.KnowledgeTagMapper$TagCountRow">
+        SELECT tag_id AS tagId, COUNT(*) AS cnt FROM chunks
+        WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId}
+          AND deleted_at IS NULL AND tag_id IN
+        <foreach collection="tagIds" item="tid" open="(" separator="," close=")">#{tid}</foreach>
+        GROUP BY tag_id
+    </select>
+
+</mapper>

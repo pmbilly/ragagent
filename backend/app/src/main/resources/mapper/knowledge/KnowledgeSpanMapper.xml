@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  处理 span 树：Task 8 把 KnowledgeSpanRepository 的 JdbcTemplate/hand-written SQL
+  迁入 XML。PG upsert 用 ON CONFLICT（只对非 NULL 内容列 DO UPDATE）；H2 走
+  count→update/insert 两条语句。jsonb 三列由参数/resultMap TypeHandler 承担。
+-->
+<mapper namespace="com.ragagent.knowledge.mapper.KnowledgeSpanMapper">
+
+    <sql id="spanCols">
+        id, knowledge_id, tenant_id, attempt, span_id, parent_span_id, name, kind, status,
+        input, output, metadata, error_code, error_message, error_detail,
+        started_at, finished_at, duration_ms, created_at, updated_at
+    </sql>
+
+    <resultMap id="spanRow" type="com.ragagent.knowledge.domain.KnowledgeProcessingSpan">
+        <id column="id" property="id"/>
+        <result column="knowledge_id" property="knowledgeId"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="attempt" property="attempt"/>
+        <result column="span_id" property="spanId"/>
+        <result column="parent_span_id" property="parentSpanId"/>
+        <result column="name" property="name"/>
+        <result column="kind" property="kind"/>
+        <result column="status" property="status"/>
+        <result column="input" property="input"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="output" property="output"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="metadata" property="metadata"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="error_code" property="errorCode"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="error_detail" property="errorDetail"/>
+        <result column="started_at" property="startedAt"/>
+        <result column="finished_at" property="finishedAt"/>
+        <result column="duration_ms" property="durationMs"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="upsertPostgres">
+        INSERT INTO knowledge_processing_spans
+            (<include refid="spanCols"/>)
+        VALUES
+            (#{row.id}, #{row.knowledgeId}, #{row.tenantId}, #{row.attempt}, #{row.spanId},
+             #{row.parentSpanId}, #{row.name}, #{row.kind}, #{row.status},
+             #{row.input,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler},
+             #{row.output,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler},
+             #{row.metadata,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler},
+             #{row.errorCode}, #{row.errorMessage}, #{row.errorDetail},
+             #{row.startedAt,jdbcType=TIMESTAMP_WITH_TIMEZONE},
+             #{row.finishedAt,jdbcType=TIMESTAMP_WITH_TIMEZONE},
+             #{row.durationMs}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        ON CONFLICT (knowledge_id, attempt, span_id) DO UPDATE SET
+            status = EXCLUDED.status,
+            error_code = EXCLUDED.error_code,
+            error_message = EXCLUDED.error_message,
+            error_detail = EXCLUDED.error_detail,
+            started_at = EXCLUDED.started_at,
+            finished_at = EXCLUDED.finished_at,
+            duration_ms = EXCLUDED.duration_ms,
+            updated_at = EXCLUDED.updated_at
+            <if test="row.input != null">, input = EXCLUDED.input</if>
+            <if test="row.output != null">, output = EXCLUDED.output</if>
+            <if test="row.metadata != null">, metadata = EXCLUDED.metadata</if>
+    </insert>
+
+    <insert id="insertRow">
+        INSERT INTO knowledge_processing_spans
+            (<include refid="spanCols"/>)
+        VALUES
+            (#{row.id}, #{row.knowledgeId}, #{row.tenantId}, #{row.attempt}, #{row.spanId},
+             #{row.parentSpanId}, #{row.name}, #{row.kind}, #{row.status},
+             #{row.input,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler},
+             #{row.output,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler},
+             #{row.metadata,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler},
+             #{row.errorCode}, #{row.errorMessage}, #{row.errorDetail},
+             #{row.startedAt,jdbcType=TIMESTAMP_WITH_TIMEZONE},
+             #{row.finishedAt,jdbcType=TIMESTAMP_WITH_TIMEZONE},
+             #{row.durationMs}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="updateDynamic">
+        UPDATE knowledge_processing_spans SET
+            status = #{row.status},
+            error_code = #{row.errorCode},
+            error_message = #{row.errorMessage},
+            error_detail = #{row.errorDetail},
+            started_at = #{row.startedAt,jdbcType=TIMESTAMP_WITH_TIMEZONE},
+            finished_at = #{row.finishedAt,jdbcType=TIMESTAMP_WITH_TIMEZONE},
+            duration_ms = #{row.durationMs},
+            updated_at = #{now}
+            <if test="row.input != null">, input = #{row.input,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}</if>
+            <if test="row.output != null">, output = #{row.output,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}</if>
+            <if test="row.metadata != null">, metadata = #{row.metadata,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}</if>
+        WHERE knowledge_id = #{row.knowledgeId} AND attempt = #{row.attempt}
+          AND span_id = #{row.spanId}
+    </update>
+
+    <select id="countByKey" resultType="int">
+        SELECT COUNT(*) FROM knowledge_processing_spans
+        WHERE knowledge_id = #{knowledgeId} AND attempt = #{attempt} AND span_id = #{spanId}
+    </select>
+
+    <select id="maxAttempt" resultType="int">
+        SELECT COALESCE(MAX(attempt), 0) FROM knowledge_processing_spans
+        WHERE knowledge_id = #{knowledgeId}
+    </select>
+
+    <select id="listByAttempt" resultMap="spanRow">
+        SELECT <include refid="spanCols"/> FROM knowledge_processing_spans
+        WHERE knowledge_id = #{knowledgeId}
+        <if test="attempt > 0">AND attempt = #{attempt}</if>
+        ORDER BY id ASC
+    </select>
+
+    <select id="getSpan" resultMap="spanRow">
+        SELECT <include refid="spanCols"/> FROM knowledge_processing_spans
+        WHERE knowledge_id = #{knowledgeId} AND attempt = #{attempt} AND span_id = #{spanId}
+    </select>
+
+    <select id="listActiveChildren" resultMap="spanRow">
+        SELECT <include refid="spanCols"/> FROM knowledge_processing_spans
+        WHERE knowledge_id = #{knowledgeId} AND attempt = #{attempt}
+          AND parent_span_id IN
+          <foreach collection="parentIds" item="pid" open="(" separator="," close=")">#{pid}</foreach>
+          AND status IN (#{pending}, #{running})
+    </select>
+
+    <update id="cancelByIds">
+        UPDATE knowledge_processing_spans
+        SET status = 'cancelled', error_code = #{errorCode}, error_message = #{errorMessage}
+        WHERE knowledge_id = #{knowledgeId} AND attempt = #{attempt}
+          AND span_id IN
+          <foreach collection="ids" item="sid" open="(" separator="," close=")">#{sid}</foreach>
+    </update>
+
+    <update id="cancelAllOpen">
+        UPDATE knowledge_processing_spans
+        SET status = 'cancelled', error_code = #{errorCode}, error_message = #{errorMessage},
+            finished_at = #{now}, updated_at = #{now}
+        WHERE knowledge_id = #{knowledgeId} AND attempt = #{attempt}
+          AND status IN (#{pending}, #{running})
+    </update>
+
+    <update id="cancelOpenByName">
+        UPDATE knowledge_processing_spans
+        SET status = 'cancelled', error_code = #{errorCode}, error_message = #{errorMessage},
+            finished_at = #{now}, updated_at = #{now}
+        WHERE knowledge_id = #{knowledgeId} AND attempt = #{attempt} AND name = #{name}
+          AND status IN (#{pending}, #{running})
+    </update>
+
+    <select id="resolveTenantId" resultType="long">
+        SELECT tenant_id FROM knowledges WHERE id = #{knowledgeId}
+    </select>
+
+</mapper>

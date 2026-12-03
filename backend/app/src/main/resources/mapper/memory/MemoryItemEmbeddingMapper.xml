@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  memory_item_embeddings：Task 迁移。主键是 item_id（不是 id）；upsert 的冲突靶子是 item_id。
+  vector 是 bytea：读路径 resultMap 显式挂 ByteArrayTypeHandler，写路径 #{...} 同样挂。
+  embedding 列刻意不映射进实体（pgvector halfvec 只在 PG 上存在），
+  两条 pgvector SQL 的 ::halfvec / <=> 按原样保留，只在 vectorColumnReady() 为真时调用。
+-->
+<mapper namespace="com.ragagent.memory.mapper.MemoryItemEmbeddingMapper">
+
+    <sql id="cols">
+        item_id, tenant_id, subject_id, model_id, dims, vector, created_at, updated_at
+    </sql>
+
+    <resultMap id="memoryItemEmbeddingResult"
+               type="com.ragagent.memory.domain.item.MemoryItemEmbedding">
+        <id column="item_id" property="itemId"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="subject_id" property="subjectId"/>
+        <result column="model_id" property="modelId"/>
+        <result column="dims" property="dims"/>
+        <result column="vector" property="vector"
+                typeHandler="org.apache.ibatis.type.ByteArrayTypeHandler"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <resultMap id="embeddingVectorRowMap"
+               type="com.ragagent.memory.domain.item.MemoryItemEmbedding">
+        <id column="item_id" property="itemId"/>
+        <result column="vector" property="vector"
+                typeHandler="org.apache.ibatis.type.ByteArrayTypeHandler"/>
+    </resultMap>
+
+    <resultMap id="vectorHitRowMap" type="com.ragagent.memory.mapper.VectorHitRow">
+        <id column="item_id" property="itemId"/>
+        <result column="score" property="score"/>
+    </resultMap>
+
+    <insert id="upsertPostgres">
+        INSERT INTO memory_item_embeddings
+            (item_id, tenant_id, subject_id, model_id, dims, vector, created_at, updated_at)
+        VALUES
+            (#{e.itemId}, #{e.tenantId}, #{e.subjectId}, #{e.modelId}, #{e.dims},
+             #{e.vector,typeHandler=org.apache.ibatis.type.ByteArrayTypeHandler},
+             #{e.createdAt}, #{e.updatedAt})
+        ON CONFLICT (item_id) DO UPDATE SET model_id = EXCLUDED.model_id, dims = EXCLUDED.dims,
+            vector = EXCLUDED.vector, updated_at = EXCLUDED.updated_at
+    </insert>
+
+    <insert id="insertRow">
+        INSERT INTO memory_item_embeddings
+            (item_id, tenant_id, subject_id, model_id, dims, vector, created_at, updated_at)
+        VALUES
+            (#{e.itemId}, #{e.tenantId}, #{e.subjectId}, #{e.modelId}, #{e.dims},
+             #{e.vector,typeHandler=org.apache.ibatis.type.ByteArrayTypeHandler},
+             #{e.createdAt}, #{e.updatedAt})
+    </insert>
+
+    <select id="selectByItemId" resultMap="memoryItemEmbeddingResult">
+        SELECT <include refid="cols"/> FROM memory_item_embeddings WHERE item_id = #{itemId}
+    </select>
+
+    <delete id="deleteByItemId">
+        DELETE FROM memory_item_embeddings
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND item_id = #{itemId}
+    </delete>
+
+    <delete id="deleteAllInScope">
+        DELETE FROM memory_item_embeddings
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </delete>
+
+    <select id="selectByItemIds" resultMap="memoryItemEmbeddingResult">
+        SELECT <include refid="cols"/> FROM memory_item_embeddings
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND item_id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>
+          AND model_id = #{modelId}
+    </select>
+
+    <select id="selectScopedVectors" resultMap="embeddingVectorRowMap">
+        SELECT e.item_id AS item_id, e.vector AS vector
+        FROM memory_item_embeddings e
+        JOIN memory_items i ON i.id = e.item_id AND i.tenant_id = e.tenant_id
+          AND i.subject_id = e.subject_id
+        WHERE e.tenant_id = #{tenantId} AND e.subject_id = #{subjectId}
+          AND e.model_id = #{modelId} AND e.dims = #{dims}
+          AND i.status = #{status} AND (i.expires_at IS NULL OR i.expires_at &gt; #{now})
+        <if test="kinds != null and kinds.size() &gt; 0">
+            AND i.kind IN <foreach collection="kinds" item="k" open="(" separator="," close=")">#{k}</foreach>
+        </if>
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectPendingVectorColumn" resultMap="embeddingVectorRowMap">
+        SELECT item_id, vector FROM memory_item_embeddings
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND embedding IS NULL AND vector IS NOT NULL LIMIT #{limit}
+    </select>
+
+    <select id="rankInDatabase" resultMap="vectorHitRowMap">
+        SELECT e.item_id AS item_id,
+               1 - (e.embedding::halfvec &lt;=&gt; #{literal}::halfvec) AS score
+        FROM memory_item_embeddings e
+        JOIN memory_items i ON i.id = e.item_id AND i.tenant_id = e.tenant_id
+          AND i.subject_id = e.subject_id
+        WHERE e.tenant_id = #{tenantId} AND e.subject_id = #{subjectId}
+          AND e.model_id = #{modelId} AND e.dims = #{dims} AND e.embedding IS NOT NULL
+          AND i.status = #{status} AND (i.expires_at IS NULL OR i.expires_at &gt; #{now})
+        <if test="kinds != null and kinds.size() &gt; 0">
+            AND i.kind IN <foreach collection="kinds" item="k" open="(" separator="," close=")">#{k}</foreach>
+        </if>
+        ORDER BY e.embedding::halfvec &lt;=&gt; #{literal}::halfvec LIMIT #{limit}
+    </select>
+
+    <update id="writeVectorColumn">
+        UPDATE memory_item_embeddings SET embedding = CAST(#{literal} AS halfvec) WHERE item_id = #{itemId}
+    </update>
+
+</mapper>

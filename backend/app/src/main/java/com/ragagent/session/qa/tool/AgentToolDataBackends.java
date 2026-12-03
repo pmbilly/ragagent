@@ -36,8 +36,9 @@ import org.springframework.stereotype.Component;
  * {@code AgentToolBackends} 的**data_* 工具簇**：data_schema 的 knowledge/chunk 取数、
  * data_analysis 的知识装载与文件物化、受控 SQL 的只读执行。
  *
- * <p>受控 SQL 专用只读模板 {@code ragagentToolJdbc} 未配置时为 null，回落主模板；
- * 单独健康队列语义与门面原实现一致（连接级 READ ONLY + statement timeout）。</p>
+ * <p>受控 SQL 专用只读模板 {@code ragagentToolJdbc} 未配置且未显式 opt-in
+ * {@code ragagent.tools.db.allow-main-fallback=true} 时**fail-closed**（D3：生产不允许
+ * 回退主库）；本地显式 opt-in 的回落仍受连接级 READ ONLY + statement timeout 保护。</p>
  */
 @Component
 final class AgentToolDataBackends {
@@ -50,8 +51,10 @@ final class AgentToolDataBackends {
     private final KnowledgeContentWritePort contentWrite;
     private final AgentToolKbBackends kbBackends;
     private final JdbcTemplate jdbc;
+    /** 本地开发显式 opt-in 才允许回落主库；生产默认 false = fail-closed。 */
+    private final boolean allowMainFallback;
 
-    /** 受控 SQL 专用只读模板；未配置 tool 账号时为 null，回落 {@link #jdbc}。 */
+    /** 受控 SQL 专用只读模板；未配置 tool 账号时为 null。 */
     @Autowired(required = false)
     @Qualifier("ragagentToolJdbc")
     private JdbcTemplate toolJdbc;
@@ -60,12 +63,16 @@ final class AgentToolDataBackends {
                           ChunkFaqReadPort chunkFaqRead,
                           KnowledgeContentWritePort contentWrite,
                           AgentToolKbBackends kbBackends,
-                          DataSource dataSource) {
+                          DataSource dataSource,
+                          @org.springframework.beans.factory.annotation.Value(
+                                  "${ragagent.tools.db.allow-main-fallback:false}")
+                          boolean allowMainFallback) {
         this.entryRead = entryRead;
         this.chunkFaqRead = chunkFaqRead;
         this.contentWrite = contentWrite;
         this.kbBackends = kbBackends;
         this.jdbc = new JdbcTemplate(dataSource);
+        this.allowMainFallback = allowMainFallback;
     }
 
     /**
@@ -157,7 +164,16 @@ final class AgentToolDataBackends {
     }
 
     private DatabaseQueryTool.QueryResult executeSecuredSql(String securedSql) {
-        JdbcTemplate queryJdbc = toolJdbc != null ? toolJdbc : jdbc;
+        JdbcTemplate queryJdbc;
+        if (toolJdbc != null) {
+            queryJdbc = toolJdbc;
+        } else if (allowMainFallback) {
+            queryJdbc = jdbc;
+        } else {
+            throw new IllegalStateException(
+                    "受控 SQL 专用只读账号未配置（ragagent.tools.db.*）；生产不允许回退主 DataSource。"
+                            + "本地开发需显式设置 ragagent.tools.db.allow-main-fallback=true");
+        }
         return queryJdbc.execute((ConnectionCallback<DatabaseQueryTool.QueryResult>) connection -> {
             boolean wasReadOnly = connection.isReadOnly();
             try {

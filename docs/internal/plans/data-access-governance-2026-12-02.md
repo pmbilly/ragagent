@@ -2,7 +2,7 @@
 
 - 初版日期：2026-12-02
 - v2 修订：2026-12-03
-- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0/1/2/3/4/5 已提交；Task 6 已执行待提交**
+- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0~6 已提交；Task 7~10 已执行待提交（注解 SQL 清零）**
 - 对应蓝图：D5、D14、D22、D25、5.5、5.7、5.11、6、7
 - 关联方案：《新 V1 基线重建与主键/时间/软删统一实施方案》
 - 本方案性质：只规定实施方案；本次修订不修改 Java、SQL、应用配置，也不以文档评审代替项目测试
@@ -166,6 +166,35 @@
 - **验证**：R-2 195→**169**；覆盖清单 297；116 项 MCP 相关测试与守卫全绿
   （MetadataRepository 2 / OAuthRepository 4 / ServiceService 27 / HttpContract 23 /
   Contract 4 / OAuthController 22 等）；`mvn -B clean verify` 绿。
+
+### 1.9 Task 7 wiki 记录（2026-12-04，待提交）
+
+- 5 个 Mapper 53 条迁 `mapper/knowledge/wiki/*.xml`（Page 31 / Folder 8 / Revision 7 /
+  TaskPendingOp 4 / PageIssue 3）；jsonb 两向、`ON CONFLICT` / H2 `MERGE` 分支、
+  `categoryRankOrder` / `listColumns` 片段原样；`prune*` 的 `@Update` 声明按 DELETE 语义
+  落 `<delete>`（SQL 未变）。
+- 验证：WikiHttpContract 66、Ingest/Graph 等 wiki 域测试全绿；XML 契约解析通过。
+
+### 1.10 Task 8 knowledge/Span/grep 记录（2026-12-04，待提交）
+
+- `ChunkMapper` 6 + `KnowledgeTagMapper` 25 迁 `mapper/knowledge/*.xml`；动态 OR 候选与
+  `CASE` 批量更新逐字保留。
+- `KnowledgeSpanRepository` 的 JdbcTemplate 语句迁 `KnowledgeSpanMapper.xml`：
+  PG `ON CONFLICT` 只对非 NULL 内容列 DO UPDATE；H2 count→update/insert；jsonb 三列
+  TypeHandler；cancel BFS/统计/租户兜底全部保持。Repository 只保留方言探测。
+- grep 工具的 chunks/knowledges/tag 关系直查收回 `knowledge.api.chunk.GrepChunkQueryPort`
+  （PG `~*` / 通用 `REGEXP` / H2 `REGEXP_LIKE` 三档；范围 OR、500 上限、count 回填、
+  fetchTags 全保留）；`AgentToolKbBackends` 去 JdbcTemplate，A7/直注明细同步摘除。
+- 验证：Chunk/ChunkEdit/Span/grep 工具等测试全绿；架构守卫全绿。
+
+### 1.11 Task 9/10 memory 记录（2026-12-04，待提交）
+
+- 7 个 Mapper 85 条迁 `mapper/memory/*.xml`；括号优先级、排序破平局、COALESCE、scope
+  子查询、`FOR UPDATE`、upsert 双方言、halfvec `::halfvec`/`<=>`、bytea
+  `ByteArrayTypeHandler` 全保留。`MemoryExtractionSessionMapper` 删除仅供注解的
+  `COLUMNS` 常量。
+- **注解 SQL 299→0**；R-2 基线 0；覆盖清单 314（含 span/grep 新 XML 语句）。
+- 验证：memory/wiki/chunk 相关 1221 项域测试与全量守卫通过；`mvn -B clean verify` 待终验。
 
 ## 2. 目标与非目标
 

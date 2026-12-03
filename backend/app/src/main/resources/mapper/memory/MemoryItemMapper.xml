@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  memory_items：Task 迁移。显式列清单替代通配选择；无软删（忘记是物理删），
+  每条语句显式带 tenant_id/subject_id。排序破平局、COALESCE、scope 子查询逐字保留。
+-->
+<mapper namespace="com.ragagent.memory.mapper.MemoryItemMapper">
+
+    <sql id="cols">
+        id, tenant_id, subject_id, kind, content, topic, normalized_key, importance,
+        origin, status, source_session_id, source_message_id, valid_from, invalid_at,
+        expires_at, replaces_id, superseded_by, last_used_at, use_count, created_at,
+        updated_at
+    </sql>
+
+    <resultMap id="memoryItemResult" type="com.ragagent.memory.domain.item.MemoryItem">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="subject_id" property="subjectId"/>
+        <result column="kind" property="kind"/>
+        <result column="content" property="content"/>
+        <result column="topic" property="topic"/>
+        <result column="normalized_key" property="normalizedKey"/>
+        <result column="importance" property="importance"/>
+        <result column="origin" property="origin"/>
+        <result column="status" property="status"/>
+        <result column="source_session_id" property="sourceSessionId"/>
+        <result column="source_message_id" property="sourceMessageId"/>
+        <result column="valid_from" property="validFrom"/>
+        <result column="invalid_at" property="invalidAt"/>
+        <result column="expires_at" property="expiresAt"/>
+        <result column="replaces_id" property="replacesId"/>
+        <result column="superseded_by" property="supersededBy"/>
+        <result column="last_used_at" property="lastUsedAt"/>
+        <result column="use_count" property="useCount"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectScoped" resultMap="memoryItemResult">
+        SELECT <include refid="cols"/> FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND status = #{status}
+    </select>
+
+    <select id="listActiveByKinds" resultMap="memoryItemResult">
+        SELECT <include refid="cols"/> FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND status = #{status} AND (expires_at IS NULL OR expires_at &gt; #{now})
+          AND kind IN <foreach collection="kinds" item="k" open="(" separator="," close=")">#{k}</foreach>
+        ORDER BY importance DESC, valid_from DESC
+        <if test="limit &gt; 0">LIMIT #{limit}</if>
+    </select>
+
+    <select id="listActiveResident" resultMap="memoryItemResult">
+        SELECT <include refid="cols"/> FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND status = #{status} AND (expires_at IS NULL OR expires_at &gt; #{now})
+          AND (kind IN <foreach collection="kinds" item="k" open="(" separator="," close=")">#{k}</foreach>
+               OR origin = #{explicitOrigin})
+        ORDER BY importance DESC, valid_from DESC
+        <if test="limit &gt; 0">LIMIT #{limit}</if>
+    </select>
+
+    <select id="countListItems" resultType="long">
+        SELECT COUNT(*) FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        <if test="status != null and status != ''">AND status = #{status}</if>
+    </select>
+
+    <select id="listItems" resultMap="memoryItemResult">
+        SELECT <include refid="cols"/> FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        <if test="status != null and status != ''">AND status = #{status}</if>
+        ORDER BY valid_from DESC, id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="listLive" resultMap="memoryItemResult">
+        SELECT <include refid="cols"/> FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND status IN <foreach collection="statuses" item="s" open="(" separator="," close=")">#{s}</foreach>
+          AND kind = #{kind} AND (expires_at IS NULL OR expires_at &gt; #{now})
+        ORDER BY importance DESC, valid_from DESC
+        <if test="limit &gt; 0">LIMIT #{limit}</if>
+    </select>
+
+    <select id="findLiveByKey" resultMap="memoryItemResult">
+        SELECT <include refid="cols"/> FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND status IN <foreach collection="statuses" item="s" open="(" separator="," close=")">#{s}</foreach>
+          AND normalized_key = #{normalizedKey} ORDER BY valid_from DESC LIMIT 1
+    </select>
+
+    <select id="listByNormalizedKey" resultMap="memoryItemResult">
+        SELECT <include refid="cols"/> FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND normalized_key = #{normalizedKey}
+          AND status IN <foreach collection="statuses" item="s" open="(" separator="," close=")">#{s}</foreach>
+    </select>
+
+    <select id="selectByIds" resultMap="memoryItemResult">
+        SELECT <include refid="cols"/> FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>
+    </select>
+
+    <delete id="deleteScoped">
+        DELETE FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+    </delete>
+
+    <delete id="deleteAllInScope">
+        DELETE FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </delete>
+
+    <select id="selectSurvivorIds" resultType="long">
+        SELECT id FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND status = #{status}
+        ORDER BY importance DESC, COALESCE(last_used_at, valid_from) DESC, valid_from DESC
+        LIMIT #{keep}
+    </select>
+
+    <update id="archiveExcept">
+        UPDATE memory_items SET status = #{archived}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND status = #{active}
+        <if test="survivors != null and survivors.size() &gt; 0">
+            AND id NOT IN <foreach collection="survivors" item="i" open="(" separator="," close=")">#{i}</foreach>
+        </if>
+    </update>
+
+    <update id="expireOverdue">
+        UPDATE memory_items SET status = #{archived}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND status = #{active} AND expires_at IS NOT NULL AND expires_at &lt;= #{now}
+    </update>
+
+    <update id="touchUsed">
+        UPDATE memory_items SET last_used_at = #{now}, use_count = use_count + 1, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>
+    </update>
+
+    <select id="itemsMissingEmbeddings" resultMap="memoryItemResult">
+        SELECT <include refid="cols"/> FROM memory_items
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND status IN (#{active}, #{pending})
+          AND id NOT IN (SELECT item_id FROM memory_item_embeddings
+                         WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+                         AND model_id = #{modelId})
+        ORDER BY valid_from DESC LIMIT #{limit}
+    </select>
+
+    <update id="supersedeByIds">
+        UPDATE memory_items SET status = #{superseded}, invalid_at = #{now},
+            superseded_by = #{itemId}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND id &lt;&gt; #{itemId}
+          AND (id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>
+               OR replaces_id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>)
+          AND status IN <foreach collection="statuses" item="s" open="(" separator="," close=")">#{s}</foreach>
+    </update>
+
+    <update id="supersedeItem">
+        UPDATE memory_items SET status = #{superseded}, invalid_at = #{now},
+            superseded_by = #{supersededBy}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND ((id = #{id} AND status = #{active}) OR (replaces_id = #{id} AND status = #{pending}))
+    </update>
+
+    <update id="supersedeProposalsOf">
+        UPDATE memory_items SET status = #{superseded}, invalid_at = #{now}, superseded_by = #{id}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND replaces_id = #{id} AND status = #{pending}
+    </update>
+
+    <update id="updateItemContent">
+        UPDATE memory_items SET content = #{content}, normalized_key = #{normalizedKey},
+            importance = #{importance}, origin = #{origin}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+    </update>
+
+    <update id="supersedePendingReplacements">
+        UPDATE memory_items SET status = #{superseded}, invalid_at = #{now}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND replaces_id = #{id} AND status = #{pending}
+    </update>
+
+    <update id="supersedeForConfirm">
+        UPDATE memory_items SET status = #{superseded}, invalid_at = #{now},
+            superseded_by = #{id}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND id &lt;&gt; #{id}
+          AND (normalized_key = #{normalizedKey} OR id = #{replacesId}
+               OR (replaces_id IS NOT NULL AND replaces_id = #{replacesId}))
+          AND status IN <foreach collection="statuses" item="s" open="(" separator="," close=")">#{s}</foreach>
+    </update>
+
+    <update id="activateItem">
+        UPDATE memory_items SET status = #{active}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+    </update>
+
+</mapper>

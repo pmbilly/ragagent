@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  wiki_pages 仓储语句。软删显式 deleted_at IS NULL；列表/计数共用谓词；jsonb 列
+  读写都显式挂 TypeHandler；方言分支（全文检索/目录比较/source_refs 包含）保留
+  <choose>，目录优先排序复用一个 <sql> 表达式。
+-->
+<mapper namespace="com.ragagent.knowledge.wiki.mapper.WikiPageMapper">
+
+    <sql id="cols">
+        id, tenant_id, knowledge_base_id, slug, title, page_type, status, content, summary,
+        parent_slug, folder_id, category_path, wiki_path, depth, sort_order, source_refs,
+        chunk_refs, in_links, out_links, page_metadata, aliases, version, created_at,
+        updated_at, deleted_at, last_edit_source, last_editor_id
+    </sql>
+
+    <sql id="categoryRankOrder">
+        CASE WHEN COALESCE(jsonb_array_length(category_path), 0) &gt; 0 THEN 0 ELSE 1 END ASC
+    </sql>
+
+    <resultMap id="wikiPageResult" type="com.ragagent.knowledge.wiki.domain.WikiPage">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="knowledge_base_id" property="knowledgeBaseId"/>
+        <result column="slug" property="slug"/>
+        <result column="title" property="title"/>
+        <result column="page_type" property="pageType"/>
+        <result column="status" property="status"/>
+        <result column="content" property="content"/>
+        <result column="summary" property="summary"/>
+        <result column="aliases" property="aliases"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+        <result column="parent_slug" property="parentSlug"/>
+        <result column="folder_id" property="folderId"/>
+        <result column="category_path" property="categoryPath"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+        <result column="wiki_path" property="wikiPath"/>
+        <result column="depth" property="depth"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="source_refs" property="sourceRefs"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+        <result column="chunk_refs" property="chunkRefs"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+        <result column="in_links" property="inLinks"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+        <result column="out_links" property="outLinks"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+        <result column="page_metadata" property="pageMetadata"
+                typeHandler="com.ragagent.framework.persistence.PgJsonTypeHandler"/>
+        <result column="version" property="version"/>
+        <result column="last_edit_source" property="lastEditSource"/>
+        <result column="last_editor_id" property="lastEditorId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted_at" property="deletedAt"/>
+    </resultMap>
+
+    <resultMap id="wikiIndexEntryResult"
+               type="com.ragagent.knowledge.wiki.api.WikiIndexEntry">
+        <result column="slug" property="slug"/>
+        <result column="title" property="title"/>
+        <result column="summary" property="summary"/>
+        <result column="parent_slug" property="parentSlug"/>
+        <result column="category_path" property="categoryPath"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+        <result column="wiki_path" property="wikiPath"/>
+        <result column="depth" property="depth"/>
+        <result column="sort_order" property="sortOrder"/>
+    </resultMap>
+
+    <resultMap id="wikiPageLiteResult"
+               type="com.ragagent.knowledge.wiki.domain.page.WikiPageLite">
+        <result column="slug" property="slug"/>
+        <result column="title" property="title"/>
+        <result column="page_type" property="pageType"/>
+        <result column="status" property="status"/>
+        <result column="aliases" property="aliases"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+        <result column="out_links" property="outLinks"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+    </resultMap>
+
+    <resultMap id="wikiSummaryRowResult"
+               type="com.ragagent.knowledge.wiki.mapper.WikiPageMapper$SummaryRow">
+        <result column="content" property="content"/>
+        <result column="source_refs" property="sourceRefs"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+    </resultMap>
+
+    <select id="selectLiveById" resultMap="wikiPageResult">
+        SELECT <include refid="cols"/> FROM wiki_pages
+        WHERE id = #{id} AND deleted_at IS NULL LIMIT 1
+    </select>
+
+    <select id="selectLiveBySlug" resultMap="wikiPageResult">
+        SELECT <include refid="cols"/> FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND slug = #{slug} AND deleted_at IS NULL LIMIT 1
+    </select>
+
+    <update id="updateWithVersion">
+        UPDATE wiki_pages SET
+            title = #{page.title}, content = #{page.content}, summary = #{page.summary},
+            page_type = #{page.pageType}, status = #{page.status},
+            aliases = #{page.aliases, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            out_links = #{page.outLinks, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            source_refs = #{page.sourceRefs, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            chunk_refs = #{page.chunkRefs, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            page_metadata = #{page.pageMetadata, typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler},
+            parent_slug = #{page.parentSlug}, folder_id = #{page.folderId},
+            category_path = #{page.categoryPath, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            wiki_path = #{page.wikiPath}, depth = #{page.depth}, sort_order = #{page.sortOrder},
+            last_edit_source = #{page.lastEditSource}, last_editor_id = #{page.lastEditorId},
+            version = #{page.version}, updated_at = #{page.updatedAt}
+        WHERE id = #{page.id} AND version = #{expectedVersion} AND deleted_at IS NULL
+    </update>
+
+    <select id="countLiveById" resultType="long">
+        SELECT COUNT(*) FROM wiki_pages WHERE id = #{id} AND deleted_at IS NULL
+    </select>
+
+    <update id="updateAutoLinkedContent">
+        UPDATE wiki_pages SET
+            content = #{content},
+            out_links = #{outLinks, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            updated_at = #{updatedAt}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <update id="updateMeta">
+        UPDATE wiki_pages SET
+            in_links = #{inLinks, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            out_links = #{outLinks, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            aliases = #{aliases, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            status = #{status},
+            source_refs = #{sourceRefs, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            chunk_refs = #{chunkRefs, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            page_metadata = #{pageMetadata, typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler},
+            parent_slug = #{parentSlug}, folder_id = #{folderId},
+            category_path = #{categoryPath, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler},
+            wiki_path = #{wikiPath}, depth = #{depth}, sort_order = #{sortOrder},
+            updated_at = #{updatedAt}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <select id="list" resultMap="wikiPageResult">
+        SELECT <include refid="cols"/> FROM wiki_pages
+        WHERE knowledge_base_id = #{req.knowledgeBaseId}
+        AND deleted_at IS NULL
+        <if test="pageTypes != null and pageTypes.size() &gt; 0">
+            AND page_type IN
+            <foreach collection="pageTypes" item="pt" open="(" separator="," close=")">#{pt}</foreach>
+        </if>
+        <if test="req.status != null and req.status != ''">
+            AND status = #{req.status}
+        </if>
+        <if test="req.query != null and req.query != ''">
+            AND
+            <choose>
+                <when test="postgres">
+                    (to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(content, ''))
+                        @@ plainto_tsquery('simple', #{req.query})
+                       OR CAST(aliases AS VARCHAR) ILIKE #{queryLike})
+                </when>
+                <otherwise>
+                    (LOWER(coalesce(title, '') || ' ' || coalesce(content, '')) LIKE LOWER(#{queryLike})
+                       OR LOWER(CAST(aliases AS VARCHAR)) LIKE LOWER(#{queryLike}))
+                </otherwise>
+            </choose>
+        </if>
+        <if test="req.folderId != null">
+            AND folder_id = #{req.folderId}
+        </if>
+        <if test="req.categoryDepth != null">
+            AND depth = #{req.categoryDepth}
+        </if>
+        <if test="categoryPathEncoded != null">
+            AND
+            <choose>
+                <when test="postgres">category_path = CAST(#{categoryPathEncoded} AS jsonb)</when>
+                <otherwise>REPLACE(CAST(category_path AS VARCHAR), ', ', ',') = #{categoryPathEncoded}</otherwise>
+            </choose>
+        </if>
+        ORDER BY
+        <if test="wikiPathSort"><include refid="categoryRankOrder"/>,</if>
+        ${sortColumn} ${sortDirection}
+        <if test="wikiPathSort">, sort_order ASC, title ASC</if>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM wiki_pages
+        WHERE knowledge_base_id = #{req.knowledgeBaseId}
+        AND deleted_at IS NULL
+        <if test="pageTypes != null and pageTypes.size() &gt; 0">
+            AND page_type IN
+            <foreach collection="pageTypes" item="pt" open="(" separator="," close=")">#{pt}</foreach>
+        </if>
+        <if test="req.status != null and req.status != ''">
+            AND status = #{req.status}
+        </if>
+        <if test="req.query != null and req.query != ''">
+            AND
+            <choose>
+                <when test="postgres">
+                    (to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(content, ''))
+                        @@ plainto_tsquery('simple', #{req.query})
+                       OR CAST(aliases AS VARCHAR) ILIKE #{queryLike})
+                </when>
+                <otherwise>
+                    (LOWER(coalesce(title, '') || ' ' || coalesce(content, '')) LIKE LOWER(#{queryLike})
+                       OR LOWER(CAST(aliases AS VARCHAR)) LIKE LOWER(#{queryLike}))
+                </otherwise>
+            </choose>
+        </if>
+        <if test="req.folderId != null">
+            AND folder_id = #{req.folderId}
+        </if>
+        <if test="req.categoryDepth != null">
+            AND depth = #{req.categoryDepth}
+        </if>
+        <if test="categoryPathEncoded != null">
+            AND
+            <choose>
+                <when test="postgres">category_path = CAST(#{categoryPathEncoded} AS jsonb)</when>
+                <otherwise>REPLACE(CAST(category_path AS VARCHAR), ', ', ',') = #{categoryPathEncoded}</otherwise>
+            </choose>
+        </if>
+    </select>
+
+    <select id="listByType" resultMap="wikiPageResult">
+        SELECT <include refid="cols"/> FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND page_type = #{pageType}
+        AND deleted_at IS NULL ORDER BY updated_at DESC
+    </select>
+
+    <select id="listByTypeLight" resultMap="wikiIndexEntryResult">
+        SELECT slug, title, summary, parent_slug, category_path, wiki_path, depth, sort_order
+        FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND page_type = #{pageType}
+        AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+        ORDER BY <include refid="categoryRankOrder"/>, wiki_path ASC, sort_order ASC, title ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByTypeLight" resultType="long">
+        SELECT COUNT(*) FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId}
+        AND page_type = #{pageType} AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+    </select>
+
+    <select id="listByTypeRecent" resultMap="wikiIndexEntryResult">
+        SELECT slug, title, summary FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId}
+        AND page_type = #{pageType} AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+        ORDER BY updated_at DESC LIMIT #{limit}
+    </select>
+
+    <select id="listLiteBySlugs" resultMap="wikiPageLiteResult">
+        SELECT slug, title, page_type, status, aliases, out_links FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL
+        AND slug IN
+        <foreach collection="slugs" item="s" open="(" separator="," close=")">#{s}</foreach>
+    </select>
+
+    <select id="findPagesByNormalizedTitles" resultMap="wikiPageLiteResult">
+        SELECT slug, title, page_type, status, aliases, out_links FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND page_type = #{pageType}
+        AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+        AND ${normExpr} IN
+        <foreach collection="identities" item="i" open="(" separator="," close=")">#{i}</foreach>
+        ORDER BY slug ASC LIMIT #{limit}
+    </select>
+
+    <select id="listBySourceRef" resultMap="wikiPageResult">
+        SELECT <include refid="cols"/> FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL
+        AND (
+        <choose>
+            <when test="postgres">source_refs @&gt; CAST(#{needle} AS jsonb)</when>
+            <otherwise>CAST(source_refs AS VARCHAR) LIKE #{needleLike}</otherwise>
+        </choose>
+        OR CAST(source_refs AS VARCHAR) LIKE #{prefixLike})
+    </select>
+
+    <select id="listSlugsBySourceRef" resultType="string">
+        SELECT slug FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL
+        AND (
+        <choose>
+            <when test="postgres">source_refs @&gt; CAST(#{needle} AS jsonb)</when>
+            <otherwise>CAST(source_refs AS VARCHAR) LIKE #{needleLike}</otherwise>
+        </choose>
+        OR CAST(source_refs AS VARCHAR) LIKE #{prefixLike})
+    </select>
+
+    <select id="listSummariesByKnowledgeIDs" resultMap="wikiSummaryRowResult">
+        SELECT content, source_refs FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND page_type = #{summaryType}
+        AND status &lt;&gt; #{archived} AND deleted_at IS NULL AND (
+        <foreach collection="needles" item="n" separator=" OR ">
+            <choose>
+                <when test="postgres">source_refs @&gt; CAST(#{n.needle} AS jsonb)</when>
+                <otherwise>CAST(source_refs AS VARCHAR) LIKE #{n.exactLike}</otherwise>
+            </choose>
+            OR CAST(source_refs AS VARCHAR) LIKE #{n.prefixLike}
+        </foreach>
+        )
+    </select>
+
+    <select id="selectLiveSlugs" resultType="string">
+        SELECT slug FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId}
+        AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+        AND slug IN
+        <foreach collection="slugs" item="s" open="(" separator="," close=")">#{s}</foreach>
+    </select>
+
+    <select id="selectAllLiveSlugs" resultType="string">
+        SELECT slug FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId}
+        AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+    </select>
+
+    <select id="listPagesCursor" resultMap="wikiPageResult">
+        SELECT <include refid="cols"/> FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId}
+        AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+        <if test="cursor != null"> AND id &gt; #{cursor}</if>
+        ORDER BY id ASC LIMIT #{limit}
+    </select>
+
+    <select id="listAll" resultMap="wikiPageResult">
+        SELECT <include refid="cols"/> FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId}
+        AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+        ORDER BY page_type ASC, title ASC
+    </select>
+
+    <select id="listPagesByFolderIds" resultMap="wikiPageResult">
+        SELECT <include refid="cols"/> FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL
+        AND folder_id IN
+        <foreach collection="folderIds" item="f" open="(" separator="," close=")">#{f}</foreach>
+    </select>
+
+    <select id="listRecentForSuggestions" resultMap="wikiPageResult">
+        SELECT <include refid="cols"/> FROM wiki_pages
+        WHERE deleted_at IS NULL
+        AND knowledge_base_id IN
+        <foreach collection="kbIds" item="kb" open="(" separator="," close=")">#{kb}</foreach>
+        AND page_type &lt;&gt; #{indexType} AND status = #{published} AND title &lt;&gt; ''
+        ORDER BY updated_at DESC LIMIT #{limit}
+    </select>
+
+    <select id="countByType"
+            resultType="com.ragagent.knowledge.wiki.mapper.WikiPageMapper$TypeCount">
+        SELECT page_type AS pageType, COUNT(*) AS count FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+        GROUP BY page_type
+    </select>
+
+    <select id="countOrphans" resultType="long">
+        SELECT COUNT(*) FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId}
+        AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+        AND (in_links IS NULL OR CAST(in_links AS VARCHAR) = '[]')
+        AND page_type &lt;&gt; #{indexType}
+    </select>
+
+    <select id="countPagesInFolder" resultType="long">
+        SELECT COUNT(*) FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId}
+        AND folder_id = #{folderId} AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+    </select>
+
+    <select id="countPagesByFolder"
+            resultType="com.ragagent.knowledge.wiki.mapper.WikiPageMapper$FolderCount">
+        SELECT folder_id AS folderId, COUNT(*) AS count FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND status &lt;&gt; #{archived} AND deleted_at IS NULL
+        <if test="pageTypes != null and pageTypes.size() &gt; 0">
+            AND page_type IN
+            <foreach collection="pageTypes" item="pt" open="(" separator="," close=")">#{pt}</foreach>
+        </if>
+        GROUP BY folder_id
+    </select>
+
+    <select id="search" resultMap="wikiPageResult">
+        SELECT <include refid="cols"/>,
+        CASE
+        <choose>
+            <when test="postgres">
+                WHEN title ~* #{query} THEN 4 WHEN slug ~* #{query} THEN 3
+                WHEN summary ~* #{query} THEN 2 WHEN content ~* #{query} THEN 1
+            </when>
+            <otherwise>
+                WHEN REGEXP_LIKE(title, #{query}, 'i') THEN 4 WHEN REGEXP_LIKE(slug, #{query}, 'i') THEN 3
+                WHEN REGEXP_LIKE(summary, #{query}, 'i') THEN 2 WHEN REGEXP_LIKE(content, #{query}, 'i') THEN 1
+            </otherwise>
+        </choose>
+        ELSE 0 END AS match_rank FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL
+        AND (
+        <choose>
+            <when test="postgres">
+                title ~* #{query} OR content ~* #{query} OR summary ~* #{query} OR slug ~* #{query}
+            </when>
+            <otherwise>
+                REGEXP_LIKE(title, #{query}, 'i') OR REGEXP_LIKE(content, #{query}, 'i')
+                OR REGEXP_LIKE(summary, #{query}, 'i') OR REGEXP_LIKE(slug, #{query}, 'i')
+            </otherwise>
+        </choose>
+        )
+        AND status &lt;&gt; #{archived}
+        ORDER BY match_rank DESC, updated_at DESC LIMIT #{limit}
+    </select>
+
+    <select id="findSimilarPages" resultMap="wikiPageLiteResult">
+        SELECT slug, title, page_type, status, aliases, out_links,
+        similarity(lower(title), #{query}) AS sim FROM wiki_pages
+        WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL AND status &lt;&gt; #{archived}
+        AND page_type IN
+        <foreach collection="pageTypes" item="pt" open="(" separator="," close=")">#{pt}</foreach>
+        AND lower(title) % #{query}
+        ORDER BY sim DESC LIMIT #{limit}
+    </select>
+
+    <update id="softDeleteBySlug">
+        UPDATE wiki_pages SET deleted_at = #{deletedAt}
+        WHERE knowledge_base_id = #{kbId} AND slug = #{slug} AND deleted_at IS NULL
+    </update>
+
+    <update id="softDeleteById">
+        UPDATE wiki_pages SET deleted_at = #{deletedAt} WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+</mapper>

@@ -9,8 +9,8 @@
 
 ## 🚩 2026-12-03 数据访问治理专项（分支 `v0.12.2`）
 
-**状态**：Task 0/1/2/3/4/5/6 已完成；Task 1 试点评审未阻碍推进（批量 XML 从 Task 3 起）。方案：
-[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1~§1.8 执行记录）。
+**状态**：Task 0~10 已完成（注解 SQL 清零）；Task 11 起进入 JDBC/事务/Guard 收尾。方案：
+[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1~§1.11 执行记录）。
 
 - **Task 1 试点**：`mybatis-plus.mapper-locations` 主/测试两份配置；favorite 四条语句迁
   `resources/mapper/favorite/UserResourceFavoriteMapper.xml`；R-2 299→**295**；覆盖清单 4 条改
@@ -53,6 +53,14 @@
   「未提供字段不动」与 refresh 租约 CAS 逐字保留。R-2 195→**169**；
   McpMetadata/OAuth Repository、McpServiceService、McpHttpContract、McpContract、
   OAuth Controller 等 111 项测试全绿；`mvn -B clean verify` 绿。
+
+- **Task 7~10 wiki/knowledge/memory**：wiki 53 条、knowledge 31 条（Chunk 6 / KnowledgeTag 25）、
+  memory 85 条全部迁 XML；`KnowledgeSpanRepository` 的 JdbcTemplate 语句迁
+  `KnowledgeSpanMapper.xml`（PG ON CONFLICT 动态列 / H2 count→update/insert 保持）；
+  grep 工具的 chunks/knowledges 直查收回 `knowledge.api.chunk.GrepChunkQueryPort`
+  （三档正则方言；AgentToolKbBackends 去 JDBC）。**注解 SQL 299→0**；
+  memory 的 bytea/halfvec 显式 TypeHandler/cast 保留。wiki/chunk/memory 相关 1221 项域测试
+  与全量守卫全绿。
 
 - **决策**：D1 按域渐进迁 PG（`scripts/pg-test-migration.json` 70 个候选用例，逐 Task 核定）；D2 沿用显式
   `deleted_at`（ADR 已回写蓝图 5.11-4）；D3 生产缺 `ragagent_tool` fail-closed、不回退主库。

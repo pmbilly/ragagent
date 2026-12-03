@@ -6,8 +6,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
 
 /**
  * {@code task_pending_ops} 仓储语句。
@@ -24,11 +22,6 @@ public interface TaskPendingOpMapper extends BaseMapper<TaskPendingOp> {
      *
      * <p><b>保留 fail_count</b>（只清 {@code claimed_at}），这样重试预算仍能递减。</p>
      */
-    @Update({"<script>",
-            "UPDATE task_pending_ops SET claimed_at = NULL",
-            "WHERE id IN",
-            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>",
-            "</script>"})
     int releaseByIds(@Param("ids") java.util.List<Long> ids);
 
     /**
@@ -37,7 +30,6 @@ public interface TaskPendingOpMapper extends BaseMapper<TaskPendingOp> {
      * <p>用一条 {@code UPDATE ... SET fail_count = fail_count + 1} 再单独读回，包在同一个
      * 事务里（仓储层方法上有 {@code @Transactional}），语义等价于"自增并返回新值"。</p>
      */
-    @Update("UPDATE task_pending_ops SET fail_count = fail_count + 1 WHERE id = #{id}")
     int incrementFailCount(@Param("id") long id);
 
     /**
@@ -48,12 +40,6 @@ public interface TaskPendingOpMapper extends BaseMapper<TaskPendingOp> {
      *
      * @param staleBefore 早于该时刻的认领视为陈旧、可被覆盖
      */
-    @Update({"<script>",
-            "UPDATE task_pending_ops SET claimed_at = #{now}",
-            "WHERE id IN",
-            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>",
-            "AND (claimed_at IS NULL OR claimed_at &lt; #{staleBefore})",
-            "</script>"})
     int claimByIds(@Param("ids") java.util.List<Long> ids,
                    @Param("now") OffsetDateTime now,
                    @Param("staleBefore") OffsetDateTime staleBefore);
@@ -63,7 +49,5 @@ public interface TaskPendingOpMapper extends BaseMapper<TaskPendingOp> {
      * <p>只取 {@code scope_id} 单列：单实例下 KB id 全局唯一，租户由该 KB 的任一行
      * 反查（{@code peekBatch} 取一条即可），避免多列结果集的列名大小写差异（H2 与 PG 不同）。</p>
      */
-    @Select("SELECT DISTINCT scope_id FROM task_pending_ops "
-            + "WHERE task_type = #{taskType} AND op = 'ingest'")
     List<String> distinctIngestScopeIds(@Param("taskType") String taskType);
 }

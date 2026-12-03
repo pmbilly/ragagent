@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  memory_tombstones：Task 迁移。唯一约束 (tenant_id, subject_id, fingerprint) 是
+  ON CONFLICT 的靶子；H2 用 NOT EXISTS 条件插入。created_at 必须显式写，不依赖 DDL 默认值。
+-->
+<mapper namespace="com.ragagent.memory.mapper.MemoryTombstoneMapper">
+
+    <sql id="cols">
+        id, tenant_id, subject_id, topic, fingerprint, source_message_id, created_at
+    </sql>
+
+    <resultMap id="memoryTombstoneResult" type="com.ragagent.memory.domain.item.MemoryTombstone">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="subject_id" property="subjectId"/>
+        <result column="topic" property="topic"/>
+        <result column="fingerprint" property="fingerprint"/>
+        <result column="source_message_id" property="sourceMessageId"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <insert id="insertIfAbsentPostgres">
+        INSERT INTO memory_tombstones
+            (id, tenant_id, subject_id, topic, fingerprint, source_message_id, created_at)
+        VALUES
+            (#{t.id}, #{t.tenantId}, #{t.subjectId}, #{t.topic}, #{t.fingerprint},
+             #{t.sourceMessageId}, #{t.createdAt})
+        ON CONFLICT (tenant_id, subject_id, fingerprint) DO NOTHING
+    </insert>
+
+    <insert id="insertIfAbsentOther">
+        INSERT INTO memory_tombstones
+            (id, tenant_id, subject_id, topic, fingerprint, source_message_id, created_at)
+        SELECT #{t.id}, #{t.tenantId}, #{t.subjectId}, #{t.topic}, #{t.fingerprint},
+               #{t.sourceMessageId}, #{t.createdAt}
+        WHERE NOT EXISTS (SELECT 1 FROM memory_tombstones
+            WHERE tenant_id = #{t.tenantId} AND subject_id = #{t.subjectId}
+              AND fingerprint = #{t.fingerprint})
+    </insert>
+
+    <select id="selectNewestIds" resultType="long">
+        SELECT id FROM memory_tombstones
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        ORDER BY created_at DESC LIMIT #{limit}
+    </select>
+
+    <delete id="deleteExcept">
+        DELETE FROM memory_tombstones
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND id NOT IN <foreach collection="keep" item="i" open="(" separator="," close=")">#{i}</foreach>
+    </delete>
+
+    <select id="listTombstones" resultMap="memoryTombstoneResult">
+        SELECT <include refid="cols"/> FROM memory_tombstones
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        ORDER BY created_at DESC
+        <if test="limit &gt; 0">LIMIT #{limit}</if>
+    </select>
+
+    <select id="countByFingerprint" resultType="long">
+        SELECT COUNT(*) FROM memory_tombstones
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND fingerprint = #{fingerprint}
+    </select>
+
+    <select id="countBySourceMessage" resultType="long">
+        SELECT COUNT(*) FROM memory_tombstones
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND source_message_id = #{sourceMessageId}
+        <if test="sinceCutoff != null">AND created_at &gt; #{sinceCutoff}</if>
+    </select>
+
+</mapper>

@@ -9,13 +9,13 @@ import com.ragagent.agenttools.knowledge.KnowledgeSearchTool;
 import com.ragagent.agenttools.knowledge.QueryKnowledgeGraphTool;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.SearchAuth;
 import com.ragagent.knowledge.api.SearchTarget;
 import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
 import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
 import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.chunk.ChunkPageView;
+import com.ragagent.knowledge.api.chunk.GrepChunkQueryPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.image.ImageInfoEnricher;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
@@ -28,15 +28,11 @@ import com.ragagent.retrieval.api.ChunkTypes;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.session.qa.EffectiveRetrievalConfig;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import javax.sql.DataSource;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -60,21 +56,21 @@ final class AgentToolKbBackends {
     private final HybridSearchPort hybridSearchService;
     /** 检索阈值配置（与门面共用同一份租户配置对象）。 */
     private final ConversationProperties conversation;
-    /** grep/图谱/回填用的模板（主 DataSource 上自建）；受控 SQL 不走它。 */
-    private final JdbcTemplate jdbc;
+    /** grep / count 回填 / 标签读取都走 knowledge api（不再直查 chunks/knowledges）。 */
+    private final GrepChunkQueryPort grepQuery;
 
     AgentToolKbBackends(KnowledgeEntryReadPort entryRead,
                         ChunkFaqReadPort chunkFaqRead,
                         KnowledgeBaseReadPort kbRead,
                         HybridSearchPort hybridSearchService,
                         ConversationProperties conversation,
-                        DataSource dataSource) {
+                        GrepChunkQueryPort grepQuery) {
         this.entryRead = entryRead;
         this.chunkFaqRead = chunkFaqRead;
         this.kbRead = kbRead;
         this.hybridSearchService = hybridSearchService;
         this.conversation = conversation;
-        this.jdbc = new JdbcTemplate(dataSource);
+        this.grepQuery = grepQuery;
     }
 
     /** 旧装配入口的应用级配置；请求级 Agent 链路由有效配置 overload 传入。 */
@@ -226,105 +222,62 @@ final class AgentToolKbBackends {
                     && (tagTargets == null || tagTargets.isEmpty())) {
                 return List.of();
             }
-            List<Object> args = new ArrayList<>();
-            String scope = grepScopeClause(fullKbIDs, knowledgeIDs, tagTargets, kbTenantMap, args);
-            if (scope.isEmpty()) {
+            List<String> knowledgeIds = knowledgeIDs == null ? List.of() : knowledgeIDs;
+            List<GrepChunkQueryPort.TagTarget> tagScopes = new ArrayList<>();
+            if (tagTargets != null) {
+                for (SearchTarget target : tagTargets) {
+                    if (target == null || target.knowledgeBaseId() == null
+                            || target.knowledgeBaseId().isEmpty()
+                            || target.tagIds() == null || target.tagIds().isEmpty()) {
+                        continue;
+                    }
+                    long tenantId = target.tenantId();
+                    if (tenantId == 0) {
+                        Long mapped = kbTenantMap == null ? null : kbTenantMap.get(target.knowledgeBaseId());
+                        tenantId = mapped == null ? 0 : mapped;
+                    }
+                    if (tenantId == 0) {
+                        continue;
+                    }
+                    tagScopes.add(new GrepChunkQueryPort.TagTarget(
+                            target.knowledgeBaseId(), tenantId, target.tagIds()));
+                }
+            }
+            List<GrepChunkQueryPort.KbTarget> kbScopes = new ArrayList<>();
+            if (fullKbIDs != null) {
+                for (String kbId : fullKbIDs) {
+                    Long mapped = kbTenantMap == null ? null : kbTenantMap.get(kbId);
+                    long tenantId = mapped == null ? 0 : mapped;
+                    if (tenantId == 0) {
+                        continue;
+                    }
+                    kbScopes.add(new GrepChunkQueryPort.KbTarget(kbId, tenantId));
+                }
+            }
+            if (knowledgeIds.isEmpty() && tagScopes.isEmpty() && kbScopes.isEmpty()) {
                 return List.of();
             }
-            RegexDialect dialect = regexDialect();
-            List<String> regexParts = new ArrayList<>();
-            for (String q : queries) {
-                // 只搜正文：篇名命中会召回整篇，模型无法判断该读哪块，属噪音
-                regexParts.add("(" + dialect.condition("chunks.content") + ")");
-                args.add(q);
-            }
-            String sql = "SELECT chunks.id, chunks.content, chunks.chunk_index, chunks.knowledge_id, "
-                    + "chunks.knowledge_base_id, chunks.chunk_type, chunks.metadata, "
-                    + "knowledges.title AS knowledge_title "
-                    + "FROM chunks JOIN knowledges ON chunks.knowledge_id = knowledges.id "
-                    + "WHERE chunks.is_enabled = TRUE AND chunks.deleted_at IS NULL "
-                    + "AND knowledges.deleted_at IS NULL "
-                    + "AND (" + scope + ") AND (" + String.join(" OR ", regexParts) + ") "
-                    + "ORDER BY chunks.created_at DESC LIMIT 500";
-
-            List<GrepChunkHit> results = jdbc.query(sql, (rs, i) -> {
+            List<GrepChunkQueryPort.GrepHit> hits = grepQuery.grep(
+                    new GrepChunkQueryPort.GrepScope(knowledgeIds, tagScopes, kbScopes), queries);
+            List<GrepChunkHit> results = new ArrayList<>(hits.size());
+            for (GrepChunkQueryPort.GrepHit hit : hits) {
                 GrepChunkHit v = new GrepChunkHit();
-                v.id = rs.getString("id");
-                v.content = rs.getString("content");
-                v.chunkIndex = rs.getInt("chunk_index");
-                v.knowledgeId = rs.getString("knowledge_id");
-                v.knowledgeBaseId = rs.getString("knowledge_base_id");
-                v.chunkType = rs.getString("chunk_type");
-                String meta = rs.getString("metadata");
-                v.metadata = AgentToolBackends.readJson(meta);
-                v.knowledgeTitle = rs.getString("knowledge_title");
-                return v;
-            }, args.toArray());
-
-            if (!results.isEmpty()) {
-                backfillTotalChunkCounts(results);
+                v.id = hit.id();
+                v.content = hit.content();
+                v.chunkIndex = hit.chunkIndex();
+                v.knowledgeId = hit.knowledgeId();
+                v.knowledgeBaseId = hit.knowledgeBaseId();
+                v.chunkType = hit.chunkType();
+                v.metadata = AgentToolBackends.readJson(hit.metadata());
+                v.knowledgeTitle = hit.knowledgeTitle();
+                results.add(v);
             }
+            backfillTotalChunkCounts(results);
             return results;
         };
     }
-    /** grep 的范围子句（OR 组合：knowledge_id IN / 标签 EXISTS / kb+tenant 对）。 */
-    private String grepScopeClause(List<String> kbIDs, List<String> knowledgeIDs,
-                                   List<SearchTarget> tagTargets, Map<String, Long> kbTenantMap,
-                                   List<Object> args) {
-        List<String> clauses = new ArrayList<>();
-        if (knowledgeIDs != null && !knowledgeIDs.isEmpty()) {
-            List<Long> ids = toLongIds(knowledgeIDs, "knowledge_id");
-            if (!ids.isEmpty()) {
-                clauses.add("chunks.knowledge_id IN (" + placeholders(ids.size()) + ")");
-                args.addAll(ids);
-            }
-        }
-        if (tagTargets != null) {
-            for (SearchTarget target : tagTargets) {
-                if (target == null || target.knowledgeBaseId() == null
-                        || target.knowledgeBaseId().isEmpty()
-                        || target.tagIds() == null || target.tagIds().isEmpty()) {
-                    continue;
-                }
-                long tenantId = target.tenantId();
-                if (tenantId == 0) {
-                    Long mapped = kbTenantMap == null ? null : kbTenantMap.get(target.knowledgeBaseId());
-                    tenantId = mapped == null ? 0 : mapped;
-                }
-                if (tenantId == 0) {
-                    continue;
-                }
-                List<Long> tagIds = toLongIds(target.tagIds(), "tag_id");
-                if (tagIds.isEmpty()) {
-                    continue;
-                }
-                clauses.add("(chunks.knowledge_base_id = ? AND chunks.tenant_id = ? AND EXISTS ("
-                        + "SELECT 1 FROM knowledge_tag_relations ktr "
-                        + "WHERE ktr.knowledge_id = chunks.knowledge_id AND ktr.tag_id IN ("
-                        + placeholders(tagIds.size()) + ")))");
-                args.add(IdCodec.required(target.knowledgeBaseId(), "knowledge_base_id"));
-                args.add(tenantId);
-                args.addAll(tagIds);
-            }
-        }
-        if (kbIDs != null) {
-            for (String kbId : kbIDs) {
-                Long mapped = kbTenantMap == null ? null : kbTenantMap.get(kbId);
-                long tenantId = mapped == null ? 0 : mapped;
-                if (tenantId == 0) {
-                    continue;
-                }
-                clauses.add("(chunks.knowledge_base_id = ? AND chunks.tenant_id = ?)");
-                args.add(IdCodec.required(kbId, "knowledge_base_id"));
-                args.add(tenantId);
-            }
-        }
-        if (clauses.isEmpty()) {
-            return "";
-        }
-        return String.join(" OR ", clauses);
-    }
-    /** count 回填：knowledge_id → 该 knowledge 的 enabled chunk 数。 */
+
+    /** count 回填：knowledge_id → 该 knowledge 的 enabled chunk 数（knowledge api）。 */
     private void backfillTotalChunkCounts(List<GrepChunkHit> results) {
         Map<String, Boolean> seen = new LinkedHashMap<>();
         for (GrepChunkHit r : results) {
@@ -335,19 +288,8 @@ final class AgentToolKbBackends {
         if (seen.isEmpty()) {
             return;
         }
-        List<Long> ids = toLongIds(new ArrayList<>(seen.keySet()), "knowledge_id");
-        if (ids.isEmpty()) {
-            return;
-        }
         try {
-            Map<String, Integer> counts = new LinkedHashMap<>();
-            jdbc.query("SELECT knowledge_id, COUNT(*) AS cnt FROM chunks "
-                            + "WHERE knowledge_id IN (" + placeholders(ids.size()) + ") "
-                            + "AND is_enabled = TRUE AND deleted_at IS NULL "
-                            + "GROUP BY knowledge_id",
-                    rs -> {
-                        counts.put(rs.getString("knowledge_id"), rs.getInt("cnt"));
-                    }, ids.toArray());
+            Map<String, Integer> counts = grepQuery.countEnabledChunks(new ArrayList<>(seen.keySet()));
             for (GrepChunkHit r : results) {
                 Integer c = counts.get(r.knowledgeId);
                 r.totalChunkCount = c == null ? 0 : c;
@@ -355,70 +297,6 @@ final class AgentToolKbBackends {
         } catch (RuntimeException ignored) {
             // count 失败只 warn，跳过回填
         }
-    }
-    /**
-     * PostgreSQL {@code ~*}，其余 {@code REGEXP}；
-     * H2（仅测试内存库）用 {@code REGEXP_LIKE(...,'i')} 等价表达大小写不敏感。
-     */
-    private RegexDialect regexDialect() {
-        try (Connection conn = jdbc.getDataSource().getConnection()) {
-            String name = conn.getMetaData().getDatabaseProductName();
-            String lower = name == null ? "" : name.toLowerCase();
-            if (lower.contains("postgres")) {
-                return RegexDialect.PG_OPERATOR;
-            }
-            if (lower.contains("h2")) {
-                return RegexDialect.H2_FUNCTION;
-            }
-            return RegexDialect.GENERIC_OPERATOR;
-        } catch (SQLException e) {
-            return RegexDialect.GENERIC_OPERATOR;
-        }
-    }
-    /** 正则条件的三方言表达（含/不含列名的完整布尔片段）。 */
-    private enum RegexDialect {
-        PG_OPERATOR {
-            @Override
-            String condition(String column) {
-                return column + " ~* ?";
-            }
-        },
-        GENERIC_OPERATOR {
-            @Override
-            String condition(String column) {
-                return column + " REGEXP ?";
-            }
-        },
-        H2_FUNCTION {
-            @Override
-            String condition(String column) {
-                return "REGEXP_LIKE(" + column + ", ?, 'i')";
-            }
-        };
-
-        abstract String condition(String column);
-    }
-    private static String placeholders(int n) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < n; i++) {
-            sb.append(i == 0 ? "?" : ", ?");
-        }
-        return sb.toString();
-    }
-
-    /** 工具载荷里的 ID 是十进制字符串；JDBC 参数必须与 bigint 列同型（V1 无隐式转换）。 */
-    private static List<Long> toLongIds(List<String> ids, String field) {
-        if (ids == null || ids.isEmpty()) {
-            return List.of();
-        }
-        List<Long> out = new ArrayList<>(ids.size());
-        for (String id : ids) {
-            Long value = IdCodec.optional(id, field);
-            if (value != null) {
-                out.add(value);
-            }
-        }
-        return out;
     }
     /** Knowledge.metadata（jsonb JsonNode）→ 工具视图的 Map 形态；非对象/null → null。 */
     private static Map<String, Object> metadataMap(JsonNode node) {
@@ -454,19 +332,13 @@ final class AgentToolKbBackends {
                 if (knowledgeIds == null || knowledgeIds.isEmpty()) {
                     return out;
                 }
-                List<Long> ids = toLongIds(knowledgeIds, "knowledge_id");
-                if (ids.isEmpty()) {
-                    return out;
+                Map<String, List<String>> tags = grepQuery.tagIdsByKnowledgeIds(knowledgeIds);
+                for (Map.Entry<String, List<String>> entry : tags.entrySet()) {
+                    for (String tagId : entry.getValue()) {
+                        out.computeIfAbsent(entry.getKey(), x -> new ArrayList<>())
+                                .add(new SearchAuth.TagView(tagId));
+                    }
                 }
-                // knowledge_tag_relations 按 knowledge 聚合出各知识的标签
-                jdbc.query("SELECT knowledge_id, tag_id FROM knowledge_tag_relations "
-                                + "WHERE knowledge_id IN (" + placeholders(ids.size()) + ") "
-                                + "ORDER BY knowledge_id, tag_id",
-                        rs -> {
-                            String kid = rs.getString("knowledge_id");
-                            out.computeIfAbsent(kid, x -> new ArrayList<>())
-                                    .add(new SearchAuth.TagView(rs.getString("tag_id")));
-                        }, ids.toArray());
                 return out;
             }
         };

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  memory_doc_affinity：Task 迁移。唯一约束 (tenant_id, subject_id, knowledge_id) 是
+  ON CONFLICT 的靶子；H2 用 NOT EXISTS 条件插入保持同款方言分叉。
+  bump 的 title / knowledge_base_id 是条件写：只有传进来的值非空才覆盖。
+-->
+<mapper namespace="com.ragagent.memory.mapper.MemoryDocAffinityMapper">
+
+    <sql id="cols">
+        id, tenant_id, subject_id, knowledge_id, knowledge_base_id, title, hits,
+        last_used_at, created_at, updated_at
+    </sql>
+
+    <resultMap id="memoryDocAffinityResult"
+               type="com.ragagent.memory.dto.MemoryDocAffinity">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="subject_id" property="subjectId"/>
+        <result column="knowledge_id" property="knowledgeId"/>
+        <result column="knowledge_base_id" property="knowledgeBaseId"/>
+        <result column="title" property="title"/>
+        <result column="hits" property="hits"/>
+        <result column="last_used_at" property="lastUsedAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insertIfAbsentPostgres">
+        INSERT INTO memory_doc_affinity
+            (id, tenant_id, subject_id, knowledge_id, knowledge_base_id, title, hits,
+             last_used_at, created_at, updated_at)
+        VALUES
+            (#{r.id}, #{r.tenantId}, #{r.subjectId}, #{r.knowledgeId}, #{r.knowledgeBaseId},
+             #{r.title}, #{r.hits}, #{r.lastUsedAt}, #{r.createdAt}, #{r.updatedAt})
+        ON CONFLICT (tenant_id, subject_id, knowledge_id) DO NOTHING
+    </insert>
+
+    <insert id="insertIfAbsentOther">
+        INSERT INTO memory_doc_affinity
+            (id, tenant_id, subject_id, knowledge_id, knowledge_base_id, title, hits,
+             last_used_at, created_at, updated_at)
+        SELECT #{r.id}, #{r.tenantId}, #{r.subjectId}, #{r.knowledgeId}, #{r.knowledgeBaseId},
+               #{r.title}, #{r.hits}, #{r.lastUsedAt}, #{r.createdAt}, #{r.updatedAt}
+        WHERE NOT EXISTS (SELECT 1 FROM memory_doc_affinity
+            WHERE tenant_id = #{r.tenantId} AND subject_id = #{r.subjectId}
+              AND knowledge_id = #{r.knowledgeId})
+    </insert>
+
+    <update id="bump">
+        UPDATE memory_doc_affinity SET hits = hits + 1, last_used_at = #{now}, updated_at = #{now}
+        <if test="title != null and title != ''">, title = #{title}</if>
+        <if test="knowledgeBaseId != null">, knowledge_base_id = #{knowledgeBaseId}</if>
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND knowledge_id = #{knowledgeId}
+    </update>
+
+    <select id="selectByKnowledgeIds" resultMap="memoryDocAffinityResult">
+        SELECT <include refid="cols"/> FROM memory_doc_affinity
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+          AND knowledge_id IN <foreach collection="ids" item="i" open="(" separator="," close=")">#{i}</foreach>
+    </select>
+
+    <select id="topAffinity" resultMap="memoryDocAffinityResult">
+        SELECT <include refid="cols"/> FROM memory_doc_affinity
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+        ORDER BY hits DESC, last_used_at DESC
+        <if test="limit &gt; 0">LIMIT #{limit}</if>
+    </select>
+
+    <select id="selectScopedById" resultMap="memoryDocAffinityResult">
+        SELECT <include refid="cols"/> FROM memory_doc_affinity
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+    </select>
+
+    <select id="countFamiliar" resultType="long">
+        SELECT COUNT(*) FROM memory_doc_affinity
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND hits &gt;= #{minHits}
+    </select>
+
+    <select id="listFamiliar" resultMap="memoryDocAffinityResult">
+        SELECT <include refid="cols"/> FROM memory_doc_affinity
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND hits &gt;= #{minHits}
+        ORDER BY hits DESC, last_used_at DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <delete id="deleteScoped">
+        DELETE FROM memory_doc_affinity
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}
+    </delete>
+
+    <delete id="deleteAllInScope">
+        DELETE FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </delete>
+
+</mapper>

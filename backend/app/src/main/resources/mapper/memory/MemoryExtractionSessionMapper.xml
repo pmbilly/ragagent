@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  memory_extraction_sessions：Task 迁移。复合主键 (tenant_id, subject_id, session_id)，
+  没有 id 列；游标在 DB 里是 cursor_at/cursor_id 平列，failed_from_/failed_to_ 同理。
+  ON CONFLICT 的方言分叉保持：PG upsert，H2 先自增、未命中再插入。
+-->
+<mapper namespace="com.ragagent.memory.mapper.MemoryExtractionSessionMapper">
+
+    <sql id="cols">
+        tenant_id, subject_id, session_id, revision, cursor_at, cursor_id, pending,
+        failure_count, failure_code, failed_from_at, failed_from_id, failed_to_at,
+        failed_to_id, failed_at, updated_at
+    </sql>
+
+    <resultMap id="memoryExtractionSessionResult"
+               type="com.ragagent.memory.domain.extraction.MemoryExtractionSession">
+        <id column="tenant_id" property="tenantId"/>
+        <id column="subject_id" property="subjectId"/>
+        <id column="session_id" property="sessionId"/>
+        <result column="revision" property="revision"/>
+        <result column="cursor_at" property="cursorAt"/>
+        <result column="cursor_id" property="cursorId"/>
+        <result column="pending" property="pending"/>
+        <result column="failure_count" property="failureCount"/>
+        <result column="failure_code" property="failureCode"/>
+        <result column="failed_from_at" property="failedFromAt"/>
+        <result column="failed_from_id" property="failedFromId"/>
+        <result column="failed_to_at" property="failedToAt"/>
+        <result column="failed_to_id" property="failedToId"/>
+        <result column="failed_at" property="failedAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insertIfAbsentPostgres">
+        INSERT INTO memory_extraction_sessions
+            (tenant_id, subject_id, session_id, revision, cursor_at, cursor_id, pending,
+             failure_count, failure_code, failed_from_at, failed_from_id, failed_to_at,
+             failed_to_id, updated_at)
+        VALUES
+            (#{r.tenantId}, #{r.subjectId}, #{r.sessionId}, #{r.revision}, #{r.cursorAt},
+             #{r.cursorId}, #{r.pending}, #{r.failureCount}, #{r.failureCode},
+             #{r.failedFromAt}, #{r.failedFromId}, #{r.failedToAt}, #{r.failedToId},
+             #{r.updatedAt})
+        ON CONFLICT (tenant_id, subject_id, session_id) DO NOTHING
+    </insert>
+
+    <insert id="insertIfAbsentOther">
+        INSERT INTO memory_extraction_sessions
+            (tenant_id, subject_id, session_id, revision, cursor_at, cursor_id, pending,
+             failure_count, failure_code, failed_from_at, failed_from_id, failed_to_at,
+             failed_to_id, updated_at)
+        SELECT #{r.tenantId}, #{r.subjectId}, #{r.sessionId}, #{r.revision}, #{r.cursorAt},
+               #{r.cursorId}, #{r.pending}, #{r.failureCount}, #{r.failureCode},
+               #{r.failedFromAt}, #{r.failedFromId}, #{r.failedToAt}, #{r.failedToId},
+               #{r.updatedAt}
+        WHERE NOT EXISTS (SELECT 1 FROM memory_extraction_sessions
+            WHERE tenant_id = #{r.tenantId} AND subject_id = #{r.subjectId}
+              AND session_id = #{r.sessionId})
+    </insert>
+
+    <insert id="upsertBumpPostgres">
+        INSERT INTO memory_extraction_sessions
+            (tenant_id, subject_id, session_id, revision, cursor_at, cursor_id, pending,
+             failure_count, failure_code, failed_from_at, failed_from_id, failed_to_at,
+             failed_to_id, updated_at)
+        VALUES
+            (#{r.tenantId}, #{r.subjectId}, #{r.sessionId}, #{r.revision}, #{r.cursorAt},
+             #{r.cursorId}, #{r.pending}, #{r.failureCount}, #{r.failureCode},
+             #{r.failedFromAt}, #{r.failedFromId}, #{r.failedToAt}, #{r.failedToId},
+             #{r.updatedAt})
+        ON CONFLICT (tenant_id, subject_id, session_id) DO UPDATE SET
+            revision = memory_extraction_sessions.revision + 1, pending = TRUE,
+            updated_at = #{r.updatedAt}
+    </insert>
+
+    <update id="bumpExisting">
+        UPDATE memory_extraction_sessions SET revision = revision + 1, pending = TRUE,
+            updated_at = #{r.updatedAt}
+        WHERE tenant_id = #{r.tenantId} AND subject_id = #{r.subjectId} AND session_id = #{r.sessionId}
+    </update>
+
+    <select id="listPending" resultMap="memoryExtractionSessionResult">
+        SELECT <include refid="cols"/> FROM memory_extraction_sessions
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND pending = TRUE
+        ORDER BY updated_at ASC, session_id ASC LIMIT #{limit}
+    </select>
+
+    <select id="countPendingProbe" resultType="long">
+        SELECT COUNT(*) FROM memory_extraction_sessions
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND pending = TRUE
+    </select>
+
+    <select id="selectBySessionId" resultMap="memoryExtractionSessionResult">
+        SELECT <include refid="cols"/> FROM memory_extraction_sessions
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND session_id = #{sessionId}
+    </select>
+
+    <update id="checkpoint">
+        UPDATE memory_extraction_sessions SET cursor_at = #{cursorAt}, cursor_id = #{cursorId},
+            pending = #{pending}, updated_at = #{now}
+        <if test="resetFailures">, failure_count = 0, failure_code = ''</if>
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND session_id = #{sessionId}
+    </update>
+
+    <update id="recordFailure">
+        UPDATE memory_extraction_sessions SET failure_count = #{failureCount},
+            failure_code = #{failureCode}, updated_at = #{now},
+            failed_at = #{failedAt,jdbcType=TIMESTAMP_WITH_TIMEZONE},
+            failed_from_at = #{failedFromAt}, failed_from_id = #{failedFromId},
+            failed_to_at = #{failedToAt}, failed_to_id = #{failedToId}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND session_id = #{sessionId}
+    </update>
+
+</mapper>

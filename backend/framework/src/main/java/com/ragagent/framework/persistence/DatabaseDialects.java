@@ -21,7 +21,32 @@ public final class DatabaseDialects {
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseDialects.class);
 
+    /** 数据库族：PG / H2 / 其它（SQL 分支只在这三档上分叉）。 */
+    public enum Kind {
+        POSTGRES,
+        H2,
+        OTHER
+    }
+
     private DatabaseDialects() {
+    }
+
+    /** 当前数据源族。探测失败按 {@link Kind#OTHER}（与既有非 PG 分支同语义）。 */
+    public static Kind kind(DataSource dataSource) {
+        try (Connection connection = dataSource.getConnection()) {
+            String product = connection.getMetaData().getDatabaseProductName();
+            String lower = product == null ? "" : product.toLowerCase(Locale.ROOT);
+            if (lower.contains("postgres")) {
+                return Kind.POSTGRES;
+            }
+            if (lower.contains("h2")) {
+                return Kind.H2;
+            }
+            return Kind.OTHER;
+        } catch (SQLException e) {
+            log.warn("database product detection failed, assuming other", e);
+            return Kind.OTHER;
+        }
     }
 
     /**

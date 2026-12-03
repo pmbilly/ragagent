@@ -78,6 +78,9 @@
   "com.ragagent.knowledge.mapper.ChunkMapper#listRecentDocumentChunksWithQuestions",
   "com.ragagent.knowledge.mapper.ChunkMapper#listRecommendedFaqChunks",
   "com.ragagent.knowledge.mapper.ChunkMapper#updateAllFieldsExceptSeqId",
+  "com.ragagent.knowledge.mapper.GrepChunkMapper#grepGeneric",
+  "com.ragagent.knowledge.mapper.GrepChunkMapper#grepH2",
+  "com.ragagent.knowledge.mapper.GrepChunkMapper#grepPostgres",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#batchCountChunkRefs",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#batchCountKnowledgeRefs",
   "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countByKB",
@@ -271,10 +274,6 @@
    "tenantIdTokens": 0,
    "lambdaConditions": 13
   },
-  "backend/app/src/main/java/com/ragagent/knowledge/repository/KnowledgeSpanRepository.java": {
-   "tenantIdTokens": 4,
-   "lambdaConditions": 0
-  },
   "backend/app/src/main/java/com/ragagent/knowledge/repository/UserKbPinRepository.java": {
    "tenantIdTokens": 0,
    "lambdaConditions": 2
@@ -317,10 +316,6 @@
    "tenantIdTokens": 1,
    "lambdaConditions": 3
   },
-  "backend/app/src/main/java/com/ragagent/knowledge/repository/KnowledgeSpanRepository.java": {
-   "tenantIdTokens": 4,
-   "lambdaConditions": 0
-  },
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/pgvector/PgVectorEngineRepository.java": {
    "tenantIdTokens": 3,
    "lambdaConditions": 0
@@ -330,10 +325,6 @@
    "lambdaConditions": 0
   },
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreService.java": {
-   "tenantIdTokens": 2,
-   "lambdaConditions": 0
-  },
-  "backend/app/src/main/java/com/ragagent/session/qa/tool/AgentToolKbBackends.java": {
    "tenantIdTokens": 2,
    "lambdaConditions": 0
   },

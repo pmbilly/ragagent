@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  task_pending_ops 的原子语句：放回 / 自增 / 条件认领 / 在途 scope 列表。
+  CRUD 仍走 BaseMapper，不在此重复。
+-->
+<mapper namespace="com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper">
+
+    <update id="releaseByIds">
+        UPDATE task_pending_ops SET claimed_at = NULL
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <update id="incrementFailCount">
+        UPDATE task_pending_ops SET fail_count = fail_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="claimByIds">
+        UPDATE task_pending_ops SET claimed_at = #{now}
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        AND (claimed_at IS NULL OR claimed_at &lt; #{staleBefore})
+    </update>
+
+    <select id="distinctIngestScopeIds" resultType="string">
+        SELECT DISTINCT scope_id FROM task_pending_ops
+        WHERE task_type = #{taskType} AND op = 'ingest'
+    </select>
+
+</mapper>

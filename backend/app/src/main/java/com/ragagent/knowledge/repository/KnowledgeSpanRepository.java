@@ -1,66 +1,37 @@
 package com.ragagent.knowledge.repository;
 
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.DatabaseDialects;
 import com.ragagent.framework.text.CleanInvalidUtf8;
 import com.ragagent.knowledge.domain.KnowledgeProcessingSpan;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.sql.Types;
+import com.ragagent.knowledge.mapper.KnowledgeSpanMapper;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.PreparedStatementCreator;
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * * 每次尝试一棵 span 树的持久化。
+ * 每次尝试一棵 span 树的持久化（Task 8：SQL 迁入 {@link KnowledgeSpanMapper} XML）。
+ *
  * <ul>
- *   <li>{@code upsert} 覆盖 Begin/End/Fail/Skip 的全部状态迁移（单写路径保证行内一致）；
- *       input/output/metadata 是**内容列**——仅当入参非 null 时写入（EndSpan 只写
- *       output，若总写 input 会把 Begin 写的 input 冲成 NULL）；</li>
- *   <li>{@code nextAttempt} 为重新解析分配新 attempt，历史行保持可查；</li>
- *   <li>{@code listByAttempt} 是唯一读路径（handler 在内存里建树，不递归查库）；</li>
- *   <li>cancel 族（descendants/openSpansByName/openSpans）为级联取消与被取消路径服务。</li>
+ *   <li>{@code upsert} 覆盖 Begin/End/Fail/Skip 的全部状态迁移；input/output/metadata
+ *       仅当非 null 时写入（EndSpan 只写 output，不冲掉 Begin 的 input）；</li>
+ *   <li>{@code nextAttempt} 为重新解析分配新 attempt；</li>
+ *   <li>{@code listByAttempt} 是唯一读路径；</li>
+ *   <li>cancel 族为级联取消与被取消路径服务。</li>
  * </ul>
- * <p><b>方言</b>：PG 用 {@code ON CONFLICT ... DO UPDATE SET <动态列>}；H2（契约测试）
- * 退化为「先查后写」——H2 的 MERGE 是全列覆盖，无法表达「不写 NULL 列」的语义
- * （同 {@code VectorStoreService} 的 H2 分支取舍）。jsonb 列在 PG 用
- * {@code setObject(Types.OTHER)}、H2 用 {@code setString}（本仓约定的 PG/H2 方言分支）。</p>
  */
 @Repository
 public class KnowledgeSpanRepository {
 
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
-    private static final TypeReference<Map<String, Object>> MAP_TYPE =
-            new TypeReference<>() {
-            };
-
-    private static final List<String> BASE_UPDATE_COLS = List.of(
-            "status", "error_code", "error_message", "error_detail",
-            "started_at", "finished_at", "duration_ms", "updated_at");
-
-    /** 命名参数入口（动态 IN / 条件拼装用）；{@link #jdbc} 是它的底层模板，供位置参数调用点沿用。 */
-    private final NamedParameterJdbcTemplate namedJdbc;
-    private final JdbcTemplate jdbc;
+    private final KnowledgeSpanMapper mapper;
     private final boolean postgres;
 
-    public KnowledgeSpanRepository(NamedParameterJdbcTemplate namedJdbc) {
-        this.namedJdbc = namedJdbc;
-        this.jdbc = namedJdbc.getJdbcTemplate();
-        this.postgres = DatabaseDialects.isPostgres(this.jdbc);
+    public KnowledgeSpanRepository(KnowledgeSpanMapper mapper, JdbcTemplate jdbc) {
+        this.mapper = mapper;
+        this.postgres = DatabaseDialects.isPostgres(jdbc);
     }
 
     public void upsert(KnowledgeProcessingSpan row) {
@@ -77,195 +48,27 @@ public class KnowledgeSpanRepository {
         if (row.getTenantId() <= 0) {
             row.setTenantId(resolveTenantId(row.getKnowledgeId()));
         }
-
-        List<String> cols = new ArrayList<>(BASE_UPDATE_COLS);
-        if (row.getInput() != null) {
-            cols.add("input");
-        }
-        if (row.getOutput() != null) {
-            cols.add("output");
-        }
-        if (row.getMetadata() != null) {
-            cols.add("metadata");
-        }
+        row.setId(IdWorker.getId());
 
         if (postgres) {
-            upsertPostgres(row, cols);
+            mapper.upsertPostgres(row);
             return;
         }
-
-        // H2：先查存在性 → 有则动态列 UPDATE，无则 INSERT（MERGE 全列覆盖不可用）
-        Integer existing = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM knowledge_processing_spans"
-                        + " WHERE knowledge_id = ? AND attempt = ? AND span_id = ?",
-                Integer.class, row.getKnowledgeId(), row.getAttempt(), row.getSpanId());
-        if (existing != null && existing > 0) {
-            StringBuilder sql = new StringBuilder("UPDATE knowledge_processing_spans SET ");
-            for (int i = 0; i < cols.size(); i++) {
-                if (i > 0) {
-                    sql.append(", ");
-                }
-                sql.append(cols.get(i)).append(" = ?");
-            }
-            sql.append(" WHERE knowledge_id = ? AND attempt = ? AND span_id = ?");
-            final String updateSql = sql.toString();
-            jdbc.update(new PreparedStatementCreator() {
-                @Override
-                public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
-                    PreparedStatement ps = con.prepareStatement(updateSql);
-                    int i = 1;
-                    for (String col : cols) {
-                        bindContent(ps, i++, col, row, false);
-                    }
-                    ps.setLong(i++, row.getKnowledgeId());
-                    ps.setInt(i++, row.getAttempt());
-                    ps.setString(i, row.getSpanId());
-                    return ps;
-                }
-            });
+        int existing = mapper.countByKey(row.getKnowledgeId(), row.getAttempt(), row.getSpanId());
+        if (existing > 0) {
+            mapper.updateDynamic(row, OffsetDateTime.now(ZoneOffset.UTC));
             return;
         }
-        jdbc.update(new PreparedStatementCreator() {
-            @Override
-            public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
-                PreparedStatement ps = con.prepareStatement(
-                        "INSERT INTO knowledge_processing_spans (id, knowledge_id, tenant_id, attempt,"
-                                + " span_id, parent_span_id, name, kind, status, input, output, metadata,"
-                                + " error_code, error_message, error_detail, started_at, finished_at,"
-                                + " duration_ms, created_at, updated_at)"
-                                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-                                + " CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
-                row.setId(IdWorker.getId());
-                ps.setLong(1, row.getId());
-                bindRow(ps, row, false, 2);
-                return ps;
-            }
-        });
-    }
-
-    /** PG 单写路径：INSERT ... ON CONFLICT（动态列只写非 NULL 内容列）。 */
-    private void upsertPostgres(KnowledgeProcessingSpan row, List<String> cols) {
-        StringBuilder sql = new StringBuilder(
-                "INSERT INTO knowledge_processing_spans (id, knowledge_id, tenant_id, attempt, span_id,"
-                        + " parent_span_id, name, kind, status, input, output, metadata,"
-                        + " error_code, error_message, error_detail, started_at, finished_at,"
-                        + " duration_ms, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-                        + " CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
-                        + " ON CONFLICT (knowledge_id, attempt, span_id) DO UPDATE SET ");
-        for (int i = 0; i < cols.size(); i++) {
-            if (i > 0) {
-                sql.append(", ");
-            }
-            sql.append(cols.get(i)).append(" = EXCLUDED.").append(cols.get(i));
-        }
-        jdbc.update(new PreparedStatementCreator() {
-            @Override
-            public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
-                PreparedStatement ps = con.prepareStatement(sql.toString());
-                // V1 基线里 id 是 bigint NOT NULL 且无默认值——INSERT 必须显式赋值
-                // （与 H2 分支同一口径；漏掉会让每次 openAttempt 都 NOT NULL 失败）。
-                row.setId(IdWorker.getId());
-                ps.setLong(1, row.getId());
-                bindRow(ps, row, true, 2);
-                return ps;
-            }
-        });
-    }
-
-    /** INSERT 的完整绑定（postgres=true 时 jsonb 用 Types.OTHER）。 */
-    private void bindRow(PreparedStatement ps, KnowledgeProcessingSpan row, boolean postgresJson,
-            int startIndex) throws SQLException {
-        int i = startIndex;
-        ps.setLong(i++, row.getKnowledgeId());
-        if (row.getTenantId() > 0) {
-            ps.setLong(i++, row.getTenantId());
-        } else {
-            ps.setNull(i++, Types.BIGINT);
-        }
-        ps.setInt(i++, row.getAttempt());
-        ps.setString(i++, row.getSpanId());
-        ps.setString(i++, row.getParentSpanId().isEmpty() ? null : row.getParentSpanId());
-        ps.setString(i++, row.getName());
-        ps.setString(i++, row.getKind());
-        ps.setString(i++, row.getStatus());
-        bindJson(ps, i++, row.getInput(), postgresJson);
-        bindJson(ps, i++, row.getOutput(), postgresJson);
-        bindJson(ps, i++, row.getMetadata(), postgresJson);
-        ps.setString(i++, nullIfEmpty(row.getErrorCode()));
-        ps.setString(i++, nullIfEmpty(row.getErrorMessage()));
-        ps.setString(i++, nullIfEmpty(row.getErrorDetail()));
-        bindTimestamp(ps, i++, row.getStartedAt());
-        bindTimestamp(ps, i++, row.getFinishedAt());
-        ps.setLong(i, row.getDurationMs());
-    }
-
-    /** UPDATE 路径的单列绑定。 */
-    private void bindContent(PreparedStatement ps, int idx, String col,
-                             KnowledgeProcessingSpan row, boolean postgresJson) throws SQLException {
-        switch (col) {
-            case "input" -> bindJson(ps, idx, row.getInput(), postgresJson);
-            case "output" -> bindJson(ps, idx, row.getOutput(), postgresJson);
-            case "metadata" -> bindJson(ps, idx, row.getMetadata(), postgresJson);
-            case "started_at" -> bindTimestamp(ps, idx, row.getStartedAt());
-            case "finished_at" -> bindTimestamp(ps, idx, row.getFinishedAt());
-            case "duration_ms" -> ps.setLong(idx, row.getDurationMs());
-            case "updated_at" -> ps.setTimestamp(idx,
-                    Timestamp.from(OffsetDateTime.now(ZoneOffset.UTC).toInstant()));
-            case "error_code" -> ps.setString(idx, nullIfEmpty(row.getErrorCode()));
-            case "error_message" -> ps.setString(idx, nullIfEmpty(row.getErrorMessage()));
-            case "error_detail" -> ps.setString(idx, nullIfEmpty(row.getErrorDetail()));
-            case "status" -> ps.setString(idx, row.getStatus());
-            default -> ps.setObject(idx, null);
-        }
-    }
-
-    private void bindJson(PreparedStatement ps, int idx, Map<String, Object> value,
-                          boolean postgresJson) throws SQLException {
-        if (value == null) {
-            ps.setNull(idx, Types.NULL);
-            return;
-        }
-        String json;
-        try {
-            json = MAPPER.writeValueAsString(value);
-        } catch (Exception e) {
-            throw new SQLException("serialize span json: " + e.getMessage(), e);
-        }
-        if (postgresJson) {
-            ps.setObject(idx, json, Types.OTHER);
-        } else {
-            ps.setString(idx, json);
-        }
-    }
-
-    private static void bindTimestamp(PreparedStatement ps, int idx, OffsetDateTime value)
-            throws SQLException {
-        if (value == null) {
-            ps.setNull(idx, Types.TIMESTAMP_WITH_TIMEZONE);
-            return;
-        }
-        ps.setTimestamp(idx, Timestamp.from(value.toInstant()));
-    }
-
-    private static String nullIfEmpty(String s) {
-        return s == null || s.isEmpty() ? null : s;
+        mapper.insertRow(row);
     }
 
     /** MAX(attempt)+1。 */
     public int nextAttempt(long knowledgeId) {
-        Integer max = jdbc.queryForObject(
-                "SELECT COALESCE(MAX(attempt), 0) FROM knowledge_processing_spans"
-                        + " WHERE knowledge_id = ?",
-                Integer.class, knowledgeId);
-        return (max == null ? 0 : max) + 1;
+        return mapper.maxAttempt(knowledgeId) + 1;
     }
+
     public int latestAttempt(long knowledgeId) {
-        Integer max = jdbc.queryForObject(
-                "SELECT COALESCE(MAX(attempt), 0) FROM knowledge_processing_spans"
-                        + " WHERE knowledge_id = ?",
-                Integer.class, knowledgeId);
-        return max == null ? 0 : max;
+        return mapper.maxAttempt(knowledgeId);
     }
 
     /** id ASC 保插入序（fan-out 子 span 的稳定渲染序）。 */
@@ -273,45 +76,25 @@ public class KnowledgeSpanRepository {
         if (knowledgeId <= 0) {
             return List.of();
         }
-        String sql = "SELECT * FROM knowledge_processing_spans WHERE knowledge_id = :knowledgeId"
-                + (attempt > 0 ? " AND attempt = :attempt" : "") + " ORDER BY id ASC";
-        MapSqlParameterSource params = new MapSqlParameterSource("knowledgeId", knowledgeId);
-        if (attempt > 0) {
-            params.addValue("attempt", attempt);
-        }
-        return namedJdbc.query(sql, params, (rs, rowNum) -> mapRow(rs));
+        return mapper.listByAttempt(knowledgeId, attempt);
     }
 
     /** 不存在返回 null。 */
     public KnowledgeProcessingSpan getSpan(long knowledgeId, int attempt, String spanId) {
-        List<KnowledgeProcessingSpan> rows = jdbc.query(
-                "SELECT * FROM knowledge_processing_spans"
-                        + " WHERE knowledge_id = ? AND attempt = ? AND span_id = ?",
-                (rs, rowNum) -> mapRow(rs), knowledgeId, attempt, spanId);
-        return rows.isEmpty() ? null : rows.get(0);
+        return mapper.getSpan(knowledgeId, attempt, spanId);
     }
 
-    /**
-     * 逐层 BFS（每层把 frontier 的 pending/running
-     * 子行翻 cancelled），固定点或 16 层深度上限退出；终态行保持原样。
-     */
+    /** 逐层 BFS（每层把 frontier 的 pending/running 子行翻 cancelled），深度上限 16。 */
     public long cancelDescendants(long knowledgeId, int attempt, String parentSpanId,
                                   String reason) {
         String cleanReason = CleanInvalidUtf8.clean(reason);
         List<String> frontier = new ArrayList<>(List.of(parentSpanId));
         long totalAffected = 0;
         for (int depth = 0; depth < 16 && !frontier.isEmpty(); depth++) {
-            MapSqlParameterSource params = new MapSqlParameterSource()
-                    .addValue("knowledgeId", knowledgeId)
-                    .addValue("attempt", attempt)
-                    .addValue("parentIds", frontier)
-                    .addValue("pending", KnowledgeProcessingSpan.STATUS_PENDING)
-                    .addValue("running", KnowledgeProcessingSpan.STATUS_RUNNING);
-            List<KnowledgeProcessingSpan> children = namedJdbc.query(
-                    "SELECT * FROM knowledge_processing_spans WHERE knowledge_id = :knowledgeId"
-                            + " AND attempt = :attempt AND parent_span_id IN (:parentIds)"
-                            + " AND status IN (:pending, :running)",
-                    params, (rs, rowNum) -> mapRow(rs));
+            List<KnowledgeProcessingSpan> children = mapper.listActiveChildren(
+                    knowledgeId, attempt, frontier,
+                    KnowledgeProcessingSpan.STATUS_PENDING,
+                    KnowledgeProcessingSpan.STATUS_RUNNING);
             if (children.isEmpty()) {
                 break;
             }
@@ -321,37 +104,19 @@ public class KnowledgeSpanRepository {
                 ids.add(c.getSpanId());
                 nextFrontier.add(c.getSpanId());
             }
-            MapSqlParameterSource updateParams = new MapSqlParameterSource()
-                    .addValue("status", KnowledgeProcessingSpan.STATUS_CANCELLED)
-                    .addValue("errorCode", "UPSTREAM_FAILED")
-                    .addValue("errorMessage", cleanReason, Types.VARCHAR)
-                    .addValue("knowledgeId", knowledgeId)
-                    .addValue("attempt", attempt)
-                    .addValue("ids", ids);
-            int affected = namedJdbc.update(
-                    "UPDATE knowledge_processing_spans SET status = :status, error_code = :errorCode,"
-                            + " error_message = :errorMessage WHERE knowledge_id = :knowledgeId"
-                            + " AND attempt = :attempt AND span_id IN (:ids)",
-                    updateParams);
-            totalAffected += affected;
+            totalAffected += mapper.cancelByIds(knowledgeId, attempt, ids,
+                    "UPSTREAM_FAILED", cleanReason);
             frontier = nextFrontier;
         }
         return totalAffected;
     }
 
-    /** 不设 finished_at/duration_ms（保持可观察）。 */
+    /** 不设 duration_ms（保持可观察）。 */
     public long cancelAllOpenSpans(long knowledgeId, int attempt, String errorCode,
                                    String reason) {
-        String cleanCode = CleanInvalidUtf8.clean(errorCode);
-        String cleanReason = CleanInvalidUtf8.clean(reason);
-        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        return jdbc.update(
-                "UPDATE knowledge_processing_spans SET status = ?, error_code = ?,"
-                        + " error_message = ?, finished_at = ?, updated_at = ?"
-                        + " WHERE knowledge_id = ? AND attempt = ? AND status IN (?, ?)",
-                KnowledgeProcessingSpan.STATUS_CANCELLED, cleanCode, cleanReason,
-                Timestamp.from(now.toInstant()), Timestamp.from(now.toInstant()),
-                knowledgeId, attempt,
+        return mapper.cancelAllOpen(knowledgeId, attempt,
+                CleanInvalidUtf8.clean(errorCode), CleanInvalidUtf8.clean(reason),
+                OffsetDateTime.now(ZoneOffset.UTC),
                 KnowledgeProcessingSpan.STATUS_PENDING,
                 KnowledgeProcessingSpan.STATUS_RUNNING);
     }
@@ -359,74 +124,23 @@ public class KnowledgeSpanRepository {
     /** 重开同名子 span 前清掉残留的 pending/running 行。 */
     public long cancelOpenSpansByName(long knowledgeId, int attempt, String name,
                                       String errorCode, String reason) {
-        if (knowledgeId <= 0 || attempt <= 0
-                || name == null || name.isEmpty()) {
+        if (knowledgeId <= 0 || attempt <= 0 || name == null || name.isEmpty()) {
             return 0;
         }
-        String cleanCode = CleanInvalidUtf8.clean(errorCode);
-        String cleanReason = CleanInvalidUtf8.clean(reason);
-        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        return jdbc.update(
-                "UPDATE knowledge_processing_spans SET status = ?, error_code = ?,"
-                        + " error_message = ?, finished_at = ?, updated_at = ?"
-                        + " WHERE knowledge_id = ? AND attempt = ? AND name = ?"
-                        + " AND status IN (?, ?)",
-                KnowledgeProcessingSpan.STATUS_CANCELLED, cleanCode, cleanReason,
-                Timestamp.from(now.toInstant()), Timestamp.from(now.toInstant()),
-                knowledgeId, attempt, name,
+        return mapper.cancelOpenByName(knowledgeId, attempt, name,
+                CleanInvalidUtf8.clean(errorCode), CleanInvalidUtf8.clean(reason),
+                OffsetDateTime.now(ZoneOffset.UTC),
                 KnowledgeProcessingSpan.STATUS_PENDING,
                 KnowledgeProcessingSpan.STATUS_RUNNING);
     }
 
-    /** 调用方未携带租户时的兜底解析；父行缺失返回 0（写入时按 NULL 落库，由 enforce 批次收口）。 */
+    /** 调用方未携带租户时的兜底解析；父行缺失返回 0。 */
     private long resolveTenantId(long knowledgeId) {
         try {
-            Long tenantId = jdbc.queryForObject(
-                    "SELECT tenant_id FROM knowledges WHERE id = ?", Long.class, knowledgeId);
+            Long tenantId = mapper.resolveTenantId(knowledgeId);
             return tenantId == null ? 0 : tenantId;
         } catch (RuntimeException e) {
             return 0;
         }
-    }
-
-    private KnowledgeProcessingSpan mapRow(ResultSet rs) throws SQLException {
-        KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
-        row.setId(rs.getLong("id"));
-        row.setKnowledgeId(rs.getLong("knowledge_id"));
-        row.setTenantId(rs.getLong("tenant_id"));
-        row.setAttempt(rs.getInt("attempt"));
-        row.setSpanId(rs.getString("span_id"));
-        row.setParentSpanId(rs.getString("parent_span_id"));
-        row.setName(rs.getString("name"));
-        row.setKind(rs.getString("kind"));
-        row.setStatus(rs.getString("status"));
-        row.setInput(readJson(rs.getString("input")));
-        row.setOutput(readJson(rs.getString("output")));
-        row.setMetadata(readJson(rs.getString("metadata")));
-        row.setErrorCode(rs.getString("error_code"));
-        row.setErrorMessage(rs.getString("error_message"));
-        row.setErrorDetail(rs.getString("error_detail"));
-        row.setStartedAt(readTimestamp(rs.getTimestamp("started_at")));
-        row.setFinishedAt(readTimestamp(rs.getTimestamp("finished_at")));
-        row.setDurationMs(rs.getLong("duration_ms"));
-        row.setCreatedAt(readTimestamp(rs.getTimestamp("created_at")));
-        row.setUpdatedAt(readTimestamp(rs.getTimestamp("updated_at")));
-        return row;
-    }
-
-    private static Map<String, Object> readJson(String raw) {
-        if (raw == null || raw.isEmpty()) {
-            return null;
-        }
-        try {
-            Map<String, Object> parsed = MAPPER.readValue(raw, MAP_TYPE);
-            return parsed == null || parsed.isEmpty() ? parsed : new LinkedHashMap<>(parsed);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private static OffsetDateTime readTimestamp(Timestamp ts) {
-        return ts == null ? null : OffsetDateTime.ofInstant(ts.toInstant(), ZoneOffset.UTC);
     }
 }

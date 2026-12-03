@@ -12,11 +12,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
 
 /**
  * wiki_pages 仓储语句（{@link com.ragagent.knowledge.wiki.repository.WikiPageRepository} 的配套 SQL）。
@@ -60,51 +55,9 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     String categoryRankOrder =
             "CASE WHEN COALESCE(jsonb_array_length(category_path), 0) > 0 THEN 0 ELSE 1 END ASC";
 
-    // ── 结果映射 ──
-
-    @Results(id = "wikiPageResult", value = {
-            @Result(column = "id", property = "id"),
-            @Result(column = "tenant_id", property = "tenantId"),
-            @Result(column = "knowledge_base_id", property = "knowledgeBaseId"),
-            @Result(column = "slug", property = "slug"),
-            @Result(column = "title", property = "title"),
-            @Result(column = "page_type", property = "pageType"),
-            @Result(column = "status", property = "status"),
-            @Result(column = "content", property = "content"),
-            @Result(column = "summary", property = "summary"),
-            @Result(column = "aliases", property = "aliases",
-                    typeHandler = WikiStringListTypeHandler.class),
-            @Result(column = "parent_slug", property = "parentSlug"),
-            @Result(column = "folder_id", property = "folderId"),
-            @Result(column = "category_path", property = "categoryPath",
-                    typeHandler = WikiStringListTypeHandler.class),
-            @Result(column = "wiki_path", property = "wikiPath"),
-            @Result(column = "depth", property = "depth"),
-            @Result(column = "sort_order", property = "sortOrder"),
-            @Result(column = "source_refs", property = "sourceRefs",
-                    typeHandler = WikiStringListTypeHandler.class),
-            @Result(column = "chunk_refs", property = "chunkRefs",
-                    typeHandler = WikiStringListTypeHandler.class),
-            @Result(column = "in_links", property = "inLinks",
-                    typeHandler = WikiStringListTypeHandler.class),
-            @Result(column = "out_links", property = "outLinks",
-                    typeHandler = WikiStringListTypeHandler.class),
-            @Result(column = "page_metadata", property = "pageMetadata",
-                    typeHandler = PgJsonTypeHandler.class),
-            @Result(column = "version", property = "version"),
-            @Result(column = "last_edit_source", property = "lastEditSource"),
-            @Result(column = "last_editor_id", property = "lastEditorId"),
-            @Result(column = "created_at", property = "createdAt"),
-            @Result(column = "updated_at", property = "updatedAt"),
-            @Result(column = "deleted_at", property = "deletedAt"),
-    })
-    @Select("SELECT * FROM wiki_pages WHERE id = #{id} AND deleted_at IS NULL LIMIT 1")
     WikiPage selectLiveById(@Param("id") long id);
 
     /** 按 (kb, slug) 取活跃页面。 */
-    @ResultMap("wikiPageResult")
-    @Select("SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} AND slug = #{slug} "
-            + "AND deleted_at IS NULL LIMIT 1")
     WikiPage selectLiveBySlug(@Param("kbId") long kbId, @Param("slug") String slug);
 
     /**
@@ -116,24 +69,9 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      *
      * <p>失败（0 行）时调用方负责把 version 还原，保证调用方看不到"没落库却涨了版本"。</p>
      */
-    @Update("UPDATE wiki_pages SET "
-            + "title = #{page.title}, content = #{page.content}, summary = #{page.summary}, "
-            + "page_type = #{page.pageType}, status = #{page.status}, "
-            + "aliases = #{page.aliases, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "out_links = #{page.outLinks, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "source_refs = #{page.sourceRefs, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "chunk_refs = #{page.chunkRefs, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "page_metadata = #{page.pageMetadata, typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}, "
-            + "parent_slug = #{page.parentSlug}, folder_id = #{page.folderId}, "
-            + "category_path = #{page.categoryPath, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "wiki_path = #{page.wikiPath}, depth = #{page.depth}, sort_order = #{page.sortOrder}, "
-            + "last_edit_source = #{page.lastEditSource}, last_editor_id = #{page.lastEditorId}, "
-            + "version = #{page.version}, updated_at = #{page.updatedAt} "
-            + "WHERE id = #{page.id} AND version = #{expectedVersion} AND deleted_at IS NULL")
     int updateWithVersion(@Param("page") WikiPage page, @Param("expectedVersion") int expectedVersion);
 
     /** 活跃行计数：区分"不存在"与"版本冲突" */
-    @Select("SELECT COUNT(*) FROM wiki_pages WHERE id = #{id} AND deleted_at IS NULL")
     long countLiveById(@Param("id") long id);
 
     /**
@@ -141,11 +79,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      * updated_at，<b>不碰 version</b>。用于机器侧链接标记（交叉链接注入、死链清理），
      * 否则首次摄取完成的页面会因为后处理加了个 {@code [[...]]} 包装就跳到 v2。
      */
-    @Update("UPDATE wiki_pages SET "
-            + "content = #{content}, "
-            + "out_links = #{outLinks, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "updated_at = #{updatedAt} "
-            + "WHERE id = #{id} AND deleted_at IS NULL")
     int updateAutoLinkedContent(WikiPage page);
 
     /**
@@ -153,19 +86,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      * 版本语义上的"内容"是用户可见正文（title/content/summary/page_type/status）；
      * 其余（链接、来源引用、chunk 引用、page_metadata）都算记账。
      */
-    @Update("UPDATE wiki_pages SET "
-            + "in_links = #{inLinks, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "out_links = #{outLinks, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "aliases = #{aliases, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "status = #{status}, "
-            + "source_refs = #{sourceRefs, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "chunk_refs = #{chunkRefs, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "page_metadata = #{pageMetadata, typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}, "
-            + "parent_slug = #{parentSlug}, folder_id = #{folderId}, "
-            + "category_path = #{categoryPath, typeHandler=com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler}, "
-            + "wiki_path = #{wikiPath}, depth = #{depth}, sort_order = #{sortOrder}, "
-            + "updated_at = #{updatedAt} "
-            + "WHERE id = #{id} AND deleted_at IS NULL")
     int updateMeta(WikiPage page);
 
     /**
@@ -178,41 +98,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      * @param sortDirection      "ASC" / "DESC"
      * @param wikiPathSort       是否走 wiki_path 专用排序（目录优先 + sort_order + title 兜底）
      */
-    @ResultMap("wikiPageResult")
-    @Select("<script>"
-            + "SELECT * FROM wiki_pages WHERE knowledge_base_id = #{req.knowledgeBaseId} "
-            + "AND deleted_at IS NULL "
-            + "<if test='pageTypes != null and pageTypes.size() > 0'>"
-            + "  AND page_type IN <foreach collection='pageTypes' item='pt' open='(' separator=',' close=')'>#{pt}</foreach>"
-            + "</if>"
-            + "<if test=\"req.status != null and req.status != ''\"> AND status = #{req.status}</if>"
-            + "<if test=\"req.query != null and req.query != ''\">"
-            + "  AND <choose>"
-            + "    <when test='postgres'>"
-            + "      (to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(content, '')) "
-            + "        @@ plainto_tsquery('simple', #{req.query}) "
-            + "       OR CAST(aliases AS VARCHAR) ILIKE #{queryLike})"
-            + "    </when>"
-            + "    <otherwise>"
-            + "      (LOWER(coalesce(title, '') || ' ' || coalesce(content, '')) LIKE LOWER(#{queryLike}) "
-            + "       OR LOWER(CAST(aliases AS VARCHAR)) LIKE LOWER(#{queryLike}))"
-            + "    </otherwise>"
-            + "  </choose>"
-            + "</if>"
-            + "<if test='req.folderId != null'> AND folder_id = #{req.folderId}</if>"
-            + "<if test='req.categoryDepth != null'> AND depth = #{req.categoryDepth}</if>"
-            + "<if test='categoryPathEncoded != null'>"
-            + "  AND <choose>"
-            + "    <when test='postgres'>category_path = CAST(#{categoryPathEncoded} AS jsonb)</when>"
-            + "    <otherwise>REPLACE(CAST(category_path AS VARCHAR), ', ', ',') = #{categoryPathEncoded}</otherwise>"
-            + "  </choose>"
-            + "</if>"
-            + "ORDER BY "
-            + "<if test='wikiPathSort'>" + categoryRankOrder + ",</if>"
-            + "${sortColumn} ${sortDirection}"
-            + "<if test='wikiPathSort'>, sort_order ASC, title ASC</if>"
-            + " LIMIT #{limit} OFFSET #{offset}"
-            + "</script>")
     List<WikiPage> list(@Param("req") WikiPageListRequest req,
                         @Param("pageTypes") List<String> pageTypes,
                         @Param("categoryPathEncoded") String categoryPathEncoded,
@@ -225,35 +110,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
                         @Param("offset") int offset);
 
     /** 与 {@link #list} 完全相同的谓词（改一处必须改两处），只换成 COUNT。 */
-    @Select("<script>"
-            + "SELECT COUNT(*) FROM wiki_pages WHERE knowledge_base_id = #{req.knowledgeBaseId} "
-            + "AND deleted_at IS NULL "
-            + "<if test='pageTypes != null and pageTypes.size() > 0'>"
-            + "  AND page_type IN <foreach collection='pageTypes' item='pt' open='(' separator=',' close=')'>#{pt}</foreach>"
-            + "</if>"
-            + "<if test=\"req.status != null and req.status != ''\"> AND status = #{req.status}</if>"
-            + "<if test=\"req.query != null and req.query != ''\">"
-            + "  AND <choose>"
-            + "    <when test='postgres'>"
-            + "      (to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(content, '')) "
-            + "        @@ plainto_tsquery('simple', #{req.query}) "
-            + "       OR CAST(aliases AS VARCHAR) ILIKE #{queryLike})"
-            + "    </when>"
-            + "    <otherwise>"
-            + "      (LOWER(coalesce(title, '') || ' ' || coalesce(content, '')) LIKE LOWER(#{queryLike}) "
-            + "       OR LOWER(CAST(aliases AS VARCHAR)) LIKE LOWER(#{queryLike}))"
-            + "    </otherwise>"
-            + "  </choose>"
-            + "</if>"
-            + "<if test='req.folderId != null'> AND folder_id = #{req.folderId}</if>"
-            + "<if test='req.categoryDepth != null'> AND depth = #{req.categoryDepth}</if>"
-            + "<if test='categoryPathEncoded != null'>"
-            + "  AND <choose>"
-            + "    <when test='postgres'>category_path = CAST(#{categoryPathEncoded} AS jsonb)</when>"
-            + "    <otherwise>REPLACE(CAST(category_path AS VARCHAR), ', ', ',') = #{categoryPathEncoded}</otherwise>"
-            + "  </choose>"
-            + "</if>"
-            + "</script>")
     long countList(@Param("req") WikiPageListRequest req,
                    @Param("pageTypes") List<String> pageTypes,
                    @Param("categoryPathEncoded") String categoryPathEncoded,
@@ -261,29 +117,10 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
                    @Param("postgres") boolean postgres);
 
     /** 库内该类型全部页面，updated_at DESC */
-    @ResultMap("wikiPageResult")
-    @Select("SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} AND page_type = #{pageType} "
-            + "AND deleted_at IS NULL ORDER BY updated_at DESC")
     List<WikiPage> listByType(@Param("kbId") long kbId, @Param("pageType") String pageType);
 
     // ── WikiIndexEntry 投影 ──
 
-    @Results(id = "wikiIndexEntryResult", value = {
-            @Result(column = "slug", property = "slug"),
-            @Result(column = "title", property = "title"),
-            @Result(column = "summary", property = "summary"),
-            @Result(column = "parent_slug", property = "parentSlug"),
-            @Result(column = "category_path", property = "categoryPath",
-                    typeHandler = WikiStringListTypeHandler.class),
-            @Result(column = "wiki_path", property = "wikiPath"),
-            @Result(column = "depth", property = "depth"),
-            @Result(column = "sort_order", property = "sortOrder"),
-    })
-    @Select("SELECT slug, title, summary, parent_slug, category_path, wiki_path, depth, sort_order "
-            + "FROM wiki_pages WHERE knowledge_base_id = #{kbId} AND page_type = #{pageType} "
-            + "AND status <> #{archived} AND deleted_at IS NULL "
-            + "ORDER BY " + categoryRankOrder + ", wiki_path ASC, sort_order ASC, title ASC "
-            + "LIMIT #{limit} OFFSET #{offset}")
     List<WikiIndexEntry> listByTypeLight(@Param("kbId") long kbId,
                                          @Param("pageType") String pageType,
                                          @Param("archived") String archived,
@@ -291,17 +128,11 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
                                          @Param("offset") int offset);
 
     /** {@link #listByTypeLight} 的计数分支，谓词同上 */
-    @Select("SELECT COUNT(*) FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
-            + "AND page_type = #{pageType} AND status <> #{archived} AND deleted_at IS NULL")
     long countByTypeLight(@Param("kbId") long kbId,
                           @Param("pageType") String pageType,
                           @Param("archived") String archived);
 
     /** 只投影 slug/title/summary，updated_at DESC */
-    @ResultMap("wikiIndexEntryResult")
-    @Select("SELECT slug, title, summary FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
-            + "AND page_type = #{pageType} AND status <> #{archived} AND deleted_at IS NULL "
-            + "ORDER BY updated_at DESC LIMIT #{limit}")
     List<WikiIndexEntry> listByTypeRecent(@Param("kbId") long kbId,
                                           @Param("pageType") String pageType,
                                           @Param("archived") String archived,
@@ -309,20 +140,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
 
     // ── WikiPageLite 投影 ──
 
-    @Results(id = "wikiPageLiteResult", value = {
-            @Result(column = "slug", property = "slug"),
-            @Result(column = "title", property = "title"),
-            @Result(column = "page_type", property = "pageType"),
-            @Result(column = "status", property = "status"),
-            @Result(column = "aliases", property = "aliases",
-                    typeHandler = WikiStringListTypeHandler.class),
-            @Result(column = "out_links", property = "outLinks",
-                    typeHandler = WikiStringListTypeHandler.class),
-    })
-    @Select("<script>SELECT slug, title, page_type, status, aliases, out_links FROM wiki_pages "
-            + "WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL "
-            + "AND slug IN <foreach collection='slugs' item='s' open='(' separator=',' close=')'>#{s}</foreach>"
-            + "</script>")
     List<WikiPageLite> listLiteBySlugs(@Param("kbId") long kbId, @Param("slugs") List<String> slugs);
 
     /**
@@ -333,13 +150,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      * H2 用 Java 正则 {@code \s}（H2 的 REGEXP_REPLACE 走 JVM 正则，不认 POSIX 括号类）。
      * 该表达式是<b>编译期常量</b>，不含用户输入，故可安全注入。</p>
      */
-    @ResultMap("wikiPageLiteResult")
-    @Select("<script>SELECT slug, title, page_type, status, aliases, out_links FROM wiki_pages "
-            + "WHERE knowledge_base_id = #{kbId} AND page_type = #{pageType} "
-            + "AND status &lt;&gt; #{archived} AND deleted_at IS NULL "
-            + "AND ${normExpr} IN <foreach collection='identities' item='i' open='(' separator=',' close=')'>#{i}</foreach> "
-            + "ORDER BY slug ASC LIMIT #{limit}"
-            + "</script>")
     List<WikiPageLite> findPagesByNormalizedTitles(@Param("kbId") long kbId,
                                                    @Param("pageType") String pageType,
                                                    @Param("archived") String archived,
@@ -358,15 +168,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      *
      * <p>legacy 前缀分支（"id|title"）两侧都用 LIKE。</p>
      */
-    @ResultMap("wikiPageResult")
-    @Select("<script>SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL "
-            + "AND ("
-            + "<choose>"
-            + "  <when test='postgres'>source_refs @&gt; CAST(#{needle} AS jsonb)</when>"
-            + "  <otherwise>CAST(source_refs AS VARCHAR) LIKE #{needleLike}</otherwise>"
-            + "</choose>"
-            + " OR CAST(source_refs AS VARCHAR) LIKE #{prefixLike})"
-            + "</script>")
     List<WikiPage> listBySourceRef(@Param("kbId") long kbId,
                                    @Param("postgres") boolean postgres,
                                    @Param("needle") String needle,
@@ -374,14 +175,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
                                    @Param("prefixLike") String prefixLike);
 
     /** 同一谓词，投影到单列 slug */
-    @Select("<script>SELECT slug FROM wiki_pages WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL "
-            + "AND ("
-            + "<choose>"
-            + "  <when test='postgres'>source_refs @&gt; CAST(#{needle} AS jsonb)</when>"
-            + "  <otherwise>CAST(source_refs AS VARCHAR) LIKE #{needleLike}</otherwise>"
-            + "</choose>"
-            + " OR CAST(source_refs AS VARCHAR) LIKE #{prefixLike})"
-            + "</script>")
     List<String> listSlugsBySourceRef(@Param("kbId") long kbId,
                                       @Param("postgres") boolean postgres,
                                       @Param("needle") String needle,
@@ -405,22 +198,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
         }
     }
 
-    @Results(id = "wikiSummaryRowResult", value = {
-            @Result(column = "content", property = "content"),
-            @Result(column = "source_refs", property = "sourceRefs",
-                    typeHandler = WikiStringListTypeHandler.class),
-    })
-    @Select("<script>SELECT content, source_refs FROM wiki_pages "
-            + "WHERE knowledge_base_id = #{kbId} AND page_type = #{summaryType} "
-            + "AND status &lt;&gt; #{archived} AND deleted_at IS NULL AND ("
-            + "<foreach collection='needles' item='n' separator=' OR '>"
-            + "<choose>"
-            + "  <when test='postgres'>source_refs @&gt; CAST(#{n.needle} AS jsonb)</when>"
-            + "  <otherwise>CAST(source_refs AS VARCHAR) LIKE #{n.exactLike}</otherwise>"
-            + "</choose>"
-            + " OR CAST(source_refs AS VARCHAR) LIKE #{n.prefixLike}"
-            + "</foreach>"
-            + ")</script>")
     List<SummaryRow> listSummariesByKnowledgeIDs(
             @Param("kbId") long kbId,
             @Param("summaryType") String summaryType,
@@ -431,29 +208,17 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     // ── 存在性 / slug 集合 ──
 
     /** 存在性判定：只有"非归档的活跃 slug"才算 true */
-    @Select("<script>SELECT slug FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
-            + "AND status &lt;&gt; #{archived} AND deleted_at IS NULL "
-            + "AND slug IN <foreach collection='slugs' item='s' open='(' separator=',' close=')'>#{s}</foreach>"
-            + "</script>")
     List<String> selectLiveSlugs(@Param("kbId") long kbId,
                                  @Param("archived") String archived,
                                  @Param("slugs") List<String> slugs);
 
     /** 全部活跃 slug。 */
-    @Select("SELECT slug FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
-            + "AND status <> #{archived} AND deleted_at IS NULL")
     List<String> selectAllLiveSlugs(@Param("kbId") long kbId, @Param("archived") String archived);
 
     /**
      * 按 id ASC 的游标分页，
      * <b>排除 archived</b>；limit 夹在 [1, 500] 由 repository 负责。
      */
-    @ResultMap("wikiPageResult")
-    @Select("<script>SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
-            + "AND status &lt;&gt; #{archived} AND deleted_at IS NULL "
-            + "<if test=\"cursor != null\"> AND id &gt; #{cursor}</if> "
-            + "ORDER BY id ASC LIMIT #{limit}"
-            + "</script>")
     List<WikiPage> listPagesCursor(@Param("kbId") long kbId,
                                    @Param("archived") String archived,
                                    @Param("cursor") Long cursor,
@@ -462,17 +227,9 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     // ── 目录 / 统计 ──
 
     /** 全部非归档页面，page_type ASC, title ASC */
-    @ResultMap("wikiPageResult")
-    @Select("SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
-            + "AND status <> #{archived} AND deleted_at IS NULL "
-            + "ORDER BY page_type ASC, title ASC")
     List<WikiPage> listAll(@Param("kbId") long kbId, @Param("archived") String archived);
 
     /** 按 folder_id 集合取整页（用于子树重算） */
-    @ResultMap("wikiPageResult")
-    @Select("<script>SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL "
-            + "AND folder_id IN <foreach collection='folderIds' item='f' open='(' separator=',' close=')'>#{f}</foreach>"
-            + "</script>")
     List<WikiPage> listPagesByFolderIds(@Param("kbId") long kbId,
                                         @Param("folderIds") List<Long> folderIds);
 
@@ -481,12 +238,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      * 用户可见页面，用于给只有 wiki 的知识库生成兜底推荐问题。
      * <b>排除 index 页与归档页</b>，只取 published 且 title 非空。
      */
-    @ResultMap("wikiPageResult")
-    @Select("<script>SELECT * FROM wiki_pages WHERE deleted_at IS NULL "
-            + "AND knowledge_base_id IN <foreach collection='kbIds' item='kb' open='(' separator=',' close=')'>#{kb}</foreach> "
-            + "AND page_type &lt;&gt; #{indexType} AND status = #{published} AND title &lt;&gt; '' "
-            + "ORDER BY updated_at DESC LIMIT #{limit}"
-            + "</script>")
     List<WikiPage> listRecentForSuggestions(@Param("tenantId") long tenantId,
                                             @Param("kbIds") List<Long> kbIds,
                                             @Param("indexType") String indexType,
@@ -494,9 +245,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
                                             @Param("limit") int limit);
 
     /** 非归档，按 page_type 分组计数 */
-    @Select("SELECT page_type AS pageType, COUNT(*) AS count FROM wiki_pages "
-            + "WHERE knowledge_base_id = #{kbId} AND status <> #{archived} AND deleted_at IS NULL "
-            + "GROUP BY page_type")
     List<TypeCount> countByType(@Param("kbId") long kbId, @Param("archived") String archived);
 
     /** CountByType 的行载体 */
@@ -521,17 +269,11 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      * （jsonb 字面量 {@code null} 不算空）；H2 下该 CAST 是恒等变换，
      * 而 {@link WikiStringListTypeHandler} 对空列表写出的正是 {@code []}。</p>
      */
-    @Select("SELECT COUNT(*) FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
-            + "AND status <> #{archived} AND deleted_at IS NULL "
-            + "AND (in_links IS NULL OR CAST(in_links AS VARCHAR) = '[]') "
-            + "AND page_type <> #{indexType}")
     long countOrphans(@Param("kbId") long kbId,
                       @Param("archived") String archived,
                       @Param("indexType") String indexType);
 
     /** 某文件夹下直接挂的活跃页面数（排除归档） */
-    @Select("SELECT COUNT(*) FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
-            + "AND folder_id = #{folderId} AND status <> #{archived} AND deleted_at IS NULL")
     long countPagesInFolder(@Param("kbId") long kbId,
                             @Param("folderId") long folderId,
                             @Param("archived") String archived);
@@ -549,13 +291,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     }
 
     /** 按 folder_id 分组的活跃页面数 */
-    @Select("<script>SELECT folder_id AS folderId, COUNT(*) AS count FROM wiki_pages "
-            + "WHERE knowledge_base_id = #{kbId} AND status &lt;&gt; #{archived} AND deleted_at IS NULL "
-            + "<if test='pageTypes != null and pageTypes.size() > 0'>"
-            + "AND page_type IN <foreach collection='pageTypes' item='pt' open='(' separator=',' close=')'>#{pt}</foreach>"
-            + "</if>"
-            + "GROUP BY folder_id"
-            + "</script>")
     List<FolderCount> countPagesByFolder(@Param("kbId") long kbId,
                                          @Param("archived") String archived,
                                          @Param("pageTypes") List<String> pageTypes);
@@ -578,28 +313,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      * 用 {@code REGEXP_LIKE(col, ?, 'i')} 表达同一语义
      * （H2 的 REGEXP_LIKE 走 JVM 正则，flags 'i' = 大小写不敏感）。</p>
      */
-    @ResultMap("wikiPageResult")
-    @Select("<script>SELECT *, "
-            + "CASE "
-            + "<choose><when test='postgres'>"
-            + "WHEN title ~* #{query} THEN 4 WHEN slug ~* #{query} THEN 3 "
-            + "WHEN summary ~* #{query} THEN 2 WHEN content ~* #{query} THEN 1 "
-            + "</when><otherwise>"
-            + "WHEN REGEXP_LIKE(title, #{query}, 'i') THEN 4 WHEN REGEXP_LIKE(slug, #{query}, 'i') THEN 3 "
-            + "WHEN REGEXP_LIKE(summary, #{query}, 'i') THEN 2 WHEN REGEXP_LIKE(content, #{query}, 'i') THEN 1 "
-            + "</otherwise></choose>"
-            + "ELSE 0 END AS match_rank FROM wiki_pages "
-            + "WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL "
-            + "AND (<choose>"
-            + "<when test='postgres'>"
-            + "title ~* #{query} OR content ~* #{query} OR summary ~* #{query} OR slug ~* #{query}"
-            + "</when><otherwise>"
-            + "REGEXP_LIKE(title, #{query}, 'i') OR REGEXP_LIKE(content, #{query}, 'i') "
-            + "OR REGEXP_LIKE(summary, #{query}, 'i') OR REGEXP_LIKE(slug, #{query}, 'i')"
-            + "</otherwise></choose>) "
-            + "AND status &lt;&gt; #{archived} "
-            + "ORDER BY match_rank DESC, updated_at DESC LIMIT #{limit}"
-            + "</script>")
     List<WikiPage> search(@Param("kbId") long kbId,
                           @Param("query") String query,
                           @Param("archived") String archived,
@@ -607,14 +320,6 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
                           @Param("limit") int limit);
 
     /** 依赖 pg_trgm 三元组相似度；非 PG 方言下跑不起来 */
-    @ResultMap("wikiPageLiteResult")
-    @Select("<script>SELECT slug, title, page_type, status, aliases, out_links, "
-            + "similarity(lower(title), #{query}) AS sim FROM wiki_pages "
-            + "WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL AND status &lt;&gt; #{archived} "
-            + "AND page_type IN <foreach collection='pageTypes' item='pt' open='(' separator=',' close=')'>#{pt}</foreach> "
-            + "AND lower(title) % #{query} "
-            + "ORDER BY sim DESC LIMIT #{limit}"
-            + "</script>")
     List<WikiPageLite> findSimilarPages(@Param("kbId") long kbId,
                                         @Param("query") String query,
                                         @Param("archived") String archived,
@@ -624,13 +329,10 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     // ── 软删除 ──
 
     /** 按 (kb, slug) 软删除，0 行 = not found */
-    @Update("UPDATE wiki_pages SET deleted_at = #{deletedAt} "
-            + "WHERE knowledge_base_id = #{kbId} AND slug = #{slug} AND deleted_at IS NULL")
     int softDeleteBySlug(@Param("kbId") long kbId, @Param("slug") String slug,
                          @Param("deletedAt") OffsetDateTime deletedAt);
 
     /** 按 id 软删除。 */
-    @Update("UPDATE wiki_pages SET deleted_at = #{deletedAt} WHERE id = #{id} AND deleted_at IS NULL")
     int softDeleteById(@Param("id") long id, @Param("deletedAt") OffsetDateTime deletedAt);
 
 }

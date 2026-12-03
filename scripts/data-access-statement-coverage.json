@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-03",
  "note": "Task 0 机器盘点：source=annotation 的条目与 MapperSqlAnnotationsTest 双向对账；迁移后改 source 或删除条目，基线不得空转。",
- "total": 297,
+ "total": 314,
  "statements": [
   {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#getByIdAndTenant",
@@ -1443,7 +1443,7 @@
    "id": "com.ragagent.knowledge.mapper.ChunkMapper#findFaqDuplicateChunk",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "chunks"
@@ -1467,7 +1467,7 @@
    "id": "com.ragagent.knowledge.mapper.ChunkMapper#listRecentDocumentChunksWithQuestions",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "chunks"
@@ -1487,7 +1487,7 @@
    "id": "com.ragagent.knowledge.mapper.ChunkMapper#listRecommendedFaqChunks",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "chunks"
@@ -1508,7 +1508,7 @@
    "id": "com.ragagent.knowledge.mapper.ChunkMapper#selectIdsByTag",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "chunks"
@@ -1531,7 +1531,7 @@
    "id": "com.ragagent.knowledge.mapper.ChunkMapper#updateAllFieldsExceptSeqId",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "chunks"
@@ -1556,7 +1556,7 @@
    "id": "com.ragagent.knowledge.mapper.ChunkMapper#updateChunksCase",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/ChunkMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "chunks"
@@ -1577,10 +1577,291 @@
    "migrationTask": "Task 8"
   },
   {
+   "id": "com.ragagent.knowledge.mapper.GrepChunkMapper#countEnabledChunks",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/GrepChunkMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "chunks"
+   ],
+   "shape": [
+    "dynamic",
+    "tenant_condition"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.GrepChunkMapper#grepGeneric",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/GrepChunkMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "chunks",
+    "knowledges"
+   ],
+   "shape": [
+    "dynamic",
+    "tenant_condition"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.GrepChunkMapper#grepH2",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/GrepChunkMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "chunks",
+    "knowledges"
+   ],
+   "shape": [
+    "dynamic",
+    "tenant_condition"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.GrepChunkMapper#grepPostgres",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/GrepChunkMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "chunks",
+    "knowledges"
+   ],
+   "shape": [
+    "dynamic",
+    "tenant_condition"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.GrepChunkMapper#tagIdsByKnowledgeIds",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/GrepChunkMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledge_tag_relations"
+   ],
+   "shape": [
+    "dynamic",
+    "tenant_condition"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#cancelAllOpen",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#cancelByIds",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#cancelOpenByName",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#countByKey",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#getSpan",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#insertRow",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Insert",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#listActiveChildren",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#listByAttempt",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#maxAttempt",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#resolveTenantId",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "knowledge_processing_spans",
+    "knowledges"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#updateDynamic",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
+   "id": "com.ragagent.knowledge.mapper.KnowledgeSpanMapper#upsertPostgres",
+   "domain": "knowledge",
+   "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeSpanMapper.java",
+   "source": "xml",
+   "kind": "Insert",
+   "tables": [
+    "knowledge_processing_spans"
+   ],
+   "shape": [
+    "jsonb"
+   ],
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "Task 8"
+  },
+  {
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#batchCountChunkRefs",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "chunks"
@@ -1603,7 +1884,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#batchCountKnowledgeRefs",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tag_relations",
@@ -1627,7 +1908,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countByKB",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -1649,7 +1930,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countChunkRefs",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "chunks"
@@ -1671,7 +1952,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#countKnowledgeRefs",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tag_relations",
@@ -1694,7 +1975,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#deleteByTenantAndId",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "knowledge_tags"
@@ -1715,7 +1996,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#deleteRelations",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "knowledge_tag_relations"
@@ -1734,7 +2015,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#deleteUnusedTags",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "chunks",
@@ -1760,7 +2041,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#findTagsByIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -1779,7 +2060,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertRelation",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "knowledge_tag_relations"
@@ -1801,7 +2082,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertTag",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "knowledge_tags"
@@ -1822,7 +2103,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#insertTagPg",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "knowledge_tags"
@@ -1843,7 +2124,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listByKB",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -1864,7 +2145,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listByKBKeyword",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -1886,7 +2167,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#listKnowledgeIdsByTagIdsForTenant",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledges",
@@ -1906,7 +2187,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#maxSeqId",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -1925,7 +2206,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndId",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -1946,7 +2227,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -1969,7 +2250,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndSeqId",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -1990,7 +2271,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantAndSeqIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -2012,7 +2293,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectByTenantKbAndName",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -2033,7 +2314,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectKnowledgeIdsByTagIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tag_relations",
@@ -2056,7 +2337,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectSeqIdById",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tags"
@@ -2075,7 +2356,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#selectTagsWithKnowledgeId",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "knowledge_tag_relations",
@@ -2098,7 +2379,7 @@
    "id": "com.ragagent.knowledge.mapper.KnowledgeTagMapper#updateTag",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/mapper/KnowledgeTagMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "knowledge_tags"
@@ -2119,7 +2400,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper#claimByIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/TaskPendingOpMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "task_pending_ops"
@@ -2138,7 +2419,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper#distinctIngestScopeIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/TaskPendingOpMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "task_pending_ops"
@@ -2155,7 +2436,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper#incrementFailCount",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/TaskPendingOpMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "task_pending_ops"
@@ -2172,7 +2453,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper#releaseByIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/TaskPendingOpMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "task_pending_ops"
@@ -2193,7 +2474,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#countLiveById",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_folders"
@@ -2210,7 +2491,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#listAllFolders",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_folders"
@@ -2229,7 +2510,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#listChildFolders",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_folders"
@@ -2249,7 +2530,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#listDistinctPaths",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_folders"
@@ -2266,7 +2547,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#selectChildByName",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_folders"
@@ -2283,7 +2564,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#selectFolderById",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_folders"
@@ -2300,7 +2581,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#softDeleteIfEmpty",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_folders",
@@ -2318,7 +2599,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiFolderMapper#updateFolder",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiFolderMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_folders"
@@ -2337,7 +2618,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageIssueMapper#listIssues",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageIssueMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_page_issues"
@@ -2361,7 +2642,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageIssueMapper#selectIssueById",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageIssueMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_page_issues"
@@ -2378,7 +2659,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageIssueMapper#updateIssueStatus",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageIssueMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_page_issues"
@@ -2401,7 +2682,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countByType",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2422,7 +2703,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countByTypeLight",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2439,7 +2720,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countList",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2457,7 +2738,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countLiveById",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2474,7 +2755,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countOrphans",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2494,7 +2775,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countPagesByFolder",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2514,7 +2795,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#countPagesInFolder",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2533,7 +2814,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#findPagesByNormalizedTitles",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2555,7 +2836,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#findSimilarPages",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2573,7 +2854,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#list",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2612,7 +2893,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listAll",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2633,7 +2914,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listBySourceRef",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2653,7 +2934,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listByType",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2672,7 +2953,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listByTypeLight",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2691,7 +2972,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listByTypeRecent",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2710,7 +2991,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listLiteBySlugs",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2728,7 +3009,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listPagesByFolderIds",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2746,7 +3027,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listPagesCursor",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2767,7 +3048,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listRecentForSuggestions",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2787,7 +3068,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listSlugsBySourceRef",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2807,7 +3088,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#listSummariesByKnowledgeIDs",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2828,7 +3109,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#search",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2867,7 +3148,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectAllLiveSlugs",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2884,7 +3165,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectLiveById",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2901,7 +3182,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectLiveBySlug",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2918,7 +3199,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#selectLiveSlugs",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_pages"
@@ -2936,7 +3217,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#softDeleteById",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_pages"
@@ -2953,7 +3234,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#softDeleteBySlug",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_pages"
@@ -2970,7 +3251,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#updateAutoLinkedContent",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_pages"
@@ -2993,7 +3274,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#updateMeta",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_pages"
@@ -3013,7 +3294,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageMapper#updateWithVersion",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_pages"
@@ -3031,7 +3312,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#countRevisions",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_page_revisions"
@@ -3048,7 +3329,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#deleteByPageId",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_page_revisions"
@@ -3065,7 +3346,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#insertSnapshotDoNothing",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "wiki_page_revisions"
@@ -3087,7 +3368,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#listRevisions",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_page_revisions"
@@ -3107,7 +3388,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#pruneBelowVersion",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_page_revisions"
@@ -3124,7 +3405,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#pruneBySources",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "wiki_page_revisions"
@@ -3143,7 +3424,7 @@
    "id": "com.ragagent.knowledge.wiki.mapper.WikiPageRevisionMapper#selectRevision",
    "domain": "knowledge",
    "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "wiki_page_revisions"
@@ -3729,7 +4010,7 @@
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#bump",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_doc_affinity"
@@ -3749,7 +4030,7 @@
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#countFamiliar",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_doc_affinity"
@@ -3766,7 +4047,7 @@
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#deleteAllInScope",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "memory_doc_affinity"
@@ -3785,7 +4066,7 @@
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#deleteScoped",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "memory_doc_affinity"
@@ -3802,7 +4083,7 @@
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#insertIfAbsentOther",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_doc_affinity"
@@ -3819,7 +4100,7 @@
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#insertIfAbsentPostgres",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_doc_affinity"
@@ -3840,7 +4121,7 @@
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#listFamiliar",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_doc_affinity"
@@ -3857,7 +4138,7 @@
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#selectByKnowledgeIds",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_doc_affinity"
@@ -3875,7 +4156,7 @@
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#selectScopedById",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_doc_affinity"
@@ -3892,7 +4173,7 @@
    "id": "com.ragagent.memory.mapper.MemoryDocAffinityMapper#topAffinity",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryDocAffinityMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_doc_affinity"
@@ -3910,7 +4191,7 @@
    "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#bumpExisting",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_extraction_sessions"
@@ -3927,7 +4208,7 @@
    "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#checkpoint",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_extraction_sessions"
@@ -3953,7 +4234,7 @@
    "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#countPendingProbe",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_extraction_sessions"
@@ -3970,7 +4251,7 @@
    "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#insertIfAbsentOther",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_extraction_sessions"
@@ -3987,7 +4268,7 @@
    "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#insertIfAbsentPostgres",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_extraction_sessions"
@@ -4008,7 +4289,7 @@
    "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#listPending",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_extraction_sessions"
@@ -4025,7 +4306,7 @@
    "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#recordFailure",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_extraction_sessions"
@@ -4044,7 +4325,7 @@
    "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#selectBySessionId",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_extraction_sessions"
@@ -4061,7 +4342,7 @@
    "id": "com.ragagent.memory.mapper.MemoryExtractionSessionMapper#upsertBumpPostgres",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_extraction_sessions"
@@ -4079,7 +4360,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#deleteAllInScope",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "memory_item_embeddings"
@@ -4100,7 +4381,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#deleteByItemId",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "memory_item_embeddings"
@@ -4121,7 +4402,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#insertRow",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_item_embeddings"
@@ -4142,7 +4423,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#rankInDatabase",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_item_embeddings",
@@ -4165,7 +4446,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectByItemId",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_item_embeddings"
@@ -4186,7 +4467,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectByItemIds",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_item_embeddings"
@@ -4208,7 +4489,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectPendingVectorColumn",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_item_embeddings"
@@ -4229,7 +4510,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#selectScopedVectors",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_item_embeddings",
@@ -4252,7 +4533,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#upsertPostgres",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_item_embeddings"
@@ -4274,7 +4555,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemEmbeddingMapper#writeVectorColumn",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_item_embeddings"
@@ -4293,7 +4574,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#activateItem",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_items"
@@ -4312,7 +4593,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#archiveExcept",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_items"
@@ -4332,7 +4613,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#countByStatus",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4351,7 +4632,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#countListItems",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4371,7 +4652,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#deleteAllInScope",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "memory_items"
@@ -4391,7 +4672,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#deleteScoped",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "memory_items"
@@ -4410,7 +4691,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#expireOverdue",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_items"
@@ -4431,7 +4712,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#findLiveByKey",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4451,7 +4732,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#itemsMissingEmbeddings",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_item_embeddings",
@@ -4472,7 +4753,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#listActiveByKinds",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4493,7 +4774,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#listActiveResident",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4514,7 +4795,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#listByNormalizedKey",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4534,7 +4815,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#listItems",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4556,7 +4837,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#listLive",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4578,7 +4859,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#selectByIds",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4598,7 +4879,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#selectScoped",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4617,7 +4898,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#selectSurvivorIds",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_items"
@@ -4636,7 +4917,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedeByIds",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_items"
@@ -4656,7 +4937,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedeForConfirm",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_items"
@@ -4676,7 +4957,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedeItem",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_items"
@@ -4697,7 +4978,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedePendingReplacements",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_items"
@@ -4716,7 +4997,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#supersedeProposalsOf",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_items"
@@ -4735,7 +5016,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#touchUsed",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_items"
@@ -4757,7 +5038,7 @@
    "id": "com.ragagent.memory.mapper.MemoryItemMapper#updateItemContent",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryItemMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_items"
@@ -4778,7 +5059,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#deleteByScope",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "memory_subjects"
@@ -4799,7 +5080,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#insertIfAbsentOther",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_subjects"
@@ -4820,7 +5101,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#insertIfAbsentPostgres",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_subjects"
@@ -4843,7 +5124,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#markConsolidated",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_subjects"
@@ -4864,7 +5145,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#markForcedConsolidated",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_subjects"
@@ -4885,7 +5166,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#saveExtractionState",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_subjects"
@@ -4906,7 +5187,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#selectByScope",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_subjects"
@@ -4926,7 +5207,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#selectByScopeForUpdate",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_subjects"
@@ -4947,7 +5228,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#updateBlock",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_subjects"
@@ -4967,7 +5248,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#updateEnabled",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_subjects"
@@ -4988,7 +5269,7 @@
    "id": "com.ragagent.memory.mapper.MemorySubjectMapper#updateLastExtractedAt",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemorySubjectMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_subjects"
@@ -5008,7 +5289,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#countByFingerprint",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_tombstones"
@@ -5025,7 +5306,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#countBySourceMessage",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_tombstones"
@@ -5043,7 +5324,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#deleteExcept",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "memory_tombstones"
@@ -5061,7 +5342,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#insertIfAbsentOther",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_tombstones"
@@ -5078,7 +5359,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#insertIfAbsentPostgres",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_tombstones"
@@ -5099,7 +5380,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#listTombstones",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_tombstones"
@@ -5119,7 +5400,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTombstoneMapper#selectNewestIds",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTombstoneMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_tombstones"
@@ -5136,7 +5417,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#bumpHits",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_topic_stats"
@@ -5153,7 +5434,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#countByKey",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_topic_stats"
@@ -5170,7 +5451,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#countUnpromoted",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_topic_stats"
@@ -5187,7 +5468,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#deleteAllInScope",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "memory_topic_stats"
@@ -5206,7 +5487,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#deleteScoped",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "memory_topic_stats"
@@ -5223,7 +5504,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#insertIfAbsentOther",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_topic_stats"
@@ -5241,7 +5522,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#insertIfAbsentPostgres",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "memory_topic_stats"
@@ -5263,7 +5544,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#listUnpromoted",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_topic_stats"
@@ -5280,7 +5561,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#markPromoted",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_topic_stats"
@@ -5297,7 +5578,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#rename",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_topic_stats"
@@ -5320,7 +5601,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#selectByKey",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_topic_stats"
@@ -5337,7 +5618,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#selectScopedById",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_topic_stats"
@@ -5354,7 +5635,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#topTopics",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "memory_topic_stats"
@@ -5374,7 +5655,7 @@
    "id": "com.ragagent.memory.mapper.MemoryTopicStatMapper#updateAliases",
    "domain": "memory",
    "file": "backend/app/src/main/java/com/ragagent/memory/mapper/MemoryTopicStatMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "memory_topic_stats"

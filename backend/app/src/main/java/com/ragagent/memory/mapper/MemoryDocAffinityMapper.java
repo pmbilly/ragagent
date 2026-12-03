@@ -4,12 +4,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.ragagent.memory.dto.MemoryDocAffinity;
 import java.time.OffsetDateTime;
 import java.util.List;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
 
 /**
  * {@code memory_doc_affinity} 的仓储。
@@ -24,23 +20,9 @@ import org.apache.ibatis.annotations.Update;
 public interface MemoryDocAffinityMapper extends BaseMapper<MemoryDocAffinity> {
 
     /** 文档亲和插入：冲突时什么都不做（hits 起始 0，真值来自自增）。 */
-    @Insert("INSERT INTO memory_doc_affinity "
-            + "(id, tenant_id, subject_id, knowledge_id, knowledge_base_id, title, hits, "
-            + " last_used_at, created_at, updated_at) "
-            + "VALUES (#{r.id}, #{r.tenantId}, #{r.subjectId}, #{r.knowledgeId}, #{r.knowledgeBaseId}, "
-            + "        #{r.title}, #{r.hits}, #{r.lastUsedAt}, #{r.createdAt}, #{r.updatedAt}) "
-            + "ON CONFLICT (tenant_id, subject_id, knowledge_id) DO NOTHING")
     int insertIfAbsentPostgres(@Param("r") MemoryDocAffinity row);
 
     /** H2 没有 {@code ON CONFLICT}——等价的条件插入。 */
-    @Insert("INSERT INTO memory_doc_affinity "
-            + "(id, tenant_id, subject_id, knowledge_id, knowledge_base_id, title, hits, "
-            + " last_used_at, created_at, updated_at) "
-            + "SELECT #{r.id}, #{r.tenantId}, #{r.subjectId}, #{r.knowledgeId}, #{r.knowledgeBaseId}, "
-            + "       #{r.title}, #{r.hits}, #{r.lastUsedAt}, #{r.createdAt}, #{r.updatedAt} "
-            + "WHERE NOT EXISTS (SELECT 1 FROM memory_doc_affinity "
-            + "  WHERE tenant_id = #{r.tenantId} AND subject_id = #{r.subjectId} "
-            + "  AND knowledge_id = #{r.knowledgeId})")
     int insertIfAbsentOther(@Param("r") MemoryDocAffinity row);
 
     /**
@@ -49,48 +31,27 @@ public interface MemoryDocAffinityMapper extends BaseMapper<MemoryDocAffinity> {
      * <p>{@code title} / {@code knowledge_base_id} 走 {@code <if>}：
      * 只在非空时才写入，空值就保持原样。</p>
      */
-    @Update("<script>"
-            + "UPDATE memory_doc_affinity SET hits = hits + 1, last_used_at = #{now}, updated_at = #{now}"
-            + "<if test='title != null and title != \"\"'>, title = #{title}</if>"
-            + "<if test='knowledgeBaseId != null'>, knowledge_base_id = #{knowledgeBaseId}</if>"
-            + " WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND knowledge_id = #{knowledgeId}"
-            + "</script>")
     int bump(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
              @Param("knowledgeId") Long knowledgeId, @Param("title") String title,
              @Param("knowledgeBaseId") Long knowledgeBaseId, @Param("now") OffsetDateTime now);
 
     /** 按 knowledge_id 批量取命中数。 */
-    @Select("<script>"
-            + "SELECT * FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND knowledge_id IN <foreach collection='ids' item='i' open='(' separator=',' close=')'>#{i}</foreach>"
-            + "</script>")
     List<MemoryDocAffinity> selectByKnowledgeIds(@Param("tenantId") long tenantId,
                                                  @Param("subjectId") String subjectId,
                                                  @Param("ids") List<Long> knowledgeIds);
 
     /** 最热文档：{@code hits DESC, last_used_at DESC}。 */
-    @Select("<script>"
-            + "SELECT * FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "ORDER BY hits DESC, last_used_at DESC"
-            + "<if test='limit &gt; 0'> LIMIT #{limit}</if>"
-            + "</script>")
     List<MemoryDocAffinity> topAffinity(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                                         @Param("limit") int limit);
 
-    @Select("SELECT * FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND id = #{id}")
     MemoryDocAffinity selectScopedById(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                                        @Param("id") Long id);
 
     /** 熟悉文档的计数（{@code hits >= minHits}）。 */
-    @Select("SELECT COUNT(*) FROM memory_doc_affinity WHERE tenant_id = #{tenantId} "
-            + "AND subject_id = #{subjectId} AND hits >= #{minHits}")
     long countFamiliar(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                        @Param("minHits") int minHits);
 
     /** 熟悉文档的数据页。 */
-    @Select("SELECT * FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND hits >= #{minHits} ORDER BY hits DESC, last_used_at DESC LIMIT #{limit} OFFSET #{offset}")
     List<MemoryDocAffinity> listFamiliar(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                                          @Param("minHits") int minHits,
                                          @Param("limit") int limit, @Param("offset") int offset);
@@ -100,12 +61,9 @@ public interface MemoryDocAffinityMapper extends BaseMapper<MemoryDocAffinity> {
      *
      * <p>⚠️ 不能用 {@code deleteById}——只按主键会删掉别的主体的行。</p>
      */
-    @Delete("DELETE FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND id = #{id}")
     int deleteScoped(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                      @Param("id") Long id);
 
     /** 整 scope 的物理删。 */
-    @Delete("DELETE FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}")
     int deleteAllInScope(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId);
 }

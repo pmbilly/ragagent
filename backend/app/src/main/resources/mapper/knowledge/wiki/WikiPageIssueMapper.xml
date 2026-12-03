@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  wiki_page_issues 仓储语句。软删显式 deleted_at IS NULL；列表按 created_at DESC；
+  suspected_knowledge_ids jsonb 列读回挂 TypeHandler。
+-->
+<mapper namespace="com.ragagent.knowledge.wiki.mapper.WikiPageIssueMapper">
+
+    <sql id="cols">
+        id, tenant_id, knowledge_base_id, slug, issue_type, description,
+        suspected_knowledge_ids, status, reported_by, created_at, updated_at, deleted_at
+    </sql>
+
+    <resultMap id="wikiPageIssueResult"
+               type="com.ragagent.knowledge.wiki.domain.WikiPageIssue">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="knowledge_base_id" property="knowledgeBaseId"/>
+        <result column="slug" property="slug"/>
+        <result column="issue_type" property="issueType"/>
+        <result column="description" property="description"/>
+        <result column="suspected_knowledge_ids" property="suspectedKnowledgeIds"
+                typeHandler="com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler"/>
+        <result column="status" property="status"/>
+        <result column="reported_by" property="reportedBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted_at" property="deletedAt"/>
+    </resultMap>
+
+    <select id="listIssues" resultMap="wikiPageIssueResult">
+        SELECT <include refid="cols"/> FROM wiki_page_issues
+        WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL
+        <if test="slug != null and slug != ''">
+            AND slug = #{slug}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <update id="updateIssueStatus">
+        UPDATE wiki_page_issues SET status = #{status}
+        WHERE id = #{issueId} AND deleted_at IS NULL
+    </update>
+
+    <select id="selectIssueById" resultMap="wikiPageIssueResult">
+        SELECT <include refid="cols"/> FROM wiki_page_issues
+        WHERE id = #{id} AND deleted_at IS NULL LIMIT 1
+    </select>
+
+</mapper>

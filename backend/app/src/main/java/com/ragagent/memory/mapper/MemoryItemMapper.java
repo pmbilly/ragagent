@@ -4,11 +4,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.ragagent.memory.domain.item.MemoryItem;
 import java.time.OffsetDateTime;
 import java.util.List;
-import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
 
 /**
  * {@code memory_items} 的仓储。
@@ -37,14 +34,10 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
 
     // ── 读 ─────────────────────────────────────────────────────────────────
 
-    @Select("SELECT * FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND id = #{id}")
     MemoryItem selectScoped(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                             @Param("id") Long id);
 
     /** 按状态计数。 */
-    @Select("SELECT COUNT(*) FROM memory_items WHERE tenant_id = #{tenantId} "
-            + "AND subject_id = #{subjectId} AND status = #{status}")
     long countByStatus(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                        @Param("status") String status);
 
@@ -52,13 +45,6 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      * 按多个 kind 列活跃条目；{@code kinds} 为空时这里不兜底，
      * 调用方必须先判空。
      */
-    @Select("<script>"
-            + "SELECT * FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND status = #{status} AND (expires_at IS NULL OR expires_at &gt; #{now}) "
-            + "AND kind IN <foreach collection='kinds' item='k' open='(' separator=',' close=')'>#{k}</foreach> "
-            + "ORDER BY importance DESC, valid_from DESC"
-            + "<if test='limit &gt; 0'> LIMIT #{limit}</if>"
-            + "</script>")
     List<MemoryItem> listActiveByKinds(@Param("tenantId") long tenantId,
                                        @Param("subjectId") String subjectId,
                                        @Param("kinds") List<String> kinds,
@@ -72,14 +58,6 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      * <p>用户**明确要求**记住的东西不问 kind：他说了"记住这个"，
      * 而让这件事取决于他之后的问题恰好与它共享词汇，是让这个功能失去信任最快的方式。</p>
      */
-    @Select("<script>"
-            + "SELECT * FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND status = #{status} AND (expires_at IS NULL OR expires_at &gt; #{now}) "
-            + "AND (kind IN <foreach collection='kinds' item='k' open='(' separator=',' close=')'>#{k}</foreach> "
-            + "     OR origin = #{explicitOrigin}) "
-            + "ORDER BY importance DESC, valid_from DESC"
-            + "<if test='limit &gt; 0'> LIMIT #{limit}</if>"
-            + "</script>")
     List<MemoryItem> listActiveResident(@Param("tenantId") long tenantId,
                                         @Param("subjectId") String subjectId,
                                         @Param("kinds") List<String> kinds,
@@ -89,31 +67,15 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
                                         @Param("limit") int limit);
 
     /** 列表计数（先 Count 再取页）。 */
-    @Select("<script>"
-            + "SELECT COUNT(*) FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}"
-            + "<if test='status != null and status != \"\"'> AND status = #{status}</if>"
-            + "</script>")
     long countListItems(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                         @Param("status") String status);
 
     /** 列表数据页：{@code valid_from DESC, id DESC}（见类注释）。 */
-    @Select("<script>"
-            + "SELECT * FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}"
-            + "<if test='status != null and status != \"\"'> AND status = #{status}</if>"
-            + " ORDER BY valid_from DESC, id DESC LIMIT #{limit} OFFSET #{offset}"
-            + "</script>")
     List<MemoryItem> listItems(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                                @Param("status") String status,
                                @Param("limit") int limit, @Param("offset") int offset);
 
     /** 用户当前**看得到**的条目 = 在用 + 待确认。 */
-    @Select("<script>"
-            + "SELECT * FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND status IN <foreach collection='statuses' item='s' open='(' separator=',' close=')'>#{s}</foreach> "
-            + "AND kind = #{kind} AND (expires_at IS NULL OR expires_at &gt; #{now}) "
-            + "ORDER BY importance DESC, valid_from DESC"
-            + "<if test='limit &gt; 0'> LIMIT #{limit}</if>"
-            + "</script>")
     List<MemoryItem> listLive(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                               @Param("statuses") List<String> statuses, @Param("kind") String kind,
                               @Param("now") OffsetDateTime now, @Param("limit") int limit);
@@ -122,31 +84,17 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      * 按 normalized_key 找活键；{@code pending} 在这里算"活着"——
      * 一条等待确认的记忆是用户已经看得到的，忽略它会让同一推断每重推一次就多堆一份。
      */
-    @Select("<script>"
-            + "SELECT * FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND status IN <foreach collection='statuses' item='s' open='(' separator=',' close=')'>#{s}</foreach> "
-            + "AND normalized_key = #{normalizedKey} ORDER BY valid_from DESC LIMIT 1"
-            + "</script>")
     MemoryItem findLiveByKey(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                              @Param("statuses") List<String> statuses,
                              @Param("normalizedKey") String normalizedKey);
 
     /** 保存条目时按 {@code normalized_key = ? AND status IN ?} 的那次查找。 */
-    @Select("<script>"
-            + "SELECT * FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND normalized_key = #{normalizedKey} "
-            + "AND status IN <foreach collection='statuses' item='s' open='(' separator=',' close=')'>#{s}</foreach>"
-            + "</script>")
     List<MemoryItem> listByNormalizedKey(@Param("tenantId") long tenantId,
                                          @Param("subjectId") String subjectId,
                                          @Param("normalizedKey") String normalizedKey,
                                          @Param("statuses") List<String> statuses);
 
     /** 向量检索命中后按 id 载入条目。 */
-    @Select("<script>"
-            + "SELECT * FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND id IN <foreach collection='ids' item='i' open='(' separator=',' close=')'>#{i}</foreach>"
-            + "</script>")
     List<MemoryItem> selectByIds(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                                  @Param("ids") List<Long> ids);
 
@@ -159,13 +107,10 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      * <p>⚠️ 这就是本模块**不用** MyBatis-Plus {@code deleteById} 的原因：
      * 后者只按主键，传一个别人的 id 会真的删掉别人的行。</p>
      */
-    @Delete("DELETE FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND id = #{id}")
     int deleteScoped(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                      @Param("id") Long id);
 
     /** 整 scope 的物理删，返回受影响行数。 */
-    @Delete("DELETE FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}")
     int deleteAllInScope(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId);
 
     // ── 容量 / 过期 ────────────────────────────────────────────────────────
@@ -175,29 +120,15 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      *
      * <p>排名 = 重要度 → {@code COALESCE(last_used_at, valid_from)} → {@code valid_from}</p>
      */
-    @Select("SELECT id FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND status = #{status} "
-            + "ORDER BY importance DESC, COALESCE(last_used_at, valid_from) DESC, valid_from DESC "
-            + "LIMIT #{keep}")
     List<Long> selectSurvivorIds(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                                    @Param("status") String status, @Param("keep") int keep);
 
     /** 容量归档的批量 UPDATE（{@code id NOT IN ?} 仅在幸存者非空时加）。 */
-    @Update("<script>"
-            + "UPDATE memory_items SET status = #{archived}, updated_at = #{now} "
-            + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND status = #{active}"
-            + "<if test='survivors != null and survivors.size() &gt; 0'>"
-            + "  AND id NOT IN <foreach collection='survivors' item='i' open='(' separator=',' close=')'>#{i}</foreach>"
-            + "</if>"
-            + "</script>")
     int archiveExcept(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                       @Param("active") String active, @Param("archived") String archived,
                       @Param("survivors") List<Long> survivors, @Param("now") OffsetDateTime now);
 
     /** 过期归档：{@code status=active AND expires_at IS NOT NULL AND expires_at <= now}。 */
-    @Update("UPDATE memory_items SET status = #{archived}, updated_at = #{now} "
-            + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND status = #{active} AND expires_at IS NOT NULL AND expires_at <= #{now}")
     int expireOverdue(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                       @Param("active") String active, @Param("archived") String archived,
                       @Param("now") OffsetDateTime now);
@@ -211,11 +142,6 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      * 这类"隐式补 updated_at"的地方本模块共三处（另两处见下），
      * 漏掉会在真 PG 上表现为"updated_at 不动"，H2 测不出来。</p>
      */
-    @Update("<script>"
-            + "UPDATE memory_items SET last_used_at = #{now}, use_count = use_count + 1, updated_at = #{now} "
-            + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND id IN <foreach collection='ids' item='i' open='(' separator=',' close=')'>#{i}</foreach>"
-            + "</script>")
     int touchUsed(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                   @Param("ids") List<Long> ids, @Param("now") OffsetDateTime now);
 
@@ -225,12 +151,6 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      * <p>子查询里重复 scope 是刻意的——不带就会看到别的 subject 的向量，
      * 于是本 subject 的条目被误判成"已有向量"。</p>
      */
-    @Select("SELECT * FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND status IN (#{active}, #{pending}) "
-            + "AND id NOT IN (SELECT item_id FROM memory_item_embeddings "
-            + "               WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "               AND model_id = #{modelId}) "
-            + "ORDER BY valid_from DESC LIMIT #{limit}")
     List<MemoryItem> itemsMissingEmbeddings(@Param("tenantId") long tenantId,
                                             @Param("subjectId") String subjectId,
                                             @Param("active") String active,
@@ -245,15 +165,6 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      *
      * <p>条件：{@code id <> ? AND (id IN ? OR replaces_id IN ?) AND status IN ?}。</p>
      */
-    @Update("<script>"
-            + "UPDATE memory_items SET status = #{superseded}, invalid_at = #{now}, "
-            + "superseded_by = #{itemId}, updated_at = #{now} "
-            + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND id &lt;&gt; #{itemId} "
-            + "AND (id IN <foreach collection='ids' item='i' open='(' separator=',' close=')'>#{i}</foreach> "
-            + "     OR replaces_id IN <foreach collection='ids' item='i' open='(' separator=',' close=')'>#{i}</foreach>) "
-            + "AND status IN <foreach collection='statuses' item='s' open='(' separator=',' close=')'>#{s}</foreach>"
-            + "</script>")
     int supersedeByIds(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                        @Param("itemId") Long itemId, @Param("ids") List<Long> ids,
                        @Param("statuses") List<String> statuses,
@@ -265,27 +176,17 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      * <p>注意 {@code (id = ? AND status = 'active') OR (replaces_id = ? AND status = 'pending')}
      * 这两支**都**带状态——直接按 id 更新会误伤已经取代过的行。</p>
      */
-    @Update("UPDATE memory_items SET status = #{superseded}, invalid_at = #{now}, "
-            + "superseded_by = #{supersededBy}, updated_at = #{now} "
-            + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND ((id = #{id} AND status = #{active}) OR (replaces_id = #{id} AND status = #{pending}))")
     int supersedeItem(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                       @Param("id") Long id, @Param("supersededBy") Long supersededBy,
                       @Param("active") String active, @Param("pending") String pending,
                       @Param("superseded") String superseded, @Param("now") OffsetDateTime now);
 
     /** 编辑确认过的事实会作废基于旧措辞的提议：作废其待确认替换者。 */
-    @Update("UPDATE memory_items SET status = #{superseded}, invalid_at = #{now}, superseded_by = #{id} "
-            + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND replaces_id = #{id} AND status = #{pending}")
     int supersedeProposalsOf(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                              @Param("id") Long id, @Param("pending") String pending,
                              @Param("superseded") String superseded, @Param("now") OffsetDateTime now);
 
     /** 内容更新：五列无条件覆盖。 */
-    @Update("UPDATE memory_items SET content = #{content}, normalized_key = #{normalizedKey}, "
-            + "importance = #{importance}, origin = #{origin}, updated_at = #{now} "
-            + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}")
     int updateItemContent(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                           @Param("id") Long id, @Param("content") String content,
                           @Param("normalizedKey") String normalizedKey, @Param("importance") int importance,
@@ -297,9 +198,6 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      * <p>语义上是 status / invalid_at 两列，但落库语义会自动补
      * {@code updated_at = now}（见 {@link #touchUsed} 的说明）——所以要写三列。</p>
      */
-    @Update("UPDATE memory_items SET status = #{superseded}, invalid_at = #{now}, updated_at = #{now} "
-            + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND replaces_id = #{id} AND status = #{pending}")
     int supersedePendingReplacements(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                                      @Param("id") Long id, @Param("pending") String pending,
                                      @Param("superseded") String superseded, @Param("now") OffsetDateTime now);
@@ -311,23 +209,12 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      * {@code replaces_id <> ''} 那个守卫不能省：{@code replaces_id} 为空的待确认项
      * 会匹配上所有 {@code replaces_id = ''} 的行。</p>
      */
-    @Update("<script>"
-            + "UPDATE memory_items SET status = #{superseded}, invalid_at = #{now}, "
-            + "superseded_by = #{id}, updated_at = #{now} "
-            + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
-            + "AND id &lt;&gt; #{id} "
-            + "AND (normalized_key = #{normalizedKey} OR id = #{replacesId} "
-            + "     OR (replaces_id IS NOT NULL AND replaces_id = #{replacesId})) "
-            + "AND status IN <foreach collection='statuses' item='s' open='(' separator=',' close=')'>#{s}</foreach>"
-            + "</script>")
     int supersedeForConfirm(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                             @Param("id") Long id, @Param("normalizedKey") String normalizedKey,
                             @Param("replacesId") Long replacesId, @Param("statuses") List<String> statuses,
                             @Param("superseded") String superseded, @Param("now") OffsetDateTime now);
 
     /** 确认待确认项的第二步：把这一行置为 active（**只动 status 与 updated_at**）。 */
-    @Update("UPDATE memory_items SET status = #{active}, updated_at = #{now} "
-            + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}")
     int activateItem(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                      @Param("id") Long id, @Param("active") String active,
                      @Param("now") OffsetDateTime now);

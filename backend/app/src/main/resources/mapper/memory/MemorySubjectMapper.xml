@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  memory_subjects：Task 迁移。extraction_state / pending_sessions 是 jsonb：
+  读路径 resultMap 显式挂 TypeHandler，写路径 #{...} 同样挂 handler + jdbcType=OTHER。
+  extract_scheduled_at 允许写 SQL NULL，故保留显式 jdbcType。
+  ON CONFLICT 的方言分叉保持：PG 一条、H2 一条（条件插入）。
+-->
+<mapper namespace="com.ragagent.memory.mapper.MemorySubjectMapper">
+
+    <sql id="cols">
+        id, tenant_id, subject_id, enabled, block_text, block_updated_at, item_count,
+        last_extracted_at, extract_cursor, pending_sessions, extract_scheduled_at,
+        created_at, updated_at, consolidated_at, forced_consolidated_at, extraction_state
+    </sql>
+
+    <resultMap id="memorySubjectResult" type="com.ragagent.memory.domain.scope.MemorySubject">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="subject_id" property="subjectId"/>
+        <result column="enabled" property="enabled"/>
+        <result column="block_text" property="blockText"/>
+        <result column="block_updated_at" property="blockUpdatedAt"/>
+        <result column="item_count" property="itemCount"/>
+        <result column="last_extracted_at" property="lastExtractedAt"/>
+        <result column="extract_cursor" property="extractCursor"/>
+        <result column="pending_sessions" property="pendingSessions"
+                typeHandler="com.ragagent.memory.domain.MemoryStringListTypeHandler"/>
+        <result column="extract_scheduled_at" property="extractScheduledAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="consolidated_at" property="consolidatedAt"/>
+        <result column="forced_consolidated_at" property="forcedConsolidatedAt"/>
+        <result column="extraction_state" property="extractionState"
+                typeHandler="com.ragagent.memory.domain.extraction.MemoryExtractionStateTypeHandler"/>
+    </resultMap>
+
+    <select id="selectByScope" resultMap="memorySubjectResult">
+        SELECT <include refid="cols"/> FROM memory_subjects
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </select>
+
+    <select id="selectByScopeForUpdate" resultMap="memorySubjectResult">
+        SELECT <include refid="cols"/> FROM memory_subjects
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} FOR UPDATE
+    </select>
+
+    <insert id="insertIfAbsentPostgres">
+        INSERT INTO memory_subjects
+            (id, tenant_id, subject_id, enabled, block_text, item_count,
+             extraction_state, pending_sessions, created_at, updated_at)
+        VALUES
+            (#{s.id}, #{s.tenantId}, #{s.subjectId}, #{s.enabled}, #{s.blockText}, #{s.itemCount},
+             #{s.extractionState,typeHandler=com.ragagent.memory.domain.extraction.MemoryExtractionStateTypeHandler,jdbcType=OTHER},
+             #{s.pendingSessions,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
+             #{s.createdAt}, #{s.updatedAt})
+        ON CONFLICT (tenant_id, subject_id) DO NOTHING
+    </insert>
+
+    <insert id="insertIfAbsentOther">
+        INSERT INTO memory_subjects
+            (id, tenant_id, subject_id, enabled, block_text, item_count,
+             extraction_state, pending_sessions, created_at, updated_at)
+        SELECT #{s.id}, #{s.tenantId}, #{s.subjectId}, #{s.enabled}, #{s.blockText}, #{s.itemCount},
+               #{s.extractionState,typeHandler=com.ragagent.memory.domain.extraction.MemoryExtractionStateTypeHandler,jdbcType=OTHER},
+               #{s.pendingSessions,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
+               #{s.createdAt}, #{s.updatedAt}
+        WHERE NOT EXISTS (SELECT 1 FROM memory_subjects
+            WHERE tenant_id = #{s.tenantId} AND subject_id = #{s.subjectId})
+    </insert>
+
+    <update id="updateEnabled">
+        UPDATE memory_subjects SET enabled = #{enabled}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </update>
+
+    <update id="updateBlock">
+        UPDATE memory_subjects SET block_text = #{block}, block_updated_at = #{now},
+            item_count = #{itemCount}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </update>
+
+    <update id="saveExtractionState">
+        UPDATE memory_subjects SET
+            extraction_state = #{state,typeHandler=com.ragagent.memory.domain.extraction.MemoryExtractionStateTypeHandler,jdbcType=OTHER},
+            pending_sessions = #{pending,typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler,jdbcType=OTHER},
+            extract_scheduled_at = #{scheduledAt,jdbcType=TIMESTAMP_WITH_TIMEZONE},
+            updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </update>
+
+    <update id="updateLastExtractedAt">
+        UPDATE memory_subjects SET last_extracted_at = #{now}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </update>
+
+    <update id="markConsolidated">
+        UPDATE memory_subjects SET consolidated_at = #{now}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </update>
+
+    <update id="markForcedConsolidated">
+        UPDATE memory_subjects SET forced_consolidated_at = #{now}, updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </update>
+
+    <delete id="deleteByScope">
+        DELETE FROM memory_subjects WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  wiki_folders 仓储语句。软删显式 deleted_at IS NULL；空判与软删合成一条 UPDATE，
+  避免"先查后删"在并发下留下悬空 folder_id。
+-->
+<mapper namespace="com.ragagent.knowledge.wiki.mapper.WikiFolderMapper">
+
+    <sql id="cols">
+        id, tenant_id, knowledge_base_id, parent_id, name, path, depth, sort_order,
+        created_at, updated_at, deleted_at
+    </sql>
+
+    <resultMap id="wikiFolderResult" type="com.ragagent.knowledge.wiki.domain.folder.WikiFolder">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="knowledge_base_id" property="knowledgeBaseId"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="name" property="name"/>
+        <result column="path" property="path"/>
+        <result column="depth" property="depth"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted_at" property="deletedAt"/>
+    </resultMap>
+
+    <select id="selectFolderById" resultMap="wikiFolderResult">
+        SELECT <include refid="cols"/> FROM wiki_folders
+        WHERE knowledge_base_id = #{kbId} AND id = #{id} AND deleted_at IS NULL LIMIT 1
+    </select>
+
+    <select id="selectChildByName" resultMap="wikiFolderResult">
+        SELECT <include refid="cols"/> FROM wiki_folders
+        WHERE knowledge_base_id = #{kbId} AND parent_id = #{parentId}
+        AND name = #{name} AND deleted_at IS NULL LIMIT 1
+    </select>
+
+    <select id="listChildFolders" resultMap="wikiFolderResult">
+        SELECT <include refid="cols"/> FROM wiki_folders
+        WHERE knowledge_base_id = #{kbId} AND parent_id = #{parentId}
+        AND deleted_at IS NULL ORDER BY sort_order ASC, name ASC
+    </select>
+
+    <select id="listAllFolders" resultMap="wikiFolderResult">
+        SELECT <include refid="cols"/> FROM wiki_folders
+        WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL
+        ORDER BY depth ASC, path ASC
+    </select>
+
+    <update id="updateFolder">
+        UPDATE wiki_folders SET parent_id = #{parentId}, name = #{name}, path = #{path},
+            depth = #{depth}, sort_order = #{sortOrder}, updated_at = #{updatedAt}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <update id="softDeleteIfEmpty">
+        UPDATE wiki_folders SET deleted_at = #{deletedAt}
+        WHERE knowledge_base_id = #{kbId} AND id = #{id} AND deleted_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM wiki_pages
+                        WHERE knowledge_base_id = #{kbId} AND folder_id = #{id}
+                        AND deleted_at IS NULL)
+        AND NOT EXISTS (SELECT 1 FROM wiki_folders AS child
+                        WHERE child.knowledge_base_id = #{kbId} AND child.parent_id = #{id}
+                        AND child.deleted_at IS NULL)
+    </update>
+
+    <select id="countLiveById" resultType="long">
+        SELECT COUNT(*) FROM wiki_folders
+        WHERE knowledge_base_id = #{kbId} AND id = #{id} AND deleted_at IS NULL
+    </select>
+
+    <select id="listDistinctPaths" resultType="string">
+        SELECT path FROM wiki_folders
+        WHERE knowledge_base_id = #{kbId} AND path &lt;&gt; '' AND deleted_at IS NULL
+        ORDER BY path ASC LIMIT #{maxPaths}
+    </select>
+
+</mapper>
