@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  IM 渠道会话映射：Task 5 迁入。metadata jsonb 读由 resultMap 挂
+  JsonbRawStringTypeHandler、写由参数 TypeHandler；查询保持原列集（不含 deleted_at）。
+-->
+<mapper namespace="com.ragagent.channel.mapper.ChannelSessionMapper">
+
+    <sql id="cols">
+        id, platform, user_id, chat_id, thread_id, session_id, tenant_id,
+        agent_id, im_channel_id, status, metadata, created_at, updated_at
+    </sql>
+
+    <resultMap id="channelSessionMap" type="com.ragagent.channel.domain.ChannelSessionEntity">
+        <id column="id" property="id"/>
+        <result column="platform" property="platform"/>
+        <result column="user_id" property="userId"/>
+        <result column="chat_id" property="chatId"/>
+        <result column="thread_id" property="threadId"/>
+        <result column="session_id" property="sessionId"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="agent_id" property="agentId"/>
+        <result column="im_channel_id" property="imChannelId"/>
+        <result column="status" property="status"/>
+        <result column="metadata" property="metadata"
+                typeHandler="com.ragagent.framework.persistence.JsonbRawStringTypeHandler"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findUserSession" resultMap="channelSessionMap">
+        SELECT <include refid="cols"/> FROM im_channel_sessions
+        WHERE platform = #{platform} AND user_id = #{userId} AND chat_id = #{chatId}
+          AND tenant_id = #{tenantId} AND agent_id = #{agentId} AND deleted_at IS NULL
+        ORDER BY created_at ASC LIMIT 1
+    </select>
+
+    <select id="findThreadSession" resultMap="channelSessionMap">
+        SELECT <include refid="cols"/> FROM im_channel_sessions
+        WHERE platform = #{platform} AND chat_id = #{chatId} AND thread_id = #{threadId}
+          AND tenant_id = #{tenantId} AND agent_id = #{agentId} AND deleted_at IS NULL
+        ORDER BY created_at ASC LIMIT 1
+    </select>
+
+    <select id="findBySessionId" resultMap="channelSessionMap">
+        SELECT <include refid="cols"/> FROM im_channel_sessions
+        WHERE session_id = #{sessionId} AND deleted_at IS NULL
+        ORDER BY created_at ASC LIMIT 1
+    </select>
+
+    <insert id="insert">
+        INSERT INTO im_channel_sessions
+            (id, platform, user_id, chat_id, thread_id, session_id, tenant_id,
+             agent_id, im_channel_id, status, metadata, created_at, updated_at, deleted_at)
+        VALUES
+            (#{e.id}, #{e.platform}, #{e.userId}, #{e.chatId}, #{e.threadId}, #{e.sessionId},
+             #{e.tenantId}, #{e.agentId}, #{e.imChannelId}, #{e.status},
+             #{e.metadata,typeHandler=com.ragagent.framework.persistence.JsonbRawStringTypeHandler},
+             #{now}, #{now}, NULL)
+    </insert>
+
+    <update id="softDelete">
+        UPDATE im_channel_sessions SET deleted_at = #{now}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <select id="findUserSessionIds" resultType="long">
+        SELECT id FROM im_channel_sessions
+        WHERE platform = #{platform} AND user_id = #{userId} AND chat_id = #{chatId}
+          AND tenant_id = #{tenantId} AND agent_id = #{agentId} AND deleted_at IS NULL
+    </select>
+
+</mapper>

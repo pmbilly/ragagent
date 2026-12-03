@@ -442,7 +442,7 @@
    "id": "com.ragagent.channel.mapper.ChannelSessionMapper#findBySessionId",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ChannelSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channel_sessions"
@@ -462,7 +462,7 @@
    "id": "com.ragagent.channel.mapper.ChannelSessionMapper#findThreadSession",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ChannelSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channel_sessions"
@@ -482,7 +482,7 @@
    "id": "com.ragagent.channel.mapper.ChannelSessionMapper#findUserSession",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ChannelSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channel_sessions"
@@ -502,7 +502,7 @@
    "id": "com.ragagent.channel.mapper.ChannelSessionMapper#findUserSessionIds",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ChannelSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channel_sessions"
@@ -522,7 +522,7 @@
    "id": "com.ragagent.channel.mapper.ChannelSessionMapper#insert",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ChannelSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "im_channel_sessions"
@@ -562,7 +562,7 @@
    "id": "com.ragagent.channel.mapper.ChannelSessionMapper#softDelete",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ChannelSessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "im_channel_sessions"
@@ -584,7 +584,7 @@
    "id": "com.ragagent.channel.mapper.EmbedChannelMapper#deleteHard",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "embed_channels"
@@ -605,7 +605,7 @@
    "id": "com.ragagent.channel.mapper.EmbedChannelMapper#getById",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "embed_channels"
@@ -633,7 +633,7 @@
    "id": "com.ragagent.channel.mapper.EmbedChannelMapper#insertChannel",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "embed_channels"
@@ -654,7 +654,7 @@
    "id": "com.ragagent.channel.mapper.EmbedChannelMapper#listByAgent",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "embed_channels"
@@ -675,7 +675,7 @@
    "id": "com.ragagent.channel.mapper.EmbedChannelMapper#listByTenant",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "embed_channels"
@@ -697,7 +697,7 @@
    "id": "com.ragagent.channel.mapper.EmbedChannelMapper#saveChannel",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "embed_channels"
@@ -718,7 +718,7 @@
    "id": "com.ragagent.channel.mapper.EmbedChannelMapper#softDelete",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "embed_channels"
@@ -742,7 +742,7 @@
    "id": "com.ragagent.channel.mapper.EmbedChannelMapper#updateSsoSecrets",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/EmbedChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "embed_channels"
@@ -763,7 +763,7 @@
    "id": "com.ragagent.channel.mapper.ImChannelMapper#deleteHardByAgent",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "im_channels"
@@ -783,7 +783,7 @@
    "id": "com.ragagent.channel.mapper.ImChannelMapper#findByBotIdentity",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channels"
@@ -803,7 +803,7 @@
    "id": "com.ragagent.channel.mapper.ImChannelMapper#getById",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channels"
@@ -831,7 +831,7 @@
    "id": "com.ragagent.channel.mapper.ImChannelMapper#getByIdAndTenant",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channels"
@@ -852,7 +852,7 @@
    "id": "com.ragagent.channel.mapper.ImChannelMapper#insertChannel",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "im_channels"
@@ -873,7 +873,7 @@
    "id": "com.ragagent.channel.mapper.ImChannelMapper#listByAgent",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channels"
@@ -890,24 +890,19 @@
    "migrationTask": "Task 5"
   },
   {
-   "id": "com.ragagent.channel.mapper.ImChannelMapper#listByTenantWithAgent",
+   "id": "com.ragagent.channel.mapper.ImChannelMapper#listByTenant",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
-    "custom_agents",
     "im_channels"
    ],
    "shape": [
-    "script",
     "tenant_condition",
     "soft_delete"
    ],
-   "length": 915,
-   "tests": [
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java"
-   ],
+   "tests": [],
    "pgEvidence": [],
    "migrationTask": "Task 5"
   },
@@ -915,7 +910,7 @@
    "id": "com.ragagent.channel.mapper.ImChannelMapper#listEnabled",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channels"
@@ -934,7 +929,7 @@
    "id": "com.ragagent.channel.mapper.ImChannelMapper#saveChannel",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "im_channels"
@@ -955,7 +950,7 @@
    "id": "com.ragagent.channel.mapper.ImChannelMapper#softDelete",
    "domain": "channel",
    "file": "backend/app/src/main/java/com/ragagent/channel/mapper/ImChannelMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "im_channels"
@@ -6277,6 +6272,11 @@
    "id": "com.ragagent.agentmanagement.mapper.AgentQuestionMapper#listRecommendedFaqChunks",
    "task": "Task 2",
    "reason": "AgentQuestion 跨域直查迁 knowledge api（SuggestedQuestionQueryPort）；Mapper 删除"
+  },
+  {
+   "id": "com.ragagent.channel.mapper.ImChannelMapper#listByTenantWithAgent",
+   "task": "Task 5",
+   "reason": "跨域 JOIN custom_agents 改为本表查询 + agentmanagement AgentLookup 补名；语句替换为 listByTenant"
   }
  ]
 }

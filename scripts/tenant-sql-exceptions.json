@@ -69,7 +69,7 @@
   "com.ragagent.channel.mapper.ImChannelMapper#getByIdAndTenant",
   "com.ragagent.channel.mapper.ImChannelMapper#insertChannel",
   "com.ragagent.channel.mapper.ImChannelMapper#listByAgent",
-  "com.ragagent.channel.mapper.ImChannelMapper#listByTenantWithAgent",
+  "com.ragagent.channel.mapper.ImChannelMapper#listByTenant",
   "com.ragagent.channel.mapper.ImChannelMapper#softDelete",
   "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#delete",
   "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#find",

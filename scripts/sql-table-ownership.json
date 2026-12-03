@@ -301,15 +301,6 @@
  ],
  "crossDomain": [
   {
-   "source": "com.ragagent.channel.mapper.ImChannelMapper#listByTenantWithAgent",
-   "domain": "channel",
-   "table": "custom_agents",
-   "owner": "agentmanagement",
-   "status": "legacy",
-   "resolution": "Task 5",
-   "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
-  },
-  {
    "source": "com.ragagent.config.StartupTaskRecovery",
    "domain": "config",
    "table": "sync_logs",

@@ -11,7 +11,10 @@ import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.security.Hashes;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
@@ -294,19 +297,42 @@ public class ImChannelService {
     }
 
     public List<ChannelWithAgent> listChannelsByTenant(long tenantId) {
-        List<ChannelWithAgent> rows = repo.listByTenantWithAgent(tenantId,
-                agentLookup.builtinAgentIds());
-        // 内建 Agent 的渠道 agent_id 是 builtin-* 字符串，而 custom_agents.id 已是 bigint，
-        // SQL JOIN 无法直接命中；用 agent 目录端口补回展示名（行为与旧内置行 JOIN 等价）。
-        for (ChannelWithAgent row : rows) {
-            if (row.getAgentName() == null || row.getAgentName().isEmpty()) {
-                AgentLookup.AgentView view = agentLookup.view(row.getAgentId());
-                if (view != null) {
-                    row.setAgentName(view.name());
-                }
+        List<String> builtinIds = agentLookup.builtinAgentIds();
+        Set<String> builtinSet = new HashSet<>(builtinIds);
+        List<ChannelWithAgent> out = new ArrayList<>();
+        for (ImChannelEntity channel : repo.listByTenant(tenantId)) {
+            // 等价旧 LEFT JOIN custom_agents 的可见性：agent 行存在；
+            // builtinIds 非空时，内建 agent id 即使未落行也保留。
+            boolean rowExists = agentLookup.hasAgentRow(tenantId, channel.getAgentId());
+            boolean visible = builtinIds.isEmpty() ? rowExists
+                    : rowExists || builtinSet.contains(channel.getAgentId());
+            if (!visible) {
+                continue;
             }
+            ChannelWithAgent row = toChannelWithAgent(channel);
+            AgentLookup.AgentView view = agentLookup.view(channel.getAgentId());
+            row.setAgentName(view == null ? "" : view.name());
+            out.add(row);
         }
-        return rows;
+        return out;
+    }
+
+    private static ChannelWithAgent toChannelWithAgent(ImChannelEntity channel) {
+        ChannelWithAgent row = new ChannelWithAgent();
+        row.setId(IdCodec.format(channel.getId()));
+        row.setTenantId(channel.getTenantId());
+        row.setAgentId(channel.getAgentId());
+        row.setAgentName("");
+        row.setPlatform(channel.getPlatform());
+        row.setName(channel.getName());
+        row.setEnabled(channel.isEnabled());
+        row.setMode(channel.getMode());
+        row.setOutputMode(channel.getOutputMode());
+        row.setSessionMode(channel.getSessionMode());
+        row.setBotIdentity(channel.getBotIdentity());
+        row.setCreatedAt(channel.getCreatedAt());
+        row.setUpdatedAt(channel.getUpdatedAt());
+        return row;
     }
 
     // ── IM 回调面 ──

@@ -101,9 +101,12 @@ class PackageRestructureBoundaryTest {
      * datasource 12 + CustomAgent 5 迁 XML；新增 TenantMapper.adjustStorageUsed 落在 XML
      * （配额适配器去 JdbcTemplate，不产生新注解）。</p>
      *
+     * <p>2026-12-03 下调 241 → 217：Task 5 channel 24 条（IM 10 / Embed 8 / ChannelSession 6）
+     * 迁 XML；ImChannel 跨 agent 列表改本表查询 + agentmanagement api。</p>
+     *
      * <p>只拦增量：分包重构（移动包、合并 Ops）不应该改变这个数字。</p>
      */
-    private static final long ANNOTATED_SQL_BASELINE = 241L;
+    private static final long ANNOTATED_SQL_BASELINE = 217L;
 
     /** 与 {@link DataAccessManifests} 共用一份注解口径（全限定写法同样命中）。 */
     private static final Set<Class<? extends java.lang.annotation.Annotation>> SQL_ANNOTATIONS =

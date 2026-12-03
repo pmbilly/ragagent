@@ -1,6 +1,5 @@
 package com.ragagent.channel.repository;
 
-import com.ragagent.channel.domain.ChannelWithAgent;
 import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.mapper.ImChannelMapper;
 import com.ragagent.framework.persistence.IgnoreTenant;
@@ -41,9 +40,9 @@ public class ImChannelRepository {
         return mapper.listByAgent(agentId, tenantId);
     }
 
-    public List<ChannelWithAgent> listByTenantWithAgent(
-            long tenantId, List<String> builtinIds) {
-        return mapper.listByTenantWithAgent(tenantId, builtinIds);
+    /** 按租户列出全部渠道（跨 agent 列表的本表查询；agent 名称由 service 经 api 补）。 */
+    public List<ImChannelEntity> listByTenant(long tenantId) {
+        return mapper.listByTenant(tenantId);
     }
 
     public ImChannelEntity findByBotIdentity(String botIdentity, Long excludeId) {

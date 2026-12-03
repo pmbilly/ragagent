@@ -47,9 +47,9 @@ class SqlTableOwnershipTest {
                 .as("注解 SQL 跨域表访问：%s；新跨域走属主域 api，存量按 Task 清理", actual)
                 .isEqualTo(expected);
         assertThat(actual)
-                .as("探针：channel 直查 custom_agents 必须被识别（Task 5 走 agentmanagement api）")
-                .contains(pair("com.ragagent.channel.mapper.ImChannelMapper#listByTenantWithAgent",
-                        "custom_agents"));
+                .as("探针：session 列表 join im_channel_sessions 必须被识别（Task 5 登记例外）")
+                .contains(pair("com.ragagent.session.mapper.SessionMapper#selectImPlatform",
+                        "im_channel_sessions"));
     }
 
     @Test
