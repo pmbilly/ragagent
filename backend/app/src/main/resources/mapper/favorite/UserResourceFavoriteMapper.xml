@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  收藏域：Task 1 XML 试点。
+  复合主键 (user_id, tenant_id, resource_type, resource_id)；无 jsonb 列，结果用自动映射
+  （map-underscore-to-camel-case）。显式列清单，禁止 SELECT *。
+-->
+<mapper namespace="com.ragagent.favorite.mapper.UserResourceFavoriteMapper">
+
+    <select id="list" resultType="com.ragagent.favorite.domain.UserResourceFavorite">
+        SELECT user_id, tenant_id, resource_type, resource_id, created_at
+        FROM user_resource_favorites
+        WHERE user_id = #{userId}
+          AND tenant_id = #{tenantId}
+          AND resource_type = #{resourceType}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="find" resultType="com.ragagent.favorite.domain.UserResourceFavorite">
+        SELECT user_id, tenant_id, resource_type, resource_id, created_at
+        FROM user_resource_favorites
+        WHERE user_id = #{userId}
+          AND tenant_id = #{tenantId}
+          AND resource_type = #{resourceType}
+          AND resource_id = #{resourceId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO user_resource_favorites
+            (user_id, tenant_id, resource_type, resource_id, created_at)
+        VALUES
+            (#{userId}, #{tenantId}, #{resourceType}, #{resourceId}, #{createdAt})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM user_resource_favorites
+        WHERE user_id = #{userId}
+          AND tenant_id = #{tenantId}
+          AND resource_type = #{resourceType}
+          AND resource_id = #{resourceId}
+    </delete>
+
+</mapper>

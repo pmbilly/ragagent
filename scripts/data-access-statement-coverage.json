@@ -1457,7 +1457,7 @@
    "id": "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#list",
    "domain": "favorite",
    "file": "backend/app/src/main/java/com/ragagent/favorite/mapper/UserResourceFavoriteMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "user_resource_favorites"
@@ -1467,35 +1467,19 @@
    ],
    "length": 209,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/datasource/DataSourceJsonTest.java",
-    "backend/app/src/test/java/com/ragagent/config/TenantFilterGuardTest.java",
-    "backend/app/src/test/java/com/ragagent/config/SoftDeleteFilterGuardTest.java",
     "backend/app/src/test/java/com/ragagent/favorite/FavoriteContractTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/McpContractTest.java",
-    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
-    "backend/app/src/test/java/com/ragagent/agenttools/McpStubABTest.java",
-    "backend/app/src/test/java/com/ragagent/channel/EmbedContractTest.java",
-    "backend/app/src/test/java/com/ragagent/channel/ImContractTest.java",
-    "backend/app/src/test/java/com/ragagent/audit/AuditLogServiceTest.java",
-    "backend/app/src/test/java/com/ragagent/audit/AuditLogRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/audit/AuditLogControllerTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/KnowledgeContractTest.java",
-    "backend/app/src/test/java/com/ragagent/arch/PackageRestructureBoundaryTest.java",
-    "backend/app/src/test/java/com/ragagent/arch/EnginePackageLayoutTest.java",
-    "backend/app/src/test/java/com/ragagent/arch/JsonIdReferenceTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/model/ModelContractTest.java",
-    "backend/app/src/test/java/com/ragagent/model/ModelDebugContractTest.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/AgentContractTest.java"
+    "backend/app/src/test/java/com/ragagent/favorite/FavoriteXmlTenantLineTest.java"
    ],
-   "pgEvidence": [],
+   "pgEvidence": [
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java#favoriteXmlCrudUnderAuto"
+   ],
    "migrationTask": "Task 1"
   },
   {
    "id": "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#find",
    "domain": "favorite",
    "file": "backend/app/src/main/java/com/ragagent/favorite/mapper/UserResourceFavoriteMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "user_resource_favorites"
@@ -1505,35 +1489,19 @@
    ],
    "length": 216,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/datasource/DataSourceJsonTest.java",
-    "backend/app/src/test/java/com/ragagent/memory/MemoryEntityJsonTest.java",
-    "backend/app/src/test/java/com/ragagent/config/TenantFilterGuardWhitelistTest.java",
-    "backend/app/src/test/java/com/ragagent/config/AppMessagesStructureTest.java",
-    "backend/app/src/test/java/com/ragagent/auth/AuthContractTest.java",
-    "backend/app/src/test/java/com/ragagent/auth/AuthRegisterContractTest.java",
     "backend/app/src/test/java/com/ragagent/favorite/FavoriteContractTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/McpContractTest.java",
-    "backend/app/src/test/java/com/ragagent/channel/EmbedContractTest.java",
-    "backend/app/src/test/java/com/ragagent/channel/ImContractTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/KnowledgeContractTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/KnowledgeCodeConventionsTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/ChunkerPreviewContractTest.java",
-    "backend/app/src/test/java/com/ragagent/arch/EnginePackageDocumentationTest.java",
-    "backend/app/src/test/java/com/ragagent/arch/PromptOwnershipTest.java",
-    "backend/app/src/test/java/com/ragagent/arch/MapperGuardReferenceTest.java",
-    "backend/app/src/test/java/com/ragagent/arch/ClasspathResourcesTest.java",
-    "backend/app/src/test/java/com/ragagent/arch/SystemChannelRegistryTest.java",
-    "backend/app/src/test/java/com/ragagent/arch/AgentEngineBoundaryTest.java",
-    "backend/app/src/test/java/com/ragagent/arch/SourceRootsTest.java"
+    "backend/app/src/test/java/com/ragagent/favorite/FavoriteXmlTenantLineTest.java"
    ],
-   "pgEvidence": [],
+   "pgEvidence": [
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java#favoriteXmlCrudUnderAuto"
+   ],
    "migrationTask": "Task 1"
   },
   {
    "id": "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#insert",
    "domain": "favorite",
    "file": "backend/app/src/main/java/com/ragagent/favorite/mapper/UserResourceFavoriteMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "user_resource_favorites"
@@ -1543,35 +1511,19 @@
    ],
    "length": 174,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/config/FullTableWriteGuardTest.java",
-    "backend/app/src/test/java/com/ragagent/config/TenantFilterGuardWhitelistTest.java",
-    "backend/app/src/test/java/com/ragagent/auth/AuthContractTest.java",
-    "backend/app/src/test/java/com/ragagent/auth/AuthRegisterContractTest.java",
     "backend/app/src/test/java/com/ragagent/favorite/FavoriteContractTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/McpContractTest.java",
-    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
-    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
-    "backend/app/src/test/java/com/ragagent/audit/AuditLogRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/KnowledgeContractTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/ChunkerPreviewContractTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/UserKbPinTenantIsolationTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/KnowledgeIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/AgentMcpChannelIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/SessionIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/AuthIdIT.java",
-    "backend/app/src/test/java/com/ragagent/model/ModelContractTest.java",
-    "backend/app/src/test/java/com/ragagent/model/ModelDebugContractTest.java"
+    "backend/app/src/test/java/com/ragagent/favorite/FavoriteXmlTenantLineTest.java"
    ],
-   "pgEvidence": [],
+   "pgEvidence": [
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java#favoriteXmlCrudUnderAuto"
+   ],
    "migrationTask": "Task 1"
   },
   {
    "id": "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#delete",
    "domain": "favorite",
    "file": "backend/app/src/main/java/com/ragagent/favorite/mapper/UserResourceFavoriteMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Delete",
    "tables": [
     "user_resource_favorites"
@@ -1581,28 +1533,12 @@
    ],
    "length": 157,
    "tests": [
-    "backend/app/src/test/java/com/ragagent/datasource/DataSourceRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/config/SoftDeleteGuardWiringTest.java",
-    "backend/app/src/test/java/com/ragagent/config/TenantFilterGuardWhitelistTest.java",
-    "backend/app/src/test/java/com/ragagent/auth/AuthRegisterContractTest.java",
     "backend/app/src/test/java/com/ragagent/favorite/FavoriteContractTest.java",
-    "backend/app/src/test/java/com/ragagent/mcp/McpContractTest.java",
-    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
-    "backend/app/src/test/java/com/ragagent/channel/EmbedContractTest.java",
-    "backend/app/src/test/java/com/ragagent/channel/ImContractTest.java",
-    "backend/app/src/test/java/com/ragagent/knowledge/KnowledgeContractTest.java",
-    "backend/app/src/test/java/com/ragagent/persistence/MemoryModelVectorIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantIsolationIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/AuthIdIT.java",
-    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java",
-    "backend/app/src/test/java/com/ragagent/model/ModelContractTest.java",
-    "backend/app/src/test/java/com/ragagent/agentmanagement/AgentContractTest.java",
-    "backend/app/src/test/java/com/ragagent/vectorstore/VectorStoreContractTest.java",
-    "backend/app/src/test/java/com/ragagent/session/SessionQueryPagedTest.java",
-    "backend/app/src/test/java/com/ragagent/session/SessionRepositoryTest.java",
-    "backend/app/src/test/java/com/ragagent/session/MessageRepositoryTest.java"
+    "backend/app/src/test/java/com/ragagent/favorite/FavoriteXmlTenantLineTest.java"
    ],
-   "pgEvidence": [],
+   "pgEvidence": [
+    "backend/app/src/test/java/com/ragagent/persistence/PostgresTenantLineAutoIT.java#favoriteXmlCrudUnderAuto"
+   ],
    "migrationTask": "Task 1"
   },
   {

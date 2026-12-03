@@ -30,6 +30,14 @@ ragagent:
   capability-report:
     enabled: false    # 能力报告会探测真实存储目录；测试不跑，避免在 CI/home 下建目录
 
+mybatis-plus:
+  # 测试 classpath 覆盖主 application.yml，必须重复声明；否则 XML Mapper 在上下文测试里静默不加载。
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
 logging:
   level:
     com.ragagent: WARN

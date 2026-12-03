@@ -84,9 +84,12 @@ class PackageRestructureBoundaryTest {
      * 客户/访客历史查询）与 embed 渠道两批（SSO 密钥定向 UPDATE、登录改归 claim）沿用
      * 各域既有的注解 Mapper 风格，共 +17 个方法；改走 XML 属后续统一动作，不随本批做。</p>
      *
+     * <p>2026-12-03 下调 299 → 295：Task 1 favorite 四条语句迁
+     * {@code resources/mapper/favorite/UserResourceFavoriteMapper.xml}；每迁一个域同步下调。</p>
+     *
      * <p>只拦增量：分包重构（移动包、合并 Ops）不应该改变这个数字。</p>
      */
-    private static final long ANNOTATED_SQL_BASELINE = 299L;
+    private static final long ANNOTATED_SQL_BASELINE = 295L;
 
     /** 与 {@link DataAccessManifests} 共用一份注解口径（全限定写法同样命中）。 */
     private static final Set<Class<? extends java.lang.annotation.Annotation>> SQL_ANNOTATIONS =

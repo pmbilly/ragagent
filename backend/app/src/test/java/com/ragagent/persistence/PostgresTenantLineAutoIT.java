@@ -51,7 +51,8 @@ class PostgresTenantLineAutoIT {
             DataSourceTransactionManagerAutoConfiguration.class,
             MybatisPlusAutoConfiguration.class})
     @Import({TenantDataSourceWiring.class, MybatisPlusConfig.class})
-    @MapperScan({"com.ragagent.knowledge.mapper", "com.ragagent.model.mapper"})
+    @MapperScan({"com.ragagent.knowledge.mapper", "com.ragagent.model.mapper",
+            "com.ragagent.favorite.mapper"})
     static class ItConfig {
     }
 
@@ -61,6 +62,8 @@ class PostgresTenantLineAutoIT {
     private KnowledgeTagMapper tagMapper;
     @Autowired
     private ModelMapper modelMapper;
+    @Autowired
+    private com.ragagent.favorite.mapper.UserResourceFavoriteMapper favoriteMapper;
 
     private static final AtomicInteger TENANT_SEQ = new AtomicInteger(9700);
 
@@ -242,6 +245,43 @@ class PostgresTenantLineAutoIT {
                     .last("LIMIT 1"));
             assertThat(found).as("内置模型必须对任意租户可见").isNotNull();
             assertThat(found.getId()).isEqualTo(modelId);
+        } finally {
+            TenantContext.clear();
+        }
+    }
+
+    @Test
+    @DisplayName("auto 档：favorite XML 语句经 TenantLine 改写，跨租户 CRUD 不可见/0 行")
+    void favoriteXmlCrudUnderAuto() {
+        int a = TENANT_SEQ.incrementAndGet();
+        int b = TENANT_SEQ.incrementAndGet();
+        long resourceA = 880001L;
+        long resourceB = 880002L;
+        var admin = adminJdbc();
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", a, "it-fav-a");
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", b, "it-fav-b");
+        admin.update("""
+                INSERT INTO user_resource_favorites (user_id, tenant_id, resource_type, resource_id, created_at)
+                VALUES ('xml-pg-probe', ?, 'kb', ?, NOW())
+                """, a, resourceA);
+        admin.update("""
+                INSERT INTO user_resource_favorites (user_id, tenant_id, resource_type, resource_id, created_at)
+                VALUES ('xml-pg-probe', ?, 'kb', ?, NOW())
+                """, b, resourceB);
+
+        TenantContext.set((long) a, null, null, false, null, false);
+        try {
+            assertThat(favoriteMapper.list("xml-pg-probe", (long) a, "kb"))
+                    .extracting(com.ragagent.favorite.domain.UserResourceFavorite::getResourceId)
+                    .containsExactly(resourceA);
+            assertThat(favoriteMapper.find("xml-pg-probe", (long) a, "kb", resourceB))
+                    .as("跨租户 find 被注入条件与 RLS 双重过滤").isNull();
+            assertThat(favoriteMapper.list("xml-pg-probe", (long) b, "kb"))
+                    .as("显式参数是 B 但当前租户是 A：只有注入生效才为空").isEmpty();
+            assertThat(favoriteMapper.delete("xml-pg-probe", (long) a, "kb", resourceB))
+                    .as("跨租户 delete 命中 0 行").isZero();
+            assertThat(favoriteMapper.delete("xml-pg-probe", (long) a, "kb", resourceA)).isEqualTo(1);
+            assertThat(favoriteMapper.list("xml-pg-probe", (long) a, "kb")).isEmpty();
         } finally {
             TenantContext.clear();
         }

@@ -58,6 +58,8 @@ spring:
     password: ${DB_OWNER_PASSWORD:${DB_PASSWORD:postgres123!@#}}
 
 mybatis-plus:
+  # 自定义 SQL 的唯一落点（Task 1 起）。statement 以全限定 ID 判重，同名方法跨 namespace 合法。
+  mapper-locations: classpath*:/mapper/**/*.xml
   configuration:
     map-underscore-to-camel-case: true   # 下划线列名 ↔ 驼峰属性自动映射
   global-config:

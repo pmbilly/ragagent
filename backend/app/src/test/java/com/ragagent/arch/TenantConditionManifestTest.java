@@ -54,12 +54,15 @@ class TenantConditionManifestTest {
             }
         }
 
+        Set<String> expected = union(approved, legacy);
+        expected.retainAll(coverageIds("annotation"));
+
         assertThat(approved).as("批准例外必须是非空且逐条有理由").isNotEmpty();
         assertThat(approved).doesNotContainAnyElementsOf(legacy);
         assertThat(actual).as("注解 SQL 手写 tenant_id 与基线不一致（新增即红，清理后未收紧也红）")
-                .isEqualTo(union(approved, legacy));
-        assertThat(actual).as("探针：favorite 的 list/find 带手写租户条件，必须被识别")
-                .contains("com.ragagent.favorite.mapper.UserResourceFavoriteMapper#list");
+                .isEqualTo(expected);
+        assertThat(actual).as("探针：AgentQuestion 的 KB 查询带手写租户条件，必须被识别")
+                .contains("com.ragagent.agentmanagement.mapper.AgentQuestionMapper#findKbs");
 
         for (JsonNode entry : manifest.path("approvedStatements")) {
             assertThat(APPROVED_CLASSES).as("例外分类必须是已批准类别：%s", entry)
@@ -130,12 +133,20 @@ class TenantConditionManifestTest {
         for (Path file : DataAccessManifests.mapperXmlFiles()) {
             DataAccessManifests.xmlStatements(file).forEach((id, sql) -> {
                 if (TENANT_ID.matcher(sql).find()) {
-                    actual.add(id);
+                    int dot = id.lastIndexOf('.');
+                    actual.add(id.substring(0, dot) + "#" + id.substring(dot + 1));
                 }
             });
         }
         assertThat(actual).as("XML 语句出现未登记的手写 tenant_id：%s", actual)
                 .isSubsetOf(registered);
+        assertThat(actual)
+                .as("探针：favorite 试点四条 XML 语句全部带 tenant_id，必须被识别")
+                .contains(
+                        "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#list",
+                        "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#find",
+                        "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#insert",
+                        "com.ragagent.favorite.mapper.UserResourceFavoriteMapper#delete");
     }
 
     @Test
@@ -159,6 +170,17 @@ class TenantConditionManifestTest {
         Set<String> all = new TreeSet<>(left);
         all.addAll(right);
         return all;
+    }
+
+    /** 覆盖清单里指定 source 的 statement id。 */
+    private static Set<String> coverageIds(String source) {
+        Set<String> ids = new TreeSet<>();
+        for (JsonNode entry : DataAccessManifests.readJson(DataAccessManifests.COVERAGE_JSON).path("statements")) {
+            if (source.equals(entry.path("source").asText())) {
+                ids.add(entry.path("id").asText());
+            }
+        }
+        return ids;
     }
 
     private static int count(Pattern pattern, String text) {
