@@ -216,6 +216,14 @@
     {
       "method": "com.ragagent.audit.repository.AuditLogRepository#deleteOlderThan",
       "purpose": "审计保留期全局清理"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#countSystemAdmins",
+      "purpose": "管理端系统管理员计数"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#listSystemAdmins",
+      "purpose": "管理端系统管理员列表"
     }
   ]
 }
