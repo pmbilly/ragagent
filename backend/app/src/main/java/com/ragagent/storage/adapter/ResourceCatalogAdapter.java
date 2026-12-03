@@ -34,6 +34,12 @@ public class ResourceCatalogAdapter implements ResourceCatalogPort {
     }
 
     @Override
+    public boolean hasBinding(long tenantId, String resourceId, String ownerType, long ownerId,
+            String relation) {
+        return catalog.hasBinding(tenantId, resourceId, ownerType, ownerId, relation);
+    }
+
+    @Override
     public String register(long tenantId, String physicalPath, ResourceMeta meta) {
         return catalog.register(tenantId, physicalPath,
                 new ResourceCatalogService.ResourceRegistration(

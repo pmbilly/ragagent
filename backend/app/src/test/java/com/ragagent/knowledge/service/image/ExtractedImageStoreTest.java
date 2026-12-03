@@ -49,6 +49,12 @@ class ExtractedImageStoreTest {
         }
 
         @Override
+        public boolean hasBinding(long tenantId, String resourceId, String ownerType,
+                long ownerId, String relation) {
+            return false;
+        }
+
+        @Override
         public String register(long tenantId, String physicalPath, ResourceMeta meta) {
             registered.add(tenantId + "|" + physicalPath + "|" + meta.kind() + "|" + meta.mimeType());
             return "resource://h" + (++handleSeq);

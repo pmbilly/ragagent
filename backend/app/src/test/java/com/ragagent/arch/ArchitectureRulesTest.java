@@ -324,11 +324,8 @@ class ArchitectureRulesTest {
             Map.entry("com.ragagent.retrieval.engine.sqlite.SqliteWriteOps", "非业务库引擎（SQLite）"),
             Map.entry("com.ragagent.session.qa.tool.AgentToolDataBackends",
                     "PG 专有 SQL（受控查询/工具数据后端；自 AgentToolBackends 拆出）"),
-            Map.entry("com.ragagent.session.qa.agent.AgentWebPages", "PG 专有 SQL（网页缓存）"),
             Map.entry("com.ragagent.auth.system.service.SystemInfoService", "PG 专有 SQL（系统元数据）"),
-            Map.entry("com.ragagent.memory.repository.MemoryVectorStore", "列存在性探测（JDBC 元数据）"),
-            Map.entry("com.ragagent.storage.repository.ResourceRepository", "PG 专有 SQL（存储资源查询，JdbcClient）"),
-            Map.entry("com.ragagent.storage.repository.StorageBackendRepository", "PG 专有 SQL（存储后端元数据，JdbcClient）"));
+            Map.entry("com.ragagent.memory.repository.MemoryVectorStore", "列存在性探测（JDBC 元数据）"));
 
     @Test
     @DisplayName("A7：裸 JDBC（JdbcTemplate/java.sql 连接与语句/DataSource）只许白名单类")

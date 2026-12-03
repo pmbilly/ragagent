@@ -1,6 +1,8 @@
 package com.ragagent.storage.service;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.Hashes;
+import com.ragagent.storage.api.StorageReferenceProvider;
 import com.ragagent.storage.domain.StoredResource;
 import com.ragagent.storage.fileserve.StoragePaths;
 import com.ragagent.storage.provider.StorageProviders;
@@ -9,10 +11,12 @@ import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -33,9 +37,22 @@ public class ResourceCatalogService {
     private static final java.time.Duration DEFAULT_GRANT_TTL = java.time.Duration.ofHours(2);
 
     private final ResourceRepository repo;
+    private final StorageReferenceProvider storageReferences;
 
-    public ResourceCatalogService(ResourceRepository repo) {
+    /**
+     * 运行时装配：知识文档/知识库的存活与归属校验走 knowledge 域端口，
+     * storage 不再 JOIN {@code knowledges}/{@code knowledge_bases}。
+     */
+    @Autowired
+    public ResourceCatalogService(ResourceRepository repo,
+            StorageReferenceProvider storageReferences) {
         this.repo = repo;
+        this.storageReferences = storageReferences;
+    }
+
+    /** 纯单元测试（不触碰 KB 绑定检查）的便捷构造。 */
+    public ResourceCatalogService(ResourceRepository repo) {
+        this(repo, null);
     }
 
     /** 位置哈希：SHA-256 hex。 */
@@ -202,7 +219,7 @@ public class ResourceCatalogService {
         return msg.contains("duplicate") || msg.contains("unique constraint") || msg.contains("unique index");
     }
 
-    /** 先解析引用（别名兜底）再查绑定。 */
+    /** 先解析引用（别名兜底）再查绑定；知识文档/知识库归属经 knowledge 端口校验。 */
     public boolean isReferencedByKnowledgeBase(long tenantId, long kbId, String reference) {
         ResolvedPath resolved = resolvePath(reference);
         if (resolved.error()) {
@@ -216,7 +233,11 @@ public class ResourceCatalogService {
         if (resource == null || resource.getTenantId() != tenantId) {
             return false;
         }
-        return repo.isReferencedByKnowledgeBase(tenantId, kbId, resource.getId());
+        if (storageReferences == null) {
+            return false;
+        }
+        List<Long> ownerIds = repo.findKnowledgeOwnerIds(tenantId, resource.getId());
+        return storageReferences.isReferencedByKnowledgeBase(tenantId, kbId, ownerIds);
     }
 
     /** 消息文件绑定的权威来源：KB 绑定 + 消息 artifact 绑定。 */
@@ -239,9 +260,27 @@ public class ResourceCatalogService {
         if (resource == null || resource.getTenantId() != tenantId) {
             return new MessageFileBindings(java.util.List.of(), false);
         }
+        List<Long> knowledgeBaseIds = storageReferences == null ? List.of()
+                : storageReferences.knowledgeBaseIdsForBinding(tenantId,
+                        repo.findKnowledgeOwnerIds(tenantId, resource.getId()));
         return new MessageFileBindings(
-                repo.knowledgeBaseIdsForBinding(tenantId, resource.getId()),
+                knowledgeBaseIds,
                 repo.hasMessageArtifactBinding(tenantId, resource.getId(), messageId));
+    }
+
+    /** 绑定存在性（storage 属主表；会话域的 web_page 等绑定检查经端口调用）。 */
+    public boolean hasBinding(long tenantId, String resourceId, String ownerType, long ownerId,
+            String relation) {
+        if (resourceId == null || resourceId.isBlank()) {
+            return false;
+        }
+        long id;
+        try {
+            id = IdCodec.required(resourceId, "resource_id");
+        } catch (RuntimeException e) {
+            return false;
+        }
+        return repo.hasBinding(tenantId, id, ownerType, ownerId, relation);
     }
 
     // ── 注册/绑定写面（Register/Bind/MarkDeleted）───────────────────────────

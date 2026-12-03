@@ -2,11 +2,10 @@ package com.ragagent.session.qa.agent;
 
 import com.ragagent.agenttools.web.WebFetchTool;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.session.repository.SessionRepository;
 import com.ragagent.storage.api.ResourceCatalogPort;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
-import javax.sql.DataSource;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * agent 抓取页的完整快照存取。
@@ -21,6 +20,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * （storageError 固定文案），页仍进本轮缓存；
  * {@link #read} 报 "saved web page is no longer available"。
  * 存储面落地后把生产 Store 注入即可，无需改本类。</p>
+ *
+ * <p>数据访问分属两域：{@code messages/sessions} 属会话域（{@link SessionRepository}），
+ * {@code resource_bindings} 属存储域（{@link ResourceCatalogPort#hasBinding}）；
+ * 本类不再持有 JDBC 模板，也不再跨域 JOIN 资源绑定表。</p>
  */
 public class AgentWebPages implements WebFetchTool.WebPageSource {
 
@@ -44,7 +47,7 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
         void bind(String reference, String ownerType, long ownerId, String relation) throws Exception;
     }
 
-    private final JdbcTemplate jdbc;
+    private final SessionRepository sessions;
     private final ResourceCatalogPort catalog;
     private final Store store;
     private final Binding binding;
@@ -55,10 +58,10 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
     private final long messagePk;
 
     /** 全参装配（store/binding 为存储写字节面的接缝，dev 可空）。 */
-    public AgentWebPages(DataSource dataSource, ResourceCatalogPort catalog,
+    public AgentWebPages(SessionRepository sessions, ResourceCatalogPort catalog,
             Store store, Binding binding, long tenantId,
             String ownerId, String sessionId, String messageId) {
-        this.jdbc = new JdbcTemplate(dataSource);
+        this.sessions = sessions;
         this.catalog = catalog;
         this.store = store;
         this.binding = binding;
@@ -69,16 +72,10 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
         this.messagePk = IdCodec.required(messageId, "message_id");
     }
 
-    /** assistant 消息在位检查。 */
+    /** assistant 消息在位检查（会话域仓储，fail-closed）。 */
     private boolean assistantMessageExists() {
-        Long count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM messages JOIN sessions ON sessions.id = messages.session_id "
-                        + "WHERE sessions.id = ? AND sessions.tenant_id = ? "
-                        + "AND sessions.user_id = ? "
-                        + "AND sessions.deleted_at IS NULL AND messages.role = 'assistant' "
-                        + "AND messages.id = ?",
-                Long.class, sessionPk, tenantId, ownerId, messagePk);
-        return count != null && count == 1;
+        return sessions != null
+                && sessions.assistantInOwnedSession(sessionPk, tenantId, ownerId, messagePk);
     }
 
     /** 保存：尺寸守卫 → 消息在位 → 落存储 → resource 绑定 → web:// 地址。 */
@@ -142,22 +139,10 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
         return data;
     }
 
-    /** 绑定在位检查。 */
+    /** 绑定在位检查（storage 端口读 {@code resource_bindings}）。 */
     private boolean bindingExists(String resourceId) {
-        Long count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM messages "
-                        + "JOIN sessions ON sessions.id = messages.session_id "
-                        + "JOIN resource_bindings ON resource_bindings.owner_id = messages.id "
-                        + "WHERE sessions.id = ? AND sessions.tenant_id = ? "
-                        + "AND sessions.user_id = ? "
-                        + "AND sessions.deleted_at IS NULL AND messages.role = 'assistant' "
-                        + "AND messages.id = ? "
-                        + "AND resource_bindings.resource_id = ? AND resource_bindings.tenant_id = ? "
-                        + "AND resource_bindings.owner_type = 'message' "
-                        + "AND resource_bindings.relation = ?",
-                Long.class, sessionPk, tenantId, ownerId, messagePk, resourceId, tenantId,
-                WEB_PAGE_RELATION);
-        return count != null && count > 0;
+        return catalog != null
+                && catalog.hasBinding(tenantId, resourceId, "message", messagePk, WEB_PAGE_RELATION);
     }
 
     /** resource://<handle> → handle，不合式 → 不 ok。 */

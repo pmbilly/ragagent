@@ -8,6 +8,7 @@ import com.ragagent.framework.tenant.StorageEngineConfig;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.storage.api.FileContentService;
 import com.ragagent.storage.api.StorageEnvLookup;
+import com.ragagent.storage.api.TenantStorageBackendPort;
 import com.ragagent.storage.api.WritableFileContentService;
 import com.ragagent.storage.config.StorageProviderEnv;
 import com.ragagent.storage.domain.StorageBackend;
@@ -46,7 +47,8 @@ public class StorageFileResolver {
     private final StorageEnvProvisioner envProvisioner;
 
     @Autowired
-    public StorageFileResolver(StorageBackendRepository backendRepo, ResourceCatalogService catalog,
+    public StorageFileResolver(StorageBackendRepository backendRepo,
+            TenantStorageBackendPort tenantPort, ResourceCatalogService catalog,
             List<StorageProviderEnv.ProviderEnvFamily> providerEnvs) {
         this.catalog = catalog;
         Map<String, StorageProviderEnv.ProviderEnvFamily> envs = new LinkedHashMap<>();
@@ -55,16 +57,23 @@ public class StorageFileResolver {
                 envs.put(env.provider(), env);
             }
         }
-        this.backendResolver = new StorageBackendLocator(backendRepo);
+        this.backendResolver = new StorageBackendLocator(backendRepo, tenantPort);
         this.envProvisioner = new StorageEnvProvisioner(envs);
     }
 
     /**
      * 纯单元测试/无装配场景的便捷构造：只带 {@code local} 族——与「未设置 {@code STORAGE_TYPE}」
      * 的 env 缺省（provider=local、无 pathPrefix）同形，故既有测试的解析结果不变。
+     * 租户端口缺省为 null（不补全 stub 租户视图，纯单元测试不依赖库行）。
      */
     public StorageFileResolver(StorageBackendRepository backendRepo, ResourceCatalogService catalog) {
-        this(backendRepo, catalog, List.of(new StorageProviderEnv.Local(null)));
+        this(backendRepo, null, catalog, List.of(new StorageProviderEnv.Local(null)));
+    }
+
+    /** 测试/无装配场景的显式族清单构造（租户端口缺省 null）。 */
+    public StorageFileResolver(StorageBackendRepository backendRepo, ResourceCatalogService catalog,
+            List<StorageProviderEnv.ProviderEnvFamily> providerEnvs) {
+        this(backendRepo, null, catalog, providerEnvs);
     }
 
     // ── 解析结果 ────────────────────────────────────────────────────────────

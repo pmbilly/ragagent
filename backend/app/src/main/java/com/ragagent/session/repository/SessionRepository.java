@@ -202,6 +202,12 @@ public class SessionRepository {
         return platform == null ? "" : platform;
     }
 
+    /** agent 抓取页授权：会话归属本租户/owner 且未软删时，指定消息是 assistant。 */
+    public boolean assistantInOwnedSession(long sessionId, long tenantId, String userId,
+            long messageId) {
+        return mapper.countAssistantInOwnedSession(sessionId, tenantId, userId, messageId) == 1;
+    }
+
     public List<Session> getByTenantId(String userId) {
         LambdaQueryWrapper<Session> w = new LambdaQueryWrapper<Session>()
                 .isNull(Session::getDeletedAt)

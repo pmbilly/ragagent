@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ragagent.TestSchema;
+import com.ragagent.session.repository.SessionRepository;
 import com.ragagent.storage.api.ResourceCatalogPort;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +34,8 @@ class AgentWebPagesStoreTest {
     private ResourceCatalogPort catalog;
     @Autowired
     private ArtifactCollectorWiring wiring;
+    @Autowired
+    private SessionRepository sessions;
 
     @BeforeEach
     void seed() {
@@ -47,7 +50,7 @@ class AgentWebPagesStoreTest {
     }
 
     private AgentWebPages pages() {
-        return new AgentWebPages(jdbc.getDataSource(), catalog,
+        return new AgentWebPages(sessions, catalog,
                 wiring.webPageStore(), wiring.webPageBinding(),
                 TENANT, OWNER, SESSION, MESSAGE);
     }
@@ -89,7 +92,7 @@ class AgentWebPagesStoreTest {
         jdbc.update("INSERT INTO resource_bindings (id, resource_id, tenant_id, owner_type, "
                         + "owner_id, relation, created_at) VALUES ('9004', ?, ?, 'message', ?, 'web_page', "
                         + "CURRENT_TIMESTAMP)", resourceId, TENANT, Long.valueOf(MESSAGE));
-        AgentWebPages foreign = new AgentWebPages(jdbc.getDataSource(), catalog,
+        AgentWebPages foreign = new AgentWebPages(sessions, catalog,
                 wiring.webPageStore(), wiring.webPageBinding(),
                 999L, OWNER, SESSION, MESSAGE);
         assertThatThrownBy(() -> foreign.read(address))
@@ -99,7 +102,7 @@ class AgentWebPagesStoreTest {
 
     @Test
     void saveFailsWhenAssistantMessageMissing() {
-        AgentWebPages orphan = new AgentWebPages(jdbc.getDataSource(), catalog,
+        AgentWebPages orphan = new AgentWebPages(sessions, catalog,
                 wiring.webPageStore(), wiring.webPageBinding(),
                 TENANT, OWNER, SESSION, "9003");
         assertThatThrownBy(() -> orphan.save("x"))

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  resources / resource_bindings / resource_access_grants：Task 11 自 JdbcClient 迁入。
+  资源读面补 deleted_at IS NULL（markDeleted 同时写 state=deleted，语义与旧 state='active'
+  等价，并满足软删守卫）；绑定与授权行没有软删列。id/时间戳仍在仓储侧显式生成。
+-->
+<mapper namespace="com.ragagent.storage.mapper.ResourceMapper">
+
+    <sql id="cols">
+        id, handle, tenant_id, storage_backend_id, provider, physical_path, location_hash,
+        kind, mime_type, original_name, size, content_hash, lifecycle, expires_at,
+        state, created_at, updated_at, deleted_at
+    </sql>
+
+    <resultMap id="resourceRow" type="com.ragagent.storage.domain.StoredResource">
+        <id column="id" property="id"/>
+        <result column="handle" property="handle"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="storage_backend_id" property="storageBackendId"/>
+        <result column="provider" property="provider"/>
+        <result column="physical_path" property="physicalPath"/>
+        <result column="location_hash" property="locationHash"/>
+        <result column="kind" property="kind"/>
+        <result column="mime_type" property="mimeType"/>
+        <result column="original_name" property="originalName"/>
+        <result column="size" property="size"/>
+        <result column="content_hash" property="contentHash"/>
+        <result column="lifecycle" property="lifecycle"/>
+        <result column="expires_at" property="expiresAt"/>
+        <result column="state" property="state"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted_at" property="deletedAt"/>
+    </resultMap>
+
+    <select id="getById" resultMap="resourceRow">
+        SELECT <include refid="cols"/> FROM resources
+        WHERE id = #{id} AND state = #{state} AND deleted_at IS NULL
+    </select>
+
+    <select id="getByHandle" resultMap="resourceRow">
+        SELECT <include refid="cols"/> FROM resources
+        WHERE handle = #{handle} AND state = #{state} AND deleted_at IS NULL
+    </select>
+
+    <select id="getByPhysicalPath" resultMap="resourceRow">
+        SELECT <include refid="cols"/> FROM resources
+        WHERE physical_path = #{physicalPath} AND state = #{state} AND deleted_at IS NULL
+    </select>
+
+    <select id="getByTenantLocation" resultMap="resourceRow">
+        SELECT <include refid="cols"/> FROM resources
+        WHERE tenant_id = #{tenantId} AND location_hash = #{locationHash}
+          AND state = #{state} AND deleted_at IS NULL
+    </select>
+
+    <insert id="createResource">
+        INSERT INTO resources (id, handle, tenant_id, storage_backend_id, provider,
+                               physical_path, location_hash, kind, mime_type, original_name,
+                               size, content_hash, lifecycle, state, created_at, updated_at)
+        VALUES (#{id}, #{r.handle}, #{r.tenantId}, #{r.storageBackendId}, #{r.provider},
+                #{r.physicalPath}, #{r.locationHash}, #{r.kind}, #{r.mimeType},
+                #{r.originalName}, #{r.size}, #{r.contentHash}, #{r.lifecycle},
+                #{state}, #{now}, #{now})
+    </insert>
+
+    <insert id="createBinding">
+        INSERT INTO resource_bindings (id, resource_id, tenant_id, owner_type,
+                                       owner_id, relation, created_at)
+        VALUES (#{id}, #{resourceId}, #{tenantId}, #{ownerType}, #{ownerId}, #{relation}, #{now})
+    </insert>
+
+    <update id="markDeleted">
+        UPDATE resources SET state = #{state}, deleted_at = #{now} WHERE id = #{resourceId}
+    </update>
+
+    <insert id="createGrant">
+        INSERT INTO resource_access_grants (id, token_hash, resource_id, tenant_id,
+                                            access_scope, expires_at, revoked_at, created_at)
+        VALUES (#{id}, #{tokenHash}, #{resourceId}, #{tenantId},
+                #{accessScope}, #{expiresAt}, NULL, #{now})
+    </insert>
+
+    <select id="getValidGrantResourceId" resultType="long">
+        SELECT resource_id FROM resource_access_grants
+        WHERE token_hash = #{tokenHash} AND revoked_at IS NULL AND expires_at &gt; #{now}
+    </select>
+
+    <delete id="deleteExpiredGrants">
+        DELETE FROM resource_access_grants WHERE expires_at &lt;= #{before}
+    </delete>
+
+    <select id="findBindingOwnerIds" resultType="long">
+        SELECT owner_id FROM resource_bindings
+        WHERE tenant_id = #{tenantId} AND resource_id = #{resourceId}
+          AND owner_type = 'knowledge'
+    </select>
+
+    <select id="countBinding" resultType="int">
+        SELECT COUNT(*) FROM resource_bindings
+        WHERE resource_id = #{resourceId} AND tenant_id = #{tenantId}
+          AND owner_type = #{ownerType} AND owner_id = #{ownerId} AND relation = #{relation}
+    </select>
+
+</mapper>

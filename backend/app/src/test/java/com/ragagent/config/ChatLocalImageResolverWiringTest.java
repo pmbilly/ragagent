@@ -17,6 +17,8 @@ import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.modelruntime.provider.chat.ImageResolver;
 import com.ragagent.storage.api.FileContentService;
+import com.ragagent.storage.api.TenantStorageBackendPort;
+import com.ragagent.storage.config.StorageProviderEnv;
 import com.ragagent.storage.domain.StorageBackend;
 import com.ragagent.storage.domain.StoredResource;
 import com.ragagent.storage.fileserve.OpenedFile;
@@ -29,6 +31,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -206,12 +209,14 @@ class ChatLocalImageResolverWiringTest {
         when(tenants.storageView(7L)).thenReturn(tenant);
 
         StorageBackendRepository backendRepo = mock(StorageBackendRepository.class);
-        when(backendRepo.tenantDefaultBackendId(7L)).thenReturn(null);
+        TenantStorageBackendPort tenantPort = mock(TenantStorageBackendPort.class);
+        when(tenantPort.defaultBackendId(7L)).thenReturn(null);
         when(backendRepo.getById(7L, 1L)).thenReturn(Optional.of(localBackend()));
 
         ResourceRepository resourceRepo = mock(ResourceRepository.class);
         ResourceCatalogService realCatalog = new ResourceCatalogService(resourceRepo);
-        StorageFileResolver realResolver = new StorageFileResolver(backendRepo, realCatalog);
+        StorageFileResolver realResolver = new StorageFileResolver(backendRepo, tenantPort, realCatalog,
+                List.of(new StorageProviderEnv.Local(null)));
 
         ChatLocalImageResolverWiring wiring = new ChatLocalImageResolverWiring(realCatalog, tenants, realResolver);
         wiring.afterPropertiesSet();
@@ -243,10 +248,12 @@ class ChatLocalImageResolverWiringTest {
         when(tenants.storageView(7L)).thenReturn(tenant);
 
         StorageBackendRepository backendRepo = mock(StorageBackendRepository.class);
-        when(backendRepo.tenantDefaultBackendId(7L)).thenReturn(null);
+        TenantStorageBackendPort tenantPort = mock(TenantStorageBackendPort.class);
+        when(tenantPort.defaultBackendId(7L)).thenReturn(null);
 
         ResourceCatalogService realCatalog = new ResourceCatalogService(resourceRepo);
-        StorageFileResolver realResolver = new StorageFileResolver(backendRepo, realCatalog);
+        StorageFileResolver realResolver = new StorageFileResolver(backendRepo, tenantPort, realCatalog,
+                List.of(new StorageProviderEnv.Local(null)));
         ChatLocalImageResolverWiring wiring = new ChatLocalImageResolverWiring(realCatalog, tenants, realResolver);
         wiring.afterPropertiesSet();
         try (MockedStatic<StoragePaths> storagePaths = mockStatic(StoragePaths.class, CALLS_REAL_METHODS)) {

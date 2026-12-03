@@ -68,6 +68,8 @@ public class SoftDeleteFilterGuard implements InnerInterceptor {
     public static final Set<String> ALLOWED_STATEMENTS = Set.of(
             // 渠道来源判定：/clear 软删映射行后会话仍来自 IM（SessionRepository.getImPlatform）
             "com.ragagent.session.mapper.SessionMapper.selectImPlatform",
+            // storage legacy alias 刻意包含已软删行（历史语义：别名回落在软删前已存在）
+            "com.ragagent.storage.mapper.StorageBackendMapper.findLegacyAlias",
             // 以下五条都是「按 id 取行、调用方判定」，对应各自的 findByIdAny / byIdIncludingDeleted
             "com.ragagent.auth.mapper.TenantMapper.selectById",              // 桶唯一性对账 + 配额读
             "com.ragagent.knowledge.mapper.ChunkMapper.selectById",          // 调用方自判 deleted_at

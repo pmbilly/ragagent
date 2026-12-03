@@ -52,6 +52,14 @@ public class KnowledgeBaseRepository {
                 .isNull(KnowledgeBase::getDeletedAt));
     }
 
+    /** 绑定到指定存储后端的未软删 KB 数（storage 引用检查，逐字保留旧 SQL 的租户谓词）。 */
+    public long countByStorageBackendId(long tenantId, long storageBackendId) {
+        return kbMapper.selectCount(new LambdaQueryWrapper<KnowledgeBase>()
+                .eq(KnowledgeBase::getTenantId, tenantId)
+                .eq(KnowledgeBase::getStorageBackendId, storageBackendId)
+                .isNull(KnowledgeBase::getDeletedAt));
+    }
+
     public void insert(KnowledgeBase kb) {
         kbMapper.insert(kb);
     }

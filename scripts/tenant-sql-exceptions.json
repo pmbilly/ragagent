@@ -219,6 +219,7 @@
   "com.ragagent.session.mapper.MessageSuggestionMapper#insertIfAbsentOther",
   "com.ragagent.session.mapper.MessageSuggestionMapper#insertIfAbsentPostgres",
   "com.ragagent.session.mapper.SessionMapper#claimVisitorSessions",
+  "com.ragagent.session.mapper.SessionMapper#countAssistantInOwnedSession",
   "com.ragagent.session.mapper.SessionMapper#countPaged",
   "com.ragagent.session.mapper.SessionMapper#countSessionExists",
   "com.ragagent.session.mapper.SessionMapper#listEmbedCustomerSessions",
@@ -229,6 +230,17 @@
   "com.ragagent.session.mapper.SessionMapper#selectImPlatform",
   "com.ragagent.session.mapper.SessionMapper#softDeleteByCustomer",
   "com.ragagent.session.mapper.SessionMapper#updateLastRequestState",
+  "com.ragagent.storage.mapper.ResourceMapper#countBinding",
+  "com.ragagent.storage.mapper.ResourceMapper#findBindingOwnerIds",
+  "com.ragagent.storage.mapper.ResourceMapper#getByTenantLocation",
+  "com.ragagent.storage.mapper.StorageBackendMapper#countActiveResources",
+  "com.ragagent.storage.mapper.StorageBackendMapper#delete",
+  "com.ragagent.storage.mapper.StorageBackendMapper#findActiveLegacyAlias",
+  "com.ragagent.storage.mapper.StorageBackendMapper#findLegacyAlias",
+  "com.ragagent.storage.mapper.StorageBackendMapper#getById",
+  "com.ragagent.storage.mapper.StorageBackendMapper#list",
+  "com.ragagent.storage.mapper.StorageBackendMapper#nameExists",
+  "com.ragagent.storage.mapper.StorageBackendMapper#update",
   "com.ragagent.vectorstore.mapper.VectorStoreMapper#create",
   "com.ragagent.vectorstore.mapper.VectorStoreMapper#delete",
   "com.ragagent.vectorstore.mapper.VectorStoreMapper#getById",
@@ -275,6 +287,10 @@
    "tenantIdTokens": 0,
    "lambdaConditions": 1
   },
+  "backend/app/src/main/java/com/ragagent/knowledge/repository/KnowledgeBaseRepository.java": {
+   "tenantIdTokens": 0,
+   "lambdaConditions": 1
+  },
   "backend/app/src/main/java/com/ragagent/knowledge/repository/KnowledgeRepository.java": {
    "tenantIdTokens": 0,
    "lambdaConditions": 13
@@ -302,14 +318,6 @@
   "backend/app/src/main/java/com/ragagent/session/repository/TemporaryDocumentRepository.java": {
    "tenantIdTokens": 0,
    "lambdaConditions": 7
-  },
-  "backend/app/src/main/java/com/ragagent/storage/repository/ResourceRepository.java": {
-   "tenantIdTokens": 17,
-   "lambdaConditions": 0
-  },
-  "backend/app/src/main/java/com/ragagent/storage/repository/StorageBackendRepository.java": {
-   "tenantIdTokens": 12,
-   "lambdaConditions": 0
   }
  },
  "jdbcFiles": {
@@ -327,18 +335,6 @@
   },
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreService.java": {
    "tenantIdTokens": 2,
-   "lambdaConditions": 0
-  },
-  "backend/app/src/main/java/com/ragagent/session/qa/agent/AgentWebPages.java": {
-   "tenantIdTokens": 3,
-   "lambdaConditions": 0
-  },
-  "backend/app/src/main/java/com/ragagent/storage/repository/ResourceRepository.java": {
-   "tenantIdTokens": 17,
-   "lambdaConditions": 0
-  },
-  "backend/app/src/main/java/com/ragagent/storage/repository/StorageBackendRepository.java": {
-   "tenantIdTokens": 12,
    "lambdaConditions": 0
   }
  },

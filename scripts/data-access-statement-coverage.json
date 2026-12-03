@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-03",
  "note": "Task 0 机器盘点：source=annotation 的条目与 MapperSqlAnnotationsTest 双向对账；迁移后改 source 或删除条目，基线不得空转。",
- "total": 327,
+ "total": 349,
  "statements": [
   {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#getByIdAndTenant",
@@ -6068,6 +6068,27 @@
    "migrationTask": "Task 5"
   },
   {
+   "id": "com.ragagent.session.mapper.SessionMapper#countAssistantInOwnedSession",
+   "domain": "session",
+   "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "messages",
+    "sessions"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 300,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/session/qa/agent/AgentWebPagesStoreTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
    "id": "com.ragagent.session.mapper.SessionMapper#countPaged",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
@@ -6309,6 +6330,475 @@
    ],
    "pgEvidence": [],
    "migrationTask": "Task 5"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#countBinding",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "resource_bindings"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 201,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#createBinding",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Insert",
+   "tables": [
+    "resource_bindings"
+   ],
+   "shape": [],
+   "length": 239,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#createGrant",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Insert",
+   "tables": [
+    "resource_access_grants"
+   ],
+   "shape": [],
+   "length": 294,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#createResource",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Insert",
+   "tables": [
+    "resources"
+   ],
+   "shape": [],
+   "length": 552,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#deleteExpiredGrants",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Delete",
+   "tables": [
+    "resource_access_grants"
+   ],
+   "shape": [],
+   "length": 67,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#findBindingOwnerIds",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "resource_bindings"
+   ],
+   "shape": [
+    "tenant_condition"
+   ],
+   "length": 147,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#getByHandle",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "resources"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 328,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#getById",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "resources"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 320,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#getByPhysicalPath",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "resources"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 341,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#getByTenantLocation",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "resources"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 379,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#getValidGrantResourceId",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "resource_access_grants"
+   ],
+   "shape": [],
+   "length": 136,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.ResourceMapper#markDeleted",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/ResourceMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "resources"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 83,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.StorageBackendMapper#countActiveResources",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/StorageBackendMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "resources"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 153,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.StorageBackendMapper#create",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/StorageBackendMapper.java",
+   "source": "xml",
+   "kind": "Insert",
+   "tables": [
+    "storage_backends"
+   ],
+   "shape": [
+    "soft_delete",
+    "type_handler",
+    "jsonb"
+   ],
+   "length": 440,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.StorageBackendMapper#delete",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/StorageBackendMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "storage_backends"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 122,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.StorageBackendMapper#findActiveLegacyAlias",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/StorageBackendMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "storage_backends"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete",
+    "jsonb"
+   ],
+   "length": 292,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.StorageBackendMapper#findLegacyAlias",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/StorageBackendMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "storage_backends"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete",
+    "jsonb"
+   ],
+   "length": 271,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.StorageBackendMapper#getById",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/StorageBackendMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "storage_backends"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete",
+    "jsonb"
+   ],
+   "length": 230,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.StorageBackendMapper#list",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/StorageBackendMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "storage_backends"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete",
+    "jsonb"
+   ],
+   "length": 248,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.StorageBackendMapper#nameExists",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/StorageBackendMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "storage_backends"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete"
+   ],
+   "length": 117,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
+  },
+  {
+   "id": "com.ragagent.storage.mapper.StorageBackendMapper#update",
+   "domain": "storage",
+   "file": "backend/app/src/main/java/com/ragagent/storage/mapper/StorageBackendMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "storage_backends"
+   ],
+   "shape": [
+    "tenant_condition",
+    "soft_delete",
+    "type_handler",
+    "jsonb"
+   ],
+   "length": 300,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/storage/StorageBackendContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/StorageWriteFaceContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/W5cFileProxyContractTest.java",
+    "backend/app/src/test/java/com/ragagent/storage/repository/StorageBackendXmlJsonbTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "Task 11"
   },
   {
    "id": "com.ragagent.vectorstore.mapper.VectorStoreMapper#create",

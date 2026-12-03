@@ -49,7 +49,7 @@ public class StorageBackendService {
 
     /** 控制器读面：租户默认后端 id（控制器拿不到租户时传 null）。 */
     public String tenantDefaultBackendId(long tenantId) {
-        return repo.tenantDefaultBackendId(tenantId);
+        return references.defaultBackendId(tenantId);
     }
 
     /** 控制器读面：租户内按 id 取后端；不存在返回 {@code null}（控制器转 404）。 */
@@ -73,6 +73,7 @@ public class StorageBackendService {
     /** 路径规范化：收敛 ../ 与 ..（近似语义，非完整实现），用于 path_prefix 规范化比较 */
 
     private final StorageBackendRepository repo;
+    private final StorageBackendReferences references;
     private final StorageAllowList allowList;
     private final SsrfGuard ssrfGuard;
     private final StorageConfigCodec codec;
@@ -80,12 +81,15 @@ public class StorageBackendService {
     /** 本地存储根（{@code LOCAL_STORAGE_BASE_DIR}，缺省 ${user.home}/ragagent-data/files）；测试经 ragagent.storage.local-base-dir 指向 build 目录。 */
     private final String localStorageBaseDir;
 
-    public StorageBackendService(StorageBackendRepository repo, StorageAllowList allowList,
+    public StorageBackendService(StorageBackendRepository repo,
+            StorageBackendReferences references,
+            StorageAllowList allowList,
             SsrfGuard ssrfGuard, StorageConfigCodec codec,
             org.springframework.transaction.support.TransactionTemplate tx,
             @org.springframework.beans.factory.annotation.Value(
                     "${ragagent.storage.local-base-dir:${LOCAL_STORAGE_BASE_DIR:${user.home}/ragagent-data/files}}") String localStorageBaseDir) {
         this.repo = repo;
+        this.references = references;
         this.allowList = allowList;
         this.ssrfGuard = ssrfGuard;
         this.codec = codec;
@@ -229,14 +233,14 @@ public class StorageBackendService {
         }
         long tenantId = tenant(incoming);
         if (STATUS_DISABLED.equals(incoming.getStatus()) && !STATUS_DISABLED.equals(existing.getStatus())) {
-            int references = repo.countDefaultReference(tenantId, incoming.getId());
-            if (references == 0) {
-                references = repo.countBoundKnowledgeBases(tenantId, incoming.getId());
+            int referenceCount = references.countDefaultBackend(tenantId, incoming.getId());
+            if (referenceCount == 0) {
+                referenceCount = references.countBoundKnowledgeBases(tenantId, incoming.getId());
             }
-            if (references == 0) {
-                references = repo.countActiveResources(tenantId, incoming.getId());
+            if (referenceCount == 0) {
+                referenceCount = repo.countActiveResources(tenantId, incoming.getId());
             }
-            if (references > 0) {
+            if (referenceCount > 0) {
                 throw BizException.of(StorageCode.CANNOT_DISABLE, 400);
             }
         }
@@ -271,10 +275,10 @@ public class StorageBackendService {
             if (SOURCE_ENV.equals(backend.getSource())) {
                 throw BizException.of(StorageCode.ENV_READONLY, 400);
             }
-            if (repo.countDefaultReference(tenantId, numericId) > 0) {
+            if (references.countDefaultBackend(tenantId, numericId) > 0) {
                 throw BizException.of(StorageCode.CANNOT_DELETE_DEFAULT, 400);
             }
-            int kbCount = repo.countBoundKnowledgeBases(tenantId, numericId);
+            int kbCount = references.countBoundKnowledgeBases(tenantId, numericId);
             if (kbCount > 0) {
                 throw BizException.of(StorageCode.HAS_KB_BINDINGS, 400,
                         String.valueOf(kbCount));
@@ -303,7 +307,7 @@ public class StorageBackendService {
             if (!STATUS_ACTIVE.equals(backend.getStatus())) {
                 throw BizException.of(StorageCode.ONLY_ACTIVE_DEFAULT, 400);
             }
-            repo.setTenantDefaultBackendId(tenantId, IdCodec.format(numericId));
+            references.setDefaultBackendId(tenantId, IdCodec.format(numericId));
         });
     }
 

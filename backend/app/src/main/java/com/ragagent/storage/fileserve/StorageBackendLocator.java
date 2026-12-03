@@ -3,6 +3,7 @@ package com.ragagent.storage.fileserve;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
+import com.ragagent.storage.api.TenantStorageBackendPort;
 import com.ragagent.storage.domain.StorageBackend;
 import com.ragagent.storage.repository.StorageBackendRepository;
 
@@ -13,9 +14,12 @@ import com.ragagent.storage.repository.StorageBackendRepository;
 final class StorageBackendLocator {
 
     private final StorageBackendRepository backendRepo;
+    private final TenantStorageBackendPort tenantPort;
 
-    StorageBackendLocator(StorageBackendRepository backendRepo) {
+    StorageBackendLocator(StorageBackendRepository backendRepo,
+            TenantStorageBackendPort tenantPort) {
         this.backendRepo = backendRepo;
+        this.tenantPort = tenantPort;
     }
 
     record Result(StorageBackend backend, String error) {
@@ -50,7 +54,7 @@ final class StorageBackendLocator {
 
     /** stub TenantStorageView 从库行补 DefaultStorageBackendId/配置。 */
     TenantStorageView hydrate(TenantStorageView tenant) {
-        if (tenant.tenantId() == 0 || backendRepo == null) {
+        if (tenant.tenantId() == 0 || backendRepo == null || tenantPort == null) {
             // 仓储缺位（纯单元测试构造）时跳过补全：本方法只是"从库行补 stub 字段"的优化，
             // 补不了就按调用方给的实体走。
             return tenant;
@@ -58,7 +62,7 @@ final class StorageBackendLocator {
         if (tenant.defaultStorageBackendId() != null && !tenant.defaultStorageBackendId().trim().isEmpty()) {
             return tenant;
         }
-        String storedDefault = backendRepo.tenantDefaultBackendId(tenant.tenantId());
+        String storedDefault = tenantPort.defaultBackendId(tenant.tenantId());
         if (storedDefault != null && !storedDefault.isEmpty()) {
             return new TenantStorageView(tenant.tenantId(), storedDefault, tenant.storageEngineConfig());
         }

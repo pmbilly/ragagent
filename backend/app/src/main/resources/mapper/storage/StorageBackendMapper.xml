@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  storage_backends：Task 11 自 JdbcClient 迁入。config jsonb 读由 resultMap 的
+  JsonNode TypeHandler 承担、写由 JsonbRawStringTypeHandler（服务已序列化加密文本）。
+  findLegacyAlias 刻意不过滤 deleted_at（历史语义），已在 SoftDeleteFilterGuard 登记。
+-->
+<mapper namespace="com.ragagent.storage.mapper.StorageBackendMapper">
+
+    <sql id="cols">
+        id, tenant_id, name, provider, config, source, status, legacy_alias,
+        created_at, updated_at, deleted_at
+    </sql>
+
+    <resultMap id="backendRow" type="com.ragagent.storage.domain.StorageBackend">
+        <id column="id" property="id"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="name" property="name"/>
+        <result column="provider" property="provider"/>
+        <result column="config" property="config"
+                typeHandler="com.ragagent.storage.domain.StorageConfigJsonNodeTypeHandler"/>
+        <result column="source" property="source"/>
+        <result column="status" property="status"/>
+        <result column="legacy_alias" property="legacyAlias"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted_at" property="deletedAt"/>
+    </resultMap>
+
+    <select id="getById" resultMap="backendRow">
+        SELECT <include refid="cols"/> FROM storage_backends
+        WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL
+    </select>
+
+    <select id="findLegacyAlias" resultMap="backendRow">
+        SELECT <include refid="cols"/> FROM storage_backends
+        WHERE tenant_id = #{tenantId} AND provider = #{provider} AND legacy_alias = TRUE
+        ORDER BY id LIMIT 1
+    </select>
+
+    <select id="findActiveLegacyAlias" resultMap="backendRow">
+        SELECT <include refid="cols"/> FROM storage_backends
+        WHERE tenant_id = #{tenantId} AND provider = #{provider} AND legacy_alias = TRUE
+          AND deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+    <select id="list" resultMap="backendRow">
+        SELECT <include refid="cols"/> FROM storage_backends
+        WHERE tenant_id = #{tenantId} AND deleted_at IS NULL
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="create">
+        INSERT INTO storage_backends (id, tenant_id, name, provider, config, source,
+                                      status, legacy_alias, created_at, updated_at, deleted_at)
+        VALUES (#{b.id}, #{b.tenantId}, #{b.name}, #{b.provider},
+                #{configJson,typeHandler=com.ragagent.framework.persistence.JsonbRawStringTypeHandler},
+                #{b.source}, #{b.status}, #{b.legacyAlias}, #{b.createdAt}, #{b.updatedAt}, NULL)
+    </insert>
+
+    <update id="update">
+        UPDATE storage_backends
+        SET name = #{name},
+            config = #{configJson,typeHandler=com.ragagent.framework.persistence.JsonbRawStringTypeHandler},
+            status = #{status},
+            updated_at = #{now}
+        WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <update id="delete">
+        UPDATE storage_backends SET deleted_at = NOW()
+        WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <!-- 活跃资源判定：state 与 deleted_at 在写入路径同置（markDeleted 同时写两者），
+         这里补软删谓词与旧「state='active'」语义等价。 -->
+    <select id="countActiveResources" resultType="int">
+        SELECT COUNT(*) FROM resources
+        WHERE tenant_id = #{tenantId} AND storage_backend_id = #{id}
+          AND state = 'active' AND deleted_at IS NULL
+    </select>
+
+    <select id="nameExists" resultType="int">
+        SELECT COUNT(*) FROM storage_backends
+        WHERE tenant_id = #{tenantId} AND name = #{name} AND deleted_at IS NULL
+    </select>
+
+</mapper>

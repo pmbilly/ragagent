@@ -86,8 +86,12 @@ class SqlTableOwnershipTest {
                 .as("JDBC 跨域表访问：%s；A7 白名单只放行 JDBC 技术，不放行表属主越权", actual)
                 .isEqualTo(expected);
         assertThat(actual)
-                .as("探针：storage JDBC 读写 tenants 必须被识别（Task 11 走 tenant api）")
-                .contains(pair("com.ragagent.storage.repository.StorageBackendRepository", "tenants"));
+                .as("Task 11 后 A7 JDBC 面已无跨域表访问；新跨域先走属主域 api")
+                .isEmpty();
+        assertThat(DataAccessManifests.tablesInFile(DataAccessManifests.REPO.resolve(
+                "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreService.java")))
+                .as("探针：JDBC 表抽取失效时会静默通过；白名单类的 embeddings 必须仍被识别")
+                .contains("embeddings");
     }
 
     @Test

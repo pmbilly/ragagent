@@ -6,7 +6,7 @@
 ## 统计
 
 - 域内（可评估内联）：**13**
-- 域间（解耦）：**43**
+- 域间（解耦）：**44**
 - 装配点实现（不参与内联判定）：**6**
 - 跨模块（必要）：**7**
 
@@ -72,6 +72,7 @@
 | `StorageBackendPort` | `StorageBackendPortAdapter` | backend/app | initialization、knowledge、storage | 域间（解耦） |
 | `StorageConnectivityPort` | `StorageConnectivityService` | backend/app | auth、storage | 域间（解耦） |
 | `SuggestedQuestionQueryPort` | `SuggestedQuestionQueryAdapter` | backend/app | agentmanagement | 域间（解耦） |
+| `TenantStorageBackendPort` | `TenantStorageBackendAdapter` | backend/app | storage | 域间（解耦） |
 | `TenantStorageQuotaPort` | `TenantStorageQuotaAdapter` | backend/app | auth、knowledge | 域间（解耦） |
 | `TenantWebSearchConfigPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
 | `ToolRegistryPort` | `ToolRegistryPortImpl` | backend/agent-engine | backend/agent-engine、mcp | 跨模块（必要） |

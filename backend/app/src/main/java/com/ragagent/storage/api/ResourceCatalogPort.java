@@ -18,6 +18,13 @@ public interface ResourceCatalogPort {
     void bind(String reference, String ownerType, long ownerId, String relation);
 
     /**
+     * 绑定存在性：{@code resource_bindings} 归 storage 属主，会话域（{@code web://} 读取）
+     * 经本端口检查，不再直查该表。非法/空白资源 id ⇒ {@code false}。
+     */
+    boolean hasBinding(long tenantId, String resourceId, String ownerType, long ownerId,
+            String relation);
+
+    /**
      * 物理路径注册为稳定资源引用（已注册则复用既有句柄），返回可绑定的
      * {@code resource://} 引用。解析器抽取图片的服务端引用由此登记后才能在文件代理下取图。
      */

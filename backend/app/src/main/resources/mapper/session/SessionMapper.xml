@@ -64,6 +64,16 @@
         WHERE tenant_id = #{tenantId} AND id = #{sessionId} AND deleted_at IS NULL
     </select>
 
+    <!-- agent 抓取页授权锚点：会话归属 + assistant 消息在位（消息本身不按 deleted_at 过滤，
+         与旧 AgentWebPages JDBC 语句逐字一致）。 -->
+    <select id="countAssistantInOwnedSession" resultType="long">
+        SELECT COUNT(*) FROM messages
+        JOIN sessions ON sessions.id = messages.session_id
+        WHERE sessions.id = #{sessionId} AND sessions.tenant_id = #{tenantId}
+          AND sessions.user_id = #{userId} AND sessions.deleted_at IS NULL
+          AND messages.role = 'assistant' AND messages.id = #{messageId}
+    </select>
+
     <update id="updateLastRequestState">
         UPDATE sessions SET
             agent_config = #{state,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler,jdbcType=OTHER},

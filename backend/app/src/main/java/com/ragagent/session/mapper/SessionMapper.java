@@ -29,6 +29,14 @@ public interface SessionMapper extends BaseMapper<Session> {
     /** 会话存在性（沙箱绑定回收用：tenant + id + 软删过滤）。 */
     long countSessionExists(@Param("tenantId") long tenantId, @Param("sessionId") long sessionId);
 
+    /**
+     * 会话归属本租户、本 owner 且未软删时，指定消息是否为 assistant（agent 抓取页授权锚点）。
+     */
+    long countAssistantInOwnedSession(@Param("sessionId") long sessionId,
+                                      @Param("tenantId") long tenantId,
+                                      @Param("userId") String userId,
+                                      @Param("messageId") long messageId);
+
     /** 写 agent_config + updated_at（userScoped 时附加按人裁剪条件）。 */
     int updateLastRequestState(@Param("tenantId") long tenantId,
                                @Param("id") long id,

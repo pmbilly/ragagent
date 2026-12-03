@@ -122,6 +122,10 @@ public class TenantFilterGuard implements InnerInterceptor {
             "com.ragagent.auth.mapper.TenantInvitationMapper.selectList",
             "com.ragagent.knowledge.mapper.UserKbPinMapper.selectList",
             // ── 按 id/父键传递（上层守卫校验归属）──
+            // storage 资源按 handle/物理路径/id 定位（能力令牌与引用解析面），归属由调用点校验
+            "com.ragagent.storage.mapper.ResourceMapper.getById",
+            "com.ragagent.storage.mapper.ResourceMapper.getByHandle",
+            "com.ragagent.storage.mapper.ResourceMapper.getByPhysicalPath",
             "com.ragagent.knowledge.mapper.ChunkMapper.selectById",
             "com.ragagent.knowledge.mapper.ChunkMapper.selectCount",
             "com.ragagent.knowledge.mapper.ChunkMapper.selectList",

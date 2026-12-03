@@ -196,16 +196,6 @@
    "tables": []
   },
   {
-   "class": "com.ragagent.session.qa.agent.AgentWebPages",
-   "file": "backend/app/src/main/java/com/ragagent/session/qa/agent/AgentWebPages.java",
-   "domain": "session",
-   "tables": [
-    "messages",
-    "resource_bindings",
-    "sessions"
-   ]
-  },
-  {
    "class": "com.ragagent.auth.system.service.SystemInfoService",
    "file": "backend/app/src/main/java/com/ragagent/auth/system/service/SystemInfoService.java",
    "domain": "auth",
@@ -216,29 +206,6 @@
    "file": "backend/app/src/main/java/com/ragagent/memory/repository/MemoryVectorStore.java",
    "domain": "memory",
    "tables": []
-  },
-  {
-   "class": "com.ragagent.storage.repository.ResourceRepository",
-   "file": "backend/app/src/main/java/com/ragagent/storage/repository/ResourceRepository.java",
-   "domain": "storage",
-   "tables": [
-    "knowledge_bases",
-    "knowledges",
-    "resource_access_grants",
-    "resource_bindings",
-    "resources"
-   ]
-  },
-  {
-   "class": "com.ragagent.storage.repository.StorageBackendRepository",
-   "file": "backend/app/src/main/java/com/ragagent/storage/repository/StorageBackendRepository.java",
-   "domain": "storage",
-   "tables": [
-    "knowledge_bases",
-    "resources",
-    "storage_backends",
-    "tenants"
-   ]
   }
  ],
  "toolClasses": [
@@ -272,51 +239,6 @@
    "status": "legacy",
    "resolution": "Task 5",
    "reason": "跨域 SQL 直查（R-1 包规则看不到），迁移后走属主域 api"
-  },
-  {
-   "source": "com.ragagent.session.qa.agent.AgentWebPages",
-   "domain": "session",
-   "table": "resource_bindings",
-   "owner": "storage",
-   "status": "legacy",
-   "resolution": "Task 11",
-   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
-  },
-  {
-   "source": "com.ragagent.storage.repository.ResourceRepository",
-   "domain": "storage",
-   "table": "knowledge_bases",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 11",
-   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
-  },
-  {
-   "source": "com.ragagent.storage.repository.ResourceRepository",
-   "domain": "storage",
-   "table": "knowledges",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 11",
-   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
-  },
-  {
-   "source": "com.ragagent.storage.repository.StorageBackendRepository",
-   "domain": "storage",
-   "table": "knowledge_bases",
-   "owner": "knowledge",
-   "status": "legacy",
-   "resolution": "Task 11",
-   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
-  },
-  {
-   "source": "com.ragagent.storage.repository.StorageBackendRepository",
-   "domain": "storage",
-   "table": "tenants",
-   "owner": "auth",
-   "status": "legacy",
-   "resolution": "Task 11",
-   "reason": "JDBC 跨域直查（A7 白名单内仍需表属主约束）"
   }
  ]
 }

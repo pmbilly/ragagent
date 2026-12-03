@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-424 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+425 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -332,6 +332,7 @@
 | `:app` | `com.ragagent.storage.domain` | 存储 · 领域模型：StoredResource / StorageBackend。 |
 | `:app` | `com.ragagent.storage.dto` | 存储 · 数据传输：StorageBackendResponse / StorageConfig。 |
 | `:app` | `com.ragagent.storage.fileserve` | 存储 · 文件服务：ProviderFileContentService / BackendScopedFileService / LocalFileContentService…。 |
+| `:app` | `com.ragagent.storage.mapper` | 存储 · 映射：com.ragagent.storage.mapper.StorageBackendMapper / com.ragagent.storage.mapper.ResourceMapper。 |
 | `:app` | `com.ragagent.storage.provider` | 存储 · 提供方：S3CompatibleFileService / SeekableFileService / LocalFileService…。 |
 | `:app` | `com.ragagent.storage.repository` | 存储后端与资源仓储门面：存储元数据与资源行的查询（JdbcClient 方言 SQL）。 |
 | `:app` | `com.ragagent.storage.service` | 存储 · 服务：ResourceCatalogService / StorageBackendService / DefaultStorageBackendProvisioner…。 |
