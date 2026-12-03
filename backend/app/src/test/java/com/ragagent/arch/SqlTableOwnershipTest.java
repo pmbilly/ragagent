@@ -31,7 +31,10 @@ class SqlTableOwnershipTest {
     void annotationTablesRespectOwnership() {
         JsonNode ownership = DataAccessManifests.readJson(DataAccessManifests.OWNERSHIP_JSON);
         Map<String, String> owners = owners(ownership);
-        Set<String> expected = crossDomainPairs(ownership, true);
+        Set<String> annotationIds = coverageIds("annotation");
+        Set<String> expected = crossDomainPairs(ownership, null).stream()
+                .filter(pair -> annotationIds.stream().anyMatch(id -> pair.startsWith(id + " -> ")))
+                .collect(java.util.stream.Collectors.toCollection(TreeSet::new));
 
         Set<String> actual = new TreeSet<>();
         for (DataAccessManifests.AnnotatedStatement statement : DataAccessManifests.annotatedStatements()) {
@@ -46,10 +49,7 @@ class SqlTableOwnershipTest {
         assertThat(actual)
                 .as("注解 SQL 跨域表访问：%s；新跨域走属主域 api，存量按 Task 清理", actual)
                 .isEqualTo(expected);
-        assertThat(actual)
-                .as("探针：session 列表 join im_channel_sessions 必须被识别（Task 5 登记例外）")
-                .contains(pair("com.ragagent.session.mapper.SessionMapper#selectImPlatform",
-                        "im_channel_sessions"));
+        assertThat(actual).as("当前注解面已无跨域表访问（Task 5 后仅剩 XML 例外）").isEmpty();
     }
 
     @Test
@@ -100,12 +100,15 @@ class SqlTableOwnershipTest {
         List<String> violations = new ArrayList<>();
         for (var file : DataAccessManifests.mapperXmlFiles()) {
             for (var entry : DataAccessManifests.xmlStatements(file).entrySet()) {
-                String namespace = entry.getKey().substring(0, entry.getKey().lastIndexOf('.'));
+                String statementId = entry.getKey();
+                int dot = statementId.lastIndexOf('.');
+                String canonical = statementId.substring(0, dot) + "#" + statementId.substring(dot + 1);
+                String namespace = statementId.substring(0, dot);
                 String domain = domainOfFqn(namespace);
                 for (String table : DataAccessManifests.tablesOf(entry.getValue())) {
                     String owner = owners.get(table);
                     if (owner != null && !owner.equals(domain)) {
-                        String pair = pair(entry.getKey(), table);
+                        String pair = pair(canonical, table);
                         if (!registered.contains(pair)) {
                             violations.add(pair);
                         }
@@ -157,6 +160,17 @@ class SqlTableOwnershipTest {
             }
         });
         return pairs;
+    }
+
+    /** 覆盖清单里指定 source 的 statement id。 */
+    private static Set<String> coverageIds(String source) {
+        Set<String> ids = new TreeSet<>();
+        for (JsonNode entry : DataAccessManifests.readJson(DataAccessManifests.COVERAGE_JSON).path("statements")) {
+            if (source.equals(entry.path("source").asText())) {
+                ids.add(entry.path("id").asText());
+            }
+        }
+        return ids;
     }
 
     private static String pair(String source, String table) {

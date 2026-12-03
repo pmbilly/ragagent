@@ -5392,7 +5392,7 @@
    "id": "com.ragagent.session.mapper.MessageMapper#selectArtifactRows",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "messages"
@@ -5411,7 +5411,7 @@
    "id": "com.ragagent.session.mapper.MessageMapper#selectAttachmentRows",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "messages"
@@ -5430,7 +5430,7 @@
    "id": "com.ragagent.session.mapper.MessageMapper#selectFirstBySessionAndRole",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "messages"
@@ -5449,7 +5449,7 @@
    "id": "com.ragagent.session.mapper.MessageMapper#selectMessagesByKnowledgeIds",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "messages",
@@ -5470,7 +5470,7 @@
    "id": "com.ragagent.session.mapper.MessageMapper#updateImages",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "messages"
@@ -5490,7 +5490,7 @@
    "id": "com.ragagent.session.mapper.MessageMapper#updateKnowledgeId",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "messages"
@@ -5508,7 +5508,7 @@
    "id": "com.ragagent.session.mapper.MessageMapper#updateRenderedContent",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "messages"
@@ -5525,7 +5525,7 @@
    "id": "com.ragagent.session.mapper.MessageSuggestionMapper#insertEvent",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageSuggestionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "message_suggestion_events"
@@ -5544,7 +5544,7 @@
    "id": "com.ragagent.session.mapper.MessageSuggestionMapper#insertIfAbsentOther",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageSuggestionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "message_suggestion_sets"
@@ -5564,7 +5564,7 @@
    "id": "com.ragagent.session.mapper.MessageSuggestionMapper#insertIfAbsentPostgres",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/MessageSuggestionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Insert",
    "tables": [
     "message_suggestion_sets"
@@ -5586,7 +5586,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#claimVisitorSessions",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "sessions"
@@ -5607,7 +5607,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#countPaged",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channel_sessions",
@@ -5630,7 +5630,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#countSessionExists",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "sessions"
@@ -5651,7 +5651,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#listEmbedCustomerSessions",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "messages",
@@ -5673,7 +5673,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#listEmbedVisitorSessions",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "messages",
@@ -5695,7 +5695,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#queryPaged",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channel_sessions",
@@ -5719,7 +5719,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#selectActivityByCustomers",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "messages",
@@ -5742,7 +5742,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#selectIdsByCustomer",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "sessions"
@@ -5763,7 +5763,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#selectImPlatform",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Select",
    "tables": [
     "im_channel_sessions",
@@ -5784,7 +5784,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#softDeleteByCustomer",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "sessions"
@@ -5805,7 +5805,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#softDeleteMessagesBySessions",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "messages"
@@ -5826,7 +5826,7 @@
    "id": "com.ragagent.session.mapper.SessionMapper#updateLastRequestState",
    "domain": "session",
    "file": "backend/app/src/main/java/com/ragagent/session/mapper/SessionMapper.java",
-   "source": "annotation",
+   "source": "xml",
    "kind": "Update",
    "tables": [
     "sessions"

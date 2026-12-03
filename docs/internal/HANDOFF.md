@@ -9,8 +9,8 @@
 
 ## 🚩 2026-12-03 数据访问治理专项（分支 `v0.12.2`）
 
-**状态**：Task 0/1/2/3/4 已完成；Task 1 试点评审未阻碍推进（批量 XML 从 Task 3 起）。方案：
-[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1~§1.6 执行记录）。
+**状态**：Task 0/1/2/3/4/5 已完成；Task 1 试点评审未阻碍推进（批量 XML 从 Task 3 起）。方案：
+[data-access-governance-2026-12-02.md](plans/data-access-governance-2026-12-02.md)（v2 + §1.1~§1.7 执行记录）。
 
 - **Task 1 试点**：`mybatis-plus.mapper-locations` 主/测试两份配置；favorite 四条语句迁
   `resources/mapper/favorite/UserResourceFavoriteMapper.xml`；R-2 299→**295**；覆盖清单 4 条改
@@ -38,6 +38,15 @@
   `system-maintenance` 租户例外；CustomAgent 租户谓词保留本租户 CRUD 语义。
   `mvn -B clean verify` 绿；API Key 26+9+22、DataSource 38+50+25、Agent 3 等域测试全绿；
   RLS 侧由 `TenantRlsPolicyPostgresTest` 既有矩阵覆盖。
+- **Task 5 session/channel（两切片提交）**：channel 24 条（ImChannel 10 / Embed 8 /
+  ChannelSession 6）迁 XML；`ImChannelMapper#listByTenantWithAgent` 的跨域 JOIN 改为本表
+  `listByTenant` + agentmanagement `AgentLookup` 过滤/补名（跨域基线 13→**12**）。
+  session 22 条（Session 12 / Message 7 / MessageSuggestion 3）迁 XML；9 个 jsonb 列与
+  `is_completed/is_fallback` 显式映射；`sessions` 列表的 `im_channel_sessions` join
+  **登记为跨域 legacy 例外**（用 `LEFT JOIN` 的 src/agent 过滤与展示，去 join 需
+  sessions 冗余列/专用读模型，不改分页语义）。R-2 241→**195**；session/channel
+  契约与仓储测试全绿（SessionHttp 44、MessageHttp 23、MessageRepository 21、
+  SessionQueryPaged 16、Embed 8、ImContract 1 等）；`mvn -B clean verify` 绿。
 
 - **决策**：D1 按域渐进迁 PG（`scripts/pg-test-migration.json` 70 个候选用例，逐 Task 核定）；D2 沿用显式
   `deleted_at`（ADR 已回写蓝图 5.11-4）；D3 生产缺 `ragagent_tool` fail-closed、不回退主库。

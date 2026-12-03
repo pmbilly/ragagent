@@ -3,67 +3,25 @@ package com.ragagent.session.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.ragagent.session.domain.message.MessageSuggestionEvent;
 import com.ragagent.session.domain.message.MessageSuggestionSet;
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
  * 追问建议两张表的 MyBatis-Plus 基础仓储。
  *
- * <p><b>ON CONFLICT DO NOTHING 的方言分叉</b>：PG / SQLite 支持
- * {@code ON CONFLICT (...) DO NOTHING}；<b>H2 不支持这个子句</b>，所以这里按方言给两条 SQL。
- * 语义相同（唯一键冲突时插入零行），区别只是 H2 那条不是原子的——测试环境够用。</p>
+ * <p>ON CONFLICT 的方言分叉（PG / H2）保持两条语句；SQL 在
+ * {@code resources/mapper/session/MessageSuggestionMapper.xml}，questions jsonb
+ * 由参数 TypeHandler 写。</p>
  */
 @Mapper
 public interface MessageSuggestionMapper extends BaseMapper<MessageSuggestionSet> {
 
-    /**
-     * 抢占生成权：靠唯一索引 {@code (tenant_id, assistant_message_id, placement, config_hash, locale)}
-     * 做"插入或什么都不做"。
-     *
-     * @return 1 = 这次真的插入了（抢到）；0 = 已存在（没抢到）
-     */
-    @Insert("INSERT INTO message_suggestion_sets "
-            + "(id, tenant_id, session_id, assistant_message_id, agent_id, agent_tenant_id, "
-            + " placement, config_hash, locale, status, allow_regenerate, suppression_reason, "
-            + " questions, model_id, prompt_tokens, completion_tokens, latency_ms, error_code, "
-            + " lease_until, generated_at, created_at, updated_at) "
-            + "VALUES (#{s.id}, #{s.tenantId}, #{s.sessionId}, #{s.assistantMessageId}, "
-            + "        #{s.agentId}, #{s.agentTenantId}, #{s.placement}, #{s.configHash}, "
-            + "        #{s.locale}, #{s.status}, #{s.allowRegenerate}, #{s.suppressionReason}, "
-            + "        #{s.questions, typeHandler=com.ragagent.session.domain.SuggestionItemListTypeHandler, "
-            + "         jdbcType=OTHER}, "
-            + "        #{s.modelId}, #{s.promptTokens}, #{s.completionTokens}, #{s.latencyMs}, "
-            + "        #{s.errorCode}, #{s.leaseUntil}, #{s.generatedAt}, "
-            + "        #{s.createdAt}, #{s.updatedAt}) "
-            + "ON CONFLICT (tenant_id, assistant_message_id, placement, config_hash, locale) DO NOTHING")
+    /** 抢占生成权：1 = 插入成功（抢到）；0 = 已存在。 */
     int insertIfAbsentPostgres(@Param("s") MessageSuggestionSet set);
 
-    /** H2 没有 {@code ON CONFLICT}——用等价的条件插入（见类注释）。 */
-    @Insert("INSERT INTO message_suggestion_sets "
-            + "(id, tenant_id, session_id, assistant_message_id, agent_id, agent_tenant_id, "
-            + " placement, config_hash, locale, status, allow_regenerate, suppression_reason, "
-            + " questions, model_id, prompt_tokens, completion_tokens, latency_ms, error_code, "
-            + " lease_until, generated_at, created_at, updated_at) "
-            + "SELECT #{s.id}, #{s.tenantId}, #{s.sessionId}, #{s.assistantMessageId}, "
-            + "       #{s.agentId}, #{s.agentTenantId}, #{s.placement}, #{s.configHash}, "
-            + "       #{s.locale}, #{s.status}, #{s.allowRegenerate}, #{s.suppressionReason}, "
-            + "       #{s.questions, typeHandler=com.ragagent.session.domain.SuggestionItemListTypeHandler, "
-            + "        jdbcType=OTHER}, "
-            + "       #{s.modelId}, #{s.promptTokens}, #{s.completionTokens}, #{s.latencyMs}, "
-            + "       #{s.errorCode}, #{s.leaseUntil}, #{s.generatedAt}, "
-            + "       #{s.createdAt}, #{s.updatedAt} "
-            + "WHERE NOT EXISTS (SELECT 1 FROM message_suggestion_sets WHERE "
-            + "  tenant_id = #{s.tenantId} AND assistant_message_id = #{s.assistantMessageId} "
-            + "  AND placement = #{s.placement} AND config_hash = #{s.configHash} "
-            + "  AND locale = #{s.locale})")
+    /** H2 没有 ON CONFLICT：用等价的条件插入。 */
     int insertIfAbsentOther(@Param("s") MessageSuggestionSet set);
 
-    /** 分析事件表是另一张表，单独一个 BaseMapper 入口不方便，这里直接给插入语句。
-     * 自定义 {@code @Insert} 不套 {@code ASSIGN_ID}：调用方必须显式给 {@code e.id}。 */
-    @Insert("INSERT INTO message_suggestion_events "
-            + "(id, tenant_id, session_id, suggestion_set_id, question_id, event_type, actor_id, created_at) "
-            + "VALUES (#{e.id}, #{e.tenantId}, #{e.sessionId}, #{e.suggestionSetId}, #{e.questionId}, "
-            + "        #{e.eventType}, #{e.actorId}, #{e.createdAt})")
+    /** 分析事件插入（调用方显式给 e.id）。 */
     int insertEvent(@Param("e") MessageSuggestionEvent event);
 }

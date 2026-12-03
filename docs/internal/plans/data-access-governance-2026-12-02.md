@@ -2,7 +2,7 @@
 
 - 初版日期：2026-12-02
 - v2 修订：2026-12-03
-- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0/1/2/3 已提交；Task 4 已执行待提交**
+- 状态：**评审通过（2026-12-03，D1/D2/D3 已拍板）；Task 0/1/2/3/4 已提交；Task 5 已执行待提交**
 - 对应蓝图：D5、D14、D22、D25、5.5、5.7、5.11、6、7
 - 关联方案：《新 V1 基线重建与主键/时间/软删统一实施方案》
 - 本方案性质：只规定实施方案；本次修订不修改 Java、SQL、应用配置，也不以文档评审代替项目测试
@@ -137,6 +137,22 @@
   API Key（Repository 9 / Service 26 / Controller 22）、DataSource（Repository 25 / Service 50 /
   Http 38）、Agent 契约 3、System 契约 19、FullTableWriteGuard 9 全绿；`mvn -B clean verify` 绿。
   RLS 由既有 `TenantRlsPolicyPostgresTest`（tenant_api_keys 双 Key）覆盖。
+
+### 1.7 Task 5 session/channel 记录（2026-12-03，待提交）
+
+- **channel 切片**（已提交 `c757bd272`）：ImChannel 10 / Embed 8 / ChannelSession 6 迁 XML；
+  jsonb 两向（credentials / allowed_origins / metadata）。`ImChannelMapper#listByTenantWithAgent`
+  的 `LEFT JOIN custom_agents` 改为本表 `listByTenant` + `AgentLookup.hasAgentRow/view`
+  过滤与补名，跨域基线 13→**12**。
+- **session 切片**：Session 12 / Message 7 / MessageSuggestion 3 迁 XML；Message 9 个 jsonb
+  列与 `is_completed/is_fallback` 显式 resultMap；`ON CONFLICT`/`NOT EXISTS` 双方言保持。
+- **跨域例外（已拍板）**：`SessionMapper#selectImPlatform/countPaged/queryPaged` 继续读
+  `im_channel_sessions`。列表的 `src/agent` 过滤与 IM 展示依赖 `LEFT JOIN`；去 join 需
+  sessions 冗余列或专用读模型，会改分页语义。登记为跨域 legacy（去向：基线 schema
+  冗余列或 Task 14 复核），不在本任务改查询形状。
+- **验证**：R-2 241→**195**；覆盖清单 297；SessionHttp 44、MessageHttp 23、
+  MessageRepository 21、SessionQueryPaged 16、SuggestionRepository 13、Attachment 11、
+  Embed 8、ImContract 1 全绿；`mvn -B clean verify` 绿。
 
 ## 2. 目标与非目标
 

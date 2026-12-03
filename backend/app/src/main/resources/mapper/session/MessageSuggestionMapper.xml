@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  追问建议：Task 5 迁入。questions jsonb 由参数 TypeHandler 写。
+  ON CONFLICT 的方言分叉保持：PG 用 ON CONFLICT DO NOTHING，H2 用 NOT EXISTS。
+-->
+<mapper namespace="com.ragagent.session.mapper.MessageSuggestionMapper">
+
+    <sql id="setCols">
+        id, tenant_id, session_id, assistant_message_id, agent_id, agent_tenant_id,
+        placement, config_hash, locale, status, allow_regenerate, suppression_reason,
+        questions, model_id, prompt_tokens, completion_tokens, latency_ms, error_code,
+        lease_until, generated_at, created_at, updated_at
+    </sql>
+
+    <sql id="setValues">
+        #{s.id}, #{s.tenantId}, #{s.sessionId}, #{s.assistantMessageId},
+        #{s.agentId}, #{s.agentTenantId}, #{s.placement}, #{s.configHash},
+        #{s.locale}, #{s.status}, #{s.allowRegenerate}, #{s.suppressionReason},
+        #{s.questions,typeHandler=com.ragagent.session.domain.SuggestionItemListTypeHandler,jdbcType=OTHER},
+        #{s.modelId}, #{s.promptTokens}, #{s.completionTokens}, #{s.latencyMs},
+        #{s.errorCode}, #{s.leaseUntil}, #{s.generatedAt},
+        #{s.createdAt}, #{s.updatedAt}
+    </sql>
+
+    <insert id="insertIfAbsentPostgres">
+        INSERT INTO message_suggestion_sets (<include refid="setCols"/>)
+        VALUES (<include refid="setValues"/>)
+        ON CONFLICT (tenant_id, assistant_message_id, placement, config_hash, locale) DO NOTHING
+    </insert>
+
+    <insert id="insertIfAbsentOther">
+        INSERT INTO message_suggestion_sets (<include refid="setCols"/>)
+        SELECT <include refid="setValues"/>
+        WHERE NOT EXISTS (SELECT 1 FROM message_suggestion_sets WHERE
+            tenant_id = #{s.tenantId} AND assistant_message_id = #{s.assistantMessageId}
+            AND placement = #{s.placement} AND config_hash = #{s.configHash}
+            AND locale = #{s.locale})
+    </insert>
+
+    <insert id="insertEvent">
+        INSERT INTO message_suggestion_events
+            (id, tenant_id, session_id, suggestion_set_id, question_id, event_type, actor_id, created_at)
+        VALUES
+            (#{e.id}, #{e.tenantId}, #{e.sessionId}, #{e.suggestionSetId}, #{e.questionId},
+             #{e.eventType}, #{e.actorId}, #{e.createdAt})
+    </insert>
+
+</mapper>

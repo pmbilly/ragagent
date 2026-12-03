@@ -104,9 +104,12 @@ class PackageRestructureBoundaryTest {
      * <p>2026-12-03 下调 241 → 217：Task 5 channel 24 条（IM 10 / Embed 8 / ChannelSession 6）
      * 迁 XML；ImChannel 跨 agent 列表改本表查询 + agentmanagement api。</p>
      *
+     * <p>2026-12-03 下调 217 → 195：Task 5 session 22 条（Session 12 / Message 7 /
+     * MessageSuggestion 3）迁 XML；其中 3 条 im_channel_sessions 跨域读登记为 legacy 例外。</p>
+     *
      * <p>只拦增量：分包重构（移动包、合并 Ops）不应该改变这个数字。</p>
      */
-    private static final long ANNOTATED_SQL_BASELINE = 217L;
+    private static final long ANNOTATED_SQL_BASELINE = 195L;
 
     /** 与 {@link DataAccessManifests} 共用一份注解口径（全限定写法同样命中）。 */
     private static final Set<Class<? extends java.lang.annotation.Annotation>> SQL_ANNOTATIONS =
