@@ -18,6 +18,7 @@
 
 - **P1-4**：`p1-lock-cache-events-decisions-2026-12-04.md` 三 ADR——分布式锁继续自研（不引 Redisson，9 个锁类/租约/fail-open 已在）；两级缓存不立项（Caffeine 0 命中，无多副本 RTT 证据）；暂不引入 Modulith events（afterCommit 2 处业务落点已是正确形态，任务型提交后动作由 outbox 覆盖）。
 - **P1-1 ST-0**：`sa-token-migration-2026-11-22.md` §8 v2——触发条件①C 端登录未立项、②多端会话无新需求，仅剩③团队拍板；K5（Redis 故障扩大到控制台全挂）与 3~5 天代价成立。**停在拍板门**，未创建依赖/未改会话/未动 auth_tokens。
+- **P1-3 M-0**：`docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`——MCP SDK 2.2.0 legacy 支持 2025-11-25、OAuth 注入与池化可，但 **JDK HttpClient 无逐跳 SSRF 钩子、源码无 `notifications/cancelled`**；按 D26 退回自研，M-3 改为自研缺口小批，不引入 mcp-core。
 
 ## 🚩 2026-12-05 P1-5 依赖收尾 + JR-0 盘点（分支 `v0.12.4`）
 

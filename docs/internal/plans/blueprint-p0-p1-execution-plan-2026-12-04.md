@@ -513,7 +513,8 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | P1-2 JR-0 | 完成 | `d6d9f9f82` | 27 个相关类定性、入队点、映射与风险落盘 `jobrunr-migration-2026-12-04.md` | JR-1 前置：同事务入队 spike、建表/租户登记、Jackson 版本 |
 | P1-2 JR-1 | 完成 | `2bcc2fca9`、`517c69e8a` | JobRunr 9.0.1 + V3 5 系统表（S 类）+ V4 outbox；H2 同事务回滚/提交 3/3；真 PG `JobRunrStorageIT` 绿（app 角色 enqueue）；63 表/守卫同步 | **OSS 无 Spring 事务集成**（Pro 功能）→ 用户拍板 A：outbox + JobRunr；relay/队列切换进 JR-2 |
 | P1-2 JR-2~4 | 未开始 | | | 待做：outbox relay、五个队列 handler 切换、删 Redis 队列族与替身下沉、dashboard/SystemController |
-| P1-3 M-0~4 | 未开始 | | | |
+| P1-3 M-0 | 完成（退回自研） | docs 待提交 | `docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`：2.2.0 legacy 支持 2025-11-25；OAuth 注入/池化可；**逐跳 SSRF 与 cancelled 不支持** | 按 D26 退回自研；M-3 改为自研缺口小批，不引入 mcp-core |
+| P1-3 M-1/M-2/M-4 | 未开始 | | | M-1 cancelled、M-2 fail-open 删除、M-4 Nimbus |
 | P1-4 | 完成 | docs 待提交 | 三 ADR 落盘 `p1-lock-cache-events-decisions-2026-12-04.md`；Caffeine 0 命中、afterCommit 2 处业务落点、无 Modulith events 工件 | 决策：不引 Redisson / 不立项两级缓存 / 暂不引入 events；重评条件已写 |
 | P1-1 ST-0（→门） | **完成，停拍板门** | docs 待提交 | `sa-token-migration-2026-11-22.md` §8 v2：现实快照、触发条件①/②未触发、K5 代价表、结论倾向 | 未创建依赖/未改会话/未动 auth_tokens；等用户 GO/缓做拍板 |
 
@@ -531,7 +532,7 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | 工件 | 版本 | 引入批 | 依赖树证据 | 备注 |
 |---|---|---|---|---|
 | org.jobrunr:jobrunr-spring-boot-3-starter | **9.0.1** | P1-2 | starter POM 依赖 `spring-boot-starter:3.5.16`（与仓内同版）；app dependency:tree | V3 建表 + `skip-create=true` |
-| io.modelcontextprotocol.sdk:mcp-core | 2.2.0（待实测锁） | P1-3 | | spike 前置 |
+| io.modelcontextprotocol.sdk:mcp-core | 2.2.0（实测存在，**不采纳**） | P1-3 | 源码 spike 见 `2026-12-04-mcp-java-sdk-spike.md` | 逐跳 SSRF / cancelled 不支持 → D26 退回自研；不写入依赖 |
 | com.nimbusds:oauth2-oidc-sdk | 11.x（待实测锁） | P1-3 | | |
 | io.opentelemetry.proto:opentelemetry-proto | **1.3.2-alpha** | P1-5 | `dependency:tree`：framework 直连；其 POM 声明 protobuf-java 3.23.4，仓内 pin 3.25.5 | 替换自维护 proto；最新 1.7.0-alpha 走 protobuf 4.31，与 3.x 生成链冲突故不选 |
 | io.grpc:grpc-api / grpc-netty-shaded | 1.66.0 | P1-5 | 显式依赖树（starter 删除后） | 原由 net.devh starter 传递 1.63.0；现统一 1.66.0 |
@@ -557,3 +558,4 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | D12 | **JobRunr OSS 9.0.1 不支持“入队加入 Spring 事务”**（官方列为 Pro；`DefaultSqlStorageProvider` 自取连接并 `conn.commit()`） | 用户拍板 A：V4 `job_outbox` 与业务同事务写入，relay 提交后投递；JR-2 落 relay/handler |
 | D13 | JobRunr 迁移锁哨兵 id = 全零 UUID；`installedOn` 必须是**过去**的 `Instant`（未来时间会触发 “migrations timed out”） | V3 的 v000 改非零 UUID、时间改 `2026-12-04T00:00:00Z`；已在 `2bcc2fca9` 修正 |
 | D14 | JobRunr 表 id 为 UUID/字符串（官方 schema），不能按业务表 bigint 规约改造 | 新增 **S 类**（运行时系统表，无 tenant_id、不挂 RLS）；`checkIds/checkRls/checkPolicies` 对 S 跳过，57 应用表规则不变；用户确认保持官方方案 |
+| D15 | MCP SDK 2.2.0 spike 两项关键不通过：JDK HttpClient 无逐跳 SSRF 钩子；源码无 `notifications/cancelled` 模型/API（且有 Reactor 3.9.0-RC1/Jackson 2.22 传递） | 按 D26 退回自研；M-1/M-2/M-4 继续在自研客户端上做；不引入 mcp-core |
