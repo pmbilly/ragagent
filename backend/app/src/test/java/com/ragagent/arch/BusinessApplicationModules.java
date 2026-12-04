@@ -5,6 +5,7 @@ import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import java.util.Set;
 import org.springframework.modulith.core.ApplicationModules;
+import org.springframework.modulith.core.Violations;
 
 /**
  * Spring Modulith 业务域模型：只建模 app 的 17 个业务域。
@@ -43,8 +44,31 @@ final class BusinessApplicationModules {
                 }
             };
 
+    private static final ApplicationModules MODULES =
+            ApplicationModules.of(RagAgentApplication.class, IGNORE_NON_DOMAIN_PACKAGES);
+
+    private static volatile Violations violations;
+
     static ApplicationModules of() {
-        return ApplicationModules.of(RagAgentApplication.class, IGNORE_NON_DOMAIN_PACKAGES);
+        return MODULES;
+    }
+
+    /**
+     * 同一测试 JVM 的 classpath 固定，违例报告只算一次；三个 Modulith 测试共享，
+     * 避免重复扫描 2,300 多个类。
+     */
+    static Violations violations() {
+        Violations result = violations;
+        if (result == null) {
+            synchronized (BusinessApplicationModules.class) {
+                result = violations;
+                if (result == null) {
+                    result = MODULES.detectViolations();
+                    violations = result;
+                }
+            }
+        }
+        return result;
     }
 
     private BusinessApplicationModules() {

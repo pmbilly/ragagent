@@ -30,7 +30,7 @@
 ## 4. 开发/运维脚本 `dev/`（14 个 sh + 3 个 py）
 
 - 环境与起服：`dev-env.sh`（公共变量）、`dev-up.sh`、`java-server-up.sh`、`java-server-down.sh`、`db-reset-dev.sh`、`token.sh`。
-- 质量/验收：`ci-smoke.sh`、`acceptance.sh`、`doctor.sh`、`dev-stale-check.sh`、`attachment-vision-check.sh`。
+- 质量/验收：`fast-check.sh`、`ci-smoke.sh`、`acceptance.sh`、`doctor.sh`、`dev-stale-check.sh`、`attachment-vision-check.sh`。
 - CI 辅助：`ci-log-annotate.py`、`test-summary.py`、`verify-pg-tenant-isolation-reports.py`。
 
 ## 5. 一次性/分析工具 `tools/`（15）

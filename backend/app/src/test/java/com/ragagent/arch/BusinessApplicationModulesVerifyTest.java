@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.ApplicationModule;
 import org.springframework.modulith.core.ApplicationModuleIdentifier;
@@ -24,6 +25,7 @@ import org.springframework.modulith.core.NamedInterface;
  * <p>本类同时把 17 域依赖矩阵与 Named Interface 清单落成独立期望，避免
  * “扫描集合与期望集合同源”导致的假绿。</p>
  */
+@Tag("slow")
 class BusinessApplicationModulesVerifyTest {
 
     private static final Set<String> FORBIDDEN_EXPOSED_PACKAGES =

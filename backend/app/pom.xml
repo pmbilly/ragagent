@@ -487,5 +487,28 @@
         </plugins>
       </build>
     </profile>
+    <!-- 日常快检：FastModeCondition 在 -Pfast 下跳过 @SpringBootTest 与 @Tag("slow")；
+         默认 mvn verify 不带此 profile，执行完整测试。 -->
+    <profile>
+      <id>fast</id>
+      <properties>
+        <maven.javadoc.skip>true</maven.javadoc.skip>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <systemPropertyVariables>
+                <contract.refresh>${contract.refresh}</contract.refresh>
+                <junit.jupiter.extensions.autodetection.enabled>true</junit.jupiter.extensions.autodetection.enabled>
+                <ragagent.fast>true</ragagent.fast>
+              </systemPropertyVariables>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
   </profiles>
 </project>

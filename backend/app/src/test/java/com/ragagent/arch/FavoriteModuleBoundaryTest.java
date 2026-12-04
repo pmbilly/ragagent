@@ -8,6 +8,7 @@ import com.ragagent.favorite.service.UserResourceFavoriteService;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModule;
 import org.springframework.modulith.core.NamedInterface;
@@ -18,6 +19,7 @@ import org.springframework.modulith.core.NamedInterface;
  * <p>与 {@link BusinessApplicationModulesTest} 的分工：那边守“17 域清单”，
  * 这边守“一个域真的不靠 OPEN、不靠整包公开就能表达边界”。</p>
  */
+@Tag("slow")
 class FavoriteModuleBoundaryTest {
 
     @Test
@@ -50,7 +52,7 @@ class FavoriteModuleBoundaryTest {
     @Test
     @DisplayName("没有其他域引用 favorite 的内部实现")
     void favoriteHasNoIncomingInternalReference() {
-        var incoming = BusinessApplicationModules.of().detectViolations().getMessages().stream()
+        var incoming = BusinessApplicationModules.violations().getMessages().stream()
                 .filter(message -> message.contains("within module 'favorite'"))
                 .toList();
 

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
  * <p>违例报告测试只做诊断输出，不做零违例门禁；最终门禁见 BM-7 的无过滤
  * {@code ApplicationModules.verify()}。</p>
  */
+@Tag("slow")
 class BusinessApplicationModulesTest {
 
     @Test
@@ -37,7 +39,7 @@ class BusinessApplicationModulesTest {
     @Test
     @DisplayName("打印初始结构违例清单（诊断用）")
     void reportsInitialViolations() {
-        var violations = BusinessApplicationModules.of().detectViolations();
+        var violations = BusinessApplicationModules.violations();
 
         System.out.println("Spring Modulith 初始违例数：" + violations.getMessages().size());
         violations.getMessages().forEach(System.out::println);
