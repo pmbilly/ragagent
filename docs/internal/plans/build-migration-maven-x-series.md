@@ -85,7 +85,7 @@ Gradle 的 `com.google.protobuf` 插件换成 Maven 的 protobuf 插件（候选
 | 覆盖率 | jacoco 全模块 `-Pcoverage` 显式开关 + 聚合报告 | `jacoco-maven-plugin` 0.8.13 + profile `coverage`（prepare-agent + report） | **surefire 必须写 `@{argLine}`**（晚绑定）；`${argLine}` 在配置期就被解析，jacoco 后置设置的 `-javaagent` 挂不上（实测 exec 文件不生成）。聚合报告未做，登记待办 |
 | 守卫 | 45 条挂 `check`（`rootProject.tasks.named("guards")`） | `exec-maven-plugin` 绑 **boot 的 verify** | 不能绑根 pom：Maven 按模块逐个跑完整生命周期，根的 verify 会在**最前面**执行 |
 | 迁移脚本 | `syncMigrations` Copy 到 `<模块>/build/generated-migrations` | `maven-resources-plugin:copy-resources` → **仓库根 `build/generated-migrations`** | 保持原路径不动（`application.yml` 零改动），并把 `spring-boot:run` 工作目录钉在仓库根 |
-| dev 起服 | `bootRun` 逐项注入根 `.env` | `mvn -pl boot -am spring-boot:run` + `scripts/dev-env.sh`（已是同口径） | Maven 下 `spring-boot:run` 用 `target/classes` ⇒ 反而消除了「jar 就地重写导致全端点 500」的老坑 |
+| dev 起服 | `bootRun` 逐项注入根 `.env` | `mvn -pl boot -am spring-boot:run` + `scripts/dev/dev-env.sh`（已是同口径） | Maven 下 `spring-boot:run` 用 `target/classes` ⇒ 反而消除了「jar 就地重写导致全端点 500」的老坑 |
 
 ### 3.4 守卫与工具链的构建系统耦合（必须同批改，否则静默失明）
 
@@ -139,7 +139,7 @@ pom.xml                     根：properties（版本单一来源）+ dependency
 | 单模块测试 | `./gradlew :domains:test --tests "com.ragagent.x.*"` | `mvn -B -pl domains test -Dtest='com.ragagent.x.*'` |
 | 集成测试 | `./gradlew :retrieval-engine:integrationTest` | `mvn -B -pl retrieval-engine -Pit verify`（failsafe） |
 | 覆盖率 | `./gradlew testCodeCoverageReport -Pcoverage` | `mvn -B -Pcoverage verify` |
-| 起服 | `scripts/java-server-up.sh`（内部 `bootRun`） | 同脚本，内部 `mvn -pl boot -am spring-boot:run` |
+| 起服 | `scripts/dev/java-server-up.sh`（内部 `bootRun`） | 同脚本，内部 `mvn -pl boot -am spring-boot:run` |
 | 出镜像 | `docker build .` | 同（Dockerfile 换 maven 基础镜像与 `target/` 路径） |
 
 ## 6. 分批执行（X1~X4）
@@ -189,7 +189,7 @@ pom.xml                     根：properties（版本单一来源）+ dependency
 - CI：`mvn -B verify` 接为唯一闸门，`setup-gradle` 换 `setup-java` 的 `cache: maven`；Dockerfile 换 `maven:3.9-eclipse-temurin-21` + `/root/.m2` 缓存 + 显式 `-Dspotless.check.skip=true`。
 - 文档：README / getting-started / HANDOFF / architecture-overview 的**操作口径**全改；历史记录（`docs/internal/handoff/**`、`plans/*` 历史方案、§12 执行记录）**保留原文**——改写历史＝造假。
 - 删 Gradle：`build.gradle.kts` ×8、`settings.gradle.kts`、`gradle/`（含 `libs.versions.toml` 与 wrapper）、`gradlew*`、`gradle.properties`、`build-logic/`。
-- **退出判据（全部达成）**：删 Gradle 后 `mvn -B verify` 全绿（5042 有效用例 + 45 守卫）；`scripts/java-server-up.sh` 起服 → `ready` + `/health` 200 + 认证端点 401；`docker build` 成功 + 复刻 CI 自检（`app.jar` 与 `build/generated-migrations/V1__baseline.sql` 都在）。
+- **退出判据（全部达成）**：删 Gradle 后 `mvn -B verify` 全绿（5042 有效用例 + 45 守卫）；`scripts/dev/java-server-up.sh` 起服 → `ready` + `/health` 200 + 认证端点 401；`docker build` 成功 + 复刻 CI 自检（`app.jar` 与 `build/generated-migrations/V1__baseline.sql` 都在）。
 - **X4 实测修正**：
   1. **第三处构建耦合点**（方案只登记了 2 处）：`SourceRoots.repoRoot()` 也靠 `settings.gradle.kts` 找仓库根 ⇒ 删 Gradle 后 `JsonPropertyHygieneTest` 直接红；已改双候选。
   2. **lettuce 是 optional**：`spring-data-redis` 把 lettuce 标 optional，Gradle 会传递、Maven 不会 ⇒ fat jar 缺 Redis 客户端 ⇒ 起服报 `StringRedisTemplate` 找不到。已在 domains 补 compile 依赖（各消费者测试面各自再声明一次）。

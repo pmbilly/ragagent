@@ -20,7 +20,7 @@
 | 维度 | 判定 | 关键数据（实测） |
 |---|---|---|
 | 7 条业务链路入口/编排/落点 | 健康 | 每条链路单入口 + 单编排类；七条链路直接入口控制器共 22 个（ingest 8 / chat 8 / agent 0 复用 chat / wiki 1 / IM 2 / datasource 2 / embedchannel 1） |
-| 域间直连（domains 内部） | 健康（有治理） | 64 条历史边收敛到 **6 条**（80 import / 48 类 / 33 文件），全部 intra-family 豁免且冻结在 `scripts/domain-contracts.baseline.json` |
+| 域间直连（domains 内部） | 健康（有治理） | 64 条历史边收敛到 **6 条**（80 import / 48 类 / 33 文件），全部 intra-family 豁免且冻结在 `scripts/baselines/domain-contracts.baseline.json` |
 | 跨 kind 直连（产品↔集成↔控制面） | 健康 | `check-capability-kinds.py` 口径下 0 条（20 域按 6 种类分级） |
 | 跨模块消费（domains → 三个 runtime） | 健康（1 处登记例外） | contract 端口 33 个 `*Port` 接口；唯一直连是 session 4 个文件 import `modelcontext`（已登记为终态边） |
 | 装配权归属 | **勉强** | `@Configuration` 类：domains 内 19 个（其中 10 个含 `@Bean` 的真装配：`QaWiring`/`McpWiring`/`EmbedWiring`/`DataSourceWiring`/`*TaskQueueWiring`/`*RedisWiring` 等），boot 11 个（6 个真装配）；**IM 适配器注册在 boot**，与 datasource/knowledge/wiki/embedchannel 的域内自装配模式不一致 |
@@ -244,13 +244,13 @@ EmbedChannelController（29 端点: 管理面 JWT+RBAC / 公开面 token / 委�
 | 6 | session → memory | 4 | 1 | 4 | `session/qa/QaTurnFinalizer.java`、`service/AgentEngineAssembler.java`、`AgentToolBackends.java`、`SessionAgentQaService.java`（仅 `memory.api.MemoryAccess`） | intra-family `agent-runtime` |
 | | **合计** | **80** | **48** | **33** | | |
 
-**Top10 只有 6 条**——这不是统计残缺，而是治理结果：`scripts/domain-contracts.baseline.json` 记录了 R10 棘轮从立规时的 **64 条边 / 约 500 处引用**收敛到 6 条，三档分级（clearable 目标 0 / owner 同数据属主 / intra-family 族内豁免），"只许减不许增"，`--write` 拒绝吞掉新增。族定义：`agent-runtime={agentmanagement, agenttools, memory, session}`、`knowledge={knowledge, wiki}`、`identity={agentmanagement, auth, system}`。
+**Top10 只有 6 条**——这不是统计残缺，而是治理结果：`scripts/baselines/domain-contracts.baseline.json` 记录了 R10 棘轮从立规时的 **64 条边 / 约 500 处引用**收敛到 6 条，三档分级（clearable 目标 0 / owner 同数据属主 / intra-family 族内豁免），"只许减不许增"，`--write` 拒绝吞掉新增。族定义：`agent-runtime={agentmanagement, agenttools, memory, session}`、`knowledge={knowledge, wiki}`、`identity={agentmanagement, auth, system}`。
 
 ### 4.2 治理机制（为什么这 6 条不是"烂账"）
 
-1. `scripts/check-capability-kinds.py`（C0c）：**跨 kind 直连 = 0**（产品能力/集成适配/控制面/能力配置/初始化向导/策略库六类，类间直连必须同 kind）。
-2. `scripts/check-domain-contracts.py`（R10）：域间只经契约或装配层；上表 6 条全部登记且冻结；新增边或边内新增类即红。
-3. `scripts/check-module-graph.py`：模块级依赖矩阵 + `MISPLACED_TEST_ALLOW` 登记 10 个跨模块测试。
+1. `scripts/checks/check-capability-kinds.py`（C0c）：**跨 kind 直连 = 0**（产品能力/集成适配/控制面/能力配置/初始化向导/策略库六类，类间直连必须同 kind）。
+2. `scripts/checks/check-domain-contracts.py`（R10）：域间只经契约或装配层；上表 6 条全部登记且冻结；新增边或边内新增类即红。
+3. `scripts/checks/check-module-graph.py`：模块级依赖矩阵 + `MISPLACED_TEST_ALLOW` 登记 10 个跨模块测试。
 
 ### 4.3 模块级直连（domains → runtime）
 
@@ -446,7 +446,7 @@ EmbedChannelController（29 端点: 管理面 JWT+RBAC / 公开面 token / 委�
 
 ### 8.4 远期模块化（前置条件明确）
 
-`scripts/domain-contracts.baseline.json` 的 clearable 档注明："这也是 domains 拆 Gradle 模块的先决条件"。建议顺序：
+`scripts/baselines/domain-contracts.baseline.json` 的 clearable 档注明："这也是 domains 拆 Gradle 模块的先决条件"。建议顺序：
 
 1. 先完成 P1-3（session→agenttools 清零）与 session→agentmanagement 的 4 类契约化（`CustomAgentEntity` 等 ORM 实体至少以 `contract.agent.AgentLookup` 类端口收敛，消除持久层渗漏——01 报告已点名同一问题）；
 2. 6 条边清零后，将 agent-runtime 族（session + agenttools + agentmanagement + memory）拆为 1–2 个 Gradle 模块（编译隔离收益：agent 工具/配置的改动不再触发全 domains 重编译）；
@@ -464,6 +464,6 @@ EmbedChannelController（29 端点: 管理面 JWT+RBAC / 公开面 token / 委�
 
 - **统计方法**：模块/域文件数用 `find <path> -name "*.java" | wc -l`；跨域 import 用 Python 逐文件正则提取 `^import com\.ragagent\.<pkg>\.` 并按路径判源域，去重统计语句数/类数/文件数；控制器数按 `*Controller.java` 文件名（51 个业务控制器，另有 platform `/health` 探针，与 01 报告口径一致）。
 - **抽样深度**：7 条链路全部走查编排类与入口控制器；top 30 大文件全部读过类级注释判断"门面 vs 上帝类"（结论：现有 700+ 行类均为有文档的 facade/协作者组合，**未发现无边界上帝类**——`KnowledgeService` 711 行 = 15 个协作者的门面，`MemoryService` 770 行 = 5 个兄弟类包级可见性协作，`StorageFileResolver` 778 行自述"三个职责"且同属存储解析）。
-- **守卫实跑**：未执行（本次为业务视角评估）；引用了 `scripts/check-capability-kinds.py` / `check-domain-contracts.py` / `check-module-graph.py` 的注释与基线 JSON 作为治理证据。
+- **守卫实跑**：未执行（本次为业务视角评估）；引用了 `scripts/checks/check-capability-kinds.py` / `check-domain-contracts.py` / `check-module-graph.py` 的注释与基线 JSON 作为治理证据。
 - **边界**：未读前端源码（仅列目录与 api 模块名）；未读测试码（仅引金片路径与契约测试名）；"评测不存在"的结论基于 domains 主码 + 前端 views + docs/architecture 的关键词检索（evaluation/eval/benchmark/评测），不排除计划中的未交付功能。
 - **欠账**：`Provider.validateConfig()` 无生产调用点（model-runtime 注释自认）；IM 长连接/渠道级性能数据未测。

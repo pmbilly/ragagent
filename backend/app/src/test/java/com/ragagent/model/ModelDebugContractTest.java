@@ -47,7 +47,7 @@ import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequ
  * 模型调试契约测试：POST /api/admin/v1/models/{id}/debug，对照 golden 逐字节比对。
  *
  * <p>golden 录制：scripts/record-modeldebug-golden.sh，
- * 上游是脚本化 stub LLM（scripts/stub-llm-server.py）；本测试用 in-JVM
+ * 上游是脚本化 stub LLM（scripts/tools/stub-llm-server.py）；本测试用 in-JVM
  * {@link HttpServer} 重放同一 stub 的响应（chat 流式/非流式、embeddings、rerank、
  * audio/transcriptions 401 探针），种子数据与录制脚本同构（租户 10009、模型
  * b0000000-…-01..09）。唯一掩码：elapsed_ms。</p>
@@ -99,7 +99,7 @@ class ModelDebugContractTest {
 
     private String token;
 
-    // ── in-JVM stub LLM（对齐 scripts/stub-llm-server.py 的响应） ──────────
+    // ── in-JVM stub LLM（对齐 scripts/tools/stub-llm-server.py 的响应） ──────────
 
     @BeforeAll
     static void startStub() throws IOException {

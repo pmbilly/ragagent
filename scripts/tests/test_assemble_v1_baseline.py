@@ -13,7 +13,7 @@ import unittest
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location(
-    "assemble_v1_baseline", SCRIPTS / "assemble-v1-baseline.py")
+    "assemble_v1_baseline", SCRIPTS / "generators" / "assemble-v1-baseline.py")
 assemble = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(assemble)
 

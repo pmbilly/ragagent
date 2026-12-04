@@ -1,6 +1,6 @@
 # chat 管线事件表
 
-> 由 `scripts/gen-pipeline-map.py` 从代码生成，**不要手改**；`--check` 守卫防漂移。
+> 由 `scripts/generators/gen-pipeline-map.py` 从代码生成，**不要手改**；`--check` 守卫防漂移。
 > 读/写字段来自插件里对 `ChatManage` 的 getter/setter 调用，是粗略数据流。
 
 ## 事件 → 插件（按注册顺序）

@@ -92,7 +92,7 @@ Thread.ofVirtual().start(() -> TenantScope.run(snap, () -> {
 
 全仓 28 个 `capture()` 站点已统一收口到 `TenantScope`（`run` / `supply` / `callable` / `runnable`），覆盖 domains / agent-engine / retrieval-engine / model-runtime / platform / boot，包括 `QaSseOrchestrator`、`QaTurnFinalizer`、`QaTurnExecutor`、`SteerSinkBridge`、`MessageSuggestionService`、`ActPhase`、`EventBus`、`HybridSearchService` 等。
 
-**去哪改**：`backend/framework/src/main/java/com/ragagent/framework/tenant/TenantScope.java`；守卫 `scripts/check-tenant-scope.py` 拦裸 `.replay()` 与未走 TenantScope 的 `capture()`。
+**去哪改**：`backend/framework/src/main/java/com/ragagent/framework/tenant/TenantScope.java`；守卫 `scripts/checks/check-tenant-scope.py` 拦裸 `.replay()` 与未走 TenantScope 的 `capture()`。
 
 ## 7. StreamManager 是 append-only，SSE 靠 100ms 轮询
 

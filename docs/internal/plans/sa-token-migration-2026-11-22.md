@@ -77,7 +77,7 @@ Interceptor(order): ApiResult(-100) → APIKeyGate(-1) →
 - jjwt 0.12.6（app 独占；framework 等其余模块零鉴权依赖）；无 spring-security（仅 crypto/BCrypt）；**sa-token 全仓净地**（唯一文本命中=VocabularyManifestTest 的预留注释）。
 - Redis：dev/prod compose 均标配（redis:7.0-alpine），已是硬依赖（embed ems_ 会话、三级限流）。
 - 鉴权测试 ~266 @Test（auth 包 22 类 229 + 外围 37：AuthContractTest 金片 10、APIKeyGate 11、RouteAuthorizer 16、RbacDeniedAudit 8、RbacInterceptorHeadTest 5、live 契约 3 门）。
-- 守卫 `scripts/check-route-policy.py`：动态提取 385 控制器路由↔373+204 规则对账+幽灵检测+baseline（unguarded 空）+`route-policy-map.md` 一致性；**这是 WP3 步骤 4 要换锚的实体**。
+- 守卫 `scripts/checks/check-route-policy.py`：动态提取 385 控制器路由↔373+204 规则对账+幽灵检测+baseline（unguarded 空）+`route-policy-map.md` 一致性；**这是 WP3 步骤 4 要换锚的实体**。
 
 ### 1.4 tenant 包钉链（framework 主码→7 类的边只在两个文件）
 

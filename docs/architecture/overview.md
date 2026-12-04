@@ -30,7 +30,7 @@ graph TD
 
 三条设计原则：
 
-1. **契约面纯 JDK**：跨模块公开类型在各模块 `api/`，共享通用面在 `:framework` 的 `error`/`event`/`json`/`text`/`pagination`；由 `scripts/check-contract-purity.py` 硬零守卫。
+1. **契约面纯 JDK**：跨模块公开类型在各模块 `api/`，共享通用面在 `:framework` 的 `error`/`event`/`json`/`text`/`pagination`；由 `scripts/checks/check-contract-purity.py` 硬零守卫。
 2. **端口下沉，实现在下**：业务域通过 `api/` 端口消费能力，实现由 `:app/config` 装配；例外是 `agent-engine` 等能力模块——它们的 Bean 由根包组件扫描发现，见下方「装配点」的已知机制。
 3. **服务端分层**：Controller 只编排 → Service 承载用例 → Repository/Mapper 封装持久化；每个包有 `package-info.java`。
 
@@ -67,7 +67,7 @@ graph TD
 
 ## 装配点（`@Configuration`）
 
-全仓 26 个装配类，由 `scripts/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
+全仓 26 个装配类，由 `scripts/checks/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/baselines/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
 
 **组合根（`:app/config`，12 个）**——跨模块 Bean 的唯一集中地：
 
@@ -135,11 +135,11 @@ graph TD
 
 - `model-runtime` 有 5 个源码根：`embedding` / `llm` / `modelcontext` / `modelruntime` / `rerank`，只有 1 个与模块同名。拆模块时按能力族分，不按模块名分。
 - `app` 主代码含入口 + `config/` + 17 个业务域，测试树覆盖 16 个业务包根：集成测试必须从 HTTP 面进，只能住在组合根。
-- 全仓仍有 14 个跨模块错位测试：它们依赖 app 载荷，迁走会形成 `test → app` 反向边。已逐个登记在 `scripts/check-module-graph.py` 的 `MISPLACED_TEST_ALLOW`（带理由，只许减）；新增错位即红。
+- 全仓仍有 14 个跨模块错位测试：它们依赖 app 载荷，迁走会形成 `test → app` 反向边。已逐个登记在 `scripts/checks/check-module-graph.py` 的 `MISPLACED_TEST_ALLOW`（带理由，只许减）；新增错位即红。
 - 这**不是**待修的错位；改包名会产生 3000 个主码文件的 diff，换不来行为收益。判据与理由见 `docs/internal/HANDOFF.md` 的模块/包映射说明。
 - 测试夹具包为 `com.ragagent.fixtures`；旧包名 `common` / `support` 已解散，守卫禁止回流。
 
-按模块名找代码失败时，先看 [`domain-index.md`](domain-index.md)（17 个业务域按 5 类能力组织：种类、入口、契约面、前端页面，由 `scripts/gen-domain-index.py` 生成），再看 [`module-package-map.md`](module-package-map.md)（5 个模块的包根 + 17 个业务域的包/控制器数量，由 `scripts/gen-module-map.py` 生成），最后看 [`packages.md`](packages.md)（由 `scripts/gen-arch-index.py` 从 427 份 `package-info.java` 生成）。
+按模块名找代码失败时，先看 [`domain-index.md`](domain-index.md)（17 个业务域按 5 类能力组织：种类、入口、契约面、前端页面，由 `scripts/generators/gen-domain-index.py` 生成），再看 [`module-package-map.md`](module-package-map.md)（5 个模块的包根 + 17 个业务域的包/控制器数量，由 `scripts/generators/gen-module-map.py` 生成），最后看 [`packages.md`](packages.md)（由 `scripts/generators/gen-arch-index.py` 从 427 份 `package-info.java` 生成）。
 
 ## 构建约定
 

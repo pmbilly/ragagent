@@ -42,7 +42,7 @@
 
 | 决策 | 结论 | 落地 |
 |---|---|---|
-| D1 | **按域渐进迁 PG**：只把被迁移 SQL 直接覆盖的 H2 Mapper/Repository 测试改 Testcontainers PostgreSQL，其余保留 H2；方言分支随域删除 | 任务：`scripts/pg-test-migration.json`（70 个候选文件，默认 pending-review，逐 Task 核定）；基线方案保留 `TestSchema`，Task 14 的 H2 行为说明改为“非迁移域仍用 H2” |
+| D1 | **按域渐进迁 PG**：只把被迁移 SQL 直接覆盖的 H2 Mapper/Repository 测试改 Testcontainers PostgreSQL，其余保留 H2；方言分支随域删除 | 任务：`scripts/baselines/pg-test-migration.json`（70 个候选文件，默认 pending-review，逐 Task 核定）；基线方案保留 `TestSchema`，Task 14 的 H2 行为说明改为“非迁移域仍用 H2” |
 | D2 | **沿用显式 `deleted_at` + Repository 过滤 + `SoftDeleteFilterGuard`，不启用 `@TableLogic`** | 已在蓝图 5.11 第 4 条登记 ADR 偏离；与基线方案 S4 一致 |
 | D3 | **生产 fail-closed**：缺 `ragagent_tool` 只读账号时工具查询直接失败，不回退主 DataSource；本地回退必须显式 opt-in，不作为生产验收路径 | Task 11 修改 `AgentToolDataBackends`/`TenantDataSourceWiring` 与部署配置 |
 
@@ -81,7 +81,7 @@
 - 真 PG：`PostgresTenantLineAutoIT#favoriteXmlCrudUnderAuto`（auto + RLS；5/5 绿）。
 - **TypeHandler 尚未在试点验证**：favorite 无 jsonb。Task 3 首个 jsonb 语句迁移前必须先补
   “resultMap 读 + `#{...typeHandler}` 写”的往返测试；届时评审本节的映射策略。
-- 覆盖矩阵形状：`scripts/data-access-statement-coverage.json` 的 `source` 是唯一迁移刻度，
+- 覆盖矩阵形状：`scripts/baselines/data-access-statement-coverage.json` 的 `source` 是唯一迁移刻度，
   `tests`/`pgEvidence` 随任务填；Task 3 起每域追加，不另起台账。
 
 ### 1.4 Task 2 跨域属主前置记录（2026-12-03，待提交）
@@ -378,9 +378,9 @@ Task 0 生成 `data-access-statement-coverage.json`，至少记录：
 
 **主要文件**
 
-- Create：`scripts/tenant-sql-exceptions.json`
-- Create：`scripts/sql-table-ownership.json`
-- Create：`scripts/data-access-statement-coverage.json`
+- Create：`scripts/baselines/tenant-sql-exceptions.json`
+- Create：`scripts/baselines/sql-table-ownership.json`
+- Create：`scripts/baselines/data-access-statement-coverage.json`
 - Create/Modify：第 5.1 节 Java 守卫及探针测试
 - Modify：现有 R-2、A7，使其与新守卫共用口径
 - Modify：`docs/internal/HANDOFF.md`
@@ -535,9 +535,9 @@ Task 0 生成 `data-access-statement-coverage.json`，至少记录：
 mvn -B process-test-classes
 mvn -B clean verify
 RAGAGENT_PG_IT=true mvn -Pit -pl backend/app verify
-python3 scripts/check-schema-parity.py
-python3 scripts/check-tenant-table-classification.py
-python3 scripts/check-tenant-rls-policies.py
+python3 scripts/checks/check-schema-parity.py
+python3 scripts/checks/check-tenant-table-classification.py
+python3 scripts/checks/check-tenant-rls-policies.py
 cd frontend && npm run type-check && npm test
 ```
 

@@ -22,9 +22,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *       {@code http://localhost:11434}，测试 JVM 无该 env → 打 11434；
  *       bean 在上下文启动时创建，探活发生在请求期 → 先起 stub 再发请求即可）。
  *       HEAD / 探活、GET /api/version、GET /api/tags、POST /api/pull（NDJSON 进度）。
- *       与 scripts/stub-ollama-server.py（录制用）同一份剧本。</li>
+ *       与 scripts/tools/stub-ollama-server.py（录制用）同一份剧本。</li>
  *   <li>{@link #startUpstream()}：OpenAI 兼容上游 stub（chat/embeddings/rerank/
- *       audio transcriptions，端口随机）。与扩展后的 scripts/stub-llm-server.py
+ *       audio transcriptions，端口随机）。与扩展后的 scripts/tools/stub-llm-server.py
  *       同一份剧本：chat 场景按末条 user 消息里的 {@code <<SCENARIO:...>>} 标记路由；
  *       ASR 场景按请求体里的 model 字段路由；无 Authorization 的 audio 请求回 401
  *       （fillSecrets 探针）。</li>

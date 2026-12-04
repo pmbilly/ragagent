@@ -76,7 +76,7 @@
 - 不追求把 272 个方法机械改成另一种包装。
 - 真正要清理的是丢失 schema、依赖手工 JSON 组装或让调用方猜测字段的签名和实现。
 
-现有守卫 `scripts/check-controller-contract-types.py` 与 `scripts/check-api-envelope.py` 均已运行并通过，但当前类型基线仍有 44 个方法条目，分布在 15 个控制器中，其中 22 个条目没有解析到路由。这说明现有台账混合了 HTTP 端点与私有 helper，不能直接把 44 称为 HTTP 端点数。
+现有守卫 `scripts/checks/check-controller-contract-types.py` 与 `scripts/checks/check-api-envelope.py` 均已运行并通过，但当前类型基线仍有 44 个方法条目，分布在 15 个控制器中，其中 22 个条目没有解析到路由。这说明现有台账混合了 HTTP 端点与私有 helper，不能直接把 44 称为 HTTP 端点数。
 
 当前已登记债务总量为：
 
@@ -127,8 +127,8 @@
 - `backend/framework/src/main/java/com/ragagent/framework/web/ApiResponse.java` 已是统一外壳：`record ApiResponse<T>(int code, String message, T data)`，成功码为 `0`。
 - `@ApiResult` 与 `ApiResultAdvice` 负责成功响应包壳；`ResponseEntity` 的 201 等 HTTP 状态可保留。
 - `frontend/packages/request/src/http.ts` 已是 envelope 解包、公开认证路径、Embed Token、刷新重放的集中点，不另建第二套请求运行时。
-- `scripts/check-controller-contract-types.py` 已是方法级棘轮，应增强而不是废弃。
-- `scripts/api-envelope.baseline.json` 只剩两个有意例外：`ImCallbackController` 的第三方 ACK 与 `HealthController` 探针。
+- `scripts/checks/check-controller-contract-types.py` 已是方法级棘轮，应增强而不是废弃。
+- `scripts/baselines/api-envelope.baseline.json` 只剩两个有意例外：`ImCallbackController` 的第三方 ACK 与 `HealthController` 探针。
 - `OpenApiExportTest` 逐字比较 OpenAPI 快照，并写 `backend/app/target/openapi.json`；其中 `tenantCreateIsTyped` 仍读旧 `/api/v1/tenants`，迁移租户域时必须改为 admin 目标路径。
 - 现有安全测试至少包括 `RoutePolicyInterceptorHeadTest`、`APIKeyGateTest`、`APIKeyRouteAuthorizerTest`、`APIKeyAuthChannelPrincipalTest`、`RbacDeniedAuditTest` 和各域 `*HttpContractTest`，应优先扩展，不另建平行测试体系。
 
@@ -274,10 +274,10 @@ WP0 工作区保护与前置交接
 | RBAC 矩阵 | `backend/app/src/main/java/com/ragagent/config/route/RbacRoutePolicies.java` |
 | API-Key 矩阵 | `backend/app/src/main/java/com/ragagent/config/route/APIKeyRoutePolicies.java` |
 | 拦截器装配 | `backend/app/src/main/java/com/ragagent/config/WebConfig.java` |
-| 类型守卫 | `scripts/check-controller-contract-types.py` |
-| 类型台账 | `scripts/controller-contract-types.baseline.json` |
-| 路由覆盖守卫 | `scripts/check-route-policy.py` |
-| 外壳守卫 | `scripts/check-api-envelope.py` |
+| 类型守卫 | `scripts/checks/check-controller-contract-types.py` |
+| 类型台账 | `scripts/baselines/controller-contract-types.baseline.json` |
+| 路由覆盖守卫 | `scripts/checks/check-route-policy.py` |
+| 外壳守卫 | `scripts/checks/check-api-envelope.py` |
 | OpenAPI 门 | `backend/app/src/test/java/com/ragagent/openapi/OpenApiExportTest.java` |
 | OpenAPI 快照 | `backend/app/src/test/resources/contracts/openapi-snapshot.json` |
 | 前端请求运行时 | `frontend/packages/request/src/http.ts` |
@@ -317,8 +317,8 @@ WP0 工作区保护与前置交接
 
 新增：
 
-- `scripts/api-route-migration.json`：迁移期唯一逐 operation 台账。
-- `scripts/check-api-route-groups.py`：比较台账与已提交 OpenAPI 快照。
+- `scripts/baselines/api-route-migration.json`：迁移期唯一逐 operation 台账。
+- `scripts/checks/check-api-route-groups.py`：比较台账与已提交 OpenAPI 快照。
 - `scripts/tests/test_api_route_groups.py`：守卫自测。
 
 矩阵至少覆盖当前 396 个 operation。每条记录使用以下结构，可扩展字段但不能省略核心字段：
@@ -362,7 +362,7 @@ WP0 工作区保护与前置交接
 
 ### B. 强化控制器类型守卫
 
-修改 `scripts/check-controller-contract-types.py` 和其基线，保持现有棘轮思路，补齐：
+修改 `scripts/checks/check-controller-contract-types.py` 和其基线，保持现有棘轮思路，补齐：
 
 - [ ] 区分 `httpEndpoint` 与 `controllerHelper`；HTTP 条目必须有准确 method+path，helper 不得伪报成端点。
 - [ ] 支持类级／方法级多路径映射、绝对方法路径、路径数组；修复当前绝对路径与 class base 重复拼接的问题。
@@ -411,10 +411,10 @@ WP0 工作区保护与前置交接
 ```bash
 python3 -m unittest discover -s scripts/tests -p 'test_*route_groups.py'
 python3 -m unittest discover -s scripts/tests -p 'test_controller_contract_types.py'
-python3 scripts/check-api-route-groups.py
-python3 scripts/check-controller-contract-types.py --report
-python3 scripts/check-controller-contract-types.py
-python3 scripts/check-api-envelope.py
+python3 scripts/checks/check-api-route-groups.py
+python3 scripts/checks/check-controller-contract-types.py --report
+python3 scripts/checks/check-controller-contract-types.py
+python3 scripts/checks/check-api-envelope.py
 bash scripts/run-guards.sh
 cd frontend && npm ci && npm run gen:api && npm run check:api && npm run type-check
 ```
@@ -474,7 +474,7 @@ cd frontend && npm ci && npm run gen:api && npm run check:api && npm run type-ch
 mvn -pl backend/app -am test \
   -Dtest='ApiRouteGroupSecurityTest,RoutePolicyInterceptorHeadTest,APIKeyGateTest,APIKeyRouteAuthorizerTest,APIKeyAuthChannelPrincipalTest,RbacDeniedAuditTest,AuthFilterApiDocsTest' \
   -Dsurefire.failIfNoSpecifiedTests=false
-python3 scripts/check-route-policy.py
+python3 scripts/checks/check-route-policy.py
 bash scripts/run-guards.sh
 ```
 
@@ -762,7 +762,7 @@ WP1 已建立 `frontend/packages/api-client` 和 `gen:api`／`check:api`，WP3�
 ### 10.1 静态清零
 
 - [ ] `api-route-migration.json` 所有记录均为 done，没有 pending／待决策。
-- [ ] `python3 scripts/check-api-route-groups.py --strict` 通过。
+- [ ] `python3 scripts/checks/check-api-route-groups.py --strict` 通过。
 - [ ] `/api/v1` 剩余 operation 全部属于 visitor；admin／open 不再使用旧管理路径充当别名。
 - [ ] 三组外只剩显式 infrastructure 项。
 - [ ] 控制器类型基线 `entries` 为空；HTTP 与 helper 均无遗留动态类型条目。
@@ -775,10 +775,10 @@ WP1 已建立 `frontend/packages/api-client` 和 `gen:api`／`check:api`，WP3�
 
 ```bash
 bash scripts/run-guards.sh
-python3 scripts/check-api-route-groups.py --strict
-python3 scripts/check-controller-contract-types.py --report
-python3 scripts/check-controller-contract-types.py
-python3 scripts/check-api-envelope.py
+python3 scripts/checks/check-api-route-groups.py --strict
+python3 scripts/checks/check-controller-contract-types.py --report
+python3 scripts/checks/check-controller-contract-types.py
+python3 scripts/checks/check-api-envelope.py
 ```
 
 预期：全部退出 0；类型报告 HTTP／helper 债务均为 0；路由矩阵 pending 为 0。
@@ -791,7 +791,7 @@ mvn -pl backend/app -am test \
   -Dsurefire.failIfNoSpecifiedTests=false
 
 mvn clean verify
-python3 scripts/test-summary.py
+python3 scripts/dev/test-summary.py
 ```
 
 要求：
@@ -806,7 +806,7 @@ python3 scripts/test-summary.py
 RAGAGENT_PG_IT=true mvn -pl backend/app \
   -Dit.test='PostgresTenantIsolationIT,PostgresTenantLineAutoIT' \
   failsafe:integration-test failsafe:verify
-python3 scripts/verify-pg-tenant-isolation-reports.py
+python3 scripts/dev/verify-pg-tenant-isolation-reports.py
 ```
 
 要求报告存在、实际执行非零、0 失败、0 错误、0 跳过。路由改动不能替代租户隔离测试。
@@ -1006,20 +1006,20 @@ git diff --stat
 bash scripts/run-guards.sh
   → 0；路由 573 / 规则 381；受保护 337、登记公开/自服务 157、open 默认拒绝 79；API-Key 规则 98 无幽灵
 
-python3 scripts/check-api-route-groups.py --strict
+python3 scripts/checks/check-api-route-groups.py --strict
   → ✓ 396 条目，pending 0
 
-python3 scripts/check-controller-contract-types.py --report / 无参
+python3 scripts/checks/check-controller-contract-types.py --report / 无参
   → HTTP 端点 0 · helper 0 · 动态请求体 0 · wildcard 0 · Object 0 · 裸 Object 0 ·
      树 0 · List<Object> 0 · 固定 Map 0 · Map 用法 0 · 手工解析 0；台账与源码一致
 
-python3 scripts/check-api-envelope.py
+python3 scripts/checks/check-api-envelope.py
   → ✓ 65/67 控制器已迁（2 个约定例外），清单无幽灵/双壳
 
 mvn clean verify
   → BUILD SUCCESS；Tests run: 4505, Failures: 0, Errors: 0, Skipped: 0
 
-python3 scripts/test-summary.py
+python3 scripts/dev/test-summary.py
   → backend/app 4528/0/0（含 PG IT）；framework 195/0/0；model-runtime 333/0/1；
      retrieval-engine 328/0/1；agent-engine 178/0/0；跳过 2 条均为既有环境缺省
 
@@ -1043,14 +1043,14 @@ uv run --with pytest --with pytest-asyncio python -m pytest -q
 
 - 远端 CI：只改了 workflow 与本地脚本，未推送、未触发 GitHub Actions；“CI 绿”未验证。
 - 真实模型 / 真实检索 / 真实第三方 IM 回调：未连接；SSE 只用测试桩与既有契约验证。
-- 部署与运行时：未重建镜像、未重启后端点检（本批收尾后如起点检，需要按 `bash scripts/java-server-up.sh` 重启）。
-- ~~WP9 B 的“前端手写 API interface 全量换生成类型”未清零~~ → **2026-11-30 已收官**：`fd475b374` 把 `console/src/api` 与 `chat-kit/src/api` 的请求/响应形状改为 `components['schemas']` 派生（174 条别名），仅保留 46 条 OpenAPI 无具体 schema 的动态叶子/查询参数/legacy 外壳并逐条登记理由；新增 `scripts/check-api-type-aliases.py` 守卫（新增未登记即红、条目消失提示收紧）。
+- 部署与运行时：未重建镜像、未重启后端点检（本批收尾后如起点检，需要按 `bash scripts/dev/java-server-up.sh` 重启）。
+- ~~WP9 B 的“前端手写 API interface 全量换生成类型”未清零~~ → **2026-11-30 已收官**：`fd475b374` 把 `console/src/api` 与 `chat-kit/src/api` 的请求/响应形状改为 `components['schemas']` 派生（174 条别名），仅保留 46 条 OpenAPI 无具体 schema 的动态叶子/查询参数/legacy 外壳并逐条登记理由；新增 `scripts/checks/check-api-type-aliases.py` 守卫（新增未登记即红、条目消失提示收紧）。
 - 其他必停条件均未触发；本批没有扩大匿名白名单、没有让 API-Key/访客进入 admin、没有关闭 default-deny。
 
 ### 8. 补充：前端 API 类型收敛收官（2026-11-30）
 
 - 提交：`fd475b374 types(frontend): API 层契约类型收敛到 @ragagent/api-client`。
-- 结果：API 目录请求/响应形状 174 条改为生成类型派生；46 条保留为动态协议叶子/查询参数/legacy 外壳，全部登记在 `scripts/api-type-aliases.baseline.json` 并附理由（OpenAPI schema 为空、JsonNode 动态配置、controller 手工 query 绑定等）。
+- 结果：API 目录请求/响应形状 174 条改为生成类型派生；46 条保留为动态协议叶子/查询参数/legacy 外壳，全部登记在 `scripts/baselines/api-type-aliases.baseline.json` 并附理由（OpenAPI schema 为空、JsonNode 动态配置、controller 手工 query 绑定等）。
 - 迭代中出现并修掉的真实契约漂移：MCP `isBuiltin` → 后端 `builtin`；`authType` 用 `api_key` 等后端枚举值；各响应嵌套数组（engines/pools/items）必须引用本地精确别名，不能退回生成 schema 的宽松元素。
 - 死代码清理：删除无调用方、后端已下线的 sandbox API 面（22 类型 + 函数），`fe-api-paths` 白名单同步收紧。
 - 验证：`npm run check:api` ✓、`npm run type-check` ✓、`npm test` 837/0、`npm run build` ✓、`bash scripts/run-guards.sh` 全绿（新增类型收敛守卫）。

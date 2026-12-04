@@ -108,7 +108,7 @@
 - **CI（2026-10-09 现状，B157/B158）**：三 job —— **guards**（**11 条** Python 守卫（B221 起），`bash scripts/run-guards.sh` 为准 ✓；B214 起该脚本也接入 Gradle `check`）· **backend**（spotless（ratchet 自 `seed` tag）+ 全量测试 + **把 `V1__baseline.sql` 灌进全新 ParadeDB**；两个连真 PG 的录测试在 CI 真跑）· **frontend**（type-check + test + build）。ArchUnit 规则随测试套件跑（B10），包级规则仍归 guards；ArchUnit 边界规则在 v0.2.0 阶段 0 已落 A16/A17（见 §12.3）。
 - **远程仓库（2026-09-30 起）**：`origin` = `https://github.com/pmbilly/ragagent.git`（**公开**）；首次推送只推了 `main`（`bbf7443`），**`seed` tag 已于 2026-10-09 推送**（B157——CI 的 spotless ratchet 需要它可达）；本地 wip 分支按需推；此后本地提交若要同步，记得 `git push`。**2026-10-13 起：`v0.2.0` 分支为整改工作分支**（自 main `53266b03` 新建），R 系列提交落在该分支（本地 ahead，未推送）。
 
-- **⚠️ 跑完 `./gradlew build` / `test` 必须重启后端** ✗：构建会**就地重写** bootRun 正在用的 `build/classes` ⇒ 在线服务**全站 500 + NoClassDefFoundError**（看起来像业务炸了 ✗ 其实是陈旧类 ✓）。**重启即解，别去查代码** ✓（README「坑」一节同款记录 ✓）。顺带：**停服用 `bash scripts/java-server-down.sh`**（B216 补：此前文档引用的 `scripts/*-down.sh` **并不存在** ⇒ 照文档停服静默失败、端口一直被占，进而触发"up 打到旧进程误报 ready"的连环坑 ✗）⇒ 停完记得重启 ✓。**up 脚本现已自挡端口占用**（B216）✓。
+- **⚠️ 跑完 `./gradlew build` / `test` 必须重启后端** ✗：构建会**就地重写** bootRun 正在用的 `build/classes` ⇒ 在线服务**全站 500 + NoClassDefFoundError**（看起来像业务炸了 ✗ 其实是陈旧类 ✓）。**重启即解，别去查代码** ✓（README「坑」一节同款记录 ✓）。顺带：**停服用 `bash scripts/dev/java-server-down.sh`**（B216 补：此前文档引用的 `scripts/*-down.sh` **并不存在** ⇒ 照文档停服静默失败、端口一直被占，进而触发"up 打到旧进程误报 ready"的连环坑 ✗）⇒ 停完记得重启 ✓。**up 脚本现已自挡端口占用**（B216）✓。
 
 ## 9. 测试与安全网
 
@@ -265,7 +265,7 @@ contract  → JDK                                  （纯 JDK：公开 API / SPI
 
 | 守卫 | 语义 | 基线 |
 |---|---|---|
-| `check-package-cycles.py` | R1/R1b 环 · R2 依赖 config · R3/R3b L2→L3 · R4 解耦对回流 · R5 L1 底座 · R6 common 实现痕迹 · R7 声明↔路径 · R8 内联 FQN · **R9 包级 SCC** | `scripts/package-cycles.baseline.json`（只许减） |
+| `check-package-cycles.py` | R1/R1b 环 · R2 依赖 config · R3/R3b L2→L3 · R4 解耦对回流 · R5 L1 底座 · R6 common 实现痕迹 · R7 声明↔路径 · R8 内联 FQN · **R9 包级 SCC** | `scripts/baselines/package-cycles.baseline.json`（只许减） |
 | `check-go-anchors.py` | Go 锚点注释棘轮 | 0 |
 | `check-fe-contract-keys.py` | 前端契约键棘轮（前端 snake / 后端 camel） | 只许减 |
 | `check-json-key-case.py --strict` | 换锚棘轮 + 冻结覆盖快照 | 冻结面登记 |
@@ -277,7 +277,7 @@ contract  → JDK                                  （纯 JDK：公开 API / SPI
 | `check-exception-semantics.py` | 检索引擎 catch 不得清空边界条件 | 0 |
 | `check-contract-sync.py` | 契约金片键签名变化必须显式签字 | 1,349 金片 |
 | ArchUnit `ArchitectureRulesTest` 等 | A1 裸 env · A2 属性扫描 · A3 双装配 · A4 install 面 · A5 裸 NUL · A6 @Lazy · A7 裸 JDBC · A8 字符串 wrapper · A9 `.last` 拼接 · A10 分层倒挂 · A11/A11b Mapper 包约定 · A13 生命周期钩子 · A14 JsonProperty 卫生 · A15 序列化工厂 · **A16 边界层引用禁令（76 类）** · **A17 service 技术依赖禁令（61 类）** | 各基线只许减 |
-| `check-domain-contracts.py` | **R10 域间只经契约**（跨域边 / 类级棘轮；分档 ①②③，②③ 需登记理由） | `scripts/domain-contracts.baseline.json`（只许减） |
+| `check-domain-contracts.py` | **R10 域间只经契约**（跨域边 / 类级棘轮；分档 ①②③，②③ 需登记理由） | `scripts/baselines/domain-contracts.baseline.json`（只许减） |
 | **`check-contracts-purity.py`（2026-10-15 新增）** | **C1 受控导入根 · C2 持久化形状（`@TableName` 实体 + 域侧 TypeHandler）· C3 `common/build.gradle.kts` 依赖清单**——判据＝§12.0（`contracts` 纯 JDK） | `scripts/contracts-purity.baseline.json`（只许减；现状 10 根 / 76 文件 · 实体 14 · handler 12 · 依赖 12） |
 
 ### 12.4 「实体上提」欠债清单与收窄路径（2026-10-15 登记；**本表为受跟踪版本**）
@@ -347,7 +347,7 @@ contract  → JDK                                  （纯 JDK：公开 API / SPI
 1. **侦察**（只读，1~2 条命令）：成员清单与行区间 → **三类依赖扫描**（字段／方法／常量；字段要含 `@Autowired`）→
    调用点（簇内 vs 簇外）→ 外部引用与测试床 → 打印出来再动刀。
 2. **判定切片边界**：**按调用点定，不按名字猜**（同名/近名工具常是双用 → 留门面并放宽包内可见）。
-3. **写 harness 脚本**（模板：`scripts/refactor-harness.sh`）：脚本补丁 → 落刀 → **干跑断言** → 编译 → 测试 → spotless → 忠实性 → 文档 → 提交，
+3. **写 harness 脚本**（模板：`scripts/tools/refactor-harness.sh`）：脚本补丁 → 落刀 → **干跑断言** → 编译 → 测试 → spotless → 忠实性 → 文档 → 提交，
    **任一环失败自动回退**。命令 >8KB 会超平台限制 → 一律写成 `/tmp/runN.sh` 再执行。
 4. **落刀后核验**：忠实性（搬走的成员体**逐字**比对，允许且仅允许登记过的替换反向归一）。
 5. **回填文档**：`HANDOFF §11` 总览表加一行 + `§14.3` 计数刷新（都是**实测值**，不估算）。
@@ -400,7 +400,7 @@ contract  → JDK                                  （纯 JDK：公开 API / SPI
 1. **切片产物"每行后跟一个空行"的排版 artifact**（wiki/session 两批共 14 文件、空白行占比
    55%~78%，仓库中位数 13%）：文件被撑大一倍以上，`wc -l` 榜单随之失真——`WikiPageFolderSupport`
    表面 822 行、实际 383 行；`SessionQaResolution` 707→184。**落刀写盘一律单空行**；发现后
-   用 `scripts/normalize-blank-lines.py` 折叠（只删空行 + "非空行逐一相同"断言；口径：>100 行且
+   用 `scripts/tools/normalize-blank-lines.py` 折叠（只删空行 + "非空行逐一相同"断言；口径：>100 行且
    空白率 >30%）。**推广**：任何 `wc -l`/行数榜单先看空白率，别把排版当规模。
 2. **源码里的裸 NUL 字节**：字符串字面量内嵌真实 NUL（`"...\x00..."`）会让 **git 把文件当二进制**
    （`Bin 5600 -> 5443 bytes`，`git grep` 只回 "Binary file matches"）→ diff/blame 全不可读。
@@ -514,7 +514,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home \
 > 违反 §14.5 自己的要求；本文件 §⭐ 待办里早已列为「例外复核」）。
 > 更根本的问题：**政策在散文里，就会漂移**。B122 已把 §14.5 的三条要求做成 `check-file-size.py`
 > 的可执行规则（R-c ≥800 必须登记 / R-d 例外必须自述 / R-e 自述数字必须相符），
-> 并新增 R-b 拦截「出榜后回涨」。登记表见 `scripts/file-size.baseline.json` 的 `exempt`
+> 并新增 R-b 拦截「出榜后回涨」。登记表见 `scripts/baselines/file-size.baseline.json` 的 `exempt`
 > （`accepted` = 已论证；`pending` = 欠债，即后续批次的工作清单）。
 >
 > **进展（2026-10-08 B123）**：`ImService` 第一刀已落，1091 → **995**（`ImStopOps` 外提停止链路）；出榜（<800）还需 2~3 刀，候选见 B123 行。
@@ -575,7 +575,7 @@ git grep -nE '@RequestBody\s+(String|Map<|JsonNode|Object)' -- 'domains/src/main
 - [ ] controller 入参全部 `@Valid` DTO（multipart 与"固定文案兜底"端点可保留手绑，但须在 javadoc 注明）
 - [ ] 每个子包有 `package-info.java`；`*Util`/容器类等反模式命名清零
 - [ ] **无全限定名注解**（除真同名冲突并在注释说明）；校验 `message` 保持「字段名: 原因」前缀格式
-- [ ] **死成员清零**：未使用 logger / `ObjectMapper` / 私有方法 / 局部变量 / **只注入不读取的 final 依赖**（口径见 §13.15 ①④）；javac 不报未使用私有成员、Spotless 也只查 import，**必须主动扫**——B131 起 `scripts/check-dead-members.py` 覆盖其中可自动化的三类（重复 import / 未使用 import / 遗留 Logger·ObjectMapper 字段）；私有方法、局部变量、只注入不读取的依赖仍需人工（常量族的"声明未用"是词汇表性质，全仓 934 处，刻意不做硬门）
+- [ ] **死成员清零**：未使用 logger / `ObjectMapper` / 私有方法 / 局部变量 / **只注入不读取的 final 依赖**（口径见 §13.15 ①④）；javac 不报未使用私有成员、Spotless 也只查 import，**必须主动扫**——B131 起 `scripts/checks/check-dead-members.py` 覆盖其中可自动化的三类（重复 import / 未使用 import / 遗留 Logger·ObjectMapper 字段）；私有方法、局部变量、只注入不读取的依赖仍需人工（常量族的"声明未用"是词汇表性质，全仓 934 处，刻意不做硬门）
 - [ ] 触点变更后按 §14.4 分档收口：**常规批** = `--rerun-tasks` 重编 + 受影响域测试 + `spotlessCheck`；
       **结构搬迁批** = `clean :domains:test :spotlessCheck`（+ 触及前端契约时 `vue-tsc` 0 错误 / `npm test` 全绿）
 - [ ] §4 数据、§12 地图、§13 经验、本节候选表四处同步更新
@@ -765,13 +765,13 @@ Controller 全仓 52 个；每域 PR 入场时再做该域的"端点 × 前端�
 6. **规则型/守卫型测试必须发明可证伪的探针**：新增静态闸门（架构规则、源码扫描、契约断言）后，故意造一个违例看它是否**真的红**——B10 实测两条空转：`noClasses().should(自定义条件)` 会把条件取反（手写 violation 被反转成通过）、匹配键写成带参数的方法全名则永不命中。**没探针的规则等于没规则**。
 7. **注册类扩展点必须实测行为**：Spring 扩展点（`EnvironmentPostProcessor` 等）写错注册文件是**静默**失效（不报错不执行）；B6 批 10 实测 Boot 3.3 的 `EnvironmentPostProcessor` 仍走 `META-INF/spring.factories`，写成 `.imports` 被忽略。别只信「文件已就位」。
 8. **拿日志/行为当证据前先读被验对象的类注释**：B6 批 10 实测——我曾把「没有 distributed=true 日志」判成文案写死，实为该类注释明确写的设计（分布式模式刻意不复位）。
-9. **动包/类落点的批次，包结构守卫是必跑闸门（与测试同级）**：`python3 scripts/check-package-cycles.py`——B6 批 10 只跑了测试、漏跑守卫，把 5 组环带进 main（B33 才修复）；B34 分包批每步都用它自检。**反向用法**：新类该放哪个包，先跑一次守卫看红灯，比事后解环便宜一个量级。
-10. **跨进程 JSON 键名按「权威」分桶，不按风格统一**（B72 定谳）：REST DTO=Java 字段名 camel（默认、零注解）；**SSE 事件载荷=对外权威面**（agent-chat 是集成页文档化 API，playground 按 snake `response_type` 解析——别当纯内部面翻转）；MCP OAuth/OIDC 连接器键=RFC/厂商规范原文；工具名/枚举值/错误码=词表不是字段。判据口诀仍是 B19 的「这个键是不是我们定义的、跨进程 JSON 字段」，外加一句「这个面有没有已发布的外部消费者」。两道棘轮（`scripts/check-fe-contract-keys.py` 41 条 + `crossFaceKeyContract.test.ts`）是执行面；python 守卫四个结构性盲区（TS 只盖 api 面/后端 camel 只认带引号字面量/后端 snake 全仓点亮/api-system-initialization 曾整面豁免）见 B72 记录。
+9. **动包/类落点的批次，包结构守卫是必跑闸门（与测试同级）**：`python3 scripts/checks/check-package-cycles.py`——B6 批 10 只跑了测试、漏跑守卫，把 5 组环带进 main（B33 才修复）；B34 分包批每步都用它自检。**反向用法**：新类该放哪个包，先跑一次守卫看红灯，比事后解环便宜一个量级。
+10. **跨进程 JSON 键名按「权威」分桶，不按风格统一**（B72 定谳）：REST DTO=Java 字段名 camel（默认、零注解）；**SSE 事件载荷=对外权威面**（agent-chat 是集成页文档化 API，playground 按 snake `response_type` 解析——别当纯内部面翻转）；MCP OAuth/OIDC 连接器键=RFC/厂商规范原文；工具名/枚举值/错误码=词表不是字段。判据口诀仍是 B19 的「这个键是不是我们定义的、跨进程 JSON 字段」，外加一句「这个面有没有已发布的外部消费者」。两道棘轮（`scripts/checks/check-fe-contract-keys.py` 41 条 + `crossFaceKeyContract.test.ts`）是执行面；python 守卫四个结构性盲区（TS 只盖 api 面/后端 camel 只认带引号字面量/后端 snake 全仓点亮/api-system-initialization 曾整面豁免）见 B72 记录。
 11. **闸门的退出码必须显式取用——任何 `| grep | head` 都不能替它作证**（B162 实锤 ✗）：把 `./gradlew … build | grep … | head` 接进 `&&` 链时，管道退出码来自最后一段（`head`）⇒ **红着的构建照样提交并推送了**。正解：`cmd > log 2>&1; rc=$?; grep … log; [ $rc -eq 0 ] || exit 1`。与第 6 条同族：**闸门/规则必须能自证**。
 12. **"看得见的数字"要自计数**（B267 结项对账实测 ✗）：加第 12 个守卫时，头注释 / README / CI 三处都改了，唯独 `run-guards.sh` **成功汇总行**的硬编码「十一守卫全绿」没人读（绿行的文案不会引起注意）⇒ 数字漂了一个批次。凡"数量/清单"类文案，**能自计数就自计数**（`ran=$((ran+1))` ⇒ `echo "✓ ${ran} 守卫全绿"`），不能就纳入守卫扫描面。与第 6/11 条同族：**判据必须自证，不靠人手同步**。
 
 **✅ B10（2026-10-02，代码级架构规则进 CI）**
-- **前提核对**：B10 原描述「环 0 组基线 + 包依赖白名单固化」**已于 2026-09-30 在 CI**（`scripts/check-package-cycles.py` 挂 guards job，环/分层/域依赖 `config` 三项带基线棘轮）。本批的真实缺口是 **ArchUnit 级（代码级）规则**。
+- **前提核对**：B10 原描述「环 0 组基线 + 包依赖白名单固化」**已于 2026-09-30 在 CI**（`scripts/checks/check-package-cycles.py` 挂 guards job，环/分层/域依赖 `config` 三项带基线棘轮）。本批的真实缺口是 **ArchUnit 级（代码级）规则**。
 - 新增 `domains/src/test/java/com/ragagent/arch/ArchitectureRulesTest.java`（测试依赖 `com.tngtech.archunit:archunit:1.3.0`），四条**当前零违例**的规则：
   - **R1 禁裸 `System.getenv`**（守 B6 成果 149→0；含无参重载）；
   - **R2 `@ConfigurationProperties` 类必须被 `@ConfigurationPropertiesScan` 名单覆盖**（漏扫描 = **静默**取默认值，B6 期间反复踩）；
@@ -969,7 +969,7 @@ MyBatis 列名与 SQL 参数、租户配置 jsonb 列、`agent_steps`/`messages`
 - **修复**：① `KnowledgeBaseChunkingConfig.from()`——`null`/缺省对象仍回落默认（"没配"合法），**形状损坏改为 `BizException.badRequest` 明确报错**（原先静默回落 512/80 ⇒ 配置坏了摄取照跑、用户以为生效）；② 新增 `ingestionInactiveKeys()`（固定顺序的能力矩阵，注释写明"接进 worker 时请同步删项"）；③ `ChunkingConfigView` 增 `inactiveFeatures` 钉在响应里（**恒输出、空数组 = 全部生效**——知识库模块约定禁 `@JsonInclude`，`KnowledgeCodeConventionsTest` 挡住了我第一版的 NON_EMPTY 写法）；④ worker 分块 span 记 `inactive_config_keys`（结构化可观测，摄取侧同类不静默）。
 - **现实影响面**：`InitializationConfigService:203-208` 确实在写 `enableParentChild`/父子尺寸 ⇒ 经 `agent.management` 初始化建的 KB 现在会在响应里看到 `inactiveFeatures`（这正是 K8 要暴露的"以为生效"）。
 - **测试**：新增 `KnowledgeBaseChunkingConfigCapabilityTest` 5 例（**先红证据**：损坏配置不抛错 / 未生效键标注为空）+ 既有容错与契约测试全绿。
-- **金片签名变更（已评审 + B221 签字）**：12 个 KB 响应金片 `chunkingConfig` 增 `inactiveFeatures`（键集合 66→67 等，**纯新增**）；前端 API 层该字段为 `any`（`frontend/src/api/knowledge-base/index.ts:83,135`）⇒ 非破坏，无需同步；`python3 scripts/check-contract-sync.py --write` 已更新基线（1349 金片）。
+- **金片签名变更（已评审 + B221 签字）**：12 个 KB 响应金片 `chunkingConfig` 增 `inactiveFeatures`（键集合 66→67 等，**纯新增**）；前端 API 层该字段为 `any`（`frontend/src/api/knowledge-base/index.ts:83,135`）⇒ 非破坏，无需同步；`python3 scripts/checks/check-contract-sync.py --write` 已更新基线（1349 金片）。
 - **未做（登记）**：真实现**父子块摄取**与**解析器引擎选择**（chunker/doc-reader 管道改造，与 K10b 索引策略统一联动）；`parserEngineRules` 若要接，须先定"KB 规则 vs agent/租户 chat 规则"的优先级语义。
 - **闸门**：`spotlessCheck build` ✓ **1m33s** ✓ · **4956 / 失败 0 / 跳过 4** ✓（+5）· 十一守卫 ✓。
 
@@ -1008,7 +1008,7 @@ MyBatis 列名与 SQL 参数、租户配置 jsonb 列、`agent_steps`/`messages`
 - **改名映射（§10.1 十组）**：agent 侧 `ToolCall`→`AgentToolCall`；approval 侧 `ToolPolicy`→`ApprovalToolPolicy`；langfuse 侧 `TokenUsage`→`LangfuseTokenUsage`；model.service 侧 `ProviderRegistry`→`ModelProviderCatalog`；storage.support 侧 `FileService`→`FileUrlPort`；websearch **实体** `WebSearchProvider`→`WebSearchProviderEntity`；approval 侧 `Event`/`EventBus`→`ApprovalEvent`/`ApprovalEventBus`；approval 侧 `ToolApprovalRequiredData`/`ToolApprovalResolvedData`→`ApprovalRequiredNotice`/`ApprovalResolvedNotice`。
 - **§10.2 域前缀（三份 wire DTO）**：`datasource|mcp|model` 各自加前缀 → `Datasource|Mcp|Model` + `CredentialsResponse` / `CredentialFieldMetadata`（类名变了、**JSON 字段不变** ⇒ 金片零变化）；`FeishuRegion` / `ZhipuProvider` 按方案"可保留（不同域/不同能力）"未动。
 - **顺带收敛**：改名带出的 **R8 内联全限定名 30 处清零**（`check-package-cycles.py` R8：4 允许 / 0 违规）——改回"import + 短名"，不新增任何依赖边；**环 0 / 包级 SCC 13=基线 / R7 0 不一致**，`已解耦包对`未回增。
-- **基线同步（按结构批纪律，非掩盖）**：`scripts/json-key-freeze.baseline.json` 随 `tracing/langfuse/TokenUsage.java → LangfuseTokenUsage.java` 搬家同步（离开 1 进入 1，守卫自身指引 `--write`；前缀 `tracing/langfuse` 覆盖未变）。
+- **基线同步（按结构批纪律，非掩盖）**：`scripts/baselines/json-key-freeze.baseline.json` 随 `tracing/langfuse/TokenUsage.java → LangfuseTokenUsage.java` 搬家同步（离开 1 进入 1，守卫自身指引 `--write`；前缀 `tracing/langfuse` 覆盖未变）。
 - **测试**：**4970 / 失败 0 / 跳过 4**（纯改名，无新增测试）；契约金片（1349 个）**键签名零变化** ⇒ 对外线格式未变。
 - **闸门**：`spotlessCheck build` ✓ **1m38s** ✓ · 十一守卫 ✓。
 - **教训（写入 §15.4 方法论，务必遵守）**：整仓"简单名替换"会连坐同前缀类（`ToolCall`→`ToolCallTarget`）、误伤**字符串字面量 / javadoc 提及 / `package` 声明 / 包名前缀**，还会因 span 截断产出"包名当类型"的半截 FQN——本批第一次尝试因此产生 4 次大规模误伤（1405 文件 / 2094 处包声明 / 39 文件），全部 stash 撤销。**正确姿势**：① 按 import 判据限定作用域；② 只替换"匹配文本本身即完整类型"的 FQN（绝不按前缀切）；③ 占用判据必须含"本文件已声明的内嵌类型"；④ **每改一批立刻编译 + 跑守卫**（本次最终只动 12+1 个文件、逐条验证即收口）。
@@ -1060,7 +1060,7 @@ MyBatis 列名与 SQL 参数、租户配置 jsonb 列、`agent_steps`/`messages`
 - **实测到的真缠绕**：① grep 的**结果视图** `GrepChunkView` 藏在业务工具类 `GrepChunksTool` 内 ✗；② **检索政策** `GrepChunksScoring`（内容签名 / 打分 / 去重 / MMR）住在工具实现面 `agenttools.knowledge` ✗；③ 它还要借用工具侧 `FaqSnippet.regexMatchesAny` ✗ ⇒ **工具实现面 ↔ 检索面互为依赖**的雏形（engine 根本看不见 domains，`GrepChunksScoring` 一旦要进引擎就编译不过——本批正是这样暴露的）；④ `retrieval.obs`(1 文件) 与 §8.4 的 `telemetry` 面名字不一致。
 - **归位**：`GrepChunkView` 由嵌套提为**顶层** `com.ragagent.retrieval.support.GrepChunkView`（`nz`/`toChunk` 提 public，补 `ChunkFacts` import）；`GrepChunksScoring` → `com.ragagent.retrieval.support`（类与方法 public 化，删旧 import）；`regexMatchesAny` → `com.ragagent.retrieval.support.SearchTextUtil`（`FaqSnippet` 改为**委托**，语义逐字保留）；`retrieval.obs` → `retrieval.telemetry`（1 文件 + 8 处引用，测试目录随迁）；调用方 `GrepChunksTool` / `KnowledgeSearchRanking` / `AgentToolKbBackends`(session) / `GrepChunksRecordingTest` 同步。
 - **新规则**（`ContractBoundaryRulesTest`）：「**B261：retrieval 面不得依赖业务域与工具实现面**」（`retrieval..` → 业务域 / `agenttools` / `agentmanagement`，基线 **0 = 零容忍**；实测搬迁前后全域均为 0 ⇒ 这条锁的是"不许再缠回去"）。**探针**：配置变体注入当场转红 ✓ 还原 ✓——这里**不能**用真实代码探针：`:engine` 看不见 `:domains`，越界引用根本编译不过（B260 是反向情形，故用真实字节码依赖）。
-- **换锚两处（B168/B169 既有教训，B261 又踩）**：① `check-json-key-case.py` 的 `FROZEN_PREFIXES`：`retrieval/obs/` → `retrieval/telemetry/`；② **冻结覆盖快照** `scripts/json-key-freeze.baseline.json` 同行更新（diff 恰一行：`retrieval/obs/RetrievalObs.java` → `retrieval/telemetry/RetrievalObs.java`）。③ 空目录 `retrieval/obs/` 触发「目录卫生 B124：死包目录」⇒ 删除（`git mv` 只搬文件、不删目录）。
+- **换锚两处（B168/B169 既有教训，B261 又踩）**：① `check-json-key-case.py` 的 `FROZEN_PREFIXES`：`retrieval/obs/` → `retrieval/telemetry/`；② **冻结覆盖快照** `scripts/baselines/json-key-freeze.baseline.json` 同行更新（diff 恰一行：`retrieval/obs/RetrievalObs.java` → `retrieval/telemetry/RetrievalObs.java`）。③ 空目录 `retrieval/obs/` 触发「目录卫生 B124：死包目录」⇒ 删除（`git mv` 只搬文件、不删目录）。
 - **第一版被守卫拦下的写法**：`FaqSnippet` 委托时我写了内联 FQN `com.ragagent.retrieval.support.SearchTextUtil.regexMatchesAny(...)` ⇒ **R8 内联全限定名**守卫点名（`agenttools/knowledge/FaqSnippet.java:393`）⇒ 改为 import ✓（这条守卫的存在价值现场可见）。
 - **测试**：**4977 / 失败 0 / 跳过 4** ✓（boot +1 = B261 规则；engine 561 / domains 2949 均未丢）；启动测试 25 例 ✓；`spotlessCheck build` ✓ **1m39s** ✓ 十一守卫 ✓。
 - **登记（未做）**：① **两份 `buildContentSignature` 语义有别**（`GrepChunksScoring` 用 `\s+` 折叠、`SearchTextUtil` 用 Unicode 空白感知的 `trimUnicodeWhitespace`+`splitFields`）⇒ **未合并**，需先评估对去重/签名的影响再统一；② `KnowledgeSearchRanking` **仍留工具面**——它的构造器吃整个 `KnowledgeSearchTool`（读 `tool.reranker` / `tool.searchTargets`）⇒ 归位到 `retrieval.policy` 必须先做**状态外提**（reranker/threshold/targets 参数化）重构，属独立批次；③ 因此 **`retrieval.policy` 面本批未创建**（避免死包目录，B124 守卫）；④ `retrieval.engine`(69 文件) → `retrieval.application.engine`、`retrieval.vlm`/`graph`/`domain` 的最终归位仍未做。
@@ -1070,7 +1070,7 @@ MyBatis 列名与 SQL 参数、租户配置 jsonb 列、`agent_steps`/`messages`
 - **本批解掉两处真环（都是搬迁过程逼出来的）**：① **`llm ⇄ modelruntime`**——反向边只有**一个文件**（`llm/asr/AsrTranscriber` → chat 的 `LlmTransport`），按 §8.5 把 asr 归位 `adapter.provider.asr` 即解；② 拆分后**新造**的包级 SCC `{chat, chat.anthropic, chat.common}`——罪魁是**装配类** `LlmChatClients`（在 `common` 里引用全部 provider 实现 ⇒ 三面互指），按"装配层在适配器之上"归位 `modelruntime.application` 即解 ⇒ **包级 SCC 回到基线 13（零增长）**。
 - **新规则**（`ContractBoundaryRulesTest`）：「**B262：modelruntime 面不得依赖业务域与工具实现面**」（零容忍）；探针用**配置变体**（engine 看不见 domains，同 B261），当场转红 ✓ 还原 ✓。
 - **纪律点（本批最重要）**：环守卫第一次 `--write` 把 **"新增 1 对环 + L2→L3 5 条"**也记进了基线 ✗ —— `--write` 不是"消红按钮"，那条命令当场被**回退基线和自查**纠正：真正的两处修法是 ① 给守卫 `L2` 分类补 `"modelruntime"`（新面属运行时，不是业务域 ⇒ 消除 `tracing→modelruntime`、`L1 底座→业务域` 误报）、② 修上面两处真环。**最终带环基线零变化。**
-- **换锚四处（B168/B169/B121 教训）**：① `check-json-key-case.py` 的 `FROZEN_PREFIXES` 补 `'modelruntime/'`；② 冻结覆盖快照 `--write`（diff = 24 行**纯路径迁移**：`llm/chat/**` → `modelruntime/**`）；③ `scripts/file-size.baseline.json` 的 `llm/chat/AnthropicChat.java`(769) → 新路径（**同一个文件**，773 行）；④ 环守卫 `L2` 分类。空目录 `llm/chat`、`llm/asr` 已清（B124）。
+- **换锚四处（B168/B169/B121 教训）**：① `check-json-key-case.py` 的 `FROZEN_PREFIXES` 补 `'modelruntime/'`；② 冻结覆盖快照 `--write`（diff = 24 行**纯路径迁移**：`llm/chat/**` → `modelruntime/**`）；③ `scripts/baselines/file-size.baseline.json` 的 `llm/chat/AnthropicChat.java`(769) → 新路径（**同一个文件**，773 行）；④ 环守卫 `L2` 分类。空目录 `llm/chat`、`llm/asr` 已清（B124）。
 - **其他守卫现场拦截**：`ProviderAdapters.trimRightSlash` 非 public（跨子面用）⇒ 提 public；`ProviderAdapterRegistryTest` 测的是 `RemoteApiChat` 的包内 API ⇒ 测试随目标子面归位（不硬提可见性）；**`:engine:javadoc` 三处 `{@link SseReader|ThinkingStrategy|ProviderAdapter}` 失链** ⇒ 改**全限定 `{@link}`**（仓内既有风格，见 `chatpipeline/plugin/package-info.java`）。
 - **测试**：**4978 / 失败 0 / 跳过 4** ✓（boot +1 = B262 规则；engine 561 未丢）；启动测试 25 例 ✓；`spotlessCheck build` ✓ **1m43s** ✓ 十一守卫 ✓。
 - **登记（未做）**：§8.5 其余面未搬——`adapter.provider.{ollama(7), registry(34), rerank(7), vlm(2), embedding(10)}`、`adapter.access/api`、`application{,.port,.rerank}`（`Reranker` 族/`Embedder` 族/`EmbeddingHttp`/`TranscriptionExecution`）、`domain.stream`（`StreamResponse`）、`policy{,.concurrency}`（limiter 9）、`stream`（`ManagedModelStream`/`StreamAccumulator`/`StreamLifecycle` —— 本批 `StreamLifecycle` 暂在 `chat.common`）。
@@ -1283,7 +1283,7 @@ MyBatis 列名与 SQL 参数、租户配置 jsonb 列、`agent_steps`/`messages`
 **🔶 B264 第⑤步（2026-10-14，session 起步：`sse/` → `controller.sse/`）**
 - **首个最小簇**：`session.sse`（`SseContract` / `SseFrameWriter` / `StreamEventEmitter` / `StreamResponseBuilder`）→ `session.controller.sse`——类集与 §8.8.1 的 `controller.sse/` 目标**逐名一致** ✓；动前断言：四类对 session 域内包**零依赖**（出边只到 `common`/`llm`/`storage`/`platform`）⇒ 只产生 `controller → controller.sse`、`qa → controller.sse` 单向边。
 - **两树测试随迁**：`domains/src/test/.../session/sse/StreamResponseBuilderTest` + `backend/app/src/test/.../session/sse/SseFrameWriterTest` → `session/controller/sse/`（"同名包"两处一起处理）；三处空目录删除。
-- **锚点**：`scripts/check-event-face-case.py` 的 **`EVENT_MAP_FILES` 路径锚**（`session/sse/StreamResponseBuilder.java`，SSE 帧键位覆盖清单）换新路径——**这类"按路径的覆盖清单"漏换就静默丢覆盖**（与 `FROZEN_PREFIXES` 同族）。
+- **锚点**：`scripts/checks/check-event-face-case.py` 的 **`EVENT_MAP_FILES` 路径锚**（`session/sse/StreamResponseBuilder.java`，SSE 帧键位覆盖清单）换新路径——**这类"按路径的覆盖清单"漏换就静默丢覆盖**（与 `FROZEN_PREFIXES` 同族）。
 - **新增** `controller/sse/package-info`（写明迁入依据）。
 - **测试**：**4980 / 失败 0 / 跳过 4** ✓；启动测试 ✓；`spotlessCheck build` ✓ **1m38s** ✓ **十二守卫** ✓（环 0 / 包级 SCC 12 组）；`:domains:javadoc` ✓。
 - **登记（session 余下，按零风险优先）**：① `domain/`(36) 拆 `domain.conversation`(8) / `domain.document`(1) / `domain.message`(15)；② `qa/`(10) 拆入 `service.turn` / `service.rag`；③ `service/`(37) 拆入 `service.{attachment,enrichment,history,rag,rag.stage,suggestion,turn}`；④ 新增 `api/`(4 适配器) / `event/`(2) / `task/`(1)。
@@ -1337,7 +1337,7 @@ MyBatis 列名与 SQL 参数、租户配置 jsonb 列、`agent_steps`/`messages`
 
 **🔶 B265 第⑩步（2026-10-14，wiki `service.ingest.graph` 切出；另三簇实测被互引阻断）**
 - **动前图分析（56 类映射 + 簇间边）**：按目标树映射 `service.ingest`(12) + `pipeline`(21) + `task`(22) + `graph`(1)；实测 **只有 `graph` 零簇间边**——`ingest ⇄ pipeline`（3 / 7 条）与 `pipeline ⇄ task`（6 / 15 条）**互有引用** ⇒ 四簇单独切必造环 ✗ ⇒ 后三簇属**重构级**（与 session 的 turn/attachment 同型）。
-- **另发现两处事实**：① `WikiIngestService`（ingest 面门面/端口实现，被 `repository`/`service`/`WikiRedisWiring` 引用）**不在 §8.9 任一 ingest 子面** ⇒ 作为"目标树孤儿"**留在 `service.ingest`**（登记）；② `scripts/package-cycles.baseline.json` 的**第 11 组**正是 `{wiki.service, wiki.service.ingest, wiki.service.page}`（本域既有环）；本步迁出后该组**不变**（graph 是叶子）⇒ 基线零改动 ✓。
+- **另发现两处事实**：① `WikiIngestService`（ingest 面门面/端口实现，被 `repository`/`service`/`WikiRedisWiring` 引用）**不在 §8.9 任一 ingest 子面** ⇒ 作为"目标树孤儿"**留在 `service.ingest`**（登记）；② `scripts/baselines/package-cycles.baseline.json` 的**第 11 组**正是 `{wiki.service, wiki.service.ingest, wiki.service.page}`（本域既有环）；本步迁出后该组**不变**（graph 是叶子）⇒ 基线零改动 ✓。
 - **切出**：`WikiGraphCalculator`（274 行）→ `com.ragagent.wiki.service.ingest.graph`；测试 `WikiGraphCalculatorTest` 随迁 mirror 包；FQN 替换 1 文件（`service/page/WikiPageServiceImpl`）；新面 package-info（写明"对本域 service 面零出边"）。
 - **测试**：**4980 / 失败 0 / 跳过 4** ✓；启动测试 ✓；`spotlessCheck build` ✓ **1m41s** ✓ **十二守卫** ✓（环 0 / 包级 SCC **12 组**）；`:domains:javadoc` ✓；定向 `--rerun-tasks` ✓。
 - **登记（B265 余下）**：wiki `service.ingest`/`pipeline`/`task` 三簇**需先断边**（重构级）· `WikiIngestService` 归属 · **datasource 差集按 §8.9 精确边界重测** · mcp 两项改名（`McpServiceService` / 两个 DTO 泛名）。
@@ -1416,7 +1416,7 @@ MyBatis 列名与 SQL 参数、租户配置 jsonb 列、`agent_steps`/`messages`
 - **A19 的判据边界（有意偏离，写进规则 javadoc）**：`org.apache.ibatis.type.*` **未纳入**判据——实体注解 `@TableField(jdbcType=…, typeHandler=…)` 让它覆盖 **49 个实体**，是全仓 MyBatis-Plus 实体约定，纳入即"每加一个 JSONB 列就红"⇒ 等于给日常写法立规 ✗；待实体注解下沉出 domain 再把判据加回。**诊断手法**：先把命中包写进违例串（`类 ⇐ 包1|包2`）跑一次、按包归类（49/6/4），定案后回退为类级基线——**"判据边界"要拿实测分布来定，不靠拍脑袋**。
 - **A20「装配契约」**（新增）：**每个 `common/**` 顶层 `*Port` 接口的 main 实现恰为 1**（0=契约悬空 / ≥2=提供方不唯一）⇒ 实测 **12/12 恰一**（`UserLookupPort`→`UserLookupAdapter` … `SessionMessagePort`→`MessageRepository`）⇒ **零容忍硬规**；规则注释写明它是"`@Lazy` 环消失 + 装配面可审计"的前提（`@Lazy` 本身由 A6 守，不重复立规）。
 - **A11b 收紧（"清零核查"结论）**：检测从「名字以 `Repository` 结尾」升级为**注解判据**（带 `@Mapper` 或祖先链含 `BaseMapper` 者视为**真映射接口**，不算门面）⇒ 剔除 2 条**命名巧合**假阳性（`vectorstore.mapper.VectorStoreRepository`、`websearch.mapper.WebSearchProviderRepository`），基线 **11 → 9**；余 9 条逐条读注解确认均为 `@Component`/`@Repository` **手写门面**（收敛路径=碰到哪域归哪域搬 `repository/`）。**这条规则此前带假阳性长期占着基线**——"基线逐条读一遍"本身就能查出规则精度问题。
-- **复杂度报告**（`scripts/complexity-report.py`，**报告级非硬门**，对齐 §12.5"候选审查线不是立即生效的全库硬门"）：首跑快照 —— 扫 2004 主源文件；**方法分支 > 15：270 处**（Top：`webfetch/Fetcher#detectContentType` 113、`agenttools/sql/SqlSelectDeepChecker#deepCheck` 104、`mcp/tool/McpInputSchemaValidator#validate` 78）；**构造器依赖 > 8：2 处**（`session/service/AgentEngineAssembler` **14**、`session/qa/QaTurnExecutor` 9）；公开可变实例字段 237（**多数是 `@ConfigurationProperties` 绑定类**，打印时已加提示"复核先剔该族"）；包级 SCC 复用既有硬门脚本不重复。`--strict` 预留为将来当门用。
+- **复杂度报告**（`scripts/tools/complexity-report.py`，**报告级非硬门**，对齐 §12.5"候选审查线不是立即生效的全库硬门"）：首跑快照 —— 扫 2004 主源文件；**方法分支 > 15：270 处**（Top：`webfetch/Fetcher#detectContentType` 113、`agenttools/sql/SqlSelectDeepChecker#deepCheck` 104、`mcp/tool/McpInputSchemaValidator#validate` 78）；**构造器依赖 > 8：2 处**（`session/service/AgentEngineAssembler` **14**、`session/qa/QaTurnExecutor` 9）；公开可变实例字段 237（**多数是 `@ConfigurationProperties` 绑定类**，打印时已加提示"复核先剔该族"）；包级 SCC 复用既有硬门脚本不重复。`--strict` 预留为将来当门用。
 - **测试**：**4982 / 失败 0 / 跳过 4**（boot **1329 → 1331**，正是新增 2 条规则 ✓）；启动测试 ✓；`spotlessCheck build` ✓ **1m36s** ✓ **十二守卫** ✓（环 0 / 包级 SCC 12 组）。
 - **阶段 6 收官**：B263 ✅ · B264 ✅ · B265 ✅ · B266 ✅ · B267 ✅。
 
@@ -1807,7 +1807,7 @@ public interface AdminUserPort {
 - **D2（12 件 → `:platform`）**：`MessageView` · `SessionQaPort` · `AgentStep` · `AgentToolCall` · `ToolCallTarget` · `UserPreferences` · `AdminUserView` · `AdminUserPort` · **`EmbedSessionPort`**（阻塞方 `MessageView` 同行 ⇒ 自动解锁 ✓）· `FileContentService` + `WritableFileContentService` · `MemoryMessageCursor`（阻塞方本就是 platform 件 ⇒ **无需切 servlet 面、无需复现零时语义** ✓）
   - 三维闭包预检 **12 件全绿** ✓（import / 同包裸名 / 字符串 FQN 与注册名；外加 Spring 标注与随迁测试）；**FQN 引用更新 100 文件** ✓
 - **D3（收口）**：`GlobalFileServicePort` · `ProviderFileStorePort` · `FileResolverFactory` · `ParserEngineConfig` → `:platform` ✓ ⇒ 删 **14 件 `package-info`**（其包已无实现类 ✓）⇒ **删除 `:common` 模块** ✓
-  - 同步项：`settings.gradle.kts` 去 `include("common")` ✓ · 消费方 `boot`/`domains`/`engine` 的 `project(":common")` → `project(":platform")` ✓ · 根 `build.gradle.kts` ✓ · **`scripts/_source_roots.py` 的 `MODULE_DIRS` 与 `test-summary.py` 的 `MODULES` 去 common** ✓ · 9 条已不存在文件的陈旧登记摘除 ✓
+  - 同步项：`settings.gradle.kts` 去 `include("common")` ✓ · 消费方 `boot`/`domains`/`engine` 的 `project(":common")` → `project(":platform")` ✓ · 根 `build.gradle.kts` ✓ · **`scripts/checks/_source_roots.py` 的 `MODULE_DIRS` 与 `test-summary.py` 的 `MODULES` 去 common** ✓ · 9 条已不存在文件的陈旧登记摘除 ✓
 - ⚠️ **两条"换包"判据（都由守卫的既有约定指引，非我自创）**：
   1. **`FROZEN_PREFIXES` 必须在换包时同步** ✗：`ParserEngineConfig` 从 `common/tenant` 迁走后，其 27 个 snake 键立刻被算成"**非冻结面新键**" ✗ ⇒ 按脚本自陈"**换包后务必回核 FROZEN_PREFIXES 并 --write**"办理 ✓（前缀 `common/tenant` → `platform/tenant`；**注意条目是单引号** ✗，我首轮只替换双引号未命中）
   2. **残留"同包自引 import"** ✗（FQN 全局替换的副产物：`import com.ragagent.platform.storage.fileserve.WritableFileContentService;` 出现在**同包文件**里）⇒ `spotlessApply` 清除 ✓
@@ -1891,7 +1891,7 @@ public interface AdminUserPort {
 | **G4** 编译隔离收益 | `platform` 唯一内部依赖＝ **contracts（16 处）** ＝方案 §5.2 目标边 `platform → contracts` ✓；`platform → domains` 0 ⇒ §12.2 模块 DAG 由 **Gradle 编译边强制**（强于守卫） | ✅ |
 
 ### 二、动作
-① `settings.gradle.kts` += `include("platform")` ② 新建 `platform/build.gradle.kts`（plugins / spotless / java / proto / `protobuf{protoc{}}` / 依赖全套）③ `git mv` 三棵树：`common/src/main/java/com/ragagent/platform`（135 件）· `common/src/test/java/.../platform`（22 件）· `common/src/testFixtures/java/.../platform`（`EmbeddedRedis`）④ `:common` 去 protobuf/proto/testFixtures 插件与依赖 + 加 `api(project(":platform"))` ⇒ **domains/engine/boot 消费方零改动**（仅 testFixtures 指向改 3 行）⑤ `scripts/_source_roots.py` 的 `MODULE_DIRS` += platform（**该助手即为此设计**："新增模块只需加一行" ⇒ 两个路径键守卫 json-key 冻结面 / 事件面命名 **自动恢复** ✓）⑥ `scripts/test-summary.py` MODULES += platform
+① `settings.gradle.kts` += `include("platform")` ② 新建 `platform/build.gradle.kts`（plugins / spotless / java / proto / `protobuf{protoc{}}` / 依赖全套）③ `git mv` 三棵树：`common/src/main/java/com/ragagent/platform`（135 件）· `common/src/test/java/.../platform`（22 件）· `common/src/testFixtures/java/.../platform`（`EmbeddedRedis`）④ `:common` 去 protobuf/proto/testFixtures 插件与依赖 + 加 `api(project(":platform"))` ⇒ **domains/engine/boot 消费方零改动**（仅 testFixtures 指向改 3 行）⑤ `scripts/checks/_source_roots.py` 的 `MODULE_DIRS` += platform（**该助手即为此设计**："新增模块只需加一行" ⇒ 两个路径键守卫 json-key 冻结面 / 事件面命名 **自动恢复** ✓）⑥ `scripts/dev/test-summary.py` MODULES += platform
 
 ### 三、⚠️ 四个"搬家漏项"（当场全修好；判据可复用）
 1. **搬插件漏搬它的配置块** ✗：protobuf 插件迁走、`protobuf { protoc { artifact = … } }` 没迁 ⇒ 生成码与运行时版本不匹配（`RuntimeVersion` 不存在）⇒ **判据：搬构建插件必须连其配置块一起搬**
@@ -1978,7 +1978,7 @@ public interface AdminUserPort {
 - **⚠️ 三次摩擦（判据固化）**：
   1. **补 import 脚本遇 `package-info.java`（无 import 行）中断** ✗ ⇒ 判据：**插入 import 必须按 `package` 行兜底** ✓
   2. **javadoc 裸名链接**（`EventIds`/`EventType` 的 `{@link Event#…}`——**纯 javadoc 引用**，代码扫描看不到 ✗）⇒ 改 `{@code}` ✓ —— **此坑第 13 次**
-  3. 我一度把 `scripts/fix-javadoc-links.py` 扩到**全仓**扫描 ⇒ dry-run 报 **824 处 / 389 文件** ✗✗（非契约模块的 FQN 链接本可解析，属**误伤**）⇒ **回退为契约模块扫描** ✓（只在契约内降级 FQN）
+  3. 我一度把 `scripts/tools/fix-javadoc-links.py` 扩到**全仓**扫描 ⇒ dry-run 报 **824 处 / 389 文件** ✗✗（非契约模块的 FQN 链接本可解析，属**误伤**）⇒ **回退为契约模块扫描** ✓（只在契约内降级 FQN）
      **判据：javadoc 链接规则按模块分层——契约内严格、其它模块宽松；不要用一把尺子扫全仓**
 - **读数**：`:contract` 221 → **225**（+4）；`common/*` **64**（platform 侧文件不计入 C1 ✓）；C1 = 57 文件；C4 登记不变（platform 面 8 · Jackson 语义必要 2）✓；**R10 保持 6 条边 / 51 类 / ①档 0** ✓
 - **验证**：**14 守卫全绿**；**1349 金片签名一致** ✓；`:common:javadoc` 通过 ✓；`spotlessCheck build` **1m43s**；**4996 / 失败 0 / 跳过 4**；冒烟（sessions / knowledge-bases / system-info / agents **200** ✓）
@@ -2022,7 +2022,7 @@ public interface AdminUserPort {
   1. **f-string 花括号坑第 3 次**（javadoc 里的 `{@link}` 未转义）⇒ **判据：生成的 Java 代码一律用非 f-string 拼接**（本刀重写为拼接版 ✓）
   2. **"改了变量却重新读文件写回"** ⇒ 首轮改动丢失 ✗ ⇒ **判据：改写型脚本必须"先取内容、后写回同一变量"**；重跑时**按当前落点幂等处理**（本刀改为幂等版 ✓）
 - **读数**：`:contract` 216 → **218**（+2）；`common/*` 67 → **66**（迁出 2 + 新增 1 codec ⇒ 净 −1）；**R10 保持 6 条边 / 51 类 / ①档 0** ✓
-- **验证**：**14 守卫全绿**；**1349 金片签名一致**（`chunks.metadata`/FAQ 落库 JSON 未变 ✓）；`spotlessCheck build` **2m19s**；**4992 / 失败 0 / 跳过 4**；`scripts/fix-javadoc-links.py` 本刀补 **2 处** ✓；冒烟（sessions / KB / system-info **200** ✓ · **`POST /api/v1/chunker/preview` 200 真实分块输出** ✓）
+- **验证**：**14 守卫全绿**；**1349 金片签名一致**（`chunks.metadata`/FAQ 落库 JSON 未变 ✓）；`spotlessCheck build` **2m19s**；**4992 / 失败 0 / 跳过 4**；`scripts/tools/fix-javadoc-links.py` 本刀补 **2 处** ✓；冒烟（sessions / KB / system-info **200** ✓ · **`POST /api/v1/chunker/preview` 200 真实分块输出** ✓）
 - **余量（本刀已把 8 件全部定性）**：工具面 3 件（需专门批次）· `AgentLookup`（K 级 JsonNode 载体设计）· `SystemSettingRegistry`（platform `ToolJson`）· `ParserEngineRules`（共享逻辑件 ⇒ 留 L1）⇒ **"去 Jackson 可迁件"至此清零**，余者均需**设计决策或专门批次**
 **🔶 G1-i·session 值类型 5 件入 `contract.session`（19 件余量一次测清注解面）（2026-10-15）**
 - **触发**：队列余件（承上一刀判据：**跨域消费不是阻塞**（L1→契约合法 ✓），**真正的阻塞只有 Jackson 注解语义**）
@@ -2030,7 +2030,7 @@ public interface AdminUserPort {
 - **实迁 5 件** → `contract.session`：`SuggestionAttribution` · `UsedMemory` · `MessageArtifact` · `MessageImage` · `MessageAttachment`
   - 其中 4 件：`@JsonIgnoreProperties(ignoreUnknown = true)` **冗余**（读取路径＝`AbstractJsonListTypeHandler` → `JsonMappers.lenient()`，已关 `FAIL_ON_UNKNOWN_PROPERTIES`）⇒ 去掉 ✓（承 G1-g 判据）
   - **`MessageAttachment` 是个好例子**：`@JsonIgnore url` 的 javadoc 明写"**既不进 JSON 也不进数据库**……**一个注解覆盖两条路径（类型处理器也用 Jackson）**" ⇒ 用**非 getter 命名承接时必须 get+set 同改**（`urlValue()`/`setUrlValue()`），否则 setter 仍会让 jsonb 读回绑定它 ⇒ **判据：`@JsonIgnore` 若同时管"响应"与"落库"，改名须 get+set 同步**；调用点 4 处（域 2 + 契约测试 2）同步 ✓，`JsonContractRoundTripTest`（该行为的防线）保持通过 ✓
-  - `scripts/fix-javadoc-links.py` 已入流程（本刀 **0 处**需降级 ✓——上一刀的脚本化开始回本）
+  - `scripts/tools/fix-javadoc-links.py` 已入流程（本刀 **0 处**需降级 ✓——上一刀的脚本化开始回本）
 - **登记（必留，附依据）**：`AgentStep`（`@JsonInclude`×3 + `ZeroTimeSerializer`）· `AgentToolCall`（`@JsonInclude`×4）· `ToolCallTarget`（`@JsonInclude`×1）· `ParserEngineConfig`（`@JsonInclude`×25 + `@JsonProperty`×27 ⇒ snake 线格式）· `MessageExecutionContext`（`@JsonProperty` + `@JsonInclude`）· `MemoryMessageCursor`（`ZeroTimeSerializer`）· `ConversationProperties`（引用 platform `PromptSource` ⇒ platform 面）
 - **读数**：`:contract` 211 → **216**（+5）；`common/*` 72 → **67**（−5）；**R10 保持 6 条边 / 51 类 / ①档 0** ✓
 - **验证**：**14 守卫全绿**；**1349 金片签名一致**；`spotlessCheck build` **1m58s**；**4992 / 失败 0 / 跳过 4**
@@ -2052,7 +2052,7 @@ public interface AdminUserPort {
 - `SessionView` 的 `@JsonIgnore embedVisitorId` 用**非 getter 命名**承接（`embedVisitorIdValue()`；2 处调用点同步 ✓）——与 G1-b-2/G1-b-4 同法
 
 **结果 3｜M2 脚本化（兑现"12 次教训"）**
-- 新增 **`scripts/fix-javadoc-links.py`**：扫 `contract/` 的 `{@link}`（**裸名与 FQN 两种形态**）——不可解析者降级 `{@code}`；默认 **dry-run**，`--write` 落盘
+- 新增 **`scripts/tools/fix-javadoc-links.py`**：扫 `contract/` 的 `{@link}`（**裸名与 FQN 两种形态**）——不可解析者降级 `{@code}`；默认 **dry-run**，`--write` 落盘
 - 首次运行：**降级 60 处 / 29 文件** ⇒ `:contract:javadoc` 由红转绿 ✓（此前只处理 FQN 形态 ⇒ **裸名漏网**是本轮红态的真因）
 
 **读数**：`:contract` 206 → **211**；`common/*` 77 → **72**；C4 **登记 platform 面 10 → 8**（两条陈旧登记随迁摘除 ✓）；**R10 保持 6 条边 / 51 类 / ①档 0** ✓
@@ -2769,7 +2769,7 @@ public interface AdminUserPort {
 - **命名（登记一处与方案的差异）**：模块名取**单数 `contract`**（＝顶层包 `com.ragagent.contract`），不取方案 §5.1 字面的 `contracts`：① 本仓约定「模块名 = 顶层包名」（B117 给 `:common` 定名时的首要理由）；② `contracts` 在本仓**已被占用** —— `domains/src/testFixtures/resources/contracts` 有 1,426 金片 + 49 个 `*ContractTest`（B117 原话："再叫 contracts 会语义撞车"）。**§8.1 的面清单不变** ✓
 - **搬迁**：`common/src/main/java/com/ragagent/contract/**` → `backend/contract/src/main/java/com/ragagent/contract/**`，**116 文件 / 18 个面**；`:contract` 116 文件 / 7.3k 行；`:common` 219 → **158 文件**（12.1k 行）。
 - **构建面**：`settings.gradle.kts` +`include("contract")`；`common` +`api(project(":contract"))`（common 端口签名暴露契约类型 ⇒ api 传递）；`domains`/`boot` +`implementation(...)`；`engine` +`api(...)`；根构建 +`jacocoAggregation(project(":contract"))`；新模块自带 `spotless`（ratchetFrom seed）。
-- **守卫面（低成本的原因）**：脚本源码根有**单一事实来源** —— `scripts/_source_roots.py` 的 `MODULE_DIRS` 加一行即覆盖 12 个脚本 ✓；另有自有根的 `check-stray-dirs.py`（`SOURCE_ROOTS`）与 `test-summary.py`（`MODULES`）各一处；`check-package-dirs.py` 用通配 `*/src/*/java` ⇒ 免改 ✓；`check-json-key-case.py` 键是**包相对** ⇒ 免换锚 ✓；`file-size`/`json-key` 两个基线**实测都无相关键** ⇒ 免换锚 ✓（对比 A③-⑨ 那次按路径换锚）。
+- **守卫面（低成本的原因）**：脚本源码根有**单一事实来源** —— `scripts/checks/_source_roots.py` 的 `MODULE_DIRS` 加一行即覆盖 12 个脚本 ✓；另有自有根的 `check-stray-dirs.py`（`SOURCE_ROOTS`）与 `test-summary.py`（`MODULES`）各一处；`check-package-dirs.py` 用通配 `*/src/*/java` ⇒ 免改 ✓；`check-json-key-case.py` 键是**包相对** ⇒ 免换锚 ✓；`file-size`/`json-key` 两个基线**实测都无相关键** ⇒ 免换锚 ✓（对比 A③-⑨ 那次按路径换锚）。
 - **⚠️ 一处"模块提取暴露的越界"（正面教训）**：`:contract:javadoc` 报 **3 处 `reference not found`** —— 三个契约类在 `{@link}` **平台/域内部类型**（`platform.access.TenantContext`、`platform.web.RbacInterceptor`、`common.knowledge.KnowledgeBaseLookup#knowledgeGone`）✗：在 `:common` 内同模块能解析，独立模块后断链 ⇒ 说明**契约面本来就在 link 模块外类型**（分层味道），改 `{@code}` 收口 ✓ ⇒ **javadoc 的 `doclint:reference`（build 已接 check）是模块提取的天然探针** ✓
 - **文档同步**：README（模块图/表/树、"五个 Gradle 模块"、`settings` 5 个 include）、`docs/backend-package-map.md`（+2026-10-14 变更行、契约层行、L3↔L3 端口落点改 `:contract`、L1 层图）、`docs/README.md`（35 顶层包 / 全仓规模实测 / 测试 4,987）、`common/build.gradle.kts` 头注释（不再"零 project 依赖"）。
 - **验证**：`:contract:compileJava` + `:contract:javadoc` **独立通过** ✓（纯度断言：契约面只 import `java.`/`javax.`/`contract.` ✓）；`spotlessCheck build` ✓ **2m05s** ✓；**4987 / 失败 0 / 跳过 4** ✓；**13 守卫全绿** ✓（包环守卫已覆盖新模块）。
@@ -2793,7 +2793,7 @@ public interface AdminUserPort {
 - **分档证据**：`auth→tenant` 属主依据＝§8.9 给 `tenant/` 只留 3 包/10 文件（配置 + `TenantMapper` + `repository/Tenant|TenantConfigRedaction|TenantLookup`），**管理面计划上就留在 auth** ⇒ 清零要么违背计划面清单、要么改公开 API 形状；`system→auth` 属主依据＝§8.9 把 `SystemAdminUserService` 放在 `system/`（**待裁定**：写侧直用他域 mapper 与 §9.1「状态唯一写入者」有张力）；族内依据＝B211 试切 `:channels` 回退的结论「紧耦合对内聚优先」。
 - **④ 待判 15 条全部归位 ⇒ "未分类"清零 ✓**：13 条入 ①（tool SPI ×3 边 / `TenantService` 读取口 ×3 边 / **`embedchannel` 直用他域 controller ×4** ✗ 违反 §12.1 规则 1 / `im` ×3 / `session→mcp` 等）、1 条入 ②（`system→auth`）。
 - **① 档高杠杆刀清单（写进 `tiers.clearable.focus`，供后续逐刀）**：**tool SPI**（`agent.tool.*`）提 contract ⇒ **一刀清 3 条**（`approval→agent`/`im→agent`/`mcp→agent`，11 类，消费方全在族外）；**`auth.service.TenantService` 读取口** ⇒ **一刀清 3 条**（`datasource`/`embedchannel`/`memory→auth`，4 类）；`embedchannel` ×4（优先级最高）；`im` ×3；`session` 能力边（63 类）。
-- **守卫改造（`scripts/check-domain-contracts.py`）**：分档读自基线 + **分档元数据自检**（族内登记必须与族定义一致，否则守卫自身判红）+ `--write` 自动清理**陈旧登记**（边已消失的 tiers 条目）+ 失败信息标注"⇒ 默认入 ①（目标 0）"与"**登记不是新增许可**（棘轮先于分档）"。`--list` 现在带档位标记与 ②③ 档理由。
+- **守卫改造（`scripts/checks/check-domain-contracts.py`）**：分档读自基线 + **分档元数据自检**（族内登记必须与族定义一致，否则守卫自身判红）+ `--write` 自动清理**陈旧登记**（边已消失的 tiers 条目）+ 失败信息标注"⇒ 默认入 ①（目标 0）"与"**登记不是新增许可**（棘轮先于分档）"。`--list` 现在带档位标记与 ②③ 档理由。
 - **三条安全阀实测**：① `--write` 幂等（连跑 2 次 hash 不变 ✓）；② 造新边 ⇒ strict 红 + **退出码 1** ✓、`--write` 拒绝 + 退出码 1 ✓；③ 还原 ⇒ 绿 + 退出码 0 ✓（基线 hash 复原一致）。
 - **⚠️ 两条自伤（记录）**：① 反向探针我**直接改源码造边**，撤销时多留一行空行（`git diff` 抓到）⇒ 改为"**只动基线**"的探针法（安全、可逆、零源码触碰）✓；② `cmd | head` 之后的 `$?` 取的是 `head` 的退出码 ✗ ⇒ **退出码必须不经管道测** ✓。
 - **验证**：`bash scripts/run-guards.sh` ⇒ **13 守卫全绿** ✓（R10 行现在带三档进度与族定义）；工作树仅两文件（检查器 + 基线）。
@@ -2957,7 +2957,7 @@ public interface AdminUserPort {
 - **根因（B259 漏搬 testFixtures）**：`common/src/testFixtures/java/com/ragagent/stream/EmbeddedRedis.java` 的包声明在 B259 被改成 `com.ragagent.platform.stream`，但**文件留在旧目录**——当时脚本只枚举了 `src/main` 与 `src/test` 两个源码集，**漏了 `src/testFixtures`**。`javac` **不校验**目录/包对应（照样编到新包名下），所以构建、测试、闸门全绿，**只有 IDE（jdt）报** "declared package does not match the expected package"。
 - **为什么后来连测试都红了**：`git mv` 后 Gradle 的 fixtures 产物目录里**缺该类**（任务被判 UP-TO-DATE ✗）⇒ `:common/:engine/:domains:compileTestJava` 找不到同包符号 ⇒ 强制重编（`--rerun-tasks`）后产物回到 `build/classes/java/testFixtures/com/ragagent/platform/stream/EmbeddedRedis.class` ✓。
 - **修复**：`git mv` 到 `common/src/testFixtures/java/com/ragagent/platform/stream/EmbeddedRedis.java` + 删旧空目录（B124 目录卫生）。**全仓审计**：路径与包不一致的文件**恰为这 1 个**（脚本先自查出 2454 的假阳，是审计脚本自己漏了 `src/` 段，修正后为 1）。
-- **新守卫（十二守卫）**：`scripts/check-package-dirs.py`——`*/src/*/java/**` 下每个 `.java` 的**相对包根目录必须等于包名**（零容忍、无基线；排除 `build/`）；接入 `run-guards.sh`（**十一 → 十二**，活文档/README/CI 注释同步，历史归档不动）；**探针已验红**（临时造 `package com.ragagent.probe.wrong;` 的文件 ⇒ 精确报 P2 + 处置指引 ⇒ 删除即绿）。同时把 `check-stray-dirs.py` 的 `SOURCE_ROOTS` **补上 `testFixtures`**（死包目录同样会从这类漏枚举里溜过）。
+- **新守卫（十二守卫）**：`scripts/checks/check-package-dirs.py`——`*/src/*/java/**` 下每个 `.java` 的**相对包根目录必须等于包名**（零容忍、无基线；排除 `build/`）；接入 `run-guards.sh`（**十一 → 十二**，活文档/README/CI 注释同步，历史归档不动）；**探针已验红**（临时造 `package com.ragagent.probe.wrong;` 的文件 ⇒ 精确报 P2 + 处置指引 ⇒ 删除即绿）。同时把 `check-stray-dirs.py` 的 `SOURCE_ROOTS` **补上 `testFixtures`**（死包目录同样会从这类漏枚举里溜过）。
 - **测试**：**4978 / 失败 0 / 跳过 4** ✓；启动测试 25 例 ✓；`spotlessCheck build` ✓ **1m27s** ✓ **十二守卫** ✓。
 - **经验（换锚族长新成员）**：**「改包」必须同时「搬目录」，且要枚举所有源码集（main/test/testFixtures）**；`javac` 不报错 ⇒ 必须靠守卫（`check-package-dirs.py`）。
 - **连带清理（同一份 IDE 诊断里的 main 代码警告）**：`KnowledgeProcessWorker` 的死成员——`private int embedBatchSize()`（无人调用）与 `private final EmbedderClient embedder`（只赋值、从不读）⇒ 删字段/构造参数/赋值与死方法（构造点只有 Spring 一处、无测试构造，安全）；`KnowledgeProcessWorker` **844 → 824 行**。**登记**：同一处还有 `chunkMapper.deleteBatchIds(...)` 已废弃（IDE 提示）——它正落在下一步 ㉗（`task/KnowledgeProcessWorker` 归仓储）的范围内，届时一并处理。

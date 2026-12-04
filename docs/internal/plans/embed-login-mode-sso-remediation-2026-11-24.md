@@ -351,7 +351,7 @@ Go 示例用 `github.com/golang-jwt/jwt/v5`：`jwt.NewWithClaims(jwt.SigningMeth
 - `docs/18`：治理表补登录模式判定；`L9` 落地后补 `frame-ancestors`。
 - 演示页增加一个安全模式示例。
 - 旧方案回写 `C5d` 状态；HANDOFF §12 记录。
-- `route-policy-map.md` 用 `scripts/check-route-policy.py --map` 重新生成，不手改。`domain-index.md` 与 `module-package-map.md` 的文件数随新类更新。
+- `route-policy-map.md` 用 `scripts/checks/check-route-policy.py --map` 重新生成，不手改。`domain-index.md` 与 `module-package-map.md` 的文件数随新类更新。
 
 ## 5. 契约与路由变更
 
@@ -394,7 +394,7 @@ Go 示例用 `github.com/golang-jwt/jwt/v5`：`jwt.NewWithClaims(jwt.SigningMeth
 
 1. `mvn -B process-test-classes`：编译加全部守卫与格式检查。
 2. 局部测试：`mvn -pl app -am test -Dtest=XxxTest`。
-3. 契约变更：`EmbedContractTest -Dcontract.refresh=true` 重录金片，再 `python3 scripts/check-contract-sync.py --write` 签字。签字前逐条核对差异。
+3. 契约变更：`EmbedContractTest -Dcontract.refresh=true` 重录金片，再 `python3 scripts/checks/check-contract-sync.py --write` 签字。签字前逐条核对差异。
 4. 路由或响应形状有变：`-Dtest=OpenApiExportTest -Dcontract.refresh=true` 重录快照。
 5. 前端：`npm test`、`npm run type-check`、`npm run check-i18n`、`npm run scan-i18n-gaps`。
 6. 批次收尾：`bash scripts/run-guards.sh`；最终验收跑一次 `mvn -B clean verify`。

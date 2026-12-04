@@ -14,7 +14,7 @@
 | **混合检索 / hybrid search** | 向量召回 + 关键词召回，融合后交重排 | `backend/retrieval-engine/src/main/java/com/ragagent/retrieval/hybrid/HybridSearchService.java` |
 | **重排 / rerank** | 对召回结果二次打分排序；可选模型 | `backend/model-runtime/src/main/java/com/ragagent/modelruntime/rerank/`、`PluginRerank` |
 | **金片 / golden** | 逐字节钉死的 HTTP 响应样本，共 1,366 份 JSON + 5 份下载/导出类（`.body`+`.headers` 成对）；改响应形状必须显式重录 | `backend/app/src/testFixtures/resources/contracts/` |
-| **图片 OCR** | 入库时对扫描件图片做 OCR：知识库级开关（默认开启）+ 应用级 `ragagent.ocr` 配置（endpoint 为空 = 关闭；并发/大图尺寸全局可调） | `backend/app/src/main/resources/application.yml` 的 `ragagent.ocr` 段、`scripts/ocr-server.py` |
+| **图片 OCR** | 入库时对扫描件图片做 OCR：知识库级开关（默认开启）+ 应用级 `ragagent.ocr` 配置（endpoint 为空 = 关闭；并发/大图尺寸全局可调） | `backend/app/src/main/resources/application.yml` 的 `ragagent.ocr` 段、`scripts/tools/ocr-server.py` |
 | **逐文档覆盖 / process overrides** | 上传/重解析弹窗对单个文档覆盖分块、解析引擎、图片处理（processConfig）与图谱抽取（extractConfig）配置；载荷统一 camel，读侧保留历史 snake 兜底 | `backend/app/src/main/java/com/ragagent/knowledge/service/document/ProcessOverridesResolver.java` |
 | **删除回收 / delete_failed** | 删除/清空知识库与数据源同步删除的统一回收用例；物理清理失败落 `delete_failed` 终态，启动时自愈重试 | `backend/app/src/main/java/com/ragagent/knowledge/service/document/KnowledgeRecycleService.java` |
 

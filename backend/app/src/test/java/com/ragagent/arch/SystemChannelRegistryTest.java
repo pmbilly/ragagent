@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 系统通道清单守卫：{@code @IgnoreTenant} 的「类名#方法 + purpose」必须与
- * {@code scripts/system-channels.json} 逐条一致。
+ * {@code scripts/baselines/system-channels.json} 逐条一致。
  *
  * <p>新增系统通道必须同时改清单（并在 RLS 批次补真 PG 证据）；漏登记、改了 purpose、
  * 把注解标到非公开方法上都会让本测试变红。</p>
@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 class SystemChannelRegistryTest {
 
     private static final Path MAIN = Path.of("backend/app/src/main/java");
-    private static final Path REGISTRY = Path.of("scripts/system-channels.json");
+    private static final Path REGISTRY = Path.of("scripts/baselines/system-channels.json");
 
     private static final Pattern ANNOTATION = Pattern.compile("@IgnoreTenant\\(purpose = \"([^\"]*)\"\\)");
     private static final Pattern PACKAGE = Pattern.compile("^package ([\\w.]+);", Pattern.MULTILINE);

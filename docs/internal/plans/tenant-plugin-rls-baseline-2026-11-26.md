@@ -2,14 +2,14 @@
 
 - 上游方案：[tenant-plugin-rls-remediation-2026-11-26.md](tenant-plugin-rls-remediation-2026-11-26.md) §12 PR 0
 - 本批性质：**无行为变化**（唯一 Java 改动是把已存在的 `customers` 纳入探测注册表）
-- 分类单一事实源：`scripts/tenant-table-classification.json`，由 `scripts/check-tenant-table-classification.py` 与迁移、`TenantFilterGuard.TENANT_TABLES` 三方对账
+- 分类单一事实源：`scripts/baselines/tenant-table-classification.json`，由 `scripts/checks/check-tenant-table-classification.py` 与迁移、`TenantFilterGuard.TENANT_TABLES` 三方对账
 - 未执行：DDL、数据回填、角色与 RLS、TenantLine 插件（分别在 PR 1~PR 4）
 
 ## 1. 本批读数
 
 | 项 | 读数 | 复现命令 |
 |---|---:|---|
-| 物理表 | 57 | `python3 scripts/check-tenant-table-classification.py --verbose` |
+| 物理表 | 57 | `python3 scripts/checks/check-tenant-table-classification.py --verbose` |
 | 分类 A / B / C / D | 48 / 4 / 1 / 4 | 同上 |
 | 含 `tenant_id` 的表 | 48 | 同上 |
 | 无 `tenant_id` 的表 | 9（其中 5 张待加列） | 同上 |
@@ -20,10 +20,10 @@
 | Wrapper 租户赋值 | `.set(...::getTenantId)` 4 处（写入，保留） | 见 §6 |
 | JdbcTemplate `tenant_id` 参数 | 27 处 | 见 §6 |
 | `tenant_id` 文本分布 | 125 文件 / 486 次（方案记为 126 / ~496，差异见 §7） | `grep -rho` |
-| 契约金片 | 1366（键签名） | `python3 scripts/check-contract-sync.py` |
+| 契约金片 | 1366（键签名） | `python3 scripts/checks/check-contract-sync.py` |
 | OpenAPI 快照 | 308 路径 / 250 schema | `backend/app/src/test/resources/contracts/openapi-snapshot.json` |
-| 路由 / 规则 | 395 / 383 | `python3 scripts/check-route-policy.py` |
-| schema 对账 | 迁移 V1 55 表 / 测试 57 表 | `python3 scripts/check-schema-parity.py` |
+| 路由 / 规则 | 395 / 383 | `python3 scripts/checks/check-route-policy.py` |
+| schema 对账 | 迁移 V1 55 表 / 测试 57 表 | `python3 scripts/checks/check-schema-parity.py` |
 | 守卫总数 | 53 → **54** | `grep -c '^run ' scripts/run-guards.sh` |
 
 ## 2. 表分类（57 = A 48 + B 4 + C 1 + D 4）
@@ -86,7 +86,7 @@
 
 ```bash
 # 表分类（守卫本体）
-python3 scripts/check-tenant-table-classification.py --verbose
+python3 scripts/checks/check-tenant-table-classification.py --verbose
 
 # 注释 SQL 中含 tenant_id 的方法：解析 @Select/@Insert/@Update/@Delete 注解块
 # Wrapper 条件 / 赋值
@@ -392,14 +392,14 @@ grep -rn '"tenant_id", ' backend/app/src/main/java --include='*.java' | wc -l
 
 **改动**
 
-1. 新增 `scripts/tenant-table-classification.json`（57 表分类 + 5 张待加列 + `probeRegistry`）。
-2. 新增 `scripts/check-tenant-table-classification.py`（F1 覆盖 / F2 列一致 / F3 注册表对账），接入 `scripts/run-guards.sh`。
+1. 新增 `scripts/baselines/tenant-table-classification.json`（57 表分类 + 5 张待加列 + `probeRegistry`）。
+2. 新增 `scripts/checks/check-tenant-table-classification.py`（F1 覆盖 / F2 列一致 / F3 注册表对账），接入 `scripts/run-guards.sh`。
 3. `TenantFilterGuard.TENANT_TABLES` 补 `customers`（47 → 48），注释同步为当前事实。
 4. `TenantFilterGuardTest` 新增 `customersRegistered`（无谓词红 / 带谓词放行）。
 
 **验证**
 
-- `python3 scripts/check-tenant-table-classification.py --verbose` → 绿（57 = 48/4/1/4，注册表 48 一致）。
+- `python3 scripts/checks/check-tenant-table-classification.py --verbose` → 绿（57 = 48/4/1/4，注册表 48 一致）。
 - 四项红态探针 → 均红，还原后复绿（§2）。
 - `TenantFilterGuardTest` 定向测试 → 绿（见批次报告）。
 - 守卫全量与全量闸门 → 见批次报告（HANDOFF §12 回填）。
@@ -442,7 +442,7 @@ grep -rn '"tenant_id", ' backend/app/src/main/java --include='*.java' | wc -l
 - `TenantAwareDataSource`：PG 生效（H2 由装配层直通）。借出绑定（事务内 `set_config(..., true)`，自动提交 `false`）；归还会话级清空并回读校验，失败 `abort` 物理连接；事务内作用域切换走 `rebindCurrentTransaction()`。
 - `TenantSystemScope`：嵌套快照恢复，Java 身份不动；进入/退出各触发一次事务内重绑。
 - `@IgnoreTenant(purpose)` + `TenantSystemChannelAspect`（优先级高于事务）。
-- `scripts/system-channels.json` + `SystemChannelRegistryTest`：44 条用途逐条比对，新增/改 purpose/标到非公开方法都红。
+- `scripts/baselines/system-channels.json` + `SystemChannelRegistryTest`：44 条用途逐条比对，新增/改 purpose/标到非公开方法都红。
 
 **首批通道**
 
@@ -475,7 +475,7 @@ API Key last-used：认证早于 `TenantContext` 填充，改为在调用线程�
 
 **验证**
 
-- `scripts/check-tenant-rls-policies.py`：57 表 ENABLE+FORCE+策略、角色、函数、授权、NOT NULL；
+- `scripts/checks/check-tenant-rls-policies.py`：57 表 ENABLE+FORCE+策略、角色、函数、授权、NOT NULL；
   四项红态探针（删 ENABLE / 删 tool 授权 / 改 SECURITY DEFINER / 删 B 读策略）实测可红。
 - `TenantRlsPolicyPostgresTest`（真 PG）：临时库跑 V1~V12，`SET ROLE` 切换 app/tool/owner，
   覆盖 A/B 读写删越权、D 类与空上下文、tool 无 system 且不可写、owner FORCE、五列 NOT NULL，6/6。

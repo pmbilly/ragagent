@@ -439,7 +439,7 @@
               <executable>bash</executable>
               <workingDirectory>${project.basedir}/../..</workingDirectory>
               <arguments>
-                <argument>scripts/dev-stale-check.sh</argument>
+                <argument>scripts/dev/dev-stale-check.sh</argument>
               </arguments>
             </configuration>
           </execution>

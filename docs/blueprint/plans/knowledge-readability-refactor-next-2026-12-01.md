@@ -122,12 +122,12 @@ mvn -B clean verify
 以下命令均通过：
 
 ```bash
-python3 scripts/check-package-cycles.py
-python3 scripts/check-package-size.py
-python3 scripts/check-json-key-case.py
-python3 scripts/check-file-size.py
-python3 scripts/check-method-length.py
-python3 scripts/check-parameter-count.py
+python3 scripts/checks/check-package-cycles.py
+python3 scripts/checks/check-package-size.py
+python3 scripts/checks/check-json-key-case.py
+python3 scripts/checks/check-file-size.py
+python3 scripts/checks/check-method-length.py
+python3 scripts/checks/check-parameter-count.py
 ```
 
 关键结果：
@@ -420,9 +420,9 @@ mvn -pl backend/app -am test \
 同时运行：
 
 ```bash
-python3 scripts/check-parameter-count.py
-python3 scripts/check-package-cycles.py
-python3 scripts/check-package-size.py
+python3 scripts/checks/check-parameter-count.py
+python3 scripts/checks/check-package-cycles.py
+python3 scripts/checks/check-package-size.py
 ```
 
 ### 完成标准
@@ -614,8 +614,8 @@ N3-A～N3-D 各自独立提交。优先按消费方逐个迁移，避免一次�
 mvn -pl backend/app -am test \
   -Dsurefire.failIfNoSpecifiedTests=false \
   -Dtest='FaqContractTest,FaqImport*Test,ArchitectureRulesTest'
-python3 scripts/check-parameter-count.py
-python3 scripts/check-method-length.py
+python3 scripts/checks/check-parameter-count.py
+python3 scripts/checks/check-method-length.py
 ```
 
 ### 完成标准
@@ -677,9 +677,9 @@ N4-A、N4-B 分开提交。若 N4-B 影响终态，先回退 N4-B，不回退已
 mvn -pl backend/app -am test \
   -Dsurefire.failIfNoSpecifiedTests=false \
   -Dtest='KnowledgeSpanRepositoryTest,IngestSpanRecorderTest,IngestSpanTreeTest,SpanHeartbeatTest,KnowledgeProcessWorkerTenantScopeTest,KnowledgeProcessWorkerImageWiringTest,KnowledgeFinalizeAdapterTest'
-python3 scripts/check-file-size.py
-python3 scripts/check-method-length.py
-python3 scripts/check-parameter-count.py
+python3 scripts/checks/check-file-size.py
+python3 scripts/checks/check-method-length.py
+python3 scripts/checks/check-parameter-count.py
 ```
 
 ### 完成标准
@@ -774,12 +774,12 @@ python3 scripts/check-parameter-count.py
 ```bash
 mvn -B clean verify
 
-python3 scripts/check-package-cycles.py
-python3 scripts/check-package-size.py
-python3 scripts/check-json-key-case.py
-python3 scripts/check-file-size.py
-python3 scripts/check-method-length.py
-python3 scripts/check-parameter-count.py
+python3 scripts/checks/check-package-cycles.py
+python3 scripts/checks/check-package-size.py
+python3 scripts/checks/check-json-key-case.py
+python3 scripts/checks/check-file-size.py
+python3 scripts/checks/check-method-length.py
+python3 scripts/checks/check-parameter-count.py
 ```
 
 若需要手工验证运行中的系统，先处理构建提示的旧 dev server，再执行接口验证；不要把旧进程中的行为误判为新代码结果。

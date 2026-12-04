@@ -124,7 +124,7 @@
 
 1. **写测试先行**：正确性修复先给失败测试/反例；守卫类改动必配红态探针。
 2. **迭代**：`--tests <受影响域>` 定向跑。
-3. **收尾**：`env -u SYSTEM_AES_KEY ./gradlew spotlessCheck build`（含 :guards 十一守卫，同 CI 口径）+ 结构批必跑 `python3 scripts/check-package-cycles.py`（R9）+ 触面批**真实起服冒烟**。
+3. **收尾**：`env -u SYSTEM_AES_KEY ./gradlew spotlessCheck build`（含 :guards 十一守卫，同 CI 口径）+ 结构批必跑 `python3 scripts/checks/check-package-cycles.py`（R9）+ 触面批**真实起服冒烟**。
 4. **环境**：`JAVA_HOME=/opt/homebrew/opt/openjdk@21`；`PATH` 须 `/opt/homebrew/bin` 在前（避免 python3.9 假红）；`SYSTEM_AES_KEY` 泄漏先 `env | grep`。
 5. **回填**：完成一批写回 `HANDOFF.md` §15.1（状态列）与 §15.4（执行记录）；提交信息带 `(B###)`。
 6. **不刷新 baseline 掩盖违例**；确需刷新须写明"为何变化不是新增违例"（B232 先例）。

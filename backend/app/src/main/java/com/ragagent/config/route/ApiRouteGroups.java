@@ -12,7 +12,7 @@ package com.ragagent.config.route;
  *
  * <p>供 AuthFilter、RoutePolicyInterceptor、WebConfig 与测试复用；不要复制三份
  * 前缀字符串，也不要把业务规则塞进 framework。{@link #VISITOR} 当前混放管理路由
- * 与访客路由，逐 operation 台账 scripts/api-route-migration.json 是路由归属的
+ * 与访客路由，逐 operation 台账 scripts/baselines/api-route-migration.json 是路由归属的
  * 唯一权威；管理路由的目标组以台账为准。</p>
  */
 public final class ApiRouteGroups {

@@ -144,7 +144,7 @@ bash scripts/run-guards.sh
 
 ```bash
 mvn -B clean verify
-python3 scripts/test-summary.py
+python3 scripts/dev/test-summary.py
 git diff --check
 bash scripts/run-guards.sh
 ```
@@ -897,7 +897,7 @@ mvn -pl backend/app -am test \
 git diff --check
 bash scripts/run-guards.sh
 mvn -B clean verify
-python3 scripts/test-summary.py
+python3 scripts/dev/test-summary.py
 ```
 
 保留 CI 的 guards、backend、docker、frontend、integration、PG 租户隔离等 job 语义。本地未运行 Testcontainers、真实 PG、Redis 或 provider 测试时，必须明确写“未运行/交由 CI”，不得声称通过。

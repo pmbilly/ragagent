@@ -223,7 +223,7 @@ TenantSystemScope.run("明确且唯一的用途", () -> {
 
 - 方法是 Spring 代理可拦截的 Bean 公共方法；
 - 不存在自调用、private 调用或绕过代理；
-- purpose 已登记到 `scripts/system-channels.json`；
+- purpose 已登记到 `scripts/baselines/system-channels.json`；
 - 系统段只读/写必要列，并尽快回到普通租户作用域。
 
 ---

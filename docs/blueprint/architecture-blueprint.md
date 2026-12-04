@@ -146,7 +146,7 @@ ragagent/
 └── docs/
 ```
 
-删除：`contract/`、`platform/`、`domains/`、`boot/`（内容迁入新模块后），`otlp-proto/`（改用 OpenTelemetry 官方 SDK），`scripts/` 下的守卫脚本与 baseline（由测试取代），`docreader/` 与 scripts/ocr-server.py（已迁至 services/docreader/ocr/server.py）（迁入 `services/docreader`）。
+删除：`contract/`、`platform/`、`domains/`、`boot/`（内容迁入新模块后），`otlp-proto/`（改用 OpenTelemetry 官方 SDK），`scripts/` 下的守卫脚本与 baseline（由测试取代），`docreader/` 与 scripts/tools/ocr-server.py（已迁至 services/docreader/ocr/server.py）（迁入 `services/docreader`）。
 
 ## 5.2 Maven 模块依赖
 

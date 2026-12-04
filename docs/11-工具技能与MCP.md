@@ -2,7 +2,7 @@
 
 ## 11.1 内置工具
 
-**数量口径**：`ToolDefinitions` 的 `TOOL_*` 常量共 **33 个**（`grep -c` 实测；`scripts/check-tool-registry.py` 报告"33 个工具名常量 / 22 个 agenttools 实现 / 22 条分发 / 装配 switch 覆盖 29 个"）。当前真正会注册的 27 个 = `agenttools` 22 + 引擎内置 3（`thinking`/`todo_write`/`read_file`）+ MCP 动态 2（`discover_mcp_tools`/`call_mcp_tool`）；另有 6 个沙箱族常量（`list_sandbox_files`/`write_sandbox_file`/`edit_sandbox_file`/`shell_exec`/`write_skill_file`/`edit_skill_file`）保留名字与持久化清洗规则，但**随沙箱裁剪已无注册点**（`AgentEngineAssembler.buildTools` 对它们恒走跳过分支）。
+**数量口径**：`ToolDefinitions` 的 `TOOL_*` 常量共 **33 个**（`grep -c` 实测；`scripts/checks/check-tool-registry.py` 报告"33 个工具名常量 / 22 个 agenttools 实现 / 22 条分发 / 装配 switch 覆盖 29 个"）。当前真正会注册的 27 个 = `agenttools` 22 + 引擎内置 3（`thinking`/`todo_write`/`read_file`）+ MCP 动态 2（`discover_mcp_tools`/`call_mcp_tool`）；另有 6 个沙箱族常量（`list_sandbox_files`/`write_sandbox_file`/`edit_sandbox_file`/`shell_exec`/`write_skill_file`/`edit_skill_file`）保留名字与持久化清洗规则，但**随沙箱裁剪已无注册点**（`AgentEngineAssembler.buildTools` 对它们恒走跳过分支）。
 
 | 类别 | 工具名 | 实现类（`agenttools` 子包 / `agent.tool`） |
 |---|---|---|

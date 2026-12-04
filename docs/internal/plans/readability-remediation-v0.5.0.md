@@ -90,7 +90,7 @@
 | 批 | 内容 | 验收 |
 |---|---|---|
 | L16 | `QaTurnExecutor.executeQA` 200 行 → 6 个具名步骤 | 方法 ≤50 行 |
-| L17 | `scripts/gen-pipeline-map.py`：事件 → 插件 → 读/写字段 → 兜底 | 生成 `pipeline-map.md` + `--check` 守卫 |
+| L17 | `scripts/generators/gen-pipeline-map.py`：事件 → 插件 → 读/写字段 → 兜底 | 生成 `pipeline-map.md` + `--check` 守卫 |
 | L18 | 17 个插件类头三行契约（读什么/写什么/失败谁兜底） | 守卫抽查 |
 
 ### M5 结构（只做有明确收益的切割）

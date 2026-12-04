@@ -10,7 +10,7 @@
 - 契约：`backend/app/src/main/java/com/ragagent/channel/api/EmbedSessionCatalogPort.java`，**10 个方法**，端口预算上限 7。
 - 实现：`backend/app/src/main/java/com/ragagent/session/adapter/EmbedSessionCatalogAdapter.java`，单类实现全部 10 个方法（owner 串规则、描述标记、查询口径都在会话域内）。
 - 消费者：**仅三个 embed 控制器**——`EmbedInteractionController`（门校验）、`EmbedChannelPublicController`（创建/删除/列表/改归）、`EmbedChannelManagementController`（统计）。`EmbedChannelService` 不引用本端口（全仓 grep 无命中）。
-- 守卫：`scripts/contract-shape.baseline.json` 的 `ports.EmbedSessionCatalogPort` 登记 10 方法 + 理由；脚本按条目放宽、失效只提示不失败。
+- 守卫：`scripts/baselines/contract-shape.baseline.json` 的 `ports.EmbedSessionCatalogPort` 登记 10 方法 + 理由；脚本按条目放宽、失效只提示不失败。
 - 冲突点：终审指出登记与守卫「不能新增条目」条款冲突。事实层面该条目是上一批 `EmbedSessionOps → EmbedSessionCatalogPort` 换名后继承的存量登记（非本批新增），但按批次规则仍应靠拆窄消除，而不是长期挂基线。
 
 ## 1. 十个方法逐个盘点
@@ -85,5 +85,5 @@
 - 契约：`EmbedSessionCatalogPort`(10) → `EmbedSessionGatePort`(3) + `EmbedSessionLifecyclePort`(7)；`OwnershipView` 随门端口、`VisitorSessionRow` 随生命周期端口内嵌。
 - 实现：`EmbedSessionCatalogAdapter` 同时实现两端口（单类、单份 `SessionService`/`SessionRepository` 依赖，无转发层）。
 - 消费方：`EmbedInteractionController` 注入门端口（ownership / attachOwner）；`EmbedChannelManagementController` 注入门端口（countSessions）；`EmbedChannelPublicController` 注入生命周期端口（创建 / 列表 / 删除 / 改归）。
-- 守卫：`scripts/contract-shape.baseline.json` 删除 `EmbedSessionCatalogPort` 条目，端口预算回到 0 例外；`port-map` / `module-package-map` / `domain-index` 已再生（端口 70 → 71）。
+- 守卫：`scripts/baselines/contract-shape.baseline.json` 删除 `EmbedSessionCatalogPort` 条目，端口预算回到 0 例外；`port-map` / `module-package-map` / `domain-index` 已再生（端口 70 → 71）。
 - 验证：embed 四定向测试 23 绿；`mvn -B clean verify` 145/333/326/158/4353，守卫 53 绿。

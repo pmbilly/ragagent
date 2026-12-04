@@ -13,7 +13,7 @@ import unittest
 import urllib.request
 from http.server import ThreadingHTTPServer
 
-STUB_PATH = pathlib.Path(__file__).resolve().parents[1] / "stub-llm-server.py"
+STUB_PATH = pathlib.Path(__file__).resolve().parents[1] / "tools" / "stub-llm-server.py"
 
 os.environ.setdefault("STUB_SLOW_GAP_SEC", "0.2")
 os.environ.setdefault("STUB_SLOWTOOL_GAP_SEC", "0.1")

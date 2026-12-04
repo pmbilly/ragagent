@@ -273,7 +273,7 @@ public final class SkillCatalogAdapter implements SkillCatalog {
 
 ### 5.1 本轮采用“等价迁移例外”，不强制减环
 
-保留当前 `scripts/package-cycles.baseline.json` 中的：
+保留当前 `scripts/baselines/package-cycles.baseline.json` 中的：
 
 ```json
 "com.ragagent.retrieval.engine.pgvector"
@@ -334,7 +334,7 @@ public final class SkillCatalogAdapter implements SkillCatalog {
 ## 8. 最终验证命令
 
 ```bash
-python3 scripts/check-package-cycles.py
+python3 scripts/checks/check-package-cycles.py
 
 mvn -f pom.xml -pl backend/app -am verify
 
@@ -389,6 +389,6 @@ git diff --check
 ### 执行结果（2026-12-01）
 
 - 全量：`mvn -pl backend/app -am verify` BUILD SUCCESS — framework 235 / model-runtime 298(1 skip) / retrieval 155 / agent 168 / app 4580，0 失败；61 守卫全绿。
-- SCC：`python3 scripts/check-package-cycles.py` 通过；包级 SCC 4 组，retrieval 组为 `{engine, engine.elasticsearch, engine.milvus, engine.pgvector}`——仅保留已声明的 PG 等价迁移例外，无新增组/其他扩员。
+- SCC：`python3 scripts/checks/check-package-cycles.py` 通过；包级 SCC 4 组，retrieval 组为 `{engine, engine.elasticsearch, engine.milvus, engine.pgvector}`——仅保留已声明的 PG 等价迁移例外，无新增组/其他扩员。
 - `git diff --check` 通过。
 - 未提交（方案 §10）。工作树保留 P0~P3 全部改动。

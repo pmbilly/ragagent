@@ -89,7 +89,7 @@
 
 - 命名：行为句式 camelCase（`duplicateMessageIsSkipped`、`pinnedSessionsFloatToTheTop`、`emitsTerminalAnswerWhenQueueEndsWithoutDone`、`preserveTokenOnTemporaryRefreshFailure`），抽样未见 `test1/test2` 式命名；少量批次代号残留（`section6_testAndDelete`、`w5a*`、`qa46d*`）。
 - 测试自含策略（可维护性亮点）：契约/单测走 H2 内存库 + EmbeddedRedis + 手写 HTTP 桩（`stub-llm-server.py` / `stub-ollama-server.py` / `GitLabServerStub` / `OAuthServerStub` / `NotionStubServer` 等），不依赖 Testcontainers；CI 另起真 ParadeDB 服务容器支撑两个连真 PG 的录测试 + 全新库灌迁移守卫（`ci.yml:43-77`）。
-- 跳过治理（亮点）：`scripts/test-summary.py` 把失败与跳过都变成 CI 注解，且 `ALLOWED_SKIPS` 是**棘轮**（B218：未登记跳过 → 退出码 1）。当前登记 3 条且都带理由：`SpringRedisPubSubTest.*`（本地无 redis-server，CI 已装）、`RemoteApiChatTest.liveRemoteApiChat*`（需真 API key）、`JiebaTokenizerDiffTest.*`（需 Go 对照产物）。
+- 跳过治理（亮点）：`scripts/dev/test-summary.py` 把失败与跳过都变成 CI 注解，且 `ALLOWED_SKIPS` 是**棘轮**（B218：未登记跳过 → 退出码 1）。当前登记 3 条且都带理由：`SpringRedisPubSubTest.*`（本地无 redis-server，CI 已装）、`RemoteApiChatTest.liveRemoteApiChat*`（需真 API key）、`JiebaTokenizerDiffTest.*`（需 Go 对照产物）。
 - IT 测试隔离（亮点）：`@EnabledIfEnvironmentVariable` 的 `*IT` 类由独立的 `integrationTest` 任务承接、**不接 check**，且默认 `test` 任务显式 `exclude("**/*IT.class")`（`retrieval-engine/build.gradle.kts`）——env 门控测试不会污染跳过棘轮。
 
 ---
@@ -103,7 +103,7 @@
 | 位置 | `domains/src/testFixtures/resources/contracts/*.json`（1,349 个） | `platform/src/testFixtures/resources/golden/`（8 bundle + .sha256） |
 | 消费 | `GoldenContract.assertEquals`（`domains/src/testFixtures/java/com/ragagent/fixtures/GoldenContract.java`）+ 48 个 `*ContractTest` | `GoldenResources.get(bundle,key)`（platform testFixtures） |
 | 对比语义 | **语义级**：两侧走 `ContractJson.deep`（键排序 + 数字归一 + 时间归 UTC + 内嵌 JSON 递归归一）后等值；非 JSON 走 strip 文本断言 | **字节级**：加载时按同名 `.sha256` 校验，「手改资源一个字节，引用它的测试立即失败」 |
-| 变更签字 | `check-contract-sync.py`：金片**键集合** SHA1 前 12 位 + 键数 vs `scripts/contract-signature.baseline.json`，不符即红；`--write` 前打印全部差异 | 无基线文件——sha256 边车即基线，重录=重生成边车 |
+| 变更签字 | `check-contract-sync.py`：金片**键集合** SHA1 前 12 位 + 键数 vs `scripts/baselines/contract-signature.baseline.json`，不符即红；`--write` 前打印全部差异 | 无基线文件——sha256 边车即基线，重录=重生成边车 |
 | 重录入口 | `-Dcontract.refresh=true` 单开关，把掩码后实际响应写回夹具 | 重跑 Go 录制程序 + 重新生成 sha256 |
 
 对 task brief 中「1349 份逐字节钉死」的说法需修正：**HTTP 金片是语义归一后等值断言（键序/数字/时间格式不敏感），不是逐字节**；真正逐字节的是 8 个 Go  bundle。这不削弱机制价值，但意味着「字段值类型从字符串变数字」这类变化金片**抓不到**（deep 数字归一会吸收），只能靠键签名守卫发现键集合变化。
@@ -117,7 +117,7 @@
 ### 3.3 评估：洞在哪（按严重度）
 
 1. **「值」无机械防伪（最重要）**。`check-contract-sync.py` 只守**键名集合签名**。把某个金片里的错误码从 `1003` 改成 `1999`、把分页 `total` 从 42 改成 41——键集合不变、签名不变、守卫全绿、测试也绿（夹具=夹具）。Go 金片有 sha256 边车，HTTP 金片没有。按反作弊规范（`test-integrity-anti-gaming.md` §1「改基线/期望文件」形态），**HTTP 金片目前只靠 git history 保护，没有一道「作者改不动」的确定性校验**。
-2. **~100 个孤儿夹具（7.4%）虚增计数**。实测 1,349 个夹具中 1,249 个被 Java 测试按字面名引用；剩余 ~100 个（如 `doc-get.json`、`api-key-401.json`、`att-delete.json`、`ct-search-keyword.json`、`adm-list-page.json`）只出现在 `scripts/record-*-golden.sh` 的录制清单里——**录了但没有任何断言消费**，零保护价值。项目自己知道这个问题（`scripts/audit-contract-fixtures.sh` 的注释记载 B31 实测「115 个孤儿里 102 个是录制清单」），但：① 该审计脚本**不在 run-guards.sh**（纯人工工具）；② 它引用的路径是 `server/src/test/resources/contracts`——**模块早已改名 boot，脚本今天跑起来就会找不到目录而静默无产出**；③ 注释明确「禁止按输出批量删除」，于是孤儿永久滞留。
+2. **~100 个孤儿夹具（7.4%）虚增计数**。实测 1,349 个夹具中 1,249 个被 Java 测试按字面名引用；剩余 ~100 个（如 `doc-get.json`、`api-key-401.json`、`att-delete.json`、`ct-search-keyword.json`、`adm-list-page.json`）只出现在 `scripts/record-*-golden.sh` 的录制清单里——**录了但没有任何断言消费**，零保护价值。项目自己知道这个问题（`scripts/tools/audit-contract-fixtures.sh` 的注释记载 B31 实测「115 个孤儿里 102 个是录制清单」），但：① 该审计脚本**不在 run-guards.sh**（纯人工工具）；② 它引用的路径是 `server/src/test/resources/contracts`——**模块早已改名 boot，脚本今天跑起来就会找不到目录而静默无产出**；③ 注释明确「禁止按输出批量删除」，于是孤儿永久滞留。
 3. **部分高价值 HTTP 面无金片**（详见 §5 实例 1）：`/api/v1/skills/catalog**`（Skills 管理面，README 头条能力）、`/api/v1/sessions/continue-stream/*`、非 embed 渠道的主聊天 SSE 面，均无任何测试引用。`check-route-policy.py` 守的是**权限覆盖**（384 路由/372 规则，实测通过），不守契约覆盖——「路由有 RBAC 规则」与「路由有线格式金片」是两个无人关联的口径。
 4. **重录开关无 CI 侧禁用**：`-Dcontract.refresh=true` 是普通系统属性，任何人本地/CI 手滑带上它跑一遍再提交，夹具就被静默改写。没有守卫断言「CI 中不得开启 refresh」。
 
@@ -243,12 +243,12 @@
 ### 实例 2：~100 个孤儿金片 + 审计工具腐烂——「1349 份金片」的计数失真
 
 - 证据 A：实测 1,349 个夹具中 1,249 个被 Java 测试字面引用；`doc-get.json`、`api-key-401.json`、`att-delete.json`、`ct-search-keyword.json`、`adm-list-page.json` 等 ~100 个只出现在 `scripts/record-*-golden.sh`（如 `record-ct-golden.sh: req ct-search-keyword.json GET '/tenants/search?keyword=beta'`）——录了、没人断。
-- 证据 B：项目自建的审计工具 `scripts/audit-contract-fixtures.sh` ① 不在 `run-guards.sh`（不进门禁）；② 指向 `server/src/test/resources/contracts`——模块 `server` 已改名 `boot`（B165 迁移），脚本今天运行会直接找不到目录；③ 注释自述「禁止按输出批量删除」。三者叠加 = 孤儿问题被承认 3 个月（B31 实测 115 个）仍无机械治理。
+- 证据 B：项目自建的审计工具 `scripts/tools/audit-contract-fixtures.sh` ① 不在 `run-guards.sh`（不进门禁）；② 指向 `server/src/test/resources/contracts`——模块 `server` 已改名 `boot`（B165 迁移），脚本今天运行会直接找不到目录；③ 注释自述「禁止按输出批量删除」。三者叠加 = 孤儿问题被承认 3 个月（B31 实测 115 个）仍无机械治理。
 - 违反的原则：README/评估文档以「契约金片 1349 份」作为质量证据——其中 7.4% 不提供任何保护。这正是反作弊规范里的「用基线/期望文件数量冒充覆盖」。
 
 ### 实例 3：22 个 >150 行的巨型方法无守卫——file-size 守卫的盲区
 
-- 证据 A：`scripts/method-length-report.py`（存在且可跑）实测 **22 个 >150 行方法**，最大 `domains/src/main/java/com/ragagent/agenttools/sql/SqlSelectDeepChecker.java:268 deepCheck` **275 行**；`wiki/service/page/WikiLintService.runLint` 253 行；`agenttools/wiki/WikiReadSourceDocTool.execute` 246 行；`session/rag/plugin/PluginRerank.onEvent` 212 行；`session/controller/SessionStreamController.continueStream` 177 行。
+- 证据 A：`scripts/tools/method-length-report.py`（存在且可跑）实测 **22 个 >150 行方法**，最大 `domains/src/main/java/com/ragagent/agenttools/sql/SqlSelectDeepChecker.java:268 deepCheck` **275 行**；`wiki/service/page/WikiLintService.runLint` 253 行；`agenttools/wiki/WikiReadSourceDocTool.execute` 246 行；`session/rag/plugin/PluginRerank.onEvent` 212 行；`session/controller/SessionStreamController.continueStream` 177 行。
 - 证据 B：`method-length-report.py` **不在 run-guards.sh 的 42 条里**——没有棘轮、没有 CI 门禁。file-size 守卫按**文件行数**判（且允许 +30 行/PR 的松弛），一个 600 行文件里裹一个 275 行方法完全合法。
 - 证据 C：这些巨型方法与实例 1 重叠（continueStream 既巨又无测试）——「最大方法」与「最少测试的面」是同一批代码，说明覆盖缺口不是随机的，而是集中在流程编排最复杂处。
 - 违反的原则：README 三条设计原则之三「服务端分层：HTTP 面只编排、领域服务承载用例」——275 行的 deepCheck/246 行的 execute 实质是把用例塞进了一个方法，分层只是包级分层，方法级无任何机制兜底。
@@ -305,15 +305,15 @@
 
 - 测试计数：`*/src/test/**`、`*/src/testFixtures/**`（grep `@Test`/`@ParameterizedTest`/`@SpringBootTest`/`*ContractTest.java`）
 - 域覆盖表：`domains/src/main/java/com/ragagent/<域>/` × `domains/src/test|backend/app/src/test/java/com/ragagent/<域>/`
-- 金片：`domains/src/testFixtures/resources/contracts/`（1,349）、`platform/src/testFixtures/resources/golden/`（8+.sha256）、`domains/src/testFixtures/java/com/ragagent/fixtures/{GoldenContract,ContractPaths}.java`、`scripts/check-contract-sync.py`、`scripts/contract-signature.baseline.json`、`scripts/audit-contract-fixtures.sh`
+- 金片：`domains/src/testFixtures/resources/contracts/`（1,349）、`platform/src/testFixtures/resources/golden/`（8+.sha256）、`domains/src/testFixtures/java/com/ragagent/fixtures/{GoldenContract,ContractPaths}.java`、`scripts/checks/check-contract-sync.py`、`scripts/baselines/contract-signature.baseline.json`、`scripts/tools/audit-contract-fixtures.sh`
 - 守卫：`scripts/run-guards.sh`（42 入口）、各 `check-*.py`、`backend/app/src/test/java/com/ragagent/arch/{ArchitectureRulesTest,ContractBoundaryRulesTest}.java`、各 `*.baseline.json`
-- CI：`.github/workflows/ci.yml`、`scripts/test-summary.py`、`scripts/ci-smoke.sh`、`retrieval-engine/build.gradle.kts`（integrationTest 任务）
-- 漏网实例：`backend/app/src/main/java/com/ragagent/config/{RbacRoutePolicies,WebConfig}.java`、`domains/src/main/java/com/ragagent/session/controller/SessionStreamController.java`、`scripts/method-length-report.py`、`scripts/record-ct-golden.sh` 等
+- CI：`.github/workflows/ci.yml`、`scripts/dev/test-summary.py`、`scripts/dev/ci-smoke.sh`、`retrieval-engine/build.gradle.kts`（integrationTest 任务）
+- 漏网实例：`backend/app/src/main/java/com/ragagent/config/{RbacRoutePolicies,WebConfig}.java`、`domains/src/main/java/com/ragagent/session/controller/SessionStreamController.java`、`scripts/tools/method-length-report.py`、`scripts/record-ct-golden.sh` 等
 - 脆弱性：`backend/app/src/test/java/com/ragagent/im/ImPipelineTest.java:166`、`domains/src/test/java/com/ragagent/datasource/task/RedisDataSourceSyncTaskQueueTest.java` 等 89 处 sleep
 
 ## 附录 B：方法与边界声明
 
 - 只读评估：未修改/删除任何现有文件；本报告写入 `docs/architecture-review/05-quality-guard-assessment.md`（该目录当前未被 git 跟踪，`check-stray-dirs.py` 会因此报红——**提交本目录后自愈**，非存量缺陷）。
-- 42 条脚本守卫中 **39 条本机执行验证通过**；1 条（check-stray-dirs）因上述原因红（提交本目录后自愈）；2 条全仓扫描型（check-package-cycles / check-module-graph）在本沙箱触发 OOM/kill，采用「代码走读 + 基线文件核对」替代：环/SCC 状态以 `scripts/package-cycles.baseline.json` 实测内容为准（cycles 0 / sccs 0 / package_sccs 5 组全登记 / depend_on_config 0 / l2_to_l3 0）。
+- 42 条脚本守卫中 **39 条本机执行验证通过**；1 条（check-stray-dirs）因上述原因红（提交本目录后自愈）；2 条全仓扫描型（check-package-cycles / check-module-graph）在本沙箱触发 OOM/kill，采用「代码走读 + 基线文件核对」替代：环/SCC 状态以 `scripts/baselines/package-cycles.baseline.json` 实测内容为准（cycles 0 / sccs 0 / package_sccs 5 组全登记 / depend_on_config 0 / l2_to_l3 0）。
 - 执行验证补充读数：check-json-key-case 基线 249 条已复核豁免 + 冻结覆盖 144 个文件；check-fe-contract-keys 基线 48 条；check-tenant-scope 14 个 capture 站点全部经 TenantScope；check-duplicate-classes 2,084 个简单类名跨模块唯一；gen-arch-index 354 份 package-info 同步；gen-port-map 33 个 Port；check-reference-truth 368 个文件无断链。
 - 未执行 `gradle build`/`npm test`（纪律要求），测试通过率（如 HANDOFF 声称的 4,9xx/0/4）未复核，以 CI 历史为准。

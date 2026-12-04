@@ -49,7 +49,7 @@ WP2 建议 WP1 之后开工（避免 event/tenant 包同时被两批改写）；
 
 ### WP1b EventType 归契约（0.5 天）
 
-**Files:** `framework/eventbus/EventType.java` → `framework/event/`；`scripts/check-event-face-case.py:37` 的 `EVENT_TYPE` 锚改 `framework/event/EventType.java`。
+**Files:** `framework/eventbus/EventType.java` → `framework/event/`；`scripts/checks/check-event-face-case.py:37` 的 `EVENT_TYPE` 锚改 `framework/event/EventType.java`。
 
 - 实测依据：EventType 21 文件消费；事件协议枚举与 Event 包络同包（event/ 是 C1 契约白名单子包，EventType 纯常量符合纯 JDK 判据——搬前跑 `check-contract-purity.py` 预检）。
 - [ ] 搬迁+import 改写+守卫锚改；`event/package-info` 与 `eventbus/package-info` 同步（eventbus 自述去掉 EventType）
@@ -83,7 +83,7 @@ WP2 建议 WP1 之后开工（避免 event/tenant 包同时被两批改写）；
 
 ### WP2a 域合并 im+embedchannel → channel（1 天）
 
-**Files:** `git mv app/src/main/java/com/ragagent/im/* app/src/main/java/com/ragagent/embedchannel/* → app/src/main/java/com/ragagent/channel/`（api 两包并一：`im/api` 4 类 + `embedchannel/api` 6 类 → `channel/api`）；`scripts/capability-kinds.json` 删 im/embedchannel 两项、增 channel（level 2 / kind integration / frontend 合并两条的映射）；测试树同步。
+**Files:** `git mv app/src/main/java/com/ragagent/im/* app/src/main/java/com/ragagent/embedchannel/* → app/src/main/java/com/ragagent/channel/`（api 两包并一：`im/api` 4 类 + `embedchannel/api` 6 类 → `channel/api`）；`scripts/baselines/capability-kinds.json` 删 im/embedchannel 两项、增 channel（level 2 / kind integration / frontend 合并两条的映射）；测试树同步。
 
 - URL 不变的保证：controller 类只搬包不改注解（实测前缀 `/api/v1/im-channels` 等与包名无关）。
 - [ ] 合并+全量 import 改写（im/embedchannel 互引 + 其他域引它们的 api——R10 同级 api 放行不变）

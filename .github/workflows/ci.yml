@@ -1,7 +1,7 @@
 # CI 起步三样：build / test / Spotless（docs/internal/HANDOFF.md §8）。
 # 测试自含（契约 fixture）；backend job 构建并启动 PGroonga + pgvector 真库：
 # 灌基线（全新库守卫）+ 支撑连真 PG 的录制、RLS 与多语种检索测试。
-# 2026-09-30 增：包结构守卫（环 / 分层棘轮，scripts/check-package-cycles.py）。
+# 2026-09-30 增：包结构守卫（环 / 分层棘轮，scripts/checks/check-package-cycles.py）。
 # 2026-10-02 增（B10）：架构规则随测试套件跑（boot/src/test/.../arch/ArchitectureRulesTest.java（B165 迁入）：
 #   禁裸 getenv / 属性类必须被 @ConfigurationPropertiesScan 覆盖 / 配置类不得双装配 /
 #   install* 只许装配层调用）——后端 job 的 `mvn -B verify` 即闸门；包级规则与 62 项守卫
@@ -78,19 +78,19 @@ jobs:
         run: set -o pipefail; mvn -B verify 2>&1 | tee /tmp/build.log
 
       - name: 启动冒烟（真实 jar：/health 200 + Scalar/API 文档默认 404）
-        run: bash scripts/ci-smoke.sh
+        run: bash scripts/dev/ci-smoke.sh
 
       # B175：构建失败也自证 —— 日志要鉴权才看得到 ✗，这里把关键行（Failed to execute goal / OOM / 测试失败 …）
       # 变成 ::error 注解 ⇒ job 页与公开 API 都能读 ✓。
       - name: 构建日志关键行（失败时把"为什么红"变成注解）
         if: failure()
-        run: python3 scripts/ci-log-annotate.py /tmp/build.log
+        run: python3 scripts/dev/ci-log-annotate.py /tmp/build.log
 
       # B171：失败/跳过都摆上台面 —— 失败用例名 + 首行消息、**跳过用例名 + 原因**（跳过 = 覆盖没跑）。
       # 在 Actions 里还会发 ::error/::notice 注解 ⇒ 可用公开 API 读（无需人肉捞日志）。
       - name: 测试汇总（失败与跳过清单；失败时也跑）
         if: always()
-        run: python3 scripts/test-summary.py
+        run: python3 scripts/dev/test-summary.py
 
   docker:
     name: 服务端镜像构建（Dockerfile 防腐化）
@@ -193,7 +193,7 @@ jobs:
         run: mvn -B -Pit -pl backend/app verify
       - name: PG 报告硬门槛（存在/实际执行/零失败/零跳过）
         if: always()
-        run: python3 scripts/verify-pg-tenant-isolation-reports.py backend/app/target/failsafe-reports
+        run: python3 scripts/dev/verify-pg-tenant-isolation-reports.py backend/app/target/failsafe-reports
       - name: failsafe 汇总（ok/failed/skipped）
         if: always()
         run: |

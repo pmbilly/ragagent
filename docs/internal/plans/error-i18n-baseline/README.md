@@ -2,11 +2,11 @@
 
 > 配套方案：`docs/internal/plans/error-message-i18n-implementation-2026-11-27.md`（v2）。
 > 本目录是 B0 的冻结产物：基线清单、双清单、偏离登记、术语表、闸门基线。
-> 守卫入口：`python3 scripts/error-i18n-inventory.py --check`（清单漂移即失败）。
+> 守卫入口：`python3 scripts/tools/error-i18n-inventory.py --check`（清单漂移即失败）。
 
 ## 1. 基线核销：1,172 创建点，零漂移
 
-以 `scripts/error-i18n-inventory.py` 于 2026-11-27 重新扫描
+以 `scripts/tools/error-i18n-inventory.py` 于 2026-11-27 重新扫描
 （backend/*/src/main/java，排除 BizException.java 自身 7 处内部工厂、test、testFixtures）：
 
 - **总数 1,172 = 方案 §3.2 基线，零漂移。**
@@ -75,7 +75,7 @@ A～F 语义分类（方案 §5）不在 B0 一次性判定；各域批次迁移
 | 交付物 | 位置 |
 |---|---|
 | 创建点清单（1,172 行 TSV，含形态分类） | `inventory.tsv` |
-| 清单生成器/守卫 | `scripts/error-i18n-inventory.py`（`--check` 模式） |
+| 清单生成器/守卫 | `scripts/tools/error-i18n-inventory.py`（`--check` 模式） |
 | 七语种术语表 | `glossary.md` |
 | 旧码消费清单 | `old-code-consumers.md` |
 | 非 BizException 出口清单 | `error-outlets.md` |

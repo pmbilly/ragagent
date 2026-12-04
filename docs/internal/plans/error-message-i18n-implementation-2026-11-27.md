@@ -595,7 +595,7 @@ npm run scan-i18n-gaps
 
 #### B0（2026-11-27，commit cfd073324）
 
-- 基线核销：1,172 创建点**零漂移**（`scripts/error-i18n-inventory.py`，inventory.tsv + `--check` 守卫；按域对账与 §3.2 完全一致；形态 literal 831/concat 125/expression 191/constant 25，与 §3.2 的 860/124/184/4 属口径差异——constant 按引用点计、wrapper 递归内层形态）。
+- 基线核销：1,172 创建点**零漂移**（`scripts/tools/error-i18n-inventory.py`，inventory.tsv + `--check` 守卫；按域对账与 §3.2 完全一致；形态 literal 831/concat 125/expression 191/constant 25，与 §3.2 的 860/124/184/4 属口径差异——constant 按引用点计、wrapper 递归内层形态）。
 - 双清单：旧码消费清单（前端运行时分支仅 5 组语义：2005/2200/2201/2300/2400-2401；金片 676 文件含数值码；SSE 文本码 7 处）+ 非 BizException 出口清单（Filter 直写 26、SSE 14、后台落库 12、Validation 自定义 56、5 个独立 `{"error":}` 写出原语），见 `docs/internal/plans/error-i18n-baseline/`。
 - 偏离：D1 en-US 已同步蓝图 5.6-3 与 roadmap 3.6-4；D2 furnace 缺席改 Spring basename（roadmap 3.4-1 加注）。
 - 交付：七语种术语表（workspace 口径）、16 个空 properties、结构测试骨架（framework 3 + app 2）、闸门基线 verify 5375/0/0/2 · guards 55/55 · 前端 837/0 · OpenAPI 308 路径 sha d0c23dcbf2dc6bb6。
@@ -712,7 +712,7 @@ npm run scan-i18n-gaps
 - 映射切换：`ErrorResponseCodeMapper.legacyCodeOf(DomainCode,status)` 返回 `code.code()`；int 重载对已登记业务码返回自身，未登记纯文案仍按 HTTP 通用段回落。`AppError.of` / `BizException` wire 前缀随之切换，REST/SSE 同步生效。
 - 直写点：`RoutePolicyInterceptor` 的 403 信封携带 `ConfigCode`（ROLE_INSUFFICIENT 1001004065 / SYSTEM_ADMIN_REQUIRED 1001004066 / NO_ROUTE_POLICY 1001004067）；`TenantCreationService` 的 2005 改为 `TenantCode.CREATION_DISABLED`。
 - 前端：`api/tenant/index.ts` 2005→1001002061；`KnowledgeBaseEditorModal.vue` 2200/2201→1001010018/019；`KnowledgeBase.vue` 与 `useKnowledgeBase.ts` 2400/2401→1001010204/205；`api/model/modelUsage.ts` 2300→1001006013。
-- 金片：`-Dcontract.refresh=all` 由真实响应重录 **1130 份**；`scripts/audit-golden-refresh.py` 按语义 diff 审计（仅 code / 掩码动态值）；`sys-info.json` 去 `dbVersion` 经 `check-contract-sync --write` 签字。`qa46d-*` 信封结构断言与 `.bin/.bin.headers` 不参与重录。
+- 金片：`-Dcontract.refresh=all` 由真实响应重录 **1130 份**；`scripts/tools/audit-golden-refresh.py` 按语义 diff 审计（仅 code / 掩码动态值）；`sys-info.json` 去 `dbVersion` 经 `check-contract-sync --write` 签字。`qa46d-*` 信封结构断言与 `.bin/.bin.headers` 不参与重录。
 - 内联断言：framework 4 类、retrieval 1 类、agent 1 类、app 15 类改为钉业务码；`epoch` 掩码排除 `code` 键（Faq/SearchMove）。
 - 闸门：verify **5457/0/0/2** · guards **55/55** · 前端 **837/0 + type-check** · 金片审计 1130 通过。
 - 未完成：仓外开放 API 消费者的迁移窗口与通知按 §4.2 单独立项。

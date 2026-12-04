@@ -1,4 +1,4 @@
-<!-- 由 scripts/gen-module-map.py 生成；不要手改。 -->
+<!-- 由 scripts/generators/gen-module-map.py 生成；不要手改。 -->
 # 模块与包映射
 
 这张表回答"类/包属于哪个模块"，包内职责见 [`packages.md`](packages.md)，
@@ -53,7 +53,7 @@
   按能力族拆分，不与模块同名。
 - `:app` 的测试树有 16 个业务包根：HTTP 集成测试只能从组合根进。
 - `:app` 测试树仍有 14 个跨模块测试，依赖 app 载荷，迁走会形成反向边；
-  登记在 `scripts/check-module-graph.py` 的 `MISPLACED_TEST_ALLOW`（带理由，只许减）。
+  登记在 `scripts/checks/check-module-graph.py` 的 `MISPLACED_TEST_ALLOW`（带理由，只许减）。
 - 测试夹具包为 `com.ragagent.fixtures`；旧包名 `common` / `support`
   已解散，守卫禁止回流。
 

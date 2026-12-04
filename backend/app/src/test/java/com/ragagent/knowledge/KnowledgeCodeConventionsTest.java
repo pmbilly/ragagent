@@ -149,7 +149,7 @@ class KnowledgeCodeConventionsTest {
 
 
     /**
-     * wiki 摄取阶段的载荷直接喂给模型，键名由模型侧约定（已在 scripts/check-json-key-case.py
+     * wiki 摄取阶段的载荷直接喂给模型，键名由模型侧约定（已在 scripts/checks/check-json-key-case.py
      * 的冻结面登记），不适用「键名即 Java 字段名」这条，故本类不对其做序列化注解检查。
      */
     private static boolean isIngestPayload(Path path) {

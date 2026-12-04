@@ -57,7 +57,7 @@
 | 3 | 全量闸门 | `mvn -B clean verify`（根 pom）绿；**测试条数口径修订**：归位批守恒，删除批允许下降但台账登记差值与所删测试名 |
 | 4 | 守卫 | `bash scripts/run-guards.sh` 全绿（条数以 run 行为准，上轮 49）；路径类基线只许 `--write` 重登记 |
 | 5 | 包级环 | `check-package-cycles.py` 只减不增；搬入引擎前先跑（坑 12） |
-| 6 | 域分级 | `scripts/capability-kinds.json` 为单一来源；落点必须 `level-ok`（上级→下级，或同级 `api/dto`） |
+| 6 | 域分级 | `scripts/baselines/capability-kinds.json` 为单一来源；落点必须 `level-ok`（上级→下级，或同级 `api/dto`） |
 
 **验收命令**（每批一次，不用管道）：
 

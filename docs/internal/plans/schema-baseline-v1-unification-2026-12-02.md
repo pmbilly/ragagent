@@ -14,7 +14,7 @@
 4. 不把“主键 bigint”扩大成“所有 `*_id` 都 bigint”。对象引用、公共主体引用、外部协议 ID、多态归属必须逐列分类，并登记到例外清单。
 5. 不用 PostgreSQL 超级用户或表属主证明 RLS。隔离断言一律走 `ragagent_app` / `ragagent_tool`（`NOSUPERUSER NOBYPASSRLS`）。
 6. 禁止通配 `sed` 批量改 ID 类型。按域改实体/仓储/服务，让编译器列出调用点；每个域单独提交。
-7. `main` 冻结期间执行；每批开始前 `git status` 必须干净。改动 V1 后必须同步 `TestSchema` 与 `scripts/check-schema-parity.py`，未同步不得合并。
+7. `main` 冻结期间执行；每批开始前 `git status` 必须干净。改动 V1 后必须同步 `TestSchema` 与 `scripts/checks/check-schema-parity.py`，未同步不得合并。
 8. 本方案与 `tenant-plugin-rls-remediation-2026-11-26.md` 的“不改写 V1”约束不同：那条约束适用于已发布迁移期；本次经确认是未上线前的基线重建，允许重写 V1，但必须先完成第 4 节 Task 0~Task 1 的安全网。
 
 ## 1. 目标与非目标
@@ -43,7 +43,7 @@
 
 ### 2.1 表与列盘点
 
-对当前 `migrations/versioned/V1__baseline.sql`、`V2`~`V14` 与 `scripts/tenant-table-classification.json` 的只读盘点：
+对当前 `migrations/versioned/V1__baseline.sql`、`V2`~`V14` 与 `scripts/baselines/tenant-table-classification.json` 的只读盘点：
 
 | 项目 | 当前值 | 说明 |
 |---|---:|---|
@@ -79,9 +79,9 @@
 | S3 | 时间类型 | 全部 `timestamptz`，Java `OffsetDateTime` | 保留 `timestamp without time zone`：跨时区租户会算错相对时间 |
 | S4 | 软删机制 | 统一 `deleted_at` + 部分唯一索引 + Repository 显式过滤 + `SoftDeleteFilterGuard` | 全局 `@TableLogic`：自定义 XML 不生效、系统通道需要读已删行、部分唯一索引与平台内置行语义冲突（详见 2.4） |
 | S5 | RLS 归属 | 策略并入 V1；角色/函数/策略由生成器从分类 JSON 产出 | 独立 V12：新库要跑两份脚本，且“V1 之后才安全”的窗口没有意义；手写 57 段策略：漏一张不会报错 |
-| S6 | Schema 源 | `migrations/schema/*.sql` 分域源文件 + `scripts/assemble-v1-baseline.py` 生成 V1 | 直接手改 114KB V1：57 张表跨 17 个域，review 无法按域拆；继续 pg_dump：可读性不达蓝图要求 |
+| S6 | Schema 源 | `migrations/schema/*.sql` 分域源文件 + `scripts/generators/assemble-v1-baseline.py` 生成 V1 | 直接手改 114KB V1：57 张表跨 17 个域，review 无法按域拆；继续 pg_dump：可读性不达蓝图要求 |
 | S7 | 数据迁移 | 不做；目标库清空重建 | 写 ALTER 兼容：系统未上线，成本与风险都不值 |
-| S8 | 例外处理 | `scripts/schema-exceptions.json` 显式登记复合键表、公共引用列、序列列、软删表 | 隐式约定：下一位实施者无法区分“漏改”与“有意保留” |
+| S8 | 例外处理 | `scripts/baselines/schema-exceptions.json` 显式登记复合键表、公共引用列、序列列、软删表 | 隐式约定：下一位实施者无法区分“漏改”与“有意保留” |
 
 ### 2.4 软删决策：为什么不用 `@TableLogic`
 
@@ -126,7 +126,7 @@ migrations/
 ```
 
 - `assemble-v1-baseline.py` 按文件名排序拼接，写入标准头和分段注释；`--check` 模式逐字节比对，CI 使用。
-- `gen-rls-policies.py` 读 `scripts/tenant-table-classification.json`，生成 A/B/C/D 四类策略；`--check` 模式比对。
+- `gen-rls-policies.py` 读 `scripts/baselines/tenant-table-classification.json`，生成 A/B/C/D 四类策略；`--check` 模式比对。
 - V2~V14 全部删除；`build/generated-migrations` 由 Maven `prune-generated-migrations` 清理后只保留 V1。
 - `migrations/schema` 在 V1 冻结后保留为“V1 源”，后续变更走 V2+，不再修改 V1 源。若未来需要重建 V1，重新运行生成器。
 
@@ -161,7 +161,7 @@ migrations/
 
 ### 3.4 必须保留字符串的列（例外清单）
 
-以下列不是“漏改”，是**公共/外部/多态引用**，写入 `scripts/schema-exceptions.json` 并在契约测试中校验：
+以下列不是“漏改”，是**公共/外部/多态引用**，写入 `scripts/baselines/schema-exceptions.json` 并在契约测试中校验：
 
 1. **内建 Agent 引用**：`embed_channels.agent_id`、`im_channels.agent_id`、`im_channel_sessions.agent_id`、`sessions.agent_id`、`messages.agent_id`。值可以是 `builtin-quick-answer` 等 YAML 内建键，或自定义 Agent 的数字字符串。
 2. **公共主体引用**：`sessions.user_id`、`messages.user_id`（若存在）、`user_kb_pins.user_id`、`user_resource_favorites.user_id`。值可能是 `web_user:` / `im_user:` / `embed_visitor:` 等主体键，不是单一 `users.id`。
@@ -196,14 +196,14 @@ public static String format(long id);
 
 **Files**
 
-- Create：`scripts/schema-exceptions.json`
+- Create：`scripts/baselines/schema-exceptions.json`
 - Create：`backend/app/src/test/java/com/ragagent/persistence/SchemaBaselineContractTest.java`
 - Create：`backend/app/src/test/java/com/ragagent/persistence/SchemaFragmentIT.java`
 - Modify：`backend/app/src/testFixtures/java/com/ragagent/TestSchema.java`（本任务只加测试辅助方法，不改类型）
 
 **Interfaces**
 
-- `SchemaBaselineContractTest` 读取 `SourceRoots.repoRoot()/scripts/schema-exceptions.json`，通过 `PostgresTenantIsolationInfra.start()` 拿到已迁移的真实 PG。
+- `SchemaBaselineContractTest` 读取 `SourceRoots.repoRoot()/scripts/baselines/schema-exceptions.json`，通过 `PostgresTenantIsolationInfra.start()` 拿到已迁移的真实 PG。
 - 断言：57 张表；非复合键表 `id` 为 `bigint` 且无 default；所有 `tenant_id` 为 `bigint`；`models.code varchar(64)` 存在且 `(tenant_id, code)` 部分唯一；不存在 `timestamp without time zone`；28 张软删表有 `deleted_at timestamptz`；软删表唯一索引含 `deleted_at IS NULL`；57 张表 `relrowsecurity` + `relforcerowsecurity` 为真；策略名与 A/B/C/D 分类匹配。
 - 例外清单结构：`compositeKeyTables`（6）、`softDeleteTables`（28）、`sequenceColumns`（2）、`publicReferenceColumns`（表+列+原因）。
 
@@ -218,8 +218,8 @@ public static String format(long id);
 
 **Files**
 
-- Create：`scripts/assemble-v1-baseline.py`
-- Create：`scripts/gen-rls-policies.py`
+- Create：`scripts/generators/assemble-v1-baseline.py`
+- Create：`scripts/generators/gen-rls-policies.py`
 - Create：`scripts/tests/test_assemble_v1_baseline.py`
 - Create：`scripts/tests/test_gen_rls_policies.py`
 - Create：`migrations/schema/00_extensions.sql`
@@ -228,7 +228,7 @@ public static String format(long id);
 **Interfaces**
 
 - `assemble-v1-baseline.py [--check]`：按文件名排序读取 `migrations/schema/*.sql`，写 `migrations/versioned/V1__baseline.sql`；文件头固定为“由脚本生成，不要手改”。
-- `gen-rls-policies.py [--check]`：读 `scripts/tenant-table-classification.json`，生成角色、`ragagent_system_scope()`/`ragagent_tenant_id()`、57 表 `ENABLE/FORCE ROW LEVEL SECURITY`、A/B/C/D 策略、`ragagent_app`/`ragagent_tool` 授权。以当前 `V12` 为语义参考，不改变策略名。
+- `gen-rls-policies.py [--check]`：读 `scripts/baselines/tenant-table-classification.json`，生成角色、`ragagent_system_scope()`/`ragagent_tenant_id()`、57 表 `ENABLE/FORCE ROW LEVEL SECURITY`、A/B/C/D 策略、`ragagent_app`/`ragagent_tool` 授权。以当前 `V12` 为语义参考，不改变策略名。
 - `00_extensions.sql`：`vector`、`pgroonga`、`pg_trgm`；去掉 `uuid-ossp`（新库不再需要）。
 
 **Steps**
@@ -352,13 +352,13 @@ public static String format(long id);
 
 - Modify：`migrations/versioned/V1__baseline.sql`（生成）
 - Delete：`migrations/versioned/V2__*.sql` ~ `V14__*.sql`
-- Create：`scripts/db-reset-dev.sh`
+- Create：`scripts/dev/db-reset-dev.sh`
 - Modify：`deploy/db/README.md`
 - Delete/归档：`deploy/db/prepare-paradedb-upgrade.sql`、`deploy/db/upgrade-smoke.sh`（未上线，不再需要 ParadeDB 原地升级）
 
 **Steps**
 
-- [ ] 运行 `python3 scripts/assemble-v1-baseline.py`，生成 V1；`python3 scripts/assemble-v1-baseline.py --check` 通过。
+- [ ] 运行 `python3 scripts/generators/assemble-v1-baseline.py`，生成 V1；`python3 scripts/generators/assemble-v1-baseline.py --check` 通过。
 - [ ] 删除 V2~V14；`mvn -B clean` 清掉 `build/generated-migrations` 旧文件；确认 `build/generated-migrations` 只剩 V1。
 - [ ] 写 `db-reset-dev.sh`：`docker compose down -v`（提示会删 dev 数据）-> `docker compose up -d postgres redis`；不用于生产。
 - [ ] `SchemaBaselineContractTest` 在干净 Testcontainers 上通过（57 表、ID/时间/软删/RLS 全绿）。
@@ -555,7 +555,7 @@ public static String format(long id);
 **Files**
 
 - Modify：`backend/app/src/testFixtures/java/com/ragagent/TestSchema.java`
-- Modify：`scripts/check-schema-parity.py`（如类型归一化需要）
+- Modify：`scripts/checks/check-schema-parity.py`（如类型归一化需要）
 - Create：`backend/app/src/testFixtures/java/com/ragagent/TestIds.java`
 - Modify：`docs/architecture/*`（生成器重跑）
 - Modify：`docs/internal/HANDOFF.md`
@@ -575,7 +575,7 @@ public static String format(long id);
 
 **Steps**
 
-- [ ] 改 `TestSchema` 与 `TestIds`；`python3 scripts/check-schema-parity.py` 先红后绿。
+- [ ] 改 `TestSchema` 与 `TestIds`；`python3 scripts/checks/check-schema-parity.py` 先红后绿。
 - [ ] 按失败测试批量修正 ID 断言/UUID 字面量；每修一个域跑该域测试。
 - [ ] 全量 `mvn -B clean verify` 与 PG IT 绿；前端 type-check/test 绿。
 - [ ] 提交 `test(schema): TestSchema 与全量测试适配新 V1` + `docs: 回写 V1 重建结果`。

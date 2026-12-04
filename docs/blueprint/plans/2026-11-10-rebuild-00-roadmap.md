@@ -235,10 +235,10 @@ D25 规定下级域需要上级数据时由上级实现下级声明的 Provider�
 1. JDK 21，`JAVA_HOME` 指向它，`mvn -v` 显示 Java 21。
 2. Maven 与 settings 文件。用户全局规则要求命令带 `-s C:/Users/jiangguifan/.m2/settings-coding-uat.xml`。执行机上该文件不存在或路径不同时，在 `docs/migration/deviations.md` 登记实际路径并替换全部计划里的该参数。
 3. Docker 可用，能拉取 `postgres`、`redis`、`minio`、`elasticsearch`、`milvus` 镜像。
-4. Node 22 与 npm，Python 3 用于 `scripts/stub-llm-server.py`。计划 09 另需 pnpm、uv、pip-licenses、actionlint。
+4. Node 22 与 npm，Python 3 用于 `scripts/tools/stub-llm-server.py`。计划 09 另需 pnpm、uv、pip-licenses、actionlint。
 5. Playwright 的 chromium，`npx playwright install chromium`。
 6. 端口约定：旧栈 PostgreSQL 15432、Redis 16379、旧后端 8083、前端 5173，新后端 8080。新栈开发库用 `deploy/db/docker-compose.yml`，端口 25432，旧栈依赖 ParadeDB，不能改它的 compose。新栈测试只用 Testcontainers 随机端口。
-7. 用 `git worktree` 取出的旧系统副本能按 `scripts/dev-up.sh` 起来，管理员账号与一个渠道 ID 可用，问答用 `stub-llm-server.py` 作为模型。检索回归基线必须用真实 embedding 模型录制，stub 的 embeddings 固定返回 3 维向量不可用。用户已确认（2026-11-10）使用阿里云百炼的 embedding 模型，执行机需要百炼 API Key，模型型号、维度与调用地址写入 `tests/regression/README.md`，Key 只放环境变量，不入库。
+7. 用 `git worktree` 取出的旧系统副本能按 `scripts/dev/dev-up.sh` 起来，管理员账号与一个渠道 ID 可用，问答用 `stub-llm-server.py` 作为模型。检索回归基线必须用真实 embedding 模型录制，stub 的 embeddings 固定返回 3 维向量不可用。用户已确认（2026-11-10）使用阿里云百炼的 embedding 模型，执行机需要百炼 API Key，模型型号、维度与调用地址写入 `tests/regression/README.md`，Key 只放环境变量，不入库。
 8. 磁盘空间不少于 30 GB，Testcontainers 镜像与前端依赖占用大。
 
 # 8. 执行方会话须知

@@ -176,7 +176,7 @@ SSE 现状：`_consume_sse_stream` 只认 `data:` 行，按 JSON 里的 `respons
 |---|---|
 | docreader 上游 | Tencent/WeKnora，最新 release `v0.9.0`（2026-10-29），`docreader/` 含 `parser`、`splitter`、`proto`、`scripts`、`tests`、`pyproject.toml`、`uv.lock`；Dockerfile 在 `docker/Dockerfile.docreader`，基础镜像 `python:3.10.18-bookworm`，运行阶段装 libreoffice、openjdk-17-jre-headless、antiword，Playwright webkit，`grpc_health_probe v0.4.24`；入口 `python -m docreader.container_entrypoint`，包名 `docreader`，导入写 `docreader.xxx` |
 | docreader 环境变量 | `GRPC_AUTH_TOKEN`（置位启用鉴权）、`GRPC_TLS_ENABLED`、`GRPC_TLS_CERT`、`GRPC_TLS_KEY`、`GRPC_TLS_CA`、`LOG_LEVEL`，默认明文无鉴权 |
-| OCR 现状 | `scripts/ocr-server.py` 235 行，依赖 `rapidocr_onnxruntime`（会带非 headless 的 opencv），`GET /health` 返回 `{"ok": true}`，`POST /ocr` 空体返回 400；上游 docreader 用的是另一个包 `rapidocr`，只做图片方向预处理 |
+| OCR 现状 | `scripts/tools/ocr-server.py` 235 行，依赖 `rapidocr_onnxruntime`（会带非 headless 的 opencv），`GET /health` 返回 `{"ok": true}`，`POST /ocr` 空体返回 400；上游 docreader 用的是另一个包 `rapidocr`，只做图片方向预处理 |
 | 前端 | 174 个 `.vue`、345 个 `.ts`，142 个测试文件；`embed.html` 还加载 `/config.js`、`/embed-boot.css`、`/tdesign-icons/0.4.1/fonts/index.js`，所以这三项两个应用都要有；`public/` 里 5 个 demo 与测试页都嵌挂件 |
 | nginx 特殊路径 | `/ragagent-widget.js`、`/embed/`、`/embed.html`（internal）、`/assets/`、`/files`、`/r/`、本地浏览器扩展 WebSocket 与 internal 的 404、沙箱终端 WebSocket、技能包上传两条集合路由放宽体积、`/api/` 通用代理（SSE 关缓冲，3600s 超时） |
 | 追踪 | 自维护链路类在 `platform/tracing/langfuse`，`OtlpHttpExporter` 用 protobuf 直发 `{host}/api/public/otel/v1/traces`，头为 Basic 认证与 `x-langfuse-ingestion-version: 4`，固定 HTTP/1.1，属性值全是字符串；装饰器 `LangfuseChatClient`、`LangfuseEmbedder`、`LangfuseReranker`、`LangfuseVlm` |
@@ -263,7 +263,7 @@ git commit -m "feat(docreader): 引入上游 WeKnora docreader 固定版本并�
 - Delete: `services/docreader/proto/*.pb.go`、`*_pb2.py`、`*_pb2_grpc.py`、`*_pb2.pyi`（生成物不入库）
 - Modify: `services/docreader/scripts/generate_proto.sh`、`parser/epub_parser.py`、`tests/test_epub_external_images.py`、`pyproject.toml`、`uv.lock`、`UPSTREAM.md`、`.gitignore`
 - Create: `services/docreader/tests/{test_proto_generation.py,test_epub_without_ebooklib.py}`
-- Move: 仓库根 scripts/ocr-server.py 到 `services/docreader/ocr/server.py`
+- Move: 仓库根 scripts/tools/ocr-server.py 到 `services/docreader/ocr/server.py`
 - Create: `services/docreader/ocr/{pyproject.toml,uv.lock,tests/test_ocr_server.py}`
 
 **Interfaces:**
@@ -283,7 +283,7 @@ Expected: FAIL。
 - [ ] **Step 2: 实现**
 1. `git rm` 全部生成物，`generate_proto.sh` 删除 Go 输出分支，`.gitignore` 排除生成物。镜像构建与本地测试都先生成桩。
 2. `epub_parser.py` 删除 `import ebooklib` 与 ebooklib 分支，保留 ZIP 分支，行为不改；`tests/test_epub_external_images.py` 的夹具改用 `zipfile` 造包；`pyproject.toml` 删 `ebooklib`，`uv lock`。
-3. `git mv scripts/ocr-server.py services/docreader/ocr/server.py`。`ocr/pyproject.toml` 依赖 `rapidocr-onnxruntime`、测试依赖 `pillow`、`pytest`。旧 Dockerfile 里是不带版本安装，这里用 `uv lock` 钉到解析出的版本。
+3. `git mv scripts/tools/ocr-server.py services/docreader/ocr/server.py`。`ocr/pyproject.toml` 依赖 `rapidocr-onnxruntime`、测试依赖 `pillow`、`pytest`。旧 Dockerfile 里是不带版本安装，这里用 `uv lock` 钉到解析出的版本。
 4. `UPSTREAM.md` 的差异清单追加三条：删 Go 与生成物、删 ebooklib、新增 `ocr/`。
 Run:
 ```bash
@@ -297,7 +297,7 @@ Expected: 上游测试通过，失败项逐个登记到 `UPSTREAM.md` 的已知�
 - [ ] **Step 3: 提交**
 ```bash
 git add services/docreader
-git rm scripts/ocr-server.py
+git rm scripts/tools/ocr-server.py
 git commit -m "feat(docreader): 移除 ebooklib，生成物不入库，OCR 并入 services/docreader"
 ```
 
@@ -683,7 +683,7 @@ git commit -m "refactor(observability): 改用 OpenTelemetry 官方 SDK 导出 L
   - 环境变量：`DB_URL`、`DB_OWNER_USER`、`DB_OWNER_PASSWORD`、`DB_APP_USER`、`DB_APP_PASSWORD`、`REDIS_*`、`RAGAGENT_ENCRYPT_KEY`、`CORS_ALLOWED_ORIGINS`、`<DOCREADER_ENV>`、`<OCR_ENV>`、`APP_EXTERNAL_URL`、`LOCAL_STORAGE_BASE_DIR`
   - `20-app-password.sh`：库初始化时用 `DB_APP_PASSWORD` 改应用角色口令，覆盖计划 01 `10-roles.sql` 里的开发口令
   - `deploy/check-env.sh`：枚举 `application*.yml` 中无默认值的 `${VAR}`，缺失于 `deploy/env.prod.example` 即退出 1
-  - e2e 编排：在生产编排上加 `stub-llm`（`scripts/stub-llm-server.py`）
+  - e2e 编排：在生产编排上加 `stub-llm`（`scripts/tools/stub-llm-server.py`）
   - `deploy/build-images.sh` 产出六个镜像：server、console、widget、docreader、docreader-ocr、数据库（调用 `deploy/db/build.sh`），沿用 `--platform linux/amd64` 与 `--save`
   - `ENVIRONMENT.md`：旧变量到新变量的对照，被删除的变量写明理由
 
@@ -701,14 +701,14 @@ bash deploy/check-env.sh
 docker compose -f docker-compose.yml config -q
 docker compose -f deploy/docker-compose.prod.yml --env-file deploy/env.prod.example config -q
 docker compose -f deploy/docker-compose.prod.yml --profile single --env-file deploy/env.prod.example config -q
-bash scripts/doctor.sh
+bash scripts/dev/doctor.sh
 docker compose -f deploy/docker-compose.prod.yml -f deploy/docker-compose.e2e.yml --env-file deploy/env.prod.example up -d --wait
 ```
 Expected: `check-env.sh` 退出 0；compose 校验通过；`doctor.sh` 无阻断项；所有服务 healthy，`curl -fsS http://127.0.0.1:8000/` 返回控制台首页，`docker compose ps` 里 worker 没有宿主端口映射。
 
 - [ ] **Step 3: 提交**
 ```bash
-git add docker-compose.yml deploy .env.example scripts/dev-up.sh scripts/dev-env.sh scripts/doctor.sh scripts/java-server-up.sh scripts/java-server-down.sh scripts/token.sh
+git add docker-compose.yml deploy .env.example scripts/dev/dev-up.sh scripts/dev/dev-env.sh scripts/dev/doctor.sh scripts/dev/java-server-up.sh scripts/dev/java-server-down.sh scripts/dev/token.sh
 git commit -m "build(deploy): 新编排、数据库角色分离与环境变量对照"
 ```
 
@@ -810,7 +810,7 @@ git commit -m "test(arch): 补齐替代旧守卫的架构规则、Checkstyle 与
 **Files:**
 - Delete: `contract/`、`platform/`、`domains/`、`boot/`、`agent-engine/`、`model-runtime/`、`retrieval-engine/`、`migrations/`、`otlp-proto/`（若任务 12 未删）、`docreader/`（若任务 5 未删）
 - Delete: 1.1 表中"删除"的全部 `scripts/` 文件
-- Modify: `pom.xml`（整体替换）、`.gitignore`、`scripts/ci-smoke.sh`、`scripts/test-summary.py`、`scripts/ci-log-annotate.py`
+- Modify: `pom.xml`（整体替换）、`.gitignore`、`scripts/dev/ci-smoke.sh`、`scripts/dev/test-summary.py`、`scripts/dev/ci-log-annotate.py`
 
 **Interfaces:**
 - Consumes: 任务 15 全绿，旧系统副本与标签 `rebuild-freeze`
@@ -831,19 +831,19 @@ Expected: `BUILD SUCCESS`；第二条输出 `rebuild-freeze`；第三条为空�
 Run:
 ```bash
 git rm -r contract platform domains boot agent-engine model-runtime retrieval-engine migrations
-git rm scripts/check-*.py scripts/gen-arch-index.py scripts/gen-contract-consumers.py scripts/gen-domain-index.py scripts/gen-module-map.py scripts/gen-pipeline-map.py scripts/gen-port-map.py
-git rm scripts/*.baseline.json scripts/capability-kinds.json scripts/run-guards.sh scripts/_method_lengths.py scripts/_source_roots.py
-git rm scripts/audit-contract-fixtures.sh scripts/fix-javadoc-links.py scripts/migrate-domain.py scripts/normalize-blank-lines.py scripts/pkg-audit.py scripts/restyle-embeds.py scripts/route-recon.py scripts/refactor-harness.sh scripts/complexity-report.py scripts/method-length-report.py scripts/generate-api-docs.py
-git rm scripts/acceptance.sh scripts/attachment-vision-check.sh scripts/dev-stale-check.sh
+git rm scripts/check-*.py scripts/generators/gen-arch-index.py scripts/generators/gen-contract-consumers.py scripts/generators/gen-domain-index.py scripts/generators/gen-module-map.py scripts/generators/gen-pipeline-map.py scripts/generators/gen-port-map.py
+git rm scripts/*.baseline.json scripts/baselines/capability-kinds.json scripts/run-guards.sh scripts/checks/_method_lengths.py scripts/checks/_source_roots.py
+git rm scripts/tools/audit-contract-fixtures.sh scripts/tools/fix-javadoc-links.py scripts/tools/migrate-domain.py scripts/tools/normalize-blank-lines.py scripts/tools/pkg-audit.py scripts/tools/restyle-embeds.py scripts/tools/route-recon.py scripts/tools/refactor-harness.sh scripts/tools/complexity-report.py scripts/tools/method-length-report.py scripts/generators/generate-api-docs.py
+git rm scripts/dev/acceptance.sh scripts/dev/attachment-vision-check.sh scripts/dev/dev-stale-check.sh
 git ls-files scripts | wc -l
 git ls-files scripts | grep -cE 'check-|baseline'
 ```
-Expected: 第一个计数 11（保留 jieba 脚本时 12），第二个 0。jieba 无命中时再 `git rm scripts/gen-jieba-hmm.py`。
+Expected: 第一个计数 11（保留 jieba 脚本时 12），第二个 0。jieba 无命中时再 `git rm scripts/generators/gen-jieba-hmm.py`。
 
 - [ ] **Step 3: 替换根 pom 与忽略文件，提交，干净克隆验证**
 用 Edit 整体替换根 `pom.xml`；`.gitignore` 去掉旧模块条目，加 `services/docreader/proto/*_pb2*`、`frontend/**/dist`、`deploy/.build/`。
 ```bash
-git add pom.xml .gitignore scripts/ci-smoke.sh scripts/test-summary.py scripts/ci-log-annotate.py
+git add pom.xml .gitignore scripts/dev/ci-smoke.sh scripts/dev/test-summary.py scripts/dev/ci-log-annotate.py
 git commit -m "refactor: 删除旧模块、守卫脚本与旧迁移基线，根 pom 只聚合 backend"
 git clone . "$(mktemp -d)/clean" && cd "$_" && mvn -s C:/Users/jiangguifan/.m2/settings-coding-uat.xml -B verify
 ```

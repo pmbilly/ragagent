@@ -196,7 +196,7 @@ modelruntime/adapter/provider/chat/ProviderMetadataMaps.java
 ## P0.6 验收
 
 ```bash
-python3 scripts/check-package-cycles.py
+python3 scripts/checks/check-package-cycles.py
 
 mvn -f backend/pom.xml \
   -pl agent-engine,model-runtime,retrieval-engine \
@@ -720,7 +720,7 @@ new SourceToolCodec(this)
 ## P3.3 最终验证
 
 ```bash
-python3 scripts/check-package-cycles.py
+python3 scripts/checks/check-package-cycles.py
 
 mvn -f backend/pom.xml \
   -pl agent-engine,model-runtime,retrieval-engine \

@@ -126,7 +126,7 @@ error memory_recalled context_compacted user_message_injected session_title stop
 
 | 守卫 | 与事件面的关系 |
 |---|---|
-| `scripts/check-json-key-case.py` | BASELINE 与我们的事件键**交集为空** ✓（它管的是工具面/DTO 面）⇒ 本批要**新增/收紧**事件面口径（否则做完没有防漂移） |
+| `scripts/checks/check-json-key-case.py` | BASELINE 与我们的事件键**交集为空** ✓（它管的是工具面/DTO 面）⇒ 本批要**新增/收紧**事件面口径（否则做完没有防漂移） |
 | `frontend/src/components/crossFaceKeyContract.test.ts` | 钉 3 个**跨面键** `display_name`/`error_message`/`original_file_name`（知识卡片视图模型 ↔ 接口 camel）——与事件面无关 ✓ 不动 |
 | `ArchitectureRulesTest` | 与本批无关（代码级规则）✓ |
 

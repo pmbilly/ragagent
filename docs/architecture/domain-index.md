@@ -1,8 +1,8 @@
-<!-- 由 scripts/gen-domain-index.py 生成；不要手改。 -->
+<!-- 由 scripts/generators/gen-domain-index.py 生成；不要手改。 -->
 # 业务域索引（按能力种类）
 
 > 三个问题：这个域属于哪类能力？有没有 HTTP 面？对外提供哪些契约面（Port/Gateway）？
-> 分类配置在 [`scripts/capability-kinds.json`](../../scripts/capability-kinds.json)；
+> 分类配置在 [`scripts/baselines/capability-kinds.json`](../../scripts/baselines/capability-kinds.json)；
 > 端口权威表在 [`port-map.md`](port-map.md)。
 
 ## 5 类能力
@@ -63,7 +63,7 @@
 
 ## 怎么用
 
-1. **找需求落点**：先按“种类”判断，再看域明细；新增域必须先在 [`capability-kinds.json`](../../scripts/capability-kinds.json) 登记。
+1. **找需求落点**：先按“种类”判断，再看域明细；新增域必须先在 [`capability-kinds.json`](../../scripts/baselines/capability-kinds.json) 登记。
 2. **依赖规则**：`check-capability-kinds.py` 上线后执行（产品能力不得直连集成/控制面等）。
 3. **端口明细**的权威来源是 [`port-map.md`](port-map.md)；本页只做域级汇总。
 4. **前端页面**是人工登记；改页面路由时同步改 JSON——路径不存在时 `--check` 会报红。

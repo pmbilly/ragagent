@@ -6,7 +6,7 @@
 
 **API 文档开关**：`springdoc.api-docs.enabled` 由环境变量 `SPRINGDOC_ENABLED` 控制（默认 `false`，生产不暴露）。开启后 OpenAPI JSON 在 `/v3/api-docs`，本地访问 `http://localhost:8083/scalar` 看 Scalar UI（`backend/app/src/main/java/com/ragagent/config/ScalarUi.java`，同一开关控制，关闭时 404）。
 
-下表的角色列取自 `docs/architecture/route-policy-map.md`（由 `scripts/check-route-policy.py --map` 从控制器注解与 `RbacRoutePolicies` 生成，方法+路径已抽查与控制器源码一致）。**角色只表达下限**：所有权、API Key 范围、签名校验等守卫在控制器或服务内。`PUBLIC` 表示匿名可达（仍走认证链解析身份）。
+下表的角色列取自 `docs/architecture/route-policy-map.md`（由 `scripts/checks/check-route-policy.py --map` 从控制器注解与 `RbacRoutePolicies` 生成，方法+路径已抽查与控制器源码一致）。**角色只表达下限**：所有权、API Key 范围、签名校验等守卫在控制器或服务内。`PUBLIC` 表示匿名可达（仍走认证链解析身份）。
 
 ## 25.2 接口速查表
 

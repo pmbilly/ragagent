@@ -6,7 +6,7 @@
 
 2026-12-02 起 `migrations/versioned` 只有一份 `V1__baseline.sql`：57 张表、扩展、索引、RLS 策略一次建齐，全新库执行 V1 即可启动。它**不是**旧 V1 的增量升级，历史 V2~V14 已删除。
 
-- **旧 dev 卷必须重建**：Flyway 校验和与表结构都对不上。用 `bash scripts/db-reset-dev.sh`（会二次确认后 `docker compose down -v`，再起 `postgres`/`redis`）。
+- **旧 dev 卷必须重建**：Flyway 校验和与表结构都对不上。用 `bash scripts/dev/db-reset-dev.sh`（会二次确认后 `docker compose down -v`，再起 `postgres`/`redis`）。
 - **生产/预发**：本方案执行时系统未上线，不接受在旧卷上直接切换；如已有 pre-prod 数据，先 `pg_dump` 再清库。
 - 不要通过关闭 `validateOnMigrate`、手工改 `flyway_schema_history` 或保留旧迁移副本绕过；新 V1 的校验和只对全新库有意义。
 
@@ -34,8 +34,8 @@ docker compose up -d --build postgres
 
 ## 结构与守卫
 
-- 新 V1 的源码在 `migrations/schema/*.sql`（按域分文件），由 `scripts/assemble-v1-baseline.py` 拼成 V1；`--check` 逐字节比对。
-- RLS 由 `scripts/gen-rls-policies.py` 从 `scripts/tenant-table-classification.json` 生成 `90_rls.sql`；`--check` 校验漂移。
+- 新 V1 的源码在 `migrations/schema/*.sql`（按域分文件），由 `scripts/generators/assemble-v1-baseline.py` 拼成 V1；`--check` 逐字节比对。
+- RLS 由 `scripts/generators/gen-rls-policies.py` 从 `scripts/baselines/tenant-table-classification.json` 生成 `90_rls.sql`；`--check` 校验漂移。
 - 结构契约由 `RAGAGENT_PG_IT=true mvn -Pit -pl backend/app verify` 中的 `SchemaBaselineContractTest` 对真实 PostgreSQL catalog 断言（表数、bigint 主键、timestamptz、软删部分唯一索引、57 表 RLS、引用列例外）。
 
 ## 回退

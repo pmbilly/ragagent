@@ -66,7 +66,7 @@ import org.slf4j.LoggerFactory;
  * <p>逐 token 基线由 {@code scripts/jieba-diff-probe/}（同参数）生成，落在
  * {@code retrieval-engine/src/test/resources/jieba/jieba_baseline.json}；回归测试
  * {@code JiebaTokenizerDiffTest} 对 {@code cutHmmOn}（裸切分）与 {@code sdkTokenize}（含停用词）
- * 两份基准逐句逐 token 断言。HMM 表由 {@code scripts/gen-jieba-hmm.py} 从上游 jieba 分词库源码机械提取成
+ * 两份基准逐句逐 token 断言。HMM 表由 {@code scripts/generators/gen-jieba-hmm.py} 从上游 jieba 分词库源码机械提取成
  * {@code resources/jieba/hmm_model.json}（发射概率等是上游包内非导出变量，源码是唯一权威表示）。</p>
  */
 final class JiebaTokenizer implements TencentVectorDbBm25.Tokenizer {
@@ -275,7 +275,7 @@ final class JiebaTokenizer implements TencentVectorDbBm25.Tokenizer {
         return ModelHolder.INSTANCE;
     }
 
-    /** HMM 模型（由 {@code scripts/gen-jieba-hmm.py} 提取，见类注释"回归来源"）。 */
+    /** HMM 模型（由 {@code scripts/generators/gen-jieba-hmm.py} 提取，见类注释"回归来源"）。 */
     private static final class Model {
 
         private final double minFloat;
@@ -306,7 +306,7 @@ final class JiebaTokenizer implements TencentVectorDbBm25.Tokenizer {
             if (in == null) {
                 throw new IllegalStateException(
                         "jieba hmm model resource missing: /jieba/hmm_model.json"
-                                + " (regenerate with scripts/gen-jieba-hmm.py)");
+                                + " (regenerate with scripts/generators/gen-jieba-hmm.py)");
             }
             JsonNode root = JsonMappers.lenient().readTree(in);
             double minFloat = root.path("minFloat").asDouble();

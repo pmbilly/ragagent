@@ -32,7 +32,7 @@
 ### P0 闸门与工具（不改形状）
 
 - 不新增 ArchUnit 域间测试：`check-domain-contracts.py` 已覆盖 import 级跨域边，且带三档/棘轮。
-- 给 `scripts/gen-contract-consumers.py` 增加 `--relocate`：输出每个 contract 类型的「反向闭包 + 目标域 + 阻断项」，作为本批的搬迁可行性答案。
+- 给 `scripts/generators/gen-contract-consumers.py` 增加 `--relocate`：输出每个 contract 类型的「反向闭包 + 目标域 + 阻断项」，作为本批的搬迁可行性答案。
 - 验收：脚本对 `ToolApprovalGate` 报「可迁 mcp / 闭包 14」，对 `MessageImage` 报「阻断 / MessageView 跨 im、embedchannel、session、platform」。
 - 红态探针沿用现有守卫：临时加一条 `domains.session → domains.mcp` 的 main import，`check-domain-contracts.py` 必须非零退出，回滚后恢复绿。
 

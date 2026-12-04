@@ -76,7 +76,7 @@ sequenceDiagram
     VT-->>RT: 返回结果
 ```
 
-数量核实：主码（不含测试）中 `TenantContextSnapshot.capture()` 调用点共 **22 处**、分布在 **15 个文件**（`session/qa`、`session/rag`、`im`、`EventBus`、`HybridSearchService`、`ActPhase` 等；grep 统计、剥离注释后计数）。守卫 `scripts/check-tenant-scope.py` 有两条硬规则：主码禁止出现裸 `.replay()`（唯一允许的实现是 `TenantScope`）；出现 `capture()` 的文件必须同时使用 `TenantScope.`，否则退出非零。
+数量核实：主码（不含测试）中 `TenantContextSnapshot.capture()` 调用点共 **22 处**、分布在 **15 个文件**（`session/qa`、`session/rag`、`im`、`EventBus`、`HybridSearchService`、`ActPhase` 等；grep 统计、剥离注释后计数）。守卫 `scripts/checks/check-tenant-scope.py` 有两条硬规则：主码禁止出现裸 `.replay()`（唯一允许的实现是 `TenantScope`）；出现 `capture()` 的文件必须同时使用 `TenantScope.`，否则退出非零。
 
 > **边界**：`TenantScope` 只搬运 `TenantContext`；`APIKeyScopeContext`、`StorageUrlContext` 等其它 ThreadLocal 各有自己的清理过滤器（`APIKeyScopeCleanupFilter`）或由设置方负责收口（如 `EmbedAuthFilter` finally 里同时清 `TenantContext` 与 `StorageUrlContext`）。
 
@@ -91,7 +91,7 @@ sequenceDiagram
 | `FullTableWriteGuard` | 禁止无条件全局 UPDATE/DELETE | 机器强制 |
 | `SoftDeleteFilterGuard` | **探测**：带 `deleted_at` 的表缺软删谓词即报 | `ragagent.persistence.soft-delete-guard`，默认 `enforce` |
 
-业务 SQL 不再手写 `tenant_id` 条件：A/C 类租户表由 `TenantLineInterceptor` 按请求上下文自动注入，真实 PostgreSQL 的 RLS 兜底；B 类共享目录仅 `SharedCatalogStatements` 登记的语句保留「本租户 + 内置」范围，D 类全局表与系统维护通道按登记例外处理。例外清单与语句级断言在 `scripts/tenant-sql-exceptions.json`，由 `TenantConditionManifestTest` 双向棘轮。
+业务 SQL 不再手写 `tenant_id` 条件：A/C 类租户表由 `TenantLineInterceptor` 按请求上下文自动注入，真实 PostgreSQL 的 RLS 兜底；B 类共享目录仅 `SharedCatalogStatements` 登记的语句保留「本租户 + 内置」范围，D 类全局表与系统维护通道按登记例外处理。例外清单与语句级断言在 `scripts/baselines/tenant-sql-exceptions.json`，由 `TenantConditionManifestTest` 双向棘轮。
 
 ## 17.5 RBAC：角色下限 + 第二层判定
 
@@ -107,7 +107,7 @@ sequenceDiagram
 
 唯一判定式：`TenantRole.hasPermission(required)` ⇔ 当前角色 level ≥ 路由下限 level。
 
-- **规则矩阵**：规则矩阵集中在 `RbacRoutePolicies`。全量路由对照见 `docs/architecture/route-policy-map.md`（`scripts/check-route-policy.py --map` 生成，勿手改）：573 条路由 / 381 条规则；受保护 337，公开或自服务 157，open 默认拒绝 79；另有 API-Key 规则 98 条。守卫 `scripts/check-route-policy.py` 保证每条控制器路由命中规则或登记基线，并清理"幽灵规则"。
+- **规则矩阵**：规则矩阵集中在 `RbacRoutePolicies`。全量路由对照见 `docs/architecture/route-policy-map.md`（`scripts/checks/check-route-policy.py --map` 生成，勿手改）：573 条路由 / 381 条规则；受保护 337，公开或自服务 157，open 默认拒绝 79；另有 API-Key 规则 98 条。守卫 `scripts/checks/check-route-policy.py` 保证每条控制器路由命中规则或登记基线，并清理"幽灵规则"。
 - **`RbacInterceptor` 判定顺序**（`preHandle`）：① `/api/v1/tenants/{id}/**` 的 URL 租户必须等于活动租户（空/非正整数 400、上下文无租户 401 fail-closed、不匹配 403；先于 API-Key 短路，防止换 URL id 跨空间读写）；② API-Key 主体短路（角色阶梯不适用于机器主体）；③ 命中规则按 level 判定，`orSystemAdmin` 规则系统管理员可绕过、`sysAdminOnly` 规则只认 `isSystemAdmin`；④ 真实控制器方法未命中任何规则 → 403 `Forbidden: no route policy`（默认拒绝只对 `/api/v1/**`）；⑤ `weknora.tenant.enable-rbac=false`（滚动窗口）只打 `[rbac]` WARN 放行；⑥ HEAD 未命中按 GET 规则兜底，防绕过。拒绝写一条 durable 审计 `rbac.access_denied`（服务内 1 分钟滑动窗口去重，审计失败不把 403 变 500）。
 - **角色只是下限**——路由通过后控制器/服务里还有第二层：
   1. **所有权**：只能改自己创建的 Agent/知识库/会话，同空间 `owner`/`admin` 例外；

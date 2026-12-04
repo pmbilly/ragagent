@@ -107,8 +107,8 @@ WP0 基线与工作区保护
 | 建议新增直接表征 | `backend/agent-engine/src/test/java/com/ragagent/agent/SteerIntakeCharacterizationTest.java` |
 | 现有引擎 Golden 回放 | `backend/app/src/test/java/com/ragagent/agent/EngineRecordingTest.java` |
 | A18 架构棘轮 | `backend/app/src/test/java/com/ragagent/arch/ArchitectureRulesTest.java` |
-| PG 报告硬门槛 | `scripts/verify-pg-tenant-isolation-reports.py` |
-| 测试汇总 | `scripts/test-summary.py` |
+| PG 报告硬门槛 | `scripts/dev/verify-pg-tenant-isolation-reports.py` |
+| 测试汇总 | `scripts/dev/test-summary.py` |
 
 ---
 
@@ -400,7 +400,7 @@ mvn -pl backend/app -am test \
 
 ```bash
 mvn clean verify
-python3 scripts/test-summary.py
+python3 scripts/dev/test-summary.py
 ```
 
 要求：
@@ -417,7 +417,7 @@ RAGAGENT_PG_IT=true mvn -pl backend/app \
   -Dit.test='PostgresTenantIsolationIT,PostgresTenantLineAutoIT' \
   failsafe:integration-test failsafe:verify
 
-python3 scripts/verify-pg-tenant-isolation-reports.py
+python3 scripts/dev/verify-pg-tenant-isolation-reports.py
 ```
 
 要求：

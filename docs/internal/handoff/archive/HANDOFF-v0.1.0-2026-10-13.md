@@ -26,7 +26,7 @@
      阶段 3 契约换锚（evaluation 打样 → model/system/auth/memory/session/embed/mcp/datasource → wiki ingest ✓）——**均已收官** ✓；
    - **P2「统一响应外壳」线（B183–B203）已实质完成** ✓：**50/52 控制器**（pending 2 = `ImCallbackController` 外部平台协议 / `HealthController` 探针，均为**登记例外** ✓），
      约定见 `docs/api-response-convention.md` ✓、批次明细见 §15.1 索引 + `git log --grep="(B19"`~`"(B20"` ✓；
-   - 端口/起服：**后端 :8083**（`bash scripts/java-server-up.sh` ✓ 读 `.env` 的 `SERVER_PORT`）+ **前端 :5173** ✓；⚠️ 跑完 `gradle build` 记得**重启后端**（构建就地重写 jar ⇒ 在线服务全站 500 ✓ README 有记 ✓）。
+   - 端口/起服：**后端 :8083**（`bash scripts/dev/java-server-up.sh` ✓ 读 `.env` 的 `SERVER_PORT`）+ **前端 :5173** ✓；⚠️ 跑完 `gradle build` 记得**重启后端**（构建就地重写 jar ⇒ 在线服务全站 500 ✓ README 有记 ✓）。
 4. **下一步（2026-10-02 更新）**：§15 计划已完成 **B0 端到端真实走查（P0，2026-10-02 收官，修 15 处断点）/
    B1 契约文档 v1.1 / B2 金片对比器统一（GoldenContract 上线，字节级对比清零）/ B3 `@JsonInclude` 恒输出化
    （真面 68 处；yunzhijia 第三方回退）/ **B3b KB 配置 jsonb 键名统一（camelCase + V2 存量迁移，2026-10-02 收官）** /
@@ -36,7 +36,7 @@
    **新会话接手**：直接读 §15.1 批次表（状态列）+ §15.1.1 执行记录 + §15.2 纪律五条（开工前必读）+
    §15.3 非目标冻结清单；做完一批把 ✅ 与记录写回 §15.1。
 5. **落刀方法论**：§13 是**必读**（判据 + harness 流水线 + 守卫口径 + 忠实性核验手法），
-   harness 模板已入库：`scripts/refactor-harness.sh`；切片产物排版闸门：`scripts/normalize-blank-lines.py`（§13.8）。
+   harness 模板已入库：`scripts/tools/refactor-harness.sh`；切片产物排版闸门：`scripts/tools/normalize-blank-lines.py`（§13.8）。
 6. **全仓存量**：≥800 行的类只剩 **4 个登记例外**（§14.3，真单类已清零）；**检索 / auth controller / wiki / im / mcp / embed / chatpipeline / datasource / evaluation 域 ≥800 全为零**，memory 域已出榜 3/3（2026-10-01 m5 后仅剩 `MemoryIndexStore` 929，登记例外）。
 
 ## 0. 总目标（2026-09-29 用户定稿）
@@ -131,7 +131,7 @@
 
 | 阶段 | 范围 | 结果 |
 |---|---|---|
-| P0 包间解环 | 全仓包间环 / 依赖 config 包 | **环 0 组**、依赖 config 仅 1 包、L2→L3 6 条（方向合法，属阶段 4）——守卫 `python3 scripts/check-package-cycles.py`；⚠️ **2026-10-08 B111 修正**：这是"只解析 import 行"的代理读数，真读数为 **R1 2 组 / R1b 1 组（8 域）/ L2→L3 2 条**——见 `docs/phase4-module-boundaries-plan.md` §3 |
+| P0 包间解环 | 全仓包间环 / 依赖 config 包 | **环 0 组**、依赖 config 仅 1 包、L2→L3 6 条（方向合法，属阶段 4）——守卫 `python3 scripts/checks/check-package-cycles.py`；⚠️ **2026-10-08 B111 修正**：这是"只解析 import 行"的代理读数，真读数为 **R1 2 组 / R1b 1 组（8 域）/ L2→L3 2 条**——见 `docs/phase4-module-boundaries-plan.md` §3 |
 | P1 扁平包 / P2 分包 / P3 归位 | chatpipeline·event·wiki/service·knowledge/dto·embedding·rerank 等 | 全部完成（§11.11~§11.14、§11.10） |
 | 阶段 2 神类切片（session 域） | AgentQaService / QaController / Resolution / 其余神类 | **全部出榜**（§11 总览表；15 个同包协作者；4 条契约测试） |
 | 阶段 2 神类切片（wiki 域，2026-10-01） | WikiPageController / WikiIngestService | **全部出榜**（10 刀 → 10 个包内协作者；1,311→272、1,208→509；§14.7.2） |
@@ -190,7 +190,7 @@
    **2026-10-09 复核：本节所列尾巴已全部清空**（实测行数）——`MemoryIndexStore` 929→**628**、`SourceRegistry` 878→**528**、
    `UserService` 876→**757**、`SessionKnowledgeQaService` 1,036→**753**（§14.5 例外复核见 B129）、`QaSearchTargets` 706→**190**；
    wiki 域的 Go 期措辞（原 ORM／原实现 一族）与 datasource 域 Go 锚点**均实测 0 处**
-   （`scripts/check-go-anchors.py` 基线里 datasource 条目 0）⇒ **阶段 2 无在办项**。
+   （`scripts/checks/check-go-anchors.py` 基线里 datasource 条目 0）⇒ **阶段 2 无在办项**。
 2. **阶段 3 契约换锚**：**部分已执行** —— knowledge / retrieval / chunker-preview / evaluation / model / system /
    auth（A1+A2+B）/ **memory M1+M2+M3** / **session 全域收官（S1 会话主资源 → S2 消息面 → S3 附件·建议·steer → S4 QA 请求面 → S5 收尾，前四批前后端同批）** / **embed 域 E1（渠道管理 + 公开面，前后端同批）** / **mcp 域 M1（服务资源 + 凭据面）+ M4（工具审批 + OAuth 用户面，均前后端同批）** 已完成（同批带前端）；
    **mcp 域已收官（M1 + M4 + M5，仅剩第三方协议面 22 处永久冻结）**。
@@ -256,7 +256,7 @@
 - **CI（2026-10-09 现状，B157/B158）**：三 job —— **guards**（**11 条** Python 守卫（B221 起），`bash scripts/run-guards.sh` 为准 ✓；B214 起该脚本也接入 Gradle `check`）· **backend**（spotless（ratchet 自 `seed` tag）+ 全量测试 + **把 `V1__baseline.sql` 灌进全新 ParadeDB**；两个连真 PG 的录测试在 CI 真跑）· **frontend**（type-check + test + build）。ArchUnit 规则随测试套件跑（B10），包级规则仍归 guards；ArchUnit **边界固化**属阶段 4。
 - **远程仓库（2026-09-30 起）**：`origin` = `https://github.com/pmbilly/ragagent.git`（**公开**）；首次推送只推了 `main`（`bbf7443`），**`seed` tag 已于 2026-10-09 推送**（B157——CI 的 spotless ratchet 需要它可达）；本地 wip 分支按需推；此后本地提交若要同步，记得 `git push`（并行会话在同一仓库提交、同样落在 main，也需推送）。
 
-- **⚠️ 跑完 `./gradlew build` / `test` 必须重启后端** ✗：构建会**就地重写** bootRun 正在用的 `build/classes` ⇒ 在线服务**全站 500 + NoClassDefFoundError**（看起来像业务炸了 ✗ 其实是陈旧类 ✓）。**重启即解，别去查代码** ✓（README「坑」一节同款记录 ✓）。顺带：**停服用 `bash scripts/java-server-down.sh`**（B216 补：此前文档引用的 `scripts/*-down.sh` **并不存在** ⇒ 照文档停服静默失败、端口一直被占，进而触发"up 打到旧进程误报 ready"的连环坑 ✗）⇒ 停完记得重启 ✓。**up 脚本现已自挡端口占用**（B216）✓。
+- **⚠️ 跑完 `./gradlew build` / `test` 必须重启后端** ✗：构建会**就地重写** bootRun 正在用的 `build/classes` ⇒ 在线服务**全站 500 + NoClassDefFoundError**（看起来像业务炸了 ✗ 其实是陈旧类 ✓）。**重启即解，别去查代码** ✓（README「坑」一节同款记录 ✓）。顺带：**停服用 `bash scripts/dev/java-server-down.sh`**（B216 补：此前文档引用的 `scripts/*-down.sh` **并不存在** ⇒ 照文档停服静默失败、端口一直被占，进而触发"up 打到旧进程误报 ready"的连环坑 ✗）⇒ 停完记得重启 ✓。**up 脚本现已自挡端口占用**（B216）✓。
 
 ## 9. 测试与安全网
 
@@ -342,7 +342,7 @@ wiki/service 分包（P2）、knowledge/dto 分包（P2）、embedding/rerank �
 **实录更新说明**：`GoRecording46A/46B/46C` 因协议提示词文案变更（含派生字段 `prompt_len`）同步更新；Go 录制源已下线、仓内无重录程序（见 `docs/handoff/records/batch-records.md` B39），故按当前实现更新常量，属**显式基线变更**。
 
 
-> **全后端分包地图与体检结论见 `docs/backend-package-map.md`**（2026-09-30：34 顶层包 / 1,599 文件 / 284k 行；P0 包间成环 32 组、P1 扁平包 10 个、P2 超大单层 4 个、P3 顶层 package-info 仅 5/34；复测 `python3 scripts/pkg-audit.py`）。
+> **全后端分包地图与体检结论见 `docs/backend-package-map.md`**（2026-09-30：34 顶层包 / 1,599 文件 / 284k 行；P0 包间成环 32 组、P1 扁平包 10 个、P2 超大单层 4 个、P3 顶层 package-info 仅 5/34；复测 `python3 scripts/tools/pkg-audit.py`）。
 
 > **模块手册**：`docs/knowledge-module-guide.md`（架构师接手版，500 行 / 8 张 Mermaid 图：全景 · 分层 · ER · 入库时序 · 检索 · FAQ 状态机 · 任务 span · 守卫）——它讲「结构 + 接口 + 实体 + 链路 + 改哪里」，新人先读手册、再读本节地图。
 
@@ -379,7 +379,7 @@ knowledge/
 1. **侦察**（只读，1~2 条命令）：成员清单与行区间 → **三类依赖扫描**（字段／方法／常量；字段要含 `@Autowired`）→
    调用点（簇内 vs 簇外）→ 外部引用与测试床 → 打印出来再动刀。
 2. **判定切片边界**：**按调用点定，不按名字猜**（同名/近名工具常是双用 → 留门面并放宽包内可见）。
-3. **写 harness 脚本**（模板：`scripts/refactor-harness.sh`）：脚本补丁 → 落刀 → **干跑断言** → 编译 → 测试 → spotless → 忠实性 → 文档 → 提交，
+3. **写 harness 脚本**（模板：`scripts/tools/refactor-harness.sh`）：脚本补丁 → 落刀 → **干跑断言** → 编译 → 测试 → spotless → 忠实性 → 文档 → 提交，
    **任一环失败自动回退**。命令 >8KB 会超平台限制 → 一律写成 `/tmp/runN.sh` 再执行。
 4. **落刀后核验**：忠实性（搬走的成员体**逐字**比对，允许且仅允许登记过的替换反向归一）。
 5. **回填文档**：`HANDOFF §11` 总览表加一行 + `§14.3` 计数刷新（都是**实测值**，不估算）。
@@ -432,7 +432,7 @@ knowledge/
 1. **切片产物"每行后跟一个空行"的排版 artifact**（wiki/session 两批共 14 文件、空白行占比
    55%~78%，仓库中位数 13%）：文件被撑大一倍以上，`wc -l` 榜单随之失真——`WikiPageFolderSupport`
    表面 822 行、实际 383 行；`SessionQaResolution` 707→184。**落刀写盘一律单空行**；发现后
-   用 `scripts/normalize-blank-lines.py` 折叠（只删空行 + "非空行逐一相同"断言；口径：>100 行且
+   用 `scripts/tools/normalize-blank-lines.py` 折叠（只删空行 + "非空行逐一相同"断言；口径：>100 行且
    空白率 >30%）。**推广**：任何 `wc -l`/行数榜单先看空白率，别把排版当规模。
 2. **源码里的裸 NUL 字节**：字符串字面量内嵌真实 NUL（`"...\x00..."`）会让 **git 把文件当二进制**
    （`Bin 5600 -> 5443 bytes`，`git grep` 只回 "Binary file matches"）→ diff/blame 全不可读。
@@ -546,7 +546,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home \
 > 违反 §14.5 自己的要求；本文件 §⭐ 待办里早已列为「例外复核」）。
 > 更根本的问题：**政策在散文里，就会漂移**。B122 已把 §14.5 的三条要求做成 `check-file-size.py`
 > 的可执行规则（R-c ≥800 必须登记 / R-d 例外必须自述 / R-e 自述数字必须相符），
-> 并新增 R-b 拦截「出榜后回涨」。登记表见 `scripts/file-size.baseline.json` 的 `exempt`
+> 并新增 R-b 拦截「出榜后回涨」。登记表见 `scripts/baselines/file-size.baseline.json` 的 `exempt`
 > （`accepted` = 已论证；`pending` = 欠债，即后续批次的工作清单）。
 >
 > **进展（2026-10-08 B123）**：`ImService` 第一刀已落，1091 → **995**（`ImStopOps` 外提停止链路）；出榜（<800）还需 2~3 刀，候选见 B123 行。
@@ -607,7 +607,7 @@ git grep -nE '@RequestBody\s+(String|Map<|JsonNode|Object)' -- 'domains/src/main
 - [ ] controller 入参全部 `@Valid` DTO（multipart 与"固定文案兜底"端点可保留手绑，但须在 javadoc 注明）
 - [ ] 每个子包有 `package-info.java`；`*Util`/容器类等反模式命名清零
 - [ ] **无全限定名注解**（除真同名冲突并在注释说明）；校验 `message` 保持「字段名: 原因」前缀格式
-- [ ] **死成员清零**：未使用 logger / `ObjectMapper` / 私有方法 / 局部变量 / **只注入不读取的 final 依赖**（口径见 §13.15 ①④）；javac 不报未使用私有成员、Spotless 也只查 import，**必须主动扫**——B131 起 `scripts/check-dead-members.py` 覆盖其中可自动化的三类（重复 import / 未使用 import / 遗留 Logger·ObjectMapper 字段）；私有方法、局部变量、只注入不读取的依赖仍需人工（常量族的"声明未用"是词汇表性质，全仓 934 处，刻意不做硬门）
+- [ ] **死成员清零**：未使用 logger / `ObjectMapper` / 私有方法 / 局部变量 / **只注入不读取的 final 依赖**（口径见 §13.15 ①④）；javac 不报未使用私有成员、Spotless 也只查 import，**必须主动扫**——B131 起 `scripts/checks/check-dead-members.py` 覆盖其中可自动化的三类（重复 import / 未使用 import / 遗留 Logger·ObjectMapper 字段）；私有方法、局部变量、只注入不读取的依赖仍需人工（常量族的"声明未用"是词汇表性质，全仓 934 处，刻意不做硬门）
 - [ ] 触点变更后按 §14.4 分档收口：**常规批** = `--rerun-tasks` 重编 + 受影响域测试 + `spotlessCheck`；
       **结构搬迁批** = `clean :domains:test :spotlessCheck`（+ 触及前端契约时 `vue-tsc` 0 错误 / `npm test` 全绿）
 - [ ] §4 数据、§12 地图、§13 经验、本节候选表四处同步更新
@@ -708,8 +708,8 @@ Controller 全仓 52 个；每域 PR 入场时再做该域的"端点 × 前端�
 | **B213 仓储门面归位 `repository/` + A11b 防回流** | 架构评估 P1-③：约定"`mapper/` 只放 MyBatis-Plus 接口、`repository/` 放仓储门面"，实测 **session(4)/wiki(4)/memory(1) 共 9 个仓储门面塞在 `mapper/`**（knowledge 守约 6 个 ✓）。分层约定就是这样一点点失效的——按域类比写代码的人会继续放错 | 架构 | 中 | ✅ **完成（2026-10-10）**——13 个文件纯移动（9 门面 + memory 4 协作者）+ 68 处引用同步。**memory 域扩到 5 类的判据**：3 个 Store 是**包级私有** `final class`、与门面构成紧耦合对，只搬门面会逼迫放宽可见性或留反向倒挂 ⇒ 按「紧耦合对内聚优先」整簇搬；`VectorHitRow` 留 mapper（被 `MemoryItemEmbeddingMapper` 用）。迁后 session/mapper 剩 4 接口、wiki/mapper 剩 6、memory/mapper 剩 7+`VectorHitRow`，**三域 mapper 包只剩 MyBatis 接口** ✓。**新增 ArchUnit A11b**（`mapper` 禁 `*Repository`，A11 的镜像面）+ 棘轮基线 11 条 = 尚未归位的域（audit 1/auth-apikey 1/datasource 2/mcp 3/storage 2/vectorstore 1/websearch 1；**`:engine` 的 `retrieval/engine/**` 不适用本约定**）；**红态探针已验**（注入 `audit/mapper/ProbeRepository` ⇒ FAILED ✓ ⇒ 删除恢复绿 ✓）。**四道基线同步**（皆路径漂移，非真违规）：A8 字符串 wrapper · A7 裸 JDBC（`memory.mapper.MemoryVectorStore`）· `check-json-key-case` 键级 BASELINE · `file-size`（706→709；顺带校正 5 处**既有滞后**）。**javadoc 逮到 7 处跨包 `{@link}`** ⇒ 改全限定。**验证**：`./gradlew build` ✓ **1m34s** · **4859 / 失败 0 / 跳过 6** ✓（+1 = 新增 A11b；跳过为既有环境性：Redis×2、`*IT` 不被 Gradle 收集×2、真实 API key×1、Go 差分×1）· 九守卫 rc=0 ✓ · **dev 后端重启正常**（:8083 HTTP 401 ⇒ **包移动未影响组件扫描** ✓）。**余 11 个域待逐域跟进**（碰到哪域归哪域，A11b 基线只许减）。 |
 | **B214 工程化补齐：九守卫进 Gradle + version catalog** | 架构评估 P2 工程化债：① 九守卫**只存在于 CI 的 guards job** ⇒ 本地 `./gradlew build` 全绿 ≠ CI 绿（B168 实测漏检过一次真失败）；② 依赖版本散落 4 个模块 —— `spring-boot-dependencies:3.3.5` 写 4 遍、`mybatis-plus:3.5.7` 3 遍、protobuf/neo4j/sqlite/archunit 各 2 遍（升级漏改一处即模块间版本漂移，且只在运行期暴露） | P2 | 小 | ✅ **完成（2026-10-10）**——① 根 `build.gradle.kts` 注册 `:guards`（Exec，`isIgnoreExitValue=false`）并让各模块 `check` 依赖它 ⇒ **`./gradlew build` 与 CI 同口径**；**红态探针已验**（注入游离目录 ⇒ `Task :guards FAILED` ⇒ `BUILD FAILED` ✓ ⇒ 删除恢复绿 ✓）；实测单次 build 内守卫**脚本只执行 1 次**（`> Task :guards` 重复打印是 Gradle 多项目控制台行为，非重复执行 ✓）；CI 会跑两遍（guards job + backend job）——刻意取舍，两边同口径优先。② 建 `gradle/libs.versions.toml`（19 个 version / 19 个 library / 4 个 plugin），**30 处硬编码版本归零**、BOM 5 处 → 1 处；范围刻意只收"带显式版本"的坐标（BOM 管的 starter-* 等不登记，避免制造"这里也要改"的错觉）。**catalog 别名前缀冲突踩坑**（首次配置期即红）：`protobuf` 是叶子 version ⇒ 不能有 `protobuf-plugin` 兄弟（需为分组）；同款 `grpc`/`grpc-client-starter`、`protoc`/`protoc-gen-grpc-java` ⇒ 分别改名 `protobufPlugin`/`grpcClientStarter`/`grpc-protoc-gen-java`。**依赖漂移已抽查**：protobuf-java 3.25.5 / mybatis-plus 3.5.7 / sqlite-jdbc 3.46.1.3 解析值与迁移前一致 ✓。顺手订正 3 份构建脚本的过期事实（engine 头部"11 域 368 文件"实为 **8 域 295 文件**、common "135/175 文件"实为 146/219、多处"与 server 同口径"）。**验证**：`./gradlew build` ✓ **1m24s** · **4859 / 失败 0 / 跳过 6** ✓（与 B213 逐条一致 ⇒ catalog 迁移零影响）· 九守卫 rc=0 ✓。**⚠️ 评估误判更正**：`maxParallelForks` 两套值**是刻意分层调参**（`domains:179` 的 `cores/2` 正是 B175 修 worker OOM 的产物）⇒ **本批未动、也不该动**。 |
 | **B215 序列化统一：自建 mapper 收编 + A15 守卫** | 架构评估 P1-①（本轮收益最大项）：**主源码 168 处自建 mapper** 绕过 §2-12 的统一策略。代价不是"多写一行"，而是**策略分叉**：裸 `new ObjectMapper()` 没注册 JSR-310（遇 `java.time` 字段直接抛 `InvalidDefinitionException`）、且 `FAIL_ON_UNKNOWN_PROPERTIES=true` —— 与"宽松读"政策恰好相反，且**只在特定数据到达时才炸** | **P1** | 中 | ✅ **完成（2026-10-10）**——**168 → 7 处**（6 处刻意保留 + 工厂自身）。**收编方法**：① 161 处裸 mapper 批量替换为 `JsonMappers.lenient()`（脚本按"`new` 后 6 行内无配置调用"判定 + 自动补 import）；② 31 处有配置但**等价/超集于 lenient** 的（只关 FOUP、或 JavaTimeModule+关时间戳）换成 lenient；③ 内联 `JsonMapper.builder().build()` 5 处（含**循环内每次 new**）收编并提为静态字段。**保留 6 处（每处类注释已有硬理由）**：`LangfuseAttributes`/`StreamJson`/`EventJson`（`ORDER_MAP_ENTRIES_BY_KEYS` 或零值时间序列化器 ⇒ **键序/时间字面量是线上字节面**）· `GitLabConnector`（落库 jsonb 字节须与既有 cursor 一致）· `NotionJson`（`ADJUST_DATES_TO_CONTEXT_TIME_ZONE=false`，**注释明言收编会让写回 cursor 的偏移字面量漂移**）· `JsonValues`（`FAIL_ON_TRAILING_TOKENS=true`，LLM 输出严格解析）。**新增 ArchUnit A15**（禁自建 ObjectMapper/JsonMapper.builder，棘轮基线 7）+ **红态探针已验**（注入 `favorite/ProbeMapper` ⇒ FAILED ✓ ⇒ 删除恢复绿 ✓）。**关键证据**：`./gradlew build` ✓ **1m31s** · **4860 / 失败 0 / 跳过 6** ✓ —— **1345 个契约金片逐字节比对全过 ⇒ 线格式未变**（这是本批唯一需要证明的事）· 九守卫 rc=0 ✓。 |
-| **B216 起停服脚本补齐（B215 收尾时踩出来的连环坑）** | B215 收尾重启 dev 后端做冒烟时，`register` 返回 **500**（`NoClassDefFoundError: PasswordPolicy`）——看起来像刚改的代码炸了。**真因是环境**：① 文档（HANDOFF §8 / README）与 up 脚本都引用 `scripts/*-down.sh --stop`，而**该脚本并不存在** ⇒ 每次"停服"静默失败、端口 8083 一直被旧进程占着；② `java-server-up.sh` 只等端口就绪、**不检查占用**，于是就绪探测**打到旧进程**上照样打印 "ready" ✗ —— 旧进程正处"陈旧 jar"状态（全端点 500）⇒ 差点把环境问题误判成代码 bug 并回滚提交 | **P1** | 小 | ✅ **完成（2026-10-10）**——① **新建 `scripts/java-server-down.sh`**（按端口找进程树，先 TERM 15 秒后 KILL；幂等；`--stop` 兼容文档旧写法）；**不**用 `gradlew --stop`（那会停掉所有 daemon、影响其他会话）。② `java-server-up.sh` **起服前挡端口占用**（`lsof -ti` 命中即列出 PID 并 exit 1）⇒ 杜绝"误报 ready"。**验证**：红态（服务在跑 ⇒ 明确报错 + 列 PID + rc=1，不再打印 ready ✓）· 停服三情形（正常停 ✓ / 幂等 ✓ / 停后再起 health 200 ✓）· **真实冒烟**：`register 201`（响应 `createdAt` 为 ISO-8601 带时区 ⇒ lenient 策略生效）+ `login 200` + `health 200`，日志 **ERROR 0 / 无 ClassNotFound** ✓。文档两处引用同步订正为具体脚本名。 |
-| **B217 边界条件不得降级：ES V7 空 filter + 第十守卫** | 架构评估 P1-②（**唯一带安全语义**的一项）：ES V7 家族三份复制的同款 —— `catch (Exception e) { filter = MAPPER.createObjectNode(); }`。`getBaseCondsJson` 产出的是**权限/范围边界**（租户/KB/tag 的 must、is_enabled 的 must_not），解析失败换成空对象 ⇒ ES 收到 `filter: [{}]` ⇒ **过滤条件丢失不报错，而是返回更宽的结果集**（可能捞出本该被挡掉的内容） | **P1** | 小 | ✅ **完成（2026-10-10）**——判定：该 JSON 由本仓 MAPPER 序列化产出，正常不可能解析失败；真失败时降级为"无边界"是最坏选择 ⇒ 改为**直接抛**（`V7SearchOps` 向量/关键词两路 + `V7WriteOps` 源索引批量读，三处方法本就 `throws Exception`）。`V8WriteOps` 同位置静默 return ⇒ 补 warn 日志（无日志时"部分失败未检视"与"确实没有失败"事后无法区分）。**新增第十守卫** `scripts/check-exception-semantics.py`（零基线纯禁令：扫 engine 检索引擎目录的 catch 块，内建状态机抹平注释/字符串后做大括号配对）⇒ 接入 `run-guards.sh`（**九守卫 → 十守卫**，11 处文案同步）；**红态探针已验**（还原修复前写法 ⇒ 精确命中 `ElasticsearchV7SearchOps.java:85` ✓）。**评审计数更正**：写入路径三处（V7 bulk/delete、V8 bulk 解析失败 return）**比我初评的风险低** —— 都先查状态码且会抛，解析失败只影响"部分失败检视"。**逐处审查后保留**：`classifyFailure` 的错误类型提取（缺失不影响按 status 判定）· `useKeywordSuffix` 探测降级（可用性权衡 + warn 留痕）· 三处读坏 jsonb 返回空对象（属 §2-12 宽松读）。**验证**：`./gradlew build` ✓ **1m27s** · **4860 / 失败 0 / 跳过 6** ✓（首跑 `EmbedRateLimiterTest` 红一次 = §9 登记的第三个已知偶发，单独重跑 3 次 + 全量复跑全绿 ⇒ 与本批无关）· 十守卫 rc=0 ✓。 |
+| **B216 起停服脚本补齐（B215 收尾时踩出来的连环坑）** | B215 收尾重启 dev 后端做冒烟时，`register` 返回 **500**（`NoClassDefFoundError: PasswordPolicy`）——看起来像刚改的代码炸了。**真因是环境**：① 文档（HANDOFF §8 / README）与 up 脚本都引用 `scripts/*-down.sh --stop`，而**该脚本并不存在** ⇒ 每次"停服"静默失败、端口 8083 一直被旧进程占着；② `java-server-up.sh` 只等端口就绪、**不检查占用**，于是就绪探测**打到旧进程**上照样打印 "ready" ✗ —— 旧进程正处"陈旧 jar"状态（全端点 500）⇒ 差点把环境问题误判成代码 bug 并回滚提交 | **P1** | 小 | ✅ **完成（2026-10-10）**——① **新建 `scripts/dev/java-server-down.sh`**（按端口找进程树，先 TERM 15 秒后 KILL；幂等；`--stop` 兼容文档旧写法）；**不**用 `gradlew --stop`（那会停掉所有 daemon、影响其他会话）。② `java-server-up.sh` **起服前挡端口占用**（`lsof -ti` 命中即列出 PID 并 exit 1）⇒ 杜绝"误报 ready"。**验证**：红态（服务在跑 ⇒ 明确报错 + 列 PID + rc=1，不再打印 ready ✓）· 停服三情形（正常停 ✓ / 幂等 ✓ / 停后再起 health 200 ✓）· **真实冒烟**：`register 201`（响应 `createdAt` 为 ISO-8601 带时区 ⇒ lenient 策略生效）+ `login 200` + `health 200`，日志 **ERROR 0 / 无 ClassNotFound** ✓。文档两处引用同步订正为具体脚本名。 |
+| **B217 边界条件不得降级：ES V7 空 filter + 第十守卫** | 架构评估 P1-②（**唯一带安全语义**的一项）：ES V7 家族三份复制的同款 —— `catch (Exception e) { filter = MAPPER.createObjectNode(); }`。`getBaseCondsJson` 产出的是**权限/范围边界**（租户/KB/tag 的 must、is_enabled 的 must_not），解析失败换成空对象 ⇒ ES 收到 `filter: [{}]` ⇒ **过滤条件丢失不报错，而是返回更宽的结果集**（可能捞出本该被挡掉的内容） | **P1** | 小 | ✅ **完成（2026-10-10）**——判定：该 JSON 由本仓 MAPPER 序列化产出，正常不可能解析失败；真失败时降级为"无边界"是最坏选择 ⇒ 改为**直接抛**（`V7SearchOps` 向量/关键词两路 + `V7WriteOps` 源索引批量读，三处方法本就 `throws Exception`）。`V8WriteOps` 同位置静默 return ⇒ 补 warn 日志（无日志时"部分失败未检视"与"确实没有失败"事后无法区分）。**新增第十守卫** `scripts/checks/check-exception-semantics.py`（零基线纯禁令：扫 engine 检索引擎目录的 catch 块，内建状态机抹平注释/字符串后做大括号配对）⇒ 接入 `run-guards.sh`（**九守卫 → 十守卫**，11 处文案同步）；**红态探针已验**（还原修复前写法 ⇒ 精确命中 `ElasticsearchV7SearchOps.java:85` ✓）。**评审计数更正**：写入路径三处（V7 bulk/delete、V8 bulk 解析失败 return）**比我初评的风险低** —— 都先查状态码且会抛，解析失败只影响"部分失败检视"。**逐处审查后保留**：`classifyFailure` 的错误类型提取（缺失不影响按 status 判定）· `useKeywordSuffix` 探测降级（可用性权衡 + warn 留痕）· 三处读坏 jsonb 返回空对象（属 §2-12 宽松读）。**验证**：`./gradlew build` ✓ **1m27s** · **4860 / 失败 0 / 跳过 6** ✓（首跑 `EmbedRateLimiterTest` 红一次 = §9 登记的第三个已知偶发，单独重跑 3 次 + 全量复跑全绿 ⇒ 与本批无关）· 十守卫 rc=0 ✓。 |
 | **B218 可测试性补强：tenant 脱敏单测 + 跳过棘轮 + `*IT` 入口 + jacoco** | 架构评估 P2 可测试性四项（本轮评估的**最后一批**）：① `tenant` 包（多租户安全关键）**零单测**；② Redis 相关用例 `assumeTrue` **静默跳过**（覆盖可无声消失）；③ 2 个 `*IT` **永不执行**；④ 无覆盖率工具 | P2 | 中 | ✅ **完成（2026-10-10）**——① **`TenantConfigRedactionTest` 13 用例**：7 个云 provider 的密钥打码逐项断言 + S3 的"空串=切 IAM 链"例外语义 + WebSearch/ParserEngine 的响应面打码与更新面合并 + **反射清单钉子**（`providerFieldListIsPinned`：新增 `*EngineConfig` 字段必红 ⇒ 逼补打码与合并两条分支）。② **跳过棘轮**：`test-summary.py` 加 `ALLOWED_SKIPS`（模式→理由），**未登记跳过 ⇒ 退出码 1 ⇒ CI 红**；**红态探针已验**（清空白名单 ⇒ 2 条被逮住报红 ✓）。③ **`:engine:integrationTest` 任务**（显式 `include("**/*IT.class")`，不接 check）：此前 `*IT` 不匹配 Gradle 默认收集模式 ⇒ **连它们 javadoc 里写的 `--tests "*...IT*"` 也筛不出**（候选集为空）；现 `test` 显式 `exclude` + IT 独立入口（env 门控 ⇒ 未设时 disabled，任务绿）；两个 IT 的过时命令（`:server:test`）一并订正。④ **jacoco 引入但默认不插桩**：实测插桩让全量 1m24s → **1m49s（+25%）**，而"1.5 分钟闸门"是本仓刻意成果（B194）⇒ 改按需 `-Pcoverage`，并给 `jacocoTestReport` 加 doFirst **防呆**（忘了加参数时明确报错，而不是安静产出空报告）。**验证**：`./gradlew build` ✓ **1m31s** · **4871 用例 / 失败 0**（= 2885 domains + 545 engine + 127 common + 1314 boot；新增 13 用例、`*IT` 移出 test 2 条，逐项对上）· 十守卫 rc=0 ✓ · integrationTest 任务跑通（2 类 disabled ✓）· jacoco 三情形（不带参数报错 / 带参数出报告 / 默认回到 1m31s）全验 ✓。 |
 | **B219 消除全仓最大 Java 文件 + 守卫扩面（按字节）** | 评估余项：`GoRecording45C.java` **3.78 MB**（全仓最大 Java 文件，IDE 打不开、评审无法 diff） | P2 | 小 | ✅ **完成（2026-10-10）**——**根因**：819 行里有一条**单行 3.5 MB**（116 个 `.append()` 的 StringBuilder 链，装 base64 占位图；用 StringBuilder 是为绕开 javac 常量池 64 KB 上限）。**处置**：该常量（`R_MCP_TOOL_EXTRACT_IMAGES_SKIPPED`）连同 4 个同族（`R_SHELL_EXEC_*`）**确认为死数据**（沙箱功能 2026-09-28 已裁撤；无直接引用，唯一反射点 `Tools45cFakes.rec45c` 的全部 5 个调用都只取 `mcp_stub` 组）⇒ **删除 5 组常量（3.78 MB → 170 KB，-95.5%）**，类 javadoc 留痕说明这次手改。**守卫扩面**：`check-file-size.py` 原按**行数**判且**只扫 main** ⇒ 该文件 819 行一路绿灯、测试树整片不在视野；新加 **R-f 单行 > 64 KB**（javac 常量池上限即客观边界）与 **R-g 文件 > 512 KB**，扫描面扩到 **main + test + testFixtures**；**两个红态探针已验**（70 KB 单行 ⇒ 只红 R-f ✓；707 KB 文件、每行 1 KB ⇒ 只红 R-g ✓，互不误报）。**验证**：`./gradlew build` ✓ **1m22s** · **4871 用例 / 失败 0** ✓ · 十守卫 rc=0 ✓。**登记待办**：该文件另有 **260 个常量无任何引用**（SANDBOX/MCP/SHELL/READ/SKILL 族，多为裁撤功能残留）—— 因存在动态构造名字的反射路径，整族清理需逐组核对调用面，**不在本批范围**。 |
 | **B221 契约同步守卫：契约变更必须显式签字** | 架构评估遗留的"契约单一事实源"（方向①）的**第一步**：前端类型是手写的（31 个 api 文件 / 265 个 interface / 7,831 行），后端改字段前端照样编译通过 ⇒ 只有运行时才炸。现有 `check-fe-contract-keys.py` 用正则扫前端源码，**脚本自己写明有七种写法扫不到** —— 在错误的层（文本）上找，永远补不齐 | P2 | 小 | ✅ **完成（2026-10-10）**——**先实测否决了朴素方案**：把"前端声明的字段名"与"金片键全集（854 个）"做全局差集 ⇒ **221 个不在其中（35%）**，全是前端本地字段（`active`/`pending`）、请求体字段与已登记的第三方协议面 ⇒ 直接做成守卫必然漫天误报。**换信号源**：契约金片（1,429 个）是**期望值**，只在契约**有意变更**时更新（`-Dcontract.refresh=true` 重录）⇒ **金片变了 = 契约变了**。据此把"悄悄变"改成"**必须签字**"：金片键集合与基线不符 ⇒ 红 ⇒ 人核对 `frontend/src/api/**` 是否需同步 ⇒ `--write` 更新基线。**指纹口径**：键名用**正则提取**（`"key":`）而**不解析 JSON** —— 金片里有 204 空响应与掩码破坏语法的文件，解析会在它们身上失败而正则对两者都稳健；指纹 = 排序去重键名的 SHA1 前 12 位 + 键数（基线 80 KB / 1345 项，紧凑）；**`--write` 先打印本次全部差异再落盘**（签字的人要看得见签的是什么）。**红态探针已验**：给 `adm-create-badbody.json` 加一个字段 ⇒ 精确报"键集合变化 1（键数 3 → 4）" + 处置指引 ⇒ 还原恢复绿 ✓。接入 `run-guards.sh`（**十守卫 → 十一守卫**，11 处文案同步）。**验证**：`./gradlew build` ✓ **1m26s** · **4871 用例 / 失败 0** ✓ · 十一守卫 rc=0 ✓。**边界（诚实声明）**：本守卫保证的是"**契约变更必被看见并签字**"，**不是**"前端已同步"（后者要靠第二步：springdoc + codegen 才能做到机器保证）。 |
@@ -741,7 +741,7 @@ Controller 全仓 52 个；每域 PR 入场时再做该域的"端点 × 前端�
 | **B192 P2 第六批：system（2 控制器）+ 逐字面量断言工具链 + 后端起服事故** | 按栈行号回填 + ContractJson.payload + 例外清单第 4 类 | P2 | 中 | ✅ **完成（2026-10-10）**——**外壳进度 21/52 → 23/52**（pending 29 ✓）。 |
 | **B191 P2 第五批：im + mcp（5 控制器）+ void 例外与跨测试金片** | 8×204 退役 + 内联形状断言 + 条件下钻 | P2 | 中 | ✅ **完成（2026-10-10）**——**外壳进度 16/52 → 21/52**（pending 31 ✓）。 |
 | **B190 P2 第四批：storage + websearch（5 控制器）** | 204 退役 + Go 遗留壳拆壳 + 私有 handler 归一 | P2 | 中 | ✅ **完成（2026-10-10）**——**外壳进度 11/52 → 16/52**（pending 36 ✓）。 |
-| **B189 P2 第三批：datasource + model + audit（7 控制器）+ 迁移工具脚本** | `scripts/migrate-domain.py` + 恒抛式错误助手 + 守卫去注释误报 | P2 | 中 | ✅ **完成（2026-10-10）**——**外壳进度 5/52 → 11/52**（pending 41 ✓）。 |
+| **B189 P2 第三批：datasource + model + audit（7 控制器）+ 迁移工具脚本** | `scripts/tools/migrate-domain.py` + 恒抛式错误助手 + 守卫去注释误报 | P2 | 中 | ✅ **完成（2026-10-10）**——**外壳进度 5/52 → 11/52**（pending 41 ✓）。 |
 | **B188 多域批量迁移的边界与配方（尝试-回退，主分支保持绿）** | 18 控制器批量尝试 → 定位 5 类阻塞 → 回退 + 配方 | P2 | 中 | ⚠️ **尝试后回退（2026-10-10）**——**做法**：一脚本把 `common/audit/evaluation/model/mcp/memory/datasource/embedchannel/storag… |
 | **B187 embed 挂件：用户消息气泡底色跟随后台「外观展示」主题色** | `EmbedUserMessage.vue` 两处 + 契约测试 + 验收清单 | P2 | 极小 | ✅ **完成（2026-10-10）**——**需求**：`/widget-test.html` 里用户消息（`.user_msg`）底色要用后台配置的主题色 ✓。 |
 | **B186 修「wiki 搜索一直卡住」+ 给 dev server 陈旧加构建期提醒（B184 同族第三次）** | `dev-stale-check.sh` + 根 build 收尾钩子 | P1 | 小 | ✅ **完成（2026-10-10）**——**症状**：`/platform/chat/<sid>` 里「搜索 wiki」的卡片**一直转圈** ✗（前端等不到工具结果 ✓）。 |
@@ -753,7 +753,7 @@ Controller 全仓 52 个；每域 PR 入场时再做该域的"端点 × 前端�
 | **B178 判定并关掉长尾①「controller 包内 25 个非控制器文件」** | 5 个 package-info + 审计脚本自证 | P3 | 小 | ✅ **完成（2026-10-10）—— 结论：非缺陷，不搬** ✓（先核判据，避免一次会做错的搬家 ✗）。 |
 | **B177 清 B165 的残渣：两个孤儿局部变量（IDE 先发现）** | 2 处 `golden()` 收敛为单行 return | P3 | 极小 | ✅ **完成（2026-10-10）**——**起因**：用户贴来 IDE 诊断 ✗「The value of the local variable file is not used」（`W5dTerminalEmbed… |
 | **B176 修 CI 唯一阻塞：一处搬家后未跟上的 `{@link}`（javadoc 引用漂移）** | 1 行文档修正 | P1 | 小 | ✅ **完成（2026-10-10）**——**病根由 B175 的注解一次给出** ✓✓：`> Task :engine:javadoc FAILED` ✓ + `engine/…/chatpipeline/plugi… |
-| **B175 修 CI「任务失败但零失败用例」：fork 自适应 + 构建失败也自证** | `min(4,核数/2)` fork + `tee` 日志 + 注解步 | P1 | 小 | ✅ **完成（2026-10-10）**——**症状**：CI 的 `Build & test` 失败 ✗ 而**测试汇总一条失败用例都没有** ✗（B174 之后的 run ✓）⇒ 失败**不在断言里** ✓；本地全量 `spotlessCheck build`（TZ=UTC）**4858 / 0** ✓ ⇒ 排除编译类原因 ✗ ⇒ 判为 **CI 环境性**：runner 只有 4 核 ✗，而 `4 fork × maxHeapSize 2g = 8g` 与 daemon / PG 容器 / 新装的 Redis 抢内存 ⇒ worker 崩 ✓（其表现正是"任务失败但零失败用例" ✓，且完整日志要鉴权才看得见 ✗）。**修**：① **fork 数按核数自适应** ✓ —— `maxParallelForks = maxOf(1, minOf(4, cores / 2))` ✓：本地 10 核 ⇒ 仍是 **4** ✓（与 B142 的调参完全一致 ✓），CI 4 核 ⇒ **2** ✓；② **构建失败也自证** ✓ —— 新增 `scripts/ci-log-annotate.py` ✓ + CI 用 `set -o pipefail; ./gradlew build 2>&1 | tee /tmp/build.log` ✓ + 失败时把关键行（`* What went wrong:` / `OutOfMemoryError` / `Gradle Test Executor` / `Executio… |
+| **B175 修 CI「任务失败但零失败用例」：fork 自适应 + 构建失败也自证** | `min(4,核数/2)` fork + `tee` 日志 + 注解步 | P1 | 小 | ✅ **完成（2026-10-10）**——**症状**：CI 的 `Build & test` 失败 ✗ 而**测试汇总一条失败用例都没有** ✗（B174 之后的 run ✓）⇒ 失败**不在断言里** ✓；本地全量 `spotlessCheck build`（TZ=UTC）**4858 / 0** ✓ ⇒ 排除编译类原因 ✗ ⇒ 判为 **CI 环境性**：runner 只有 4 核 ✗，而 `4 fork × maxHeapSize 2g = 8g` 与 daemon / PG 容器 / 新装的 Redis 抢内存 ⇒ worker 崩 ✓（其表现正是"任务失败但零失败用例" ✓，且完整日志要鉴权才看得见 ✗）。**修**：① **fork 数按核数自适应** ✓ —— `maxParallelForks = maxOf(1, minOf(4, cores / 2))` ✓：本地 10 核 ⇒ 仍是 **4** ✓（与 B142 的调参完全一致 ✓），CI 4 核 ⇒ **2** ✓；② **构建失败也自证** ✓ —— 新增 `scripts/dev/ci-log-annotate.py` ✓ + CI 用 `set -o pipefail; ./gradlew build 2>&1 | tee /tmp/build.log` ✓ + 失败时把关键行（`* What went wrong:` / `OutOfMemoryError` / `Gradle Test Executor` / `Executio… |
 | **B174 修 domains 最后 1 条（节流竞态）+ 跳过原因可读性** | 等待循环内重试 + `assumeTrue` 带原因 | P1 | 小 | ✅ **完成（2026-10-10）**——**① 竞态（CI 最后 1 条 ✗）**：`TenantAPIKeyServiceTest.lastUsedWriteFailureClearsThrottle` ✓； |
 | **B173 修 CI 的 domains 10 条：时区写死 + DuckDB 扩展自足** | Test 钉 `user.timezone` + 测试自装扩展 | P1 | 小 | ✅ **完成（2026-10-10）**——**两条均由 B171 的注解读出** ✓✓（第二次立刻回本 ✓）。 |
 | **B1 契约文档同步** | `docs/knowledge-api-contract-v1.md` v1.0→v1.1：错误体、裸信封/裸数组、游标分页、恒输出、204 语义、七域差异表 | P0 | 小 | ✅ |
@@ -773,7 +773,7 @@ Controller 全仓 52 个；每域 PR 入场时再做该域的"端点 × 前端�
 | **B14 存储读侧投影合并** | 引擎面 env 回落行 vs 落库面类型化记录（两套词汇） | P2 | 中 | ✅ **完成（2026-10-02）**——合并为「一面一源」（落库面 camel、引擎面由唯一次名器派生）+ 修掉两个同源静默 bug（① 非 minio 行凭据被丢； |
 | **B15 供给行明文落库** | 供给器绕过加密直写 jsonb | P2 | 小 | ✅ **完成（2026-10-02）**——抽出唯一读写口 `StorageConfigCodec`（存储服务与供给器共用），真机 A/B 证明凭据由明文转为 `enc:v1:`； |
 | **B170 CI `:boot: 2 failed / 4 skipped` 的排查（B169 后首次 CI 全量）** | CI 装 redis-server + 钉紧一条偶发轮询 | P1 | 小 | 🟡 **部分完成（2026-10-10）**——**症状**：CI backend job 的 `:boot:test` = 1312 / **2 failed** / **4 skipped** ✗（本地 1312/0… |
-| **B171 让 CI 失败自证：测试汇总步（失败用例名 + 跳过原因 + 注解）** | `scripts/test-summary.py` + ci.yml `always()` 步 | P1 | 小 | ✅ **完成（2026-10-10）**——**起因**：排查 CI 红时**两次都缺关键信息** ✗（贴来的日志只有尾巴 ✓； |
+| **B171 让 CI 失败自证：测试汇总步（失败用例名 + 跳过原因 + 注解）** | `scripts/dev/test-summary.py` + ci.yml `always()` 步 | P1 | 小 | ✅ **完成（2026-10-10）**——**起因**：排查 CI 红时**两次都缺关键信息** ✗（贴来的日志只有尾巴 ✓； |
 | **B172 修 CI 的 2 个失败：纳秒时钟 vs 微秒列的精确回环（移植性缺陷）** | 2 处输入 `.truncatedTo(MICROS)` | P1 | 小 | ✅ **完成（2026-10-10）**——**病例名由 B171 的注解机制直接取得** ✓✓（投入立刻回本 ✓）：`MemoryRepositoryTest.createItemKeepsCallerSupplied… |
 | **B183 统一响应外壳：`{code,message,data}` 一套外壳 + 一个解包点（P0+P1+agent 试点）** | 外壳/注解/advice/错误分派/前端解包点/第 9 条守卫 | P1 | 大 | ✅ **完成（2026-10-10）**——**决策**：脱离 Go 后不再以 Go 线格式为准 ✓，改按 Java/Spring 通行做法：**一套外壳 + 一个解包点**（约定文档 `docs/api-respons… |
 | **B169 给守卫加"冻结覆盖快照"（换包打断冻结 ⇒ 同一提交内抓住）** | `check-json-key-case.py` +`freeze_coverage`/+`--write`；新快照 149 文件 | P2 | 小 | ✅ **完成（2026-10-10）**——B168 的坑（**换包使前缀冻结静默失效** ✗，只在 CI 才暴露 ✓）的**机制性预防** ✓。 |
@@ -1041,12 +1041,12 @@ Controller 全仓 52 个；每域 PR 入场时再做该域的"端点 × 前端�
 6. **规则型/守卫型测试必须发明可证伪的探针**：新增静态闸门（架构规则、源码扫描、契约断言）后，故意造一个违例看它是否**真的红**——B10 实测两条空转：`noClasses().should(自定义条件)` 会把条件取反（手写 violation 被反转成通过）、匹配键写成带参数的方法全名则永不命中。**没探针的规则等于没规则**。
 7. **注册类扩展点必须实测行为**：Spring 扩展点（`EnvironmentPostProcessor` 等）写错注册文件是**静默**失效（不报错不执行）；B6 批 10 实测 Boot 3.3 的 `EnvironmentPostProcessor` 仍走 `META-INF/spring.factories`，写成 `.imports` 被忽略。别只信「文件已就位」。
 8. **拿日志/行为当证据前先读被验对象的类注释**：B6 批 10 实测——我曾把「没有 distributed=true 日志」判成文案写死，实为该类注释明确写的设计（分布式模式刻意不复位）。
-9. **动包/类落点的批次，包结构守卫是必跑闸门（与测试同级）**：`python3 scripts/check-package-cycles.py`——B6 批 10 只跑了测试、漏跑守卫，把 5 组环带进 main（B33 才修复）；B34 分包批每步都用它自检。**反向用法**：新类该放哪个包，先跑一次守卫看红灯，比事后解环便宜一个量级。
-10. **跨进程 JSON 键名按「权威」分桶，不按风格统一**（B72 定谳）：REST DTO=Java 字段名 camel（默认、零注解）；**SSE 事件载荷=对外权威面**（agent-chat 是集成页文档化 API，playground 按 snake `response_type` 解析——别当纯内部面翻转）；MCP OAuth/OIDC 连接器键=RFC/厂商规范原文；工具名/枚举值/错误码=词表不是字段。判据口诀仍是 B19 的「这个键是不是我们定义的、跨进程 JSON 字段」，外加一句「这个面有没有已发布的外部消费者」。两道棘轮（`scripts/check-fe-contract-keys.py` 41 条 + `crossFaceKeyContract.test.ts`）是执行面；python 守卫四个结构性盲区（TS 只盖 api 面/后端 camel 只认带引号字面量/后端 snake 全仓点亮/api-system-initialization 曾整面豁免）见 B72 记录。
+9. **动包/类落点的批次，包结构守卫是必跑闸门（与测试同级）**：`python3 scripts/checks/check-package-cycles.py`——B6 批 10 只跑了测试、漏跑守卫，把 5 组环带进 main（B33 才修复）；B34 分包批每步都用它自检。**反向用法**：新类该放哪个包，先跑一次守卫看红灯，比事后解环便宜一个量级。
+10. **跨进程 JSON 键名按「权威」分桶，不按风格统一**（B72 定谳）：REST DTO=Java 字段名 camel（默认、零注解）；**SSE 事件载荷=对外权威面**（agent-chat 是集成页文档化 API，playground 按 snake `response_type` 解析——别当纯内部面翻转）；MCP OAuth/OIDC 连接器键=RFC/厂商规范原文；工具名/枚举值/错误码=词表不是字段。判据口诀仍是 B19 的「这个键是不是我们定义的、跨进程 JSON 字段」，外加一句「这个面有没有已发布的外部消费者」。两道棘轮（`scripts/checks/check-fe-contract-keys.py` 41 条 + `crossFaceKeyContract.test.ts`）是执行面；python 守卫四个结构性盲区（TS 只盖 api 面/后端 camel 只认带引号字面量/后端 snake 全仓点亮/api-system-initialization 曾整面豁免）见 B72 记录。
 11. **闸门的退出码必须显式取用——任何 `| grep | head` 都不能替它作证**（B162 实锤 ✗）：把 `./gradlew … build | grep … | head` 接进 `&&` 链时，管道退出码来自最后一段（`head`）⇒ **红着的构建照样提交并推送了**。正解：`cmd > log 2>&1; rc=$?; grep … log; [ $rc -eq 0 ] || exit 1`。与第 6 条同族：**闸门/规则必须能自证**。
 
 **✅ B10（2026-10-02，代码级架构规则进 CI）**
-- **前提核对**：B10 原描述「环 0 组基线 + 包依赖白名单固化」**已于 2026-09-30 在 CI**（`scripts/check-package-cycles.py` 挂 guards job，环/分层/域依赖 `config` 三项带基线棘轮）。本批的真实缺口是 **ArchUnit 级（代码级）规则**。
+- **前提核对**：B10 原描述「环 0 组基线 + 包依赖白名单固化」**已于 2026-09-30 在 CI**（`scripts/checks/check-package-cycles.py` 挂 guards job，环/分层/域依赖 `config` 三项带基线棘轮）。本批的真实缺口是 **ArchUnit 级（代码级）规则**。
 - 新增 `domains/src/test/java/com/ragagent/arch/ArchitectureRulesTest.java`（测试依赖 `com.tngtech.archunit:archunit:1.3.0`），四条**当前零违例**的规则：
   - **R1 禁裸 `System.getenv`**（守 B6 成果 149→0；含无参重载）；
   - **R2 `@ConfigurationProperties` 类必须被 `@ConfigurationPropertiesScan` 名单覆盖**（漏扫描 = **静默**取默认值，B6 期间反复踩）；

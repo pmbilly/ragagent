@@ -948,7 +948,7 @@ ZZ_PG_TOOL_USER / ZZ_PG_TOOL_PASS：工具断言
 bash scripts/run-guards.sh
 mvn -B spotless:check
 mvn -B verify
-bash scripts/ci-smoke.sh
+bash scripts/dev/ci-smoke.sh
 ```
 
 同时：

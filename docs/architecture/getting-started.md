@@ -19,8 +19,8 @@
 ```bash
 cp .env.example .env          # dev 默认值：8083 / postgres 检索 / 固定 JWT 密钥
 mkdir -p config && cp deploy/builtin_models.yaml.example config/builtin_models.yaml   # 模型声明，见下
-bash scripts/doctor.sh        # 体检：缺什么会直接给修复命令
-bash scripts/dev-up.sh        # 基础设施 + 后端；或按 README 四条命令手动起
+bash scripts/dev/doctor.sh        # 体检：缺什么会直接给修复命令
+bash scripts/dev/dev-up.sh        # 基础设施 + 后端；或按 README 四条命令手动起
 ```
 
 **模型是问答的前提，系统不自带 LLM。** 上面复制的样例默认声明两个模型（对话 + 向量），走 OpenAI 兼容接口，
@@ -74,7 +74,7 @@ curl -s -X POST http://localhost:8083/api/v1/auth/register \
 ### 4. 拿到一个可复用的 token
 
 ```bash
-TOKEN=$(bash scripts/token.sh 8083)
+TOKEN=$(bash scripts/dev/token.sh 8083)
 curl -s -H "Authorization: Bearer ${TOKEN}" http://localhost:8083/api/v1/system/info
 ```
 
@@ -124,7 +124,7 @@ cd frontend && npm run type-check && npm test
 
 提交前确认：
 
-- 测试条数没有减少（`python3 scripts/test-summary.py`）；
+- 测试条数没有减少（`python3 scripts/dev/test-summary.py`）；
 - 没有改 `backend/app/src/testFixtures/resources/contracts/` 下的金片；
 - 新增/修改的注释不写批次号（历史代号只属于 `docs/internal/`）。
 
@@ -134,12 +134,12 @@ cd frontend && npm run type-check && npm test
 
 | 症状 | 大概率原因 | 处理 |
 |---|---|---|
-| 前端所有 `/api` 请求失败/空响应 | 后端不在 8083，或没起 | `bash scripts/doctor.sh`；看 `VITE_DEV_PROXY_TARGET` |
+| 前端所有 `/api` 请求失败/空响应 | 后端不在 8083，或没起 | `bash scripts/dev/doctor.sh`；看 `VITE_DEV_PROXY_TARGET` |
 | 问答有文字但没有知识库引用 | `RETRIEVE_DRIVER` 为空 / 引擎未注册 | `.env` 设 `RETRIEVE_DRIVER=postgres`，重启后端 |
 | 重启后所有人掉登录 | `JWT_SECRET` 未设，进程随机生成 | 在 `.env` 设固定值并重启 |
 | 上传时报 500 / 原始文件丢失 | 存储目录不可写，或指向 `/tmp` | 设 `LOCAL_STORAGE_BASE_DIR` 到持久目录 |
 | Redis `NOAUTH` / `invalid password` | `.env` 的 `REDIS_PASSWORD` 与服务端不一致 | 本仓 dev Redis 无密码：注释掉该行；有密码则两边一致 |
-| 端口 8083 被占用 | 旧后端还在跑 | `bash scripts/java-server-down.sh --stop` |
+| 端口 8083 被占用 | 旧后端还在跑 | `bash scripts/dev/java-server-down.sh --stop` |
 | 改了代码但行为没变 / 起服后全端点 500 | 服务运行期间跑过 `mvn package`：jar 被替换，但进程仍跑旧代码（`spring-boot:run` 则是 `target/classes` 被就地重写） | 停服重启（与业务代码无关） |
 | `database "xxx" does not exist` | `DB_NAME` 与容器初始化库名不一致；复用旧卷但改了库名 | 改回旧库名，或新建库/迁移数据 |
 | Flyway `Validate failed` / checksum mismatch | 迁移脚本被改过，或手工改过表 | 不要手改 `flyway_schema_history`；恢复原脚本或按 Flyway `repair` 流程处理 |
@@ -153,16 +153,16 @@ cd frontend && npm run type-check && npm test
 
 | 命令 | 用途 |
 |---|---|
-| `bash scripts/doctor.sh` | 起服前体检（工具链 / .env / 端口 / Redis 认证 / 存储） |
-| `bash scripts/dev-up.sh` | 基础设施 + 后端；`--with-frontend` 连前端一起起 |
-| `bash scripts/java-server-up.sh` / `-down.sh` | 起/停后端（日志 `/tmp/ragagent-java-server.log`） |
-| `bash scripts/token.sh 8083` | 取测试账号 JWT |
+| `bash scripts/dev/doctor.sh` | 起服前体检（工具链 / .env / 端口 / Redis 认证 / 存储） |
+| `bash scripts/dev/dev-up.sh` | 基础设施 + 后端；`--with-frontend` 连前端一起起 |
+| `bash scripts/dev/java-server-up.sh` / `-down.sh` | 起/停后端（日志 `/tmp/ragagent-java-server.log`） |
+| `bash scripts/dev/token.sh 8083` | 取测试账号 JWT |
 | `mvn -B -pl app test -Dtest='com.ragagent.session.*'` | 定向测试 |
 | `mvn -B verify` | 全量闸门（格式 + javadoc + 守卫 + 全量测试） |
 | `bash scripts/run-guards.sh` | 62 条架构/契约守卫 |
-| `python3 scripts/test-summary.py` | 测试条数、失败与跳过清单 |
-| `python3 scripts/gen-arch-index.py` | 重新生成 `docs/architecture/packages.md` |
-| `SPRINGDOC_ENABLED=true bash scripts/java-server-up.sh` | 本地打开 Scalar API 文档（`:8083/scalar`） |
+| `python3 scripts/dev/test-summary.py` | 测试条数、失败与跳过清单 |
+| `python3 scripts/generators/gen-arch-index.py` | 重新生成 `docs/architecture/packages.md` |
+| `SPRINGDOC_ENABLED=true bash scripts/dev/java-server-up.sh` | 本地打开 Scalar API 文档（`:8083/scalar`） |
 
 ---
 

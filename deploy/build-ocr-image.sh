@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 构建 OCR 服务镜像（RapidOCR，CPU）。context 是仓库根目录（要拷 scripts/ocr-server.py）。
+# 构建 OCR 服务镜像（RapidOCR，CPU）。context 是仓库根目录（要拷 scripts/tools/ocr-server.py）。
 #
 #   ./deploy/build-ocr-image.sh            # 构建并导出到 deploy/.build/ocr-image.tar.gz
 #   ./deploy/build-ocr-image.sh --no-save  # 只构建

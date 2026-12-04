@@ -17,7 +17,7 @@
   - 守卫 `--write` 只**收紧**（与基线交集），不能用来新增基线条目。
   - 改名一律先 `git mv` 到新文件名再改内容；**不要**原地改写类内容后删旧文件。
   - `-pl backend/app` 不带 `-am` 会因兄弟模块未 install 假败。
-  - 文件增删后文档索引守卫会红：跑 `scripts/gen-module-map.py` / `gen-arch-index.py` /
+  - 文件增删后文档索引守卫会红：跑 `scripts/generators/gen-module-map.py` / `gen-arch-index.py` /
     `gen-domain-index.py` / `gen-port-map.py` / `check-route-policy.py --map` 再生成即绿。
 
 ## 任务 A：字段名随类型正名（M-6，现在修，一次提交）
@@ -68,7 +68,7 @@ MemoryCatalogService）、LLM Usage（→RemoteApiClientContext，已在 B8 披�
 
 背景：`backend/app/src/main/java/com/ragagent/channel/api/EmbedSessionCatalogPort.java` 有 10 个方法
 （上限 7），系 `EmbedSessionOps` 换名后落入 contract-shape 预算，已登记
-`scripts/contract-shape.baseline.json`（理由在条目内）。终审指出该登记与守卫「不能新增条目」条款冲突；
+`scripts/baselines/contract-shape.baseline.json`（理由在条目内）。终审指出该登记与守卫「不能新增条目」条款冲突；
 真正解法是拆窄。**这是跨 channel/session 两域的端口契约设计，禁止顺手改代码。**
 
 产出：一份提案文档（建议 `docs/internal/plans/embed-session-port-split-proposal.md`），内容：

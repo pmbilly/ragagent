@@ -162,7 +162,7 @@ WP0 现状保护
 ### 执行清单
 
 - [ ] 保留现有 CI 的 IT 源码发现检查，但不能只依赖 `class ...IT` 文本数量。
-- [ ] 新增一个使用 Python 标准库的校验脚本，建议位置：`scripts/verify-pg-tenant-isolation-reports.py`；也可使用等价的现有测试基础设施。
+- [ ] 新增一个使用 Python 标准库的校验脚本，建议位置：`scripts/dev/verify-pg-tenant-isolation-reports.py`；也可使用等价的现有测试基础设施。
 - [ ] 校验以下两个报告必须存在：
   - `TEST-com.ragagent.persistence.PostgresTenantIsolationIT.xml`
   - `TEST-com.ragagent.persistence.PostgresTenantLineAutoIT.xml`
@@ -392,7 +392,7 @@ RAGAGENT_PG_IT=true mvn -pl backend/app \
   -Dit.test='PostgresTenantIsolationIT,PostgresTenantLineAutoIT' \
   failsafe:integration-test failsafe:verify
 
-python3 scripts/verify-pg-tenant-isolation-reports.py
+python3 scripts/dev/verify-pg-tenant-isolation-reports.py
 ```
 
 要求：

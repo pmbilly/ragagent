@@ -1,4 +1,4 @@
-<!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
+<!-- 由 scripts/generators/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
 427 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。

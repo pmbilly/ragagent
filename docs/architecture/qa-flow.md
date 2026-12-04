@@ -1,7 +1,7 @@
 # 问答主链路（QA Flow）
 
 > 目标：新人 20 分钟能说清「一次提问从 HTTP 到 LLM 经过哪些步骤、改一个需求动哪里」。
-> 文中 `{@code 类名}` 由 `scripts/check-qa-flow.py` 校验真实存在（防过期）。
+> 文中 `{@code 类名}` 由 `scripts/checks/check-qa-flow.py` 校验真实存在（防过期）。
 
 ## 1. 端到端时序
 

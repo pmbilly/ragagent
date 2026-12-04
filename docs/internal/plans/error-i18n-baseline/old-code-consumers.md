@@ -74,9 +74,9 @@
 
 ## 5. OpenAPI / 契约基线（4 条）
 
-- `scripts/api-envelope.baseline.json` — **不含错误码数值**（仅登记外壳例外）
+- `scripts/baselines/api-envelope.baseline.json` — **不含错误码数值**（仅登记外壳例外）
 - `scripts/*.baseline.json`、`endpoint-inventory.json`、`contract-shape.baseline.json`、`json-key-freeze.baseline.json` — 数值段 grep 零命中
-- `scripts/migrate-domain.py:18,57-58,219,236` — `CODE_BY_STATUS = {400:1000,…}` 与硬编码 `1002`（一次性迁移工具，硬编码旧码；B14 不影响其历史用途，留档即可）
+- `scripts/tools/migrate-domain.py:18,57-58,219,236` — `CODE_BY_STATUS = {400:1000,…}` 与硬编码 `1002`（一次性迁移工具，硬编码旧码；B14 不影响其历史用途，留档即可）
 - `backend/app/src/test/resources/contracts/openapi-snapshot.json` — 308 路径，sha256 前缀 `d0c23dcbf2dc6bb6`（B0 冻结值）
 
 ## 汇总

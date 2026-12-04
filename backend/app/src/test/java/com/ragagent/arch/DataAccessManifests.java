@@ -49,9 +49,9 @@ final class DataAccessManifests {
 
     static final Path REPO = SourceRoots.repoRoot();
 
-    static final String COVERAGE_JSON = "scripts/data-access-statement-coverage.json";
-    static final String OWNERSHIP_JSON = "scripts/sql-table-ownership.json";
-    static final String TENANT_JSON = "scripts/tenant-sql-exceptions.json";
+    static final String COVERAGE_JSON = "scripts/baselines/data-access-statement-coverage.json";
+    static final String OWNERSHIP_JSON = "scripts/baselines/sql-table-ownership.json";
+    static final String TENANT_JSON = "scripts/baselines/tenant-sql-exceptions.json";
 
     static final Set<Class<? extends java.lang.annotation.Annotation>> SQL_ANNOTATIONS = Set.of(
             Select.class, Insert.class, Update.class, Delete.class);

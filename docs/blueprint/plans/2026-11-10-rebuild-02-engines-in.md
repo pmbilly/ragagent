@@ -562,7 +562,7 @@ src/main 子包分布：model-runtime 的 `llm.provider` 36 文件、`adapter.pr
 
 ## 1.16 stub 场景清单
 
-`scripts/stub-llm-server.py`（默认端口 8181）。现有场景已在冻结点实现，标注“新增”的由本计划 Task 9 扩展，扩展开关是请求末条 user 消息里的 `<<SCENARIO:xxx>>` 标记，与现有写法一致。
+`scripts/tools/stub-llm-server.py`（默认端口 8181）。现有场景已在冻结点实现，标注“新增”的由本计划 Task 9 扩展，扩展开关是请求末条 user 消息里的 `<<SCENARIO:xxx>>` 标记，与现有写法一致。
 
 | 场景 | 端点 | 状态 | 行为 | 对应能力（5.10.1 编号） |
 |---|---|---|---|---|
@@ -580,7 +580,7 @@ src/main 子包分布：model-runtime 的 `llm.provider` 36 文件、`adapter.pr
 | `badjson` | 流式 | 新增 | `tool_calls.arguments` 为尾逗号加非法转义的坏 JSON | 11、12 |
 | `truncated` | 流式 | 新增 | `finish_reason=length` 且 `arguments` 从中间截断 | 12、18 |
 
-`scripts/stub-ollama-server.py`（默认端口 8182）：HEAD `/` 返回 200，GET `/api/version` 返回 `w5b-stub`，GET `/api/tags` 返回 `stub-model:latest`，POST `/api/pull` 返回四行 NDJSON 进度。用途是本计划 Task 2 的 Ollama 管理面用例（拉取进度、版本、模型列表），不扩展。
+`scripts/tools/stub-ollama-server.py`（默认端口 8182）：HEAD `/` 返回 200，GET `/api/version` 返回 `w5b-stub`，GET `/api/tags` 返回 `stub-model:latest`，POST `/api/pull` 返回四行 NDJSON 进度。用途是本计划 Task 2 的 Ollama 管理面用例（拉取进度、版本、模型列表），不扩展。
 
 ## 1.17 不适用的表
 
@@ -1109,7 +1109,7 @@ git commit -m "refactor(retrieval): 拆混合检索与引擎适配的大类，�
 - Modify: `backend/agent-engine/src/main/java/com/ragagent/agentengine/**`
 - Create: `backend/agent-engine/src/test/java/com/ragagent/agentengine/{react,compaction,context,tool,event,skill}/**`（1.11 的 41 项用例）
 - Modify: `backend/config/checkstyle-suppressions-engines.xml`（删 agent-engine 的 6 条：`react`、`context`、`compaction`、`prompt`、`skill`、`tool`）
-- Modify: `scripts/stub-llm-server.py`（新增 `empty`、`repeat`、`slow`、`slowtool`、`badjson`、`truncated` 六个场景）
+- Modify: `scripts/tools/stub-llm-server.py`（新增 `empty`、`repeat`、`slow`、`slowtool`、`badjson`、`truncated` 六个场景）
 - Modify: `docs/migration/handoff-engines-spi.md`（补“agent 事件与工具”小节）
 
 **Interfaces:**
@@ -1118,7 +1118,7 @@ git commit -m "refactor(retrieval): 拆混合检索与引擎适配的大类，�
 
 - [ ] **Step 1: 扩展 stub 与写失败测试**
 
-在 `scripts/stub-llm-server.py` 的 `SCENARIOS` 加 `empty`、`repeat`，在 `chat` 分支加 `slow`、`slowtool`、`badjson`、`truncated` 四个分支（行为见 1.16）。原场景不改。
+在 `scripts/tools/stub-llm-server.py` 的 `SCENARIOS` 加 `empty`、`repeat`，在 `chat` 分支加 `slow`、`slowtool`、`badjson`、`truncated` 四个分支（行为见 1.16）。原场景不改。
 
 先写 1.11 表里 F 组的用例（第 5、10、11、12、13、14、15、16、17、18、19、21、24、31 项），用真实 stub 进程（`subprocess.Popen` 起 python），断言具体事件序列。
 
@@ -1140,14 +1140,14 @@ Expected: PASS。`grep -c "@Test"` 统计的新用例数不少于 41。
 
 用 F 组用例覆盖 `early-error`、`early-close`、`slow`、`slowtool`、`empty`、`repeat`、`badjson`、`truncated` 八个场景，每个场景至少一条用例断言可解释的收束路径（错误帧、拒执、看门狗中断、nudge 重试、重复收束）。
 
-Run: 同 Step 3 的命令，`Expected: PASS`。`scripts/stub-llm-server.py` 改动随本步骤提交。
+Run: 同 Step 3 的命令，`Expected: PASS`。`scripts/tools/stub-llm-server.py` 改动随本步骤提交。
 
 - [ ] **Step 5: 删豁免并提交**
 
 删 agent-engine 的 6 条 suppress，跑 `mvn -s C:/Users/jiangguifan/.m2/settings-coding-uat.xml -f backend/pom.xml -pl agent-engine -am verify`，Expected: BUILD SUCCESS，Checkstyle 违规为 0。
 
 ```bash
-git add backend/agent-engine backend/config/checkstyle-suppressions-engines.xml scripts/stub-llm-server.py docs/migration/handoff-engines-spi.md
+git add backend/agent-engine backend/config/checkstyle-suppressions-engines.xml scripts/tools/stub-llm-server.py docs/migration/handoff-engines-spi.md
 git commit -m "refactor(agent-engine): 拆 ReAct 与上下文大类，41 项能力用例与故障注入落地"
 ```
 

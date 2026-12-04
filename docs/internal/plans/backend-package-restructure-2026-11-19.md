@@ -469,7 +469,7 @@ ragagent/
 
 | 步 | 内容 | 规模 | 验收 |
 |---|---|---|---|
-| **B1** | 落地域分级：`scripts/capability-kinds.json` 加 `level` 字段；`check-domain-contracts.py` 从"禁跨域"改为"禁下级→上级 + 禁同级，允许上级→下级 `api`" | 19 域 + 1 守卫 | 现状仍 0 违规（当前无跨域 import，规则收紧前先证明不误报） |
+| **B1** | 落地域分级：`scripts/baselines/capability-kinds.json` 加 `level` 字段；`check-domain-contracts.py` 从"禁跨域"改为"禁下级→上级 + 禁同级，允许上级→下级 `api`" | 19 域 + 1 守卫 | 现状仍 0 违规（当前无跨域 import，规则收紧前先证明不误报） |
 | **B2** | 建 14 个 `app/<域>/api` 包（含 `package-info`），搬 88 个域专属契约 | 88 类型 | 每域一次全量；`contract` 剩余数单调递减 |
 | **B3** | 引擎面归位：`agent` 24 + `model` 16 + `retrieval` 13 → 三个引擎的 `api/`，mixin 随类型搬（S1 机制） | 53 类型 | 金片 1339 逐字节不变 |
 | **B4** | 135 个共享类型下沉 `framework`；`platform` 改名 `framework`；删 `contract` | 135 类型 | `contract` 目录为空可删 |
@@ -505,7 +505,7 @@ platform 侧的唯一使用者。
 
 **根因在目标模块自身**：`model-runtime` 的 `llm`（实现）与 `modelruntime`（装配）本来就互引；契约放进该模块的任何新包，都会因为「实现包 import 它」而并入那个既有的 SCC。
 
-**判据**：搬契约到某模块前，先跑 `python3 scripts/check-package-cycles.py` 看该模块内部是否已有环；有环则先解内部的环。`retrieval-engine` 能成功（P4-4/P4-5）正是因为它内部无环。
+**判据**：搬契约到某模块前，先跑 `python3 scripts/checks/check-package-cycles.py` 看该模块内部是否已有环；有环则先解内部的环。`retrieval-engine` 能成功（P4-4/P4-5）正是因为它内部无环。
 
 **解法**（2026-11-20 验证）：把契约放到**不会产生反向边**的命名空间。实测 `com.ragagent.llm.api` 可行——`model-runtime` 内部只存在 `modelruntime.* → llm.*` 单向依赖，把 api 放进 `llm` 命名空间下，`llm.ollama → llm.api` 属包内引用，不产生新的跨包边。故 4 个 Ollama 类型已归位到 `llm.api`，包级环仍为 0。
 
@@ -974,7 +974,7 @@ P4 是唯一真正需要改业务逻辑的阶段，也是唯一无法预估算�
 1. **闭包**：只要还有一个「留在原处」的引用者，类型就搬不走。任何归属估算必须逐轮迭代到不动点。
 2. **R10 + kind**：跨域只允许「上级 → 下级、且目标是 `api`/`dto`」，跨 kind 一律禁。
 3. **金片**：`*ContractTest` 逐字节不变。JSON mixin 拆分尤其依赖它——序列化策略改一点，报文字节就变。
-4. **包级环**：搬入模块前先跑 `scripts/check-package-cycles.py`；契约要放在「被依赖方」的命名空间。
+4. **包级环**：搬入模块前先跑 `scripts/checks/check-package-cycles.py`；契约要放在「被依赖方」的命名空间。
 
 ### 12.7 终态
 

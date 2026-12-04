@@ -79,7 +79,7 @@ Boot 3.5.16 对应蓝图中的 Jackson 2.21.4。实施时以实际依赖树为�
 
 - `bash scripts/run-guards.sh`：**62/62 通过**。
 - `frontend/npm run check:api`：通过；生成的 `packages/api-client/src/schema.d.ts` 与入库 OpenAPI 派生快照一致。
-- `python3 scripts/check-domain-contracts.py --list`：通过；当时识别到 **36 条域间边、269 个引用类**，其中 35 条为 level-ok，1 条为 `session → agenttools` 族内例外；clearable=0、owner=0、跨域实体 import=0。
+- `python3 scripts/checks/check-domain-contracts.py --list`：通过；当时识别到 **36 条域间边、269 个引用类**，其中 35 条为 level-ok，1 条为 `session → agenttools` 族内例外；clearable=0、owner=0、跨域实体 import=0。
 - 包级 SCC 基线仍有 4 组，不能宣称“全仓包环已经清零”。
 - 当前仍有 54 个 `check-*.py`；本批不承担“全部删除 Python 守卫”的目标。
 
@@ -396,7 +396,7 @@ git status --short --branch
 git rev-parse HEAD
 
 mvn -B clean verify
-python3 scripts/test-summary.py
+python3 scripts/dev/test-summary.py
 bash scripts/run-guards.sh
 mvn -B spotless:check
 
@@ -411,7 +411,7 @@ cd ..
 说明：
 
 - `mvn clean verify` 已触发 app 的 `process-test-classes` 守卫，但仍单独运行 `bash scripts/run-guards.sh`，保留与 CI guards job 完全一致的证据。
-- `python3 scripts/test-summary.py` 必须输出失败和跳过清单；与 BM-0 分模块对账，不写死永久测试总数。
+- `python3 scripts/dev/test-summary.py` 必须输出失败和跳过清单；与 BM-0 分模块对账，不写死永久测试总数。
 - 前端测试数与 BM-0 对账；减少必须解释。
 
 ### 5.3 真 PostgreSQL IT
@@ -423,7 +423,7 @@ cd ..
 ```bash
 mvn -B -q -DskipTests install
 RAGAGENT_PG_IT=true mvn -B -Pit -pl backend/app verify
-python3 scripts/verify-pg-tenant-isolation-reports.py backend/app/target/failsafe-reports
+python3 scripts/dev/verify-pg-tenant-isolation-reports.py backend/app/target/failsafe-reports
 ```
 
 若实施者改为在其他定向 Maven 命令中使用 `-pl backend/app`，必须加 `-am`，确保上游模块同 reactor 构建。例如：
@@ -441,7 +441,7 @@ mvn -B -pl backend/app -am \
 在真 PG 已灌迁移、jar 已构建后：
 
 ```bash
-bash scripts/ci-smoke.sh
+bash scripts/dev/ci-smoke.sh
 ```
 
 通过标准至少包括：
@@ -482,7 +482,7 @@ mvn -B dependency:tree -Dverbose \
 5. 按 CI 环境执行真 PG IT 与报告硬门槛。
 6. 执行真实 jar 启动冒烟。
 7. 按 CI docker job 构建服务端镜像，并检查 `/app/app.jar` 与 `/app/build/generated-migrations/V1__baseline.sql` 均存在。
-8. 保存依赖树和 `python3 scripts/check-domain-contracts.py --list` 输出。
+8. 保存依赖树和 `python3 scripts/checks/check-domain-contracts.py --list` 输出。
 9. 记录每个 Maven 模块的 run/failure/error/skipped、前端测试数、守卫数、IT 数、跳过项和原因。
 10. 把结果写入 §14，不在此任务修改业务代码。
 
@@ -521,7 +521,7 @@ docs: 冻结 Boot 与 Modulith 实施基线
 - `docs/03-整体架构.md`；
 - `docs/02-技术栈原理与优缺点.md`；
 - `docs/详细技术文档.md`；
-- `scripts/check-version-consistency.py`；
+- `scripts/checks/check-version-consistency.py`；
 - 被编译或测试失败证明必须调整的源码/测试。
 
 历史计划、归档和历史交接文档中的旧版本不批量改写。
@@ -562,7 +562,7 @@ docs: 冻结 Boot 与 Modulith 实施基线
 临时把 README 的 Boot badge 改成与 POM 不一致的次版本，运行：
 
 ```bash
-python3 scripts/check-version-consistency.py
+python3 scripts/checks/check-version-consistency.py
 ```
 
 必须非零退出；恢复后必须重新通过。探针不得提交，恢复时只还原探针改动。
@@ -649,10 +649,10 @@ test(backend): 建立 17 域 Spring Modulith 结构模型
 
 至少使用两种证据交叉对账：
 
-1. `python3 scripts/check-domain-contracts.py --list` 的源码 import 边；
+1. `python3 scripts/checks/check-domain-contracts.py --list` 的源码 import 边；
 2. ArchUnit `getDirectDependenciesFromSelf()` 的字节码依赖，覆盖无 import 的全限定名、方法调用等形态；
 3. BM-2 的 Modulith violations；
-4. `scripts/capability-kinds.json` 的 level；
+4. `scripts/baselines/capability-kinds.json` 的 level；
 5. `PackageRestructureBoundaryTest` 的 17 域与 R-1 规则。
 
 每条记录至少包含：
@@ -1000,12 +1000,12 @@ BusinessApplicationModules.of().verify();
 逐项实际执行并记录：
 
 - [ ] `mvn -B clean verify`；
-- [ ] `python3 scripts/test-summary.py`，分模块测试数与 BM-0 对账，所有减少/新增跳过有解释；
+- [ ] `python3 scripts/dev/test-summary.py`，分模块测试数与 BM-0 对账，所有减少/新增跳过有解释；
 - [ ] `bash scripts/run-guards.sh`，实际数量不少于既有 62，除非 BM-6 有经红态证明的删除；
 - [ ] `mvn -B spotless:check`；
 - [ ] 真 PG `RAGAGENT_PG_IT=true mvn -B -Pit -pl backend/app verify`；
-- [ ] `python3 scripts/verify-pg-tenant-isolation-reports.py backend/app/target/failsafe-reports`；
-- [ ] `bash scripts/ci-smoke.sh`；
+- [ ] `python3 scripts/dev/verify-pg-tenant-isolation-reports.py backend/app/target/failsafe-reports`；
+- [ ] `bash scripts/dev/ci-smoke.sh`；
 - [ ] `frontend/npm run check:api`；
 - [ ] `frontend/npm run type-check`；
 - [ ] `frontend/npm test`；

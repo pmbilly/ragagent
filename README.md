@@ -152,7 +152,7 @@ mkdir -p config && cp deploy/builtin_models.yaml.example config/builtin_models.y
 docker compose up -d
 
 # 4) 启动后端（:8083；脚本先构建再起 jar，环境变量口径与 dev-env.sh 一致）
-bash scripts/java-server-up.sh
+bash scripts/dev/java-server-up.sh
 
 # 5) 启动前端（:5173，/api 代理到 8083）
 cd frontend && npm ci && npm run dev
@@ -161,13 +161,13 @@ cd frontend && npm ci && npm run dev
 起服前可以先体检，缺什么会直接给修复命令：
 
 ```bash
-bash scripts/doctor.sh
+bash scripts/dev/doctor.sh
 ```
 
 也可以一条命令起基础设施 + 后端（日志落在 `/tmp/ragagent-java-server.log`）：
 
 ```bash
-bash scripts/dev-up.sh              # 加 --with-frontend 连同前端一起起
+bash scripts/dev/dev-up.sh              # 加 --with-frontend 连同前端一起起
 ```
 
 起服日志会打印一行 `[capabilities]`（检索 / JWT 密钥来源 / 存储目录 / Redis / 流管理器）；检索关闭或 JWT 随机生成会另起 WARN。
@@ -220,7 +220,7 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 - **风格**：REST + JSON（键一律 camelCase），流式接口走 SSE
 - **认证**：`Authorization: Bearer <JWT>`；服务间/脚本可用 API Key
 - **响应外壳**：统一 `{ "code": …, "message": …, "data": … }`，错误码与可空字段显式声明
-- **API 文档**：默认关闭；本地 `SPRINGDOC_ENABLED=true bash scripts/java-server-up.sh` 后访问 `http://localhost:8083/scalar`（Scalar UI，生产保持 false）
+- **API 文档**：默认关闭；本地 `SPRINGDOC_ENABLED=true bash scripts/dev/java-server-up.sh` 后访问 `http://localhost:8083/scalar`（Scalar UI，生产保持 false）
 
 三组前缀：`/api/admin/v1`（控制台 JWT）、`/api/open/v1`（API Key / MCP 集成）、
 `/api/v1`（访客/挂件与基础设施）。同一能力可双挂（如知识库、模型、会话；控制器方法相同）。

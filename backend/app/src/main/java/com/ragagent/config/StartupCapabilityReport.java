@@ -95,7 +95,7 @@ public class StartupCapabilityReport implements InitializingBean {
         }
     }
 
-    /** 只探 TCP 可达性，不做 AUTH（密码错由 scripts/doctor.sh 在起服前抓）。 */
+    /** 只探 TCP 可达性，不做 AUTH（密码错由 scripts/dev/doctor.sh 在起服前抓）。 */
     private String redisTarget() {
         String host = environment.getProperty("spring.data.redis.host", "localhost");
         int port = environment.getProperty("spring.data.redis.port", Integer.class, 6379);

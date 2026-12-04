@@ -2661,7 +2661,7 @@ $$;
 
 `V20261110_01__DDL_rebuild_framework_placeholder_jiangguifan.sql`：只含授权，没有表。内容是 `GRANT USAGE ON SCHEMA public TO ragagent_app;` 加两条 `ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ragagent_app;` 与 `... GRANT USAGE, SELECT ON SEQUENCES TO ragagent_app;`。`ALTER DEFAULT PRIVILEGES` 对执行迁移的属主账号之后创建的对象生效，所以后续各域的表自动授权给应用角色。`PostgresContainerTest` 在容器里先建同名角色（Task 5），所以测试与生产用同一份迁移。
 
-`backend/app/scripts/dev-db.sh`：`set -euo pipefail`，对本机开发栈的 PostgreSQL 容器执行：用 `deploy/db/init/10-roles.sql` 建应用角色，再 `CREATE DATABASE ragagent_rebuild`（已存在则跳过）。用 `docker exec -i <容器> psql -U postgres -v ON_ERROR_STOP=1`，从标准输入喂 SQL。容器名取 `PG_CONTAINER`，默认 `WeKnora-postgres-dev`（本机发布 15432 的就是它；计划原写的 `RagAgent-postgres-dev` 无端口映射，见 deviations）。容器不存在时打印“先执行 bash scripts/dev-up.sh 起开发栈”并退出非零。
+`backend/app/scripts/dev-db.sh`：`set -euo pipefail`，对本机开发栈的 PostgreSQL 容器执行：用 `deploy/db/init/10-roles.sql` 建应用角色，再 `CREATE DATABASE ragagent_rebuild`（已存在则跳过）。用 `docker exec -i <容器> psql -U postgres -v ON_ERROR_STOP=1`，从标准输入喂 SQL。容器名取 `PG_CONTAINER`，默认 `WeKnora-postgres-dev`（本机发布 15432 的就是它；计划原写的 `RagAgent-postgres-dev` 无端口映射，见 deviations）。容器不存在时打印“先执行 bash scripts/dev/dev-up.sh 起开发栈”并退出非零。
 
 `backend/app/README.md`：本地起法三步，起开发栈、执行 `dev-db.sh`、打包后用 `java -jar backend/app/target/app-0.1.0-SNAPSHOT.jar --spring.profiles.active=dev` 启动；环境变量表；`curl localhost:8080/actuator/health`。
 
@@ -2674,7 +2674,7 @@ Expected: PASS，2 个用例全绿。
 
 Run:
 ```bash
-bash scripts/dev-up.sh        # 若开发栈未起；该脚本会起后端，这里只需要其中的 PostgreSQL 与 Redis
+bash scripts/dev/dev-up.sh        # 若开发栈未起；该脚本会起后端，这里只需要其中的 PostgreSQL 与 Redis
 bash backend/app/scripts/dev-db.sh
 export REDIS_PASSWORD="$(grep '^REDIS_PASSWORD=' .env | cut -d= -f2)"
 mvn -f backend/pom.xml -pl app -am -DskipTests package
@@ -3284,7 +3284,7 @@ spec 第 6 节第 2 步要求「在冻结点的旧系统上录制控制台与挂
 - Modify: `.gitignore`（排除 `tests/e2e/.auth/`、`tests/e2e/test-results/`）
 
 **Interfaces:**
-- Consumes: Task 0 的旧系统副本 `../ragagent-legacy`、旧系统的 `scripts/dev-up.sh` 与 `scripts/stub-llm-server.py`
+- Consumes: Task 0 的旧系统副本 `../ragagent-legacy`、旧系统的 `scripts/dev/dev-up.sh` 与 `scripts/tools/stub-llm-server.py`
 - Produces:
   - 环境变量：`BASE_URL`（被测前端，默认 `http://localhost:5173`）、`E2E_USER`、`E2E_PASSWORD`、`E2E_CHANNEL_ID`（挂件用例用，由 `channel` 批次创建后回填）
   - 用例标题以 `[域标签]` 开头，域标签与路线图 3.3 的域名一致，可单域运行：`npx playwright test --grep "\[knowledge\]"`
@@ -3299,7 +3299,7 @@ spec 第 6 节第 2 步要求「在冻结点的旧系统上录制控制台与挂
 5. 用例自己通过界面造数据，结束时通过界面清理，不依赖接口种子，也不依赖前一个用例留下的数据。知识库名、渠道名等带时间戳后缀。
 6. 登录态用 `storageState` 复用，在 `global-setup.ts` 里登录一次，存到 `tests/e2e/.auth/admin.json`。
 7. 快照范围取各页面的主内容区域，由 `helpers/regions.ts` 里每个页面一个具名定位器，不抓侧边栏与全局顶栏，避免无关改动让全部快照一起失效。
-8. 需要 LLM 的流程（问答、挂件、工具调用）用旧系统自带的 `scripts/stub-llm-server.py` 作为模型，回答固定。`model` 批次负责在界面里建这个模型并设为默认，其余批次依赖它。
+8. 需要 LLM 的流程（问答、挂件、工具调用）用旧系统自带的 `scripts/tools/stub-llm-server.py` 作为模型，回答固定。`model` 批次负责在界面里建这个模型并设为默认，其余批次依赖它。
 9. Playwright 版本要求支持 `toMatchAriaSnapshot` 的具名快照文件（1.51 及以上），写进 `package.json`。
 
 **页面清单**（盘点来源：冻结点 `frontend/src/router/index.ts`、`views/settings/Settings.vue` 的分组与 `config/integrations.ts`。Step 3 用浏览器在旧系统上逐页核对，核对结果与偏差写进 `PAGES.md` 并登记 `deviations.md`）
@@ -3353,7 +3353,7 @@ Run:
 ```bash
 cd ../ragagent-legacy
 cp -n .env.example .env
-bash scripts/dev-up.sh
+bash scripts/dev/dev-up.sh
 curl -s localhost:8083/health
 grep -n "VITE_DEV_PROXY_TARGET" frontend/vite.config.ts
 ```
@@ -3366,7 +3366,7 @@ Expected: 前端在 5173 可访问。`npm run dev` 在前台阻塞，用另一�
 
 确认管理员账号怎么来：读 `../ragagent-legacy/.env.example` 与 `docs/17-多租户认证与RBAC.md`，并在浏览器打开 `/login` 看是否走 `autoSetup` 免登录。把答案写进 `tests/e2e/README.md`。若旧系统走免登录，`auth/login.spec.ts` 的账号密码用例标 `test.fixme(true, '旧系统免登录')`，其余用例用 `global-setup.ts` 里取得的会话。
 
-`stub/start-stub-llm.sh`：起 `../ragagent-legacy/scripts/stub-llm-server.py`，打印监听地址，`model` 批次用这个地址建模型。
+`stub/start-stub-llm.sh`：起 `../ragagent-legacy/scripts/tools/stub-llm-server.py`，打印监听地址，`model` 批次用这个地址建模型。
 
 - [ ] **Step 2: 写基础设施**
 
@@ -3453,7 +3453,7 @@ Expected: 全部通过，`skipped` 只包含 `PAGES.md` 里状态为 `条件页`
 
 `expected` 是人工标注的「正确答案」。spec 第 6 节第 2 步写的是「固定一组问题与期望命中的分块」，只用旧系统 top10 作基线不够：旧系统漏掉的问题，新系统同样漏也会被算满分。标注方式：先跑一次旧系统拿到 top10，人工从其中挑出真正相关的前 1 到 3 个分块填进 `expected`；某个问题旧系统一个都没命中时，人工从语料里找出正确分块，用相同的哈希算法算出 `contentSha1` 填进去，这样这条用例同时能测出新旧系统的差距。
 
-**embedding 模型。** 检索质量取决于真实的 embedding 模型。`scripts/stub-llm-server.py` 的 `/embeddings` 固定返回 3 维向量 `[0.1, 0.2, 0.3]`，用它建出的向量检索没有语义，不能作为召回基线。执行方在旧系统里配置一个真实的 embedding 模型，把模型名与 endpoint 写进 `README.md`。新旧系统必须用同一个模型，否则对比无意义。API Key 不进仓库，用环境变量 `EMBEDDING_API_KEY`。
+**embedding 模型。** 检索质量取决于真实的 embedding 模型。`scripts/tools/stub-llm-server.py` 的 `/embeddings` 固定返回 3 维向量 `[0.1, 0.2, 0.3]`，用它建出的向量检索没有语义，不能作为召回基线。执行方在旧系统里配置一个真实的 embedding 模型，把模型名与 endpoint 写进 `README.md`。新旧系统必须用同一个模型，否则对比无意义。API Key 不进仓库，用环境变量 `EMBEDDING_API_KEY`。
 
 - [ ] **Step 1: 写语料与问题集**
 

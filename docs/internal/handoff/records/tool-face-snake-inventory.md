@@ -7,7 +7,7 @@
 > - 跨面同批：`ReferencesSupport`（引用载荷）与 `QaAttachmentResolver`（附件卡）的键必须与工具面同批改，否则 `ModelOutput` 渲染器读不到（实测复现）。
 > - 保留 snake（非遗留）：工具名 36 个、schema enum 值（`list_servers`/`list_tools`…）、外部载荷读侧（`ocr_text`/`original_url`）、
 >   websearch metadata `published_at`、JDBC 列名、SSE/事件面同名键（`session_id`/`tool_name`）、citation markup 属性 `chunk_id`。
-> - 闸门：后端 4,836/0；前端 734/734 + `vue-tsc` 0 错；`scripts/check-json-key-case.py --strict` 绿（已摘除 `agent/tools/` 冻结豁免）。
+> - 闸门：后端 4,836/0；前端 734/734 + `vue-tsc` 0 错；`scripts/checks/check-json-key-case.py --strict` 绿（已摘除 `agent/tools/` 冻结豁免）。
 > - 过程发现（真问题）：`ToolPolicy.sourceArgumentAllowed` 与 `SourceToolCodec` 共 6 处 `key.toLowerCase()` 键比较在 snake 时代是恒等操作，
 >   改 camel 后全失配（句柄解析/检索目标/MCP 路由连锁挂）——已改大小写不敏感；详见 B88 记录。
 

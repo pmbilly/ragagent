@@ -141,8 +141,8 @@ frontend/                              （现 frontend/ 整体迁移为 workspac
 
 ### 需要同步的守卫锚点（拆分必改）
 
-- `scripts/check-fe-contract-keys.py:40` 的 `FE_DIRS = ("frontend/src",)` → 改为 `("apps/console/src", "apps/widget/src", "packages")`（前端契约键扫描面随包迁移）；
-- `scripts/check-contract-sync.py:106` 的前端 `frontend/src/api/**` 提示路径同步更新；
+- `scripts/checks/check-fe-contract-keys.py:40` 的 `FE_DIRS = ("frontend/src",)` → 改为 `("apps/console/src", "apps/widget/src", "packages")`（前端契约键扫描面随包迁移）；
+- `scripts/checks/check-contract-sync.py:106` 的前端 `frontend/src/api/**` 提示路径同步更新；
 - 两个守卫加入 run-guards 后仍须全绿（前端源码位置变了但 snake/camel 键判定不变）。
 
 ---

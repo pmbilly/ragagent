@@ -13,7 +13,7 @@ import java.lang.annotation.Target;
  * {@link ApiResultInterceptor} 打标识别）。
  *
  * <p>约定：未标注的控制器保持历史形状不变；新控制器**必须**标注，或进
- * {@code scripts/api-envelope.baseline.json} 的待迁移清单 —— 由守卫 {@code check-api-envelope}
+ * {@code scripts/baselines/api-envelope.baseline.json} 的待迁移清单 —— 由守卫 {@code check-api-envelope}
  * 强制，清单**只许减不许增**。</p>
  */
 @Target(ElementType.TYPE)

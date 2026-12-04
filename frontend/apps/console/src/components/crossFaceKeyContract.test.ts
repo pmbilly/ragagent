@@ -521,7 +521,7 @@ test('B149 回归钉：1001006013 details 的键面（knowledgeBases）不得回
   // ModelService 亲手构造的 1001006013 details 键面全 camel（唯一漏网的 knowledge_bases 已换锚）；
   // snake 读写会让「模型被占用」对话框静默空掉。三处 = api 类型 + 视图读侧 + 视图源码扫描断言。
   //
-  // 为什么只有这一项：预设 kbFilter 的 allOf/noneOf 不在此钉——scripts/check-fe-contract-keys.py
+  // 为什么只有这一项：预设 kbFilter 的 allOf/noneOf 不在此钉——scripts/checks/check-fe-contract-keys.py
   // 已天然覆盖它（后端已无对应 snake 字面量 ⇒ 前端任何文件再写即「新增即红」，覆盖面比钉子更全）；
   // 而 knowledge_bases 在 backend 仍作为 DB 表名/模板令牌存在 ⇒ 按守卫设计被跳过，故须在此显式钉住。
   const forbidSnake = (rel: string, why: string) => assert.doesNotMatch(

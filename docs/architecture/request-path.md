@@ -90,7 +90,7 @@ backend/app/src/main/java/com/ragagent/session/qa/config/QaWiring.java
 
 ### 3. 身份不随虚拟线程走
 
-`TenantContext` 是 ThreadLocal 语义。跨虚拟线程/异步任务时必须显式传快照；漏一次就是"owner 为空 / 静默 0 行"。全仓 28 个 `capture()` 站点统一经 `TenantScope`（`run`/`supply`/`callable`）在边界显式快照，并由 `scripts/check-tenant-scope.py` 守卫禁止新的裸 `capture`/`replay`。这是全仓最容易被"优化"掉、也最容易埋隐 bug 的契约。
+`TenantContext` 是 ThreadLocal 语义。跨虚拟线程/异步任务时必须显式传快照；漏一次就是"owner 为空 / 静默 0 行"。全仓 28 个 `capture()` 站点统一经 `TenantScope`（`run`/`supply`/`callable`）在边界显式快照，并由 `scripts/checks/check-tenant-scope.py` 守卫禁止新的裸 `capture`/`replay`。这是全仓最容易被"优化"掉、也最容易埋隐 bug 的契约。
 
 ### 4. 一轮的收尾不在主链路里
 

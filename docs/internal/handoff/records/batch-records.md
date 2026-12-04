@@ -174,7 +174,7 @@
 
 **✅ B9（2026-10-02，Go 锚点：政策 + 执行机制落地；清扫仍"随触碰"，不立专项）**
 - **政策（§4 原定，本批不动）**：Go 锚点注释**随触碰清洗，先摘不变量信息再删锚点，不搞专项大扫除**；判据样板是 agent 域（479 处 / 186 文件一次随批清扫，§13.11/13.13：「真实不变量改中性陈述保留」）。故 B9 **没有"清完 6,157 处"这一说**——它是长尾卫生项。
-- **本批补的是缺失的执行机制**：`scripts/check-go-anchors.py`（按**文件**计基线的棘轮：只许减不许增）+ `scripts/go-anchors.baseline.json` + CI `guards` job 一行。以后顺手写新锚点、或把旧锚点抄进新文件，**CI 直接红**；反之净减不设门槛（不制造一次性大扫除压力）。
+- **本批补的是缺失的执行机制**：`scripts/checks/check-go-anchors.py`（按**文件**计基线的棘轮：只许减不许增）+ `scripts/baselines/go-anchors.baseline.json` + CI `guards` job 一行。以后顺手写新锚点、或把旧锚点抄进新文件，**CI 直接红**；反之净减不设门槛（不制造一次性大扫除压力）。
 - **口径刻意窄，避免误伤**（写进脚本头部）：
   - 统计：`对照 Go`（含 `对照Go`）与 `波 N`（移植波次编号，脱开当时分批语境即无意义）；
   - **不统计** `golden`（契约金片基建 `GoldenContract`/`golden(...)` 是本仓正式机制；knowledge 模块另有自己的扫描器禁它，那是该模块既定口径）与 `GORM`（`GORM 隐式行为清单` 是约定 §3 要求的**结构化段落**，属要保留的信息而非锚点）。
@@ -308,7 +308,7 @@
 - **嵌套层收口（B18 遗留）**：`questionSuggestions` 下的 7 个键（`followUps`/`maxContextTurns`/`suppressOnFallback`/`suppressWhenAnswerAsksQuestion`/`knowledgeFallback`/`allowRegenerate`/`additionalInstruction`）→ camel：后端 4 文件 33 处 + 前端 3 文件 40 处 + 夹具 17 个 247 处 + 测试 10 处。
 - **落库迁移**：`V3__agent_config_keys_camel.sql` 扩到 **66 键**（含嵌套；函数本就递归）。⚠️ **修正 WHERE**：原条件只看**顶层**键 ⇒ 会漏掉「顶层已 camel、嵌套仍 snake」的行（实测残留 3 行）；改为「转换结果确有变化才更新」（jsonb 键序规范化 ⇒ 无改名时等值）。重跑后残留 **0**。
 - **两个新守卫（本批最重要产出）**：
-  1. `scripts/check-fe-contract-keys.py` + 基线 `scripts/fe-snake-contracts.baseline.json`（42 条，逐条带豁免理由）**接入 CI guards job**：前端一旦出现「后端只认 camel」的 snake 契约键即红（只许减不许增）。
+  1. `scripts/checks/check-fe-contract-keys.py` + 基线 `scripts/baselines/fe-snake-contracts.baseline.json`（42 条，逐条带豁免理由）**接入 CI guards job**：前端一旦出现「后端只认 camel」的 snake 契约键即红（只许减不许增）。
   2. `AgentConfigKeyUsageTest`：键表**直接解析 V3 迁移**（单一来源），扫描主代码禁止再以 snake 读写 agent 配置键；带「同文件写读对豁免」（如 model-usage 载荷自洽）。**它当场抓出 `ModelService` 两处遗漏**——这类缺陷属源码级扫描才能兜住的盲区（测试全绿也照样漏）。
 - **判定口径（写进两份守卫的注释）**：*这个键是不是「我们定义的、跨进程 JSON 字段」？是 ⇒ camel；否 ⇒ 看那一层的规范（DB=snake、Spring 配置=kebab、环境变量=UPPER_SNAKE、第三方=照抄）。*
 - **登记（未做）**：① `api/knowledge-base` 的 `start_time`/`end_time`：前端仍拼、后端该端点**未声明** ⇒ 筛选不生效（要修的是接线或补参数，属产品取舍）；② `api/auth` 的 `owner_id`：前端**死字段**（后端 API 无此名，前端有 `|| user.id` 兜底）；③ `types/knowledgeProcess.ts` 那批 snake 属逐文档 `process_overrides` 面（已定「未来补后端」，届时一并 camel）。
@@ -341,7 +341,7 @@
 - **闸门**：后端全量 **4713** 绿 + `spotlessCheck` 绿；FE `vue-tsc` 绿 + `tsx --test` **690** 绿 + 契约键棘轮无新增。期间 3 条后端失败均为**测试侧读旧键**（合同测试归一化失配、bootstrap 期望），已按"断言的是契约而非实现"逐条核对后同步。
 
 **🧰 B23（2026-10-02，孤儿夹具审计：工具 + 首次结论）**
-- **工具**：`scripts/audit-contract-fixtures.sh`——**按行为判定，不按名字猜**：① 静态粗筛候选（名字直引 + 明显前后缀拼接者排除）；② 把候选**临时移出** `contracts/` → 跑全量测试；③ 失败报告里被点名的＝**被引用**，其余＝**孤儿**；`trap` 保证无论如何都还原（本次实测工作区零残留）。
+- **工具**：`scripts/tools/audit-contract-fixtures.sh`——**按行为判定，不按名字猜**：① 静态粗筛候选（名字直引 + 明显前后缀拼接者排除）；② 把候选**临时移出** `contracts/` → 跑全量测试；③ 失败报告里被点名的＝**被引用**，其余＝**孤儿**；`trap` 保证无论如何都还原（本次实测工作区零残留）。
 - **首次审计（1344 个夹具）**：候选 131、**被引用 16**、**孤儿 115**（≈8.6%）。被引用侧的失败形态已核实：`contracts/<name>.json.json] cannot be opened because it does not exist`——`golden()` 先试原名、不存在再补 `.json`，两者皆无则**抛异常**（不会静默跳过）⇒ 判定可靠；被引用的 16 个里含 `kg-rename.json`、`ct-create-disabled.json`、`cprev-empty-text.json` 等。
 - **孤儿聚类（前缀）**：`w5a` 14、`wiki` 11、`sys` 10、`w5b` 7、`schk` 7、`ct` 7、`ks` 6、`faq` 5、`mcp` 4、`imc` 4、`emb` 4、`adm` 4、`wsp` 3、`sug` 3、`reg` 3、`ev` 3…（名录见产物 `/tmp/contract-fixture-audit/orphans.txt`，随时可复跑重生成）。
 - **诚实说明（判定边界与删除建议）**：① 判定依赖"缺失即抛"——若某测试改用**带 `exists()` 护栏的自读**，缺文件会静默通过而误判为孤儿；全仓 `contracts` + `exists()` 仅 **2 处**（`W5cFileProxyContractTest:265`、`W5dTerminalEmbedContractTest:121`），且都是**路径选择**护栏（`exists(路径A) ? A : 路径B`，B 不再判存在）⇒ 缺失仍会抛异常，判定不受影响。② **孤儿 ≠ 无用**：它们可能是录制期/走查期的**原始素材**（Go 锚点证据），删除建议只做"对应测试确已删除"的那批，且删后仍可从 git 历史回捞。
@@ -356,7 +356,7 @@
   | 内部/诊断/状态载荷（pipeline 进度、span、同步日志、审计、内存洞察…） | 33 文件 / 127 键 | 待判（多属"诊断面"，倾向登记保留） |
   | FE 可见 | 33 文件 / 42 键 | **真债候选**（如 `chatpipeline/support/ReferencesSupport` 的 `chunk_id/knowledge_title/display_type…`、`PipelineProgress` 的 `candidate_count/search_source…`、`PromptTemplateCatalog` 的 `has_knowledge_base/has_web_search`、mcp/datasource/agent 面若干） |
   | 仅夹具断言 | 23 文件 / 39 键 | 自有面，待判 |
-- **工具**：`scripts/check-json-key-case.py`（`--list` 出待判清单；默认＝**报告**、退出 0；`--strict` 才是闸门，**当前未启用**——启用前置＝批甲/批乙判定完成，现基线只含 3 组已逐条复核的例外）。**边界诚实声明**：按文本模式匹配会命中 **SQL 参数 Map / MyBatis 列名**（`*Repository` 的 `deleted_at` 等）⇒ `--list` 是**待判**清单而非违规清单；判真债必须看**消费者**。基线当前仅含 3 组已核实例外（langfuse、模型契约 `new_slugs`、内部 jsonb `new_slugs`）。
+- **工具**：`scripts/checks/check-json-key-case.py`（`--list` 出待判清单；默认＝**报告**、退出 0；`--strict` 才是闸门，**当前未启用**——启用前置＝批甲/批乙判定完成，现基线只含 3 组已逐条复核的例外）。**边界诚实声明**：按文本模式匹配会命中 **SQL 参数 Map / MyBatis 列名**（`*Repository` 的 `deleted_at` 等）⇒ `--list` 是**待判**清单而非违规清单；判真债必须看**消费者**。基线当前仅含 3 组已核实例外（langfuse、模型契约 `new_slugs`、内部 jsonb `new_slugs`）。
 - **方法论**：不要机械批改（B18 教训）——按**面**逐条判定，FE 可见的同批带前端与夹具；判不动的先登记，别猜。
 - **下一批（批甲，建议）**：FE 可见的"自有 JSON 面"逐面收口——先做聊天管线两组（`ReferencesSupport`/`PipelineProgress`/`SearchSupport`）与模板载荷标志位（`has_knowledge_base`/`has_web_search`），每个面＝后端 + 前端 + 夹具 + 契约测试同批。
 
@@ -443,7 +443,7 @@
   5. **孤儿夹具 115 个**（B31）——其中 102 个是录制脚本清单（证据链）；**待观察，不删**。
 
 **✅ B33（2026-10-02，包结构守卫红灯修复：两个工具类归位到最低层）**
-- **触发**：复测 `scripts/check-package-cycles.py`（挂 CI guards job）为红灯——环 **5 组** / 依赖 `config` 的包 **1 → 11** / L2→L3 新增 1 条。全部由 **B6 批 10（ca86b3b）** 引入（`git grep` 前后对照：该提交前依赖 config 的只有 `stream` 1 个包）。
+- **触发**：复测 `scripts/checks/check-package-cycles.py`（挂 CI guards job）为红灯——环 **5 组** / 依赖 `config` 的包 **1 → 11** / L2→L3 新增 1 条。全部由 **B6 批 10（ca86b3b）** 引入（`git grep` 前后对照：该提交前依赖 config 的只有 `stream` 1 个包）。
 - **成因**（两处「工具放错层」）：
   - `config/AppEnvLookup`（41 行 env 查找面 holder）被 11 个包、16 处引用——它是平台工具，却被放进组合根 `config`（分层规则：config 只出不进）⇒ 4 组环（auth / common / llm / vectorstore ⇄ config）。
   - `llm/chat/ImageResolver` 为读本地存储根目录引了 `storage/fileserve/StoragePaths` ⇒ `llm ⇄ storage` 环 + L2→L3 直连新增 1 条。
@@ -642,7 +642,7 @@
 - **收口（5 文件）**：写侧 `hooks/useKnowledgeBase.ts`（唯一生产者）`original_file_name` → `originalFileName`、`display_name` → `displayName`；`errorMessage` 靠该层已有的 `...item` 直通，**不建映射层**。读侧同步：`views/knowledge/knowledgeDownloadFileName.ts`（+ 其单测）、`KnowledgeBase.vue`（标签编辑弹窗 `knowledge-name`）、以及 `DocumentCardView.vue` / `KnowledgeBase.vue` 两处重复的卡片类型声明。
 - **接线**：卡片悬停浮层的失败态新增原因行（读 `errorMessage`）。动机是实锤：**紧凑模式时间线不渲染 `lastError`**（`knowledge-processing-timeline.vue` 的 `v-if="compact"` 分支只有阶段点 + 耗时），故修复前卡片表面没有任何失败原因出口。样式沿用描述行排版（红色、三行截断 + 原生 title 显示全文），零新增 i18n 文案（文本来自后端）。
 - **守卫（第 4 条 / 第三类形态）**：`components/crossFaceKeyContract.test.ts` 新增「知识面卡片视图模型：键一律 camel」——扫描 `views/knowledge/**` + `hooks/useKnowledgeBase.ts` 不得出现三个旧键名；同时钉住写侧必须提供 `originalFileName` / `displayName`、下载解析必须读 `originalFileName`、卡片必须消费 `errorMessage`（只删旧名不补新名同为断链）。**红态探针**：注入 `error_message` → 该用例红且报出文件与建议键名；还原 → 绿。
-- **验证**：前端全量 **704/704**（原 696 + 其间提交进来的 7 条守卫 + 本批 1 条）、`vue-tsc --build` 0 错误、`scripts/check-fe-contract-keys.py` ✓ 无新增（基线 42 条）。
+- **验证**：前端全量 **704/704**（原 696 + 其间提交进来的 7 条守卫 + 本批 1 条）、`vue-tsc --build` 0 错误、`scripts/checks/check-fe-contract-keys.py` ✓ 无新增（基线 42 条）。
 - **边界（未动）**：`types/tool-results.ts` + `views/chat/components/tool-results/*` 的 `error_message` / `summary_error_message` 属**工具结果载荷面**的另一套约定，需单独核实后再议，本批不碰。
 
 **✅ B54（2026-10-04，api 面 snake 键收口——12 处真断链 + 裁撤死参数收尾 + 守卫扩面棘轮）**
@@ -1013,7 +1013,7 @@
 - **路径变量**：15 个复合名共 73 处 ① `@*Mapping` 模板 ② 多路径注解（`{"…/{id}/attachments/{attachment_id}", "…/{sessionId}/…"}` 形态，首轮正则漏掉 → 补 6 处）③ `@PathVariable` 名；`{id}`/`{key}`/`{type}` 等单词名不动。
   **关键事实**：路径变量名**不进具体 URL**（Spring 按位置匹配）⇒ 第三方平台配置的回调 URL（IM 回调、embed 站点）**零影响**，前端拼的 URL 形状也不变；统一到 `{sessionId}` 这一既有惯例（`MessageController` 早已如此）是收敛而非引入新风格。
 - **查询参数**：`authorization_attempt`/`message_id` → camel（后端注解 + `McpOAuthController` 文档 + 前端 `mcp-service.ts`/`embed/index.ts` 拼串 + `McpOAuthCard.oauth.test.mjs` 断言 + `McpOAuthControllerTest` 共 7 处）。**OIDC 的 `redirect_uri`/`error_description` 保留**（外部协议）。
-- **新守卫 `scripts/check-event-face-case.py`**（已接入 CI guards 作业）：四类口径——① 事件载荷类不得有 snake `@JsonProperty`（camel 显式注解允许，因其承载 include/顺序语义）；② `EventType`/`ResponseType` 值不得含 `_`/`.`；③ 路径变量不得含 `_`；④ `@RequestParam` 显式名不得含 `_`（OIDC 白名单登记理由）。
+- **新守卫 `scripts/checks/check-event-face-case.py`**（已接入 CI guards 作业）：四类口径——① 事件载荷类不得有 snake `@JsonProperty`（camel 显式注解允许，因其承载 include/顺序语义）；② `EventType`/`ResponseType` 值不得含 `_`/`.`；③ 路径变量不得含 `_`；④ `@RequestParam` 显式名不得含 `_`（OIDC 白名单登记理由）。
   **红态探针**：临时建 `ProbeController`（snake 路径变量 + snake 查询参数）+ `ProbeData`（snake 载荷注解）→ 四类违例全部报出、非零退出；删除后转绿 ✓。
 - **闸门**：后端 4,838/0；前端 736/0 + `vue-tsc` 0；`spotlessCheck`；五守卫绿。
 

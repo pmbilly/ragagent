@@ -91,7 +91,7 @@ public ResponseEntity<?> createTenant(
   - 当前 JSON 比较已经做深度归一，并非纯字节比较。
 - `app/src/test/java/com/ragagent/openapi/OpenApiExportTest.java`
   - springdoc OpenAPI 快照门。
-- `scripts/check-contract-sync.py`
+- `scripts/checks/check-contract-sync.py`
   - 契约键签名变化必须显式签字。
 
 ### 1.4 当前缺口
@@ -283,7 +283,7 @@ public ResponseEntity<?> update(...) {
    - 鉴权 / 资源检查与 body 解析顺序；
    - 分类 A / B / C；
    - 计划工作包。
-2. 新增 `scripts/check-controller-contract-types.py`。
+2. 新增 `scripts/checks/check-controller-contract-types.py`。
 3. 新增端点级基线 JSON，不能只记总数，防止“删一个旧违例、新增一个新违例”。
 4. 将守卫接入 `scripts/run-guards.sh`。
 5. 为新端点执行硬零，对存量端点执行只减不增。
@@ -723,13 +723,13 @@ mvn -B -pl backend/app surefire:test \
 ### 7.5 契约签字与守卫
 
 ```bash
-python3 scripts/check-contract-sync.py
+python3 scripts/checks/check-contract-sync.py
 ```
 
 只有完成键变化和前端影响审查后才执行：
 
 ```bash
-python3 scripts/check-contract-sync.py --write
+python3 scripts/checks/check-contract-sync.py --write
 bash scripts/run-guards.sh
 ```
 

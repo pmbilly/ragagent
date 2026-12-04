@@ -50,7 +50,7 @@ import org.springframework.stereotype.Service;
  * 全仓架构规则（把几轮重构攒下的约定固化成 CI 红条）。
  *
  * <p><b>分工</b>：包级结构（包间环 / 分层 / 域依赖 {@code config}）由
- * {@code scripts/check-package-cycles.py}（CI 的 guards job，带基线棘轮）守；本类守
+ * {@code scripts/checks/check-package-cycles.py}（CI 的 guards job，带基线棘轮）守；本类守
  * <b>代码级</b>规则——脚本表达不了、而这几轮真实踩过坑的：</p>
  *
  * <ol>

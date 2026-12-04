@@ -1,6 +1,6 @@
 # Port 对照表
 
-> 由 `scripts/gen-port-map.py` 从代码生成，**不要手改**；`--check` 守卫防漂移。
+> 由 `scripts/generators/gen-port-map.py` 从代码生成，**不要手改**；`--check` 守卫防漂移。
 > 读代码时先查这张表：接口 → 实现在哪个类 → 谁在调用。
 
 ## 统计

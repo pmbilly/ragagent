@@ -1,6 +1,6 @@
 """gen-rls-policies.py 自测：57 表覆盖、A/B/C/D 策略语义、分类缺表即缺策略。
 
-生成器以 `scripts/tenant-table-classification.json` 为唯一事实源；测试直接传互异
+生成器以 `scripts/baselines/tenant-table-classification.json` 为唯一事实源；测试直接传互异
 分类数据，验证生成物随分类变化，而不是另写一份预期 SQL。
 """
 
@@ -13,9 +13,9 @@ import tempfile
 import unittest
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent.parent
-CLASSIFICATION = SCRIPTS / "tenant-table-classification.json"
+CLASSIFICATION = SCRIPTS / "baselines" / "tenant-table-classification.json"
 _spec = importlib.util.spec_from_file_location(
-    "gen_rls_policies", SCRIPTS / "gen-rls-policies.py")
+    "gen_rls_policies", SCRIPTS / "generators" / "gen-rls-policies.py")
 generator = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(generator)
 

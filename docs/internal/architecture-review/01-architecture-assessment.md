@@ -57,7 +57,7 @@ README（L80-97）与 `docs/architecture/overview.md`（L9-31）声称的依赖�
 | `:domains → platform + contract + model-runtime` | `implementation(project(":model-runtime"))` 标注"过渡边" | 一致 |
 | `:boot → 全部` | 6 个 `implementation(project(...))` | 一致 |
 
-实跑 `scripts/check-module-graph.py`（判据 A~E，输出原文摘录）：
+实跑 `scripts/checks/check-module-graph.py`（判据 A~E，输出原文摘录）：
 
 ```
 主码模块依赖（实测）：
@@ -88,7 +88,7 @@ README（L80-97）与 `docs/architecture/overview.md`（L9-31）声称的依赖�
 
 #### 2.1.2 契约纯度：实测成立，且是编译期+脚本双重保证
 
-实跑 `scripts/check-contract-purity.py`：
+实跑 `scripts/checks/check-contract-purity.py`：
 
 ```
 ✓ 契约层纯度：353 个文件，导入根 / 构建依赖 / 框架形状均为 0
@@ -133,7 +133,7 @@ cb3eb973d refactor(module): 拆出 :knowledge 模块（L19）
 
 **结论：不拆。** 除 §2.1.3 的实证外，补充判据：
 
-1. **现成的有界上下文已经存在且被守卫承认**。`scripts/domain-contracts.baseline.json` 的族定义就是天然拆分边界：
+1. **现成的有界上下文已经存在且被守卫承认**。`scripts/baselines/domain-contracts.baseline.json` 的族定义就是天然拆分边界：
    - `agent-runtime`：agentmanagement / agenttools / memory / session
    - `identity`：agentmanagement / auth / system
    - `knowledge`：knowledge / wiki
@@ -414,10 +414,10 @@ graph TD
 
 | 证据 | 来源 |
 |---|---|
-| 模块依赖实测矩阵 | `python3 scripts/check-module-graph.py`（2026-10-20，退出 0） |
-| 契约纯度 | `python3 scripts/check-contract-purity.py`（353 文件 0 违例） |
-| 域间边三档 | `python3 scripts/check-domain-contracts.py --list`（6 边/33 类，① ② 档为 0） |
-| 包环/SCC | `python3 scripts/check-package-cycles.py`（环 0，SCC 5 组基线未变） |
+| 模块依赖实测矩阵 | `python3 scripts/checks/check-module-graph.py`（2026-10-20，退出 0） |
+| 契约纯度 | `python3 scripts/checks/check-contract-purity.py`（353 文件 0 违例） |
+| 域间边三档 | `python3 scripts/checks/check-domain-contracts.py --list`（6 边/33 类，① ② 档为 0） |
+| 包环/SCC | `python3 scripts/checks/check-package-cycles.py`（环 0，SCC 5 组基线未变） |
 | 端口预算/包规模/能力种类/文档事实 | `check-port-budget.py` / `check-package-size.py` / `check-capability-kinds.py` / `check-doc-truth.py`（均通过） |
 | knowledge 模块拆分回退 | git commits cb3eb973d → 953815f29（2026-10-18） |
 | 跨域实体渗漏 8 处 | 脚本扫描 domains 20 域 import（本报告 §2.4.2） |

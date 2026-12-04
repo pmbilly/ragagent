@@ -81,7 +81,7 @@
 ### WPQ2b 方法长度棘轮 150→80
 
 **Files:**
-- Modify: `scripts/check-method-length.py`（`THRESHOLD = 150` → `80`；docstring 补北极星 40 与收紧史）
+- Modify: `scripts/checks/check-method-length.py`（`THRESHOLD = 150` → `80`；docstring 补北极星 40 与收紧史）
 - Regenerate: 对应基线文件（`--list` 导出 173 条人工核对后入基线）
 
 **语义保持**：五条判据（R-a 新增红 / R-b 回涨超 slack 红 / R-c 失效红 / R-d 理由必填 / R-e `--write` 只收紧不新增）原样保留。基线理由规则放宽一次：**本批收编的 173 条允许统一批量理由**「2026-11-23 阈值 150→80 收紧批收编」（拍板 D2）；此后新增条目必须逐条写具体理由。
@@ -91,8 +91,8 @@
 ### WPQ2c 参数数量棘轮（新守卫，含 MODULES 死路径清理）
 
 **Files:**
-- Create: `scripts/check-parameter-count.py` + `scripts/parameter-count.baseline.json`
-- Modify: `scripts/_method_lengths.py:11`（MODULES 删已不存在的 `backend/contract` 死路径；同查 `_source_roots.py` 是否同病）
+- Create: `scripts/checks/check-parameter-count.py` + `scripts/baselines/parameter-count.baseline.json`
+- Modify: `scripts/checks/_method_lengths.py:11`（MODULES 删已不存在的 `backend/contract` 死路径；同查 `_source_roots.py` 是否同病）
 - Modify: `scripts/run-guards.sh`（登记新守卫）
 
 **实现**：复用 `_method_lengths.py` 的词法遮罩与 `DECL` 捕获（遮罩后字符串/注解里的逗号不会虚增计数），对参数表数**顶层逗号**得参数数（泛型尖括号需配对跳过——遮罩后仍需一个小状态机，参考 DECL 的既有写法）。方法与构造器同查，统一阈值 **>7 红**（拍板 D6：不引 ArchUnit 构造器专项，也不引 ArchUnit ViolationStore freeze 机制）。

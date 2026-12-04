@@ -177,7 +177,7 @@ app 主代码没有直接 import `com.ragagent.agent.*`，这是应保留的良�
 
 当前没有可直接使用的 `tests/regression` 目录。
 
-`scripts/stub-llm-server.py` 当前已有：
+`scripts/tools/stub-llm-server.py` 当前已有：
 
 - `early-error`；
 - `early-close`。
@@ -329,7 +329,7 @@ app
 在仓库根目录执行：
 
 ```bash
-python3 scripts/check-package-cycles.py
+python3 scripts/checks/check-package-cycles.py
 
 mvn -f backend/pom.xml \
   -pl model-runtime,retrieval-engine,agent-engine \
@@ -369,7 +369,7 @@ mvn -f backend/pom.xml \
 
 ### E0-D：Agent 表征测试与故障桩
 
-扩展 `scripts/stub-llm-server.py`，不得改变既有场景行为。
+扩展 `scripts/tools/stub-llm-server.py`，不得改变既有场景行为。
 
 为蓝图 41 项能力建立可运行测试，按以下类别标记：
 
@@ -1010,7 +1010,7 @@ mvn -f backend/pom.xml \
 ## E6.3 常规最终命令
 
 ```bash
-python3 scripts/check-package-cycles.py
+python3 scripts/checks/check-package-cycles.py
 
 mvn -f backend/pom.xml \
   -pl model-runtime,retrieval-engine,agent-engine \
@@ -1158,7 +1158,7 @@ mvn -f backend/pom.xml verify
 
 | 阶段 | 状态 | 修改范围 | 验证命令与结果 | 遗留问题 |
 |---|---|---|---|---|
-| E0 | 完成 | 基线记录；`scripts/stub-llm-server.py` 增 6 场景 + `scripts/tests/test_stub_llm_scenarios.py`；新增 ChatStream close 契约测试 | 三模块基线 195/334/330/178 全绿；stub 场景 7/7 | 无 |
+| E0 | 完成 | 基线记录；`scripts/tools/stub-llm-server.py` 增 6 场景 + `scripts/tests/test_stub_llm_scenarios.py`；新增 ChatStream close 契约测试 | 三模块基线 195/334/330/178 全绿；stub 场景 7/7 | 无 |
 | E1 | 完成 | 三引擎集合收敛、六引擎停用、ES v7 删除、目录单源、错误码、前端示例/样式、CI | 引擎模块 verify 195+338+187+178；VectorStoreContractTest 4/4；61 守卫绿 | 无 |
 | E2-model | 完成 | `llm/modelcontext/embedding/rerank` → `modelruntime.*`；`ModelCatalogReader`/`ModelFactsReader` SPI；ModelRowView 上提 api | model-runtime 338/0/1；包环 0 | ModelCatalogReader 仍含管理写面；ModelCredentialReader 未拆 |
 | E2-retrieval | 完成 | `VectorStoreCatalogApi` 接 `/vector-stores/types`；`ModelFactsReader` 下沉 modelruntime.spi；图片富化迁 knowledge.api | 同 E1/E2 验证 | SearchTextUtil 仍留 retrieval.api（被停用源码引用） |

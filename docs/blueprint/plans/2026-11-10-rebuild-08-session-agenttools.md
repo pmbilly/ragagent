@@ -970,7 +970,7 @@ MCP 工具不进 `AgentToolFactory`：工具数由 MCP 服务端决定，走 `Mc
   - `ToolCatalogTest.duplicateNameFailsFastWithCode`、`defaultAllowedUnionsFactories`、`concurrencySafetyComesFromFactory`。
   - `AgentToolCodeMessagesTest.everyCodeHasMessageInSevenLanguages`。
   - `AgentToolSelectorTest.filtersByRuntimeSwitches`、`unknownAllowedToolRaisesToolNotRegistered`。
-  - 一致性测试：`allToolsAreRegisteredExactlyOnce`，用 `ToolDefinitions` 常量集合与 `ToolCatalog` 的 key 集合比对，替代旧 `scripts/check-tool-registry.py`。
+  - 一致性测试：`allToolsAreRegisteredExactlyOnce`，用 `ToolDefinitions` 常量集合与 `ToolCatalog` 的 key 集合比对，替代旧 `scripts/checks/check-tool-registry.py`。
 - [x] **Step 2: 跑红**：`MU test -Dtest='ToolCatalogTest,AgentToolCodeMessagesTest,AgentToolSelectorTest'`。
 - [x] **Step 3: 实现**：并发性质从引擎的 switch 改为查询工厂声明；引擎侧 `ExecutionPolicy` 的改造按“对前置计划的新增需求”第 1 条在计划 02 完成，本任务只提供数据。`ToolCatalog` 是 app 内 Bean，不实现任何引擎 spi：计划 02 只用 `AgentEngineRequest.tools` 接收工具实例，工具目录本身没有 spi。对引擎暴露的 spi 只有 `McpToolProvider`，见 Task 19。
 - [x] **Step 4: 跑绿**。

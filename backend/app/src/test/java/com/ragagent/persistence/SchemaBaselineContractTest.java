@@ -69,8 +69,8 @@ class SchemaBaselineContractTest {
     @Test
     @DisplayName("新 V1 结构契约：表/主键/租户/时间/软删/RLS/引用列")
     void matchesBaselineContract() throws Exception {
-        JsonNode exceptions = readRepoJson("scripts/schema-exceptions.json");
-        JsonNode classification = readRepoJson("scripts/tenant-table-classification.json");
+        JsonNode exceptions = readRepoJson("scripts/baselines/schema-exceptions.json");
+        JsonNode classification = readRepoJson("scripts/baselines/tenant-table-classification.json");
         Inspection inspection = inspect(exceptions, classification);
         System.out.println(inspection.summary());
         assertThat(inspection.findings())

@@ -13,7 +13,7 @@ import unittest
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location(
-    "check_api_route_groups", SCRIPTS / "check-api-route-groups.py")
+    "check_api_route_groups", SCRIPTS / "checks" / "check-api-route-groups.py")
 guard = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(guard)
 
@@ -215,13 +215,13 @@ class RouteGroupGuardTest(unittest.TestCase):
             snapf.write_text(json.dumps(snap(*GREEN)))
             matf.write_text(json.dumps(green_matrix()))
             r = subprocess.run(
-                [sys.executable, str(SCRIPTS / "check-api-route-groups.py"),
+                [sys.executable, str(SCRIPTS / "checks" / "check-api-route-groups.py"),
                  "--snapshot", str(snapf), "--matrix", str(matf), "--strict"],
                 capture_output=True, text=True)
             self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("--strict", r.stdout)
             r2 = subprocess.run(
-                [sys.executable, str(SCRIPTS / "check-api-route-groups.py"),
+                [sys.executable, str(SCRIPTS / "checks" / "check-api-route-groups.py"),
                  "--snapshot", str(snapf), "--matrix", str(matf)],
                 capture_output=True, text=True)
             self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)

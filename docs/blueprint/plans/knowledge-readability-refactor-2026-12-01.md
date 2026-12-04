@@ -97,8 +97,8 @@ K6、K7、K8 在业务上可与前面任务独立，但实施时仍按上述顺�
    - `ArchitectureRulesTest`；
    - `PackageRestructureBoundaryTest`；
    - `ContractBoundaryRulesTest`；
-   - `scripts/check-package-cycles.py`；
-   - `scripts/check-package-size.py`。
+   - `scripts/checks/check-package-cycles.py`；
+   - `scripts/checks/check-package-size.py`。
 7. 现有架构治理已对跨域直连采用只减不增棘轮；上述两个 config 文件是已识别、待本轮收敛的装配入口，不得据此扩大豁免或重新设计一套边界体系。
 
 ### 1.3 跨域现状
@@ -352,8 +352,8 @@ mvn -pl backend/app -am test -Dtest='KnowledgeContractTest'
 ```
 
 ```bash
-python3 scripts/check-package-cycles.py
-python3 scripts/check-package-size.py
+python3 scripts/checks/check-package-cycles.py
+python3 scripts/checks/check-package-size.py
 ```
 
 如基线已有失败，记录完整失败项并先区分既有失败与本轮回归；不得通过刷新契约或删除测试消除失败。
@@ -1091,8 +1091,8 @@ mvn -pl backend/app -am test -Dtest='ArchitectureRulesTest,PackageRestructureBou
 所有任务完成后，从仓库根目录执行：
 
 ```bash
-python3 scripts/check-package-cycles.py
-python3 scripts/check-package-size.py
+python3 scripts/checks/check-package-cycles.py
+python3 scripts/checks/check-package-size.py
 mvn -B clean verify
 git diff --check
 ```
@@ -1209,8 +1209,8 @@ git grep -n 'SpanTracker' -- backend/app/src/main backend/app/src/test
 ### 构建验收
 
 - [ ] 所有任务级定向测试实际运行并通过；
-- [ ] `python3 scripts/check-package-cycles.py` 通过；
-- [ ] `python3 scripts/check-package-size.py` 通过或有明确的既有基线说明；
+- [ ] `python3 scripts/checks/check-package-cycles.py` 通过；
+- [ ] `python3 scripts/checks/check-package-size.py` 通过或有明确的既有基线说明；
 - [ ] `mvn -B clean verify` 通过；
 - [ ] `git diff --check` 通过；
 - [ ] 未使用 `-Dcontract.refresh`；

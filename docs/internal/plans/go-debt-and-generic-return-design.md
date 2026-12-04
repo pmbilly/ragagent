@@ -141,7 +141,7 @@ return ResponseEntity.ok(...) 之前 catch 后直接拼 e.getMessage()
 
 - 把「与既有实现逐字节一致」「逐字节对齐既有客户端」改成「由契约金片钉住」。
 - 保留算法事实类描述（UTF-8 字节序比较等）。
-- `scripts/check-go-anchors.py` 的 `PATTERNS` 增加 `逐字节对齐|逐字节一致|与 Go 实录|Go 版|移植` 一类键，并对算法事实登记白名单（棘轮基线，只许减）。
+- `scripts/checks/check-go-anchors.py` 的 `PATTERNS` 增加 `逐字节对齐|逐字节一致|与 Go 实录|Go 版|移植` 一类键，并对算法事实登记白名单（棘轮基线，只许减）。
 
 ### G8 小项
 
@@ -250,7 +250,7 @@ return ResponseEntity.ok(...) 之前 catch 后直接拼 e.getMessage()
 + {"code":1000,"data":null,"message":"field 'platform' is required"}
 ```
 
-9 条金片随之更新；`scripts/contract-signature.baseline.json` 已签字。
+9 条金片随之更新；`scripts/baselines/contract-signature.baseline.json` 已签字。
 前端无需同步：`frontend/src/utils/request.ts` 的拦截器本就同时兼容 `message` 与 `error` 两种形态。
 
 ---

@@ -1,6 +1,6 @@
 # 路由 → RBAC 规则对照表
 
-> 由 `scripts/check-route-policy.py --map` 从控制器注解与 `RbacRoutePolicies` 生成，勿手改。
+> 由 `scripts/checks/check-route-policy.py --map` 从控制器注解与 `RbacRoutePolicies` 生成，勿手改。
 > 角色只表达**下限**；所有权/API-Key/签名等守卫在控制器或服务内，见 `baseline` 理由。
 
 | 方法 | 路由 | 角色下限 / 状态 | 控制器 |

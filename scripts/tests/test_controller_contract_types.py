@@ -10,7 +10,7 @@ import unittest
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location(
-    "check_controller_contract_types", SCRIPTS / "check-controller-contract-types.py")
+    "check_controller_contract_types", SCRIPTS / "checks" / "check-controller-contract-types.py")
 guard = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(guard)
 

@@ -13,7 +13,7 @@
 2. **35 个通用面迁出 shared 命名空间**——`error` 3 · `event` 26 · `json` 3 · `text` 2 · `pagination` 1 → `framework/error|event|json|text|pagination`（蓝图 §5.2 明确归 framework）。
 3. **`shared` 命名空间消失**。`contract`、`shared` 二词不再出现在主码包名里。
 
-已完成、**不要重做**：P1a（mixin 三组迁移，`9c4091ec4`/`8dbd17902`/`644a12344`）、域合并 wiki→knowledge（`c3c4f1b49`）与 system→auth（`dd91a0f29`）、P3 主体归位 55 个（`e64ee5340`/`10308652f`/`d024c7107`）。app 现有 **17 个业务域 + config**，域分级单一来源是 `scripts/capability-kinds.json`。
+已完成、**不要重做**：P1a（mixin 三组迁移，`9c4091ec4`/`8dbd17902`/`644a12344`）、域合并 wiki→knowledge（`c3c4f1b49`）与 system→auth（`dd91a0f29`）、P3 主体归位 55 个（`e64ee5340`/`10308652f`/`d024c7107`）。app 现有 **17 个业务域 + config**，域分级单一来源是 `scripts/baselines/capability-kinds.json`。
 
 ## 2. 不可协商约束（每批验收都包含）
 
@@ -70,7 +70,7 @@ bash scripts/run-guards.sh; echo "exit=$?"
 
 **端口方法预算（≤7）：** 守卫只对**名字以 `Port` 结尾的接口**计数。shared 现有 20 个 `*Port` 全部 ≤7，唯一贴线的是 `SessionQaPort`（恰好 7）——搬迁后**不得再加方法**。`agent.SearchAuth`（11 方法）与 `tenant.TenantConfigLookup`（9 方法）都**不以 Port 结尾**，不进这条预算；不要为它们登记基线（登记一条永不命中的条目只会让守卫读数失真）。
 
-**登记纪律**：基线按**路径**登记 ⇒ 必须在搬迁的**同一 commit** 用**新路径**写入 `scripts/contract-shape.baseline.json`（旧路径条目会因 stale 报红）。棘轮只降不升——登记是承认现状，不是放松未来；这些形状的收窄（H6 路线，`MAX_FIELDS` 20 → 12）属后续治理，不在本计划。
+**登记纪律**：基线按**路径**登记 ⇒ 必须在搬迁的**同一 commit** 用**新路径**写入 `scripts/baselines/contract-shape.baseline.json`（旧路径条目会因 stale 报红）。棘轮只降不升——登记是承认现状，不是放松未来；这些形状的收窄（H6 路线，`MAX_FIELDS` 20 → 12）属后续治理，不在本计划。
 
 ## 4. 工作包
 
@@ -346,7 +346,7 @@ WP6 收尾                ← 全部完成 + 拍板项落定
 14. **JAVA_HOME**：`export JAVA_HOME=/opt/homebrew/opt/openjdk@21`（keg-only，不设必炸）。
 15. **删死代码前扫 `src/test` + 反射 + SPI**（WP1 主码口径不含测试）。
 16. **`mvn -pl <模块> -am compile` 先快速失败**，全量 verify 放批末。
-17. **搬进 `*/api/` 即触发形状守卫**（shared 路径不在扫描面、api 在）：字段 ≤20、端口方法 ≤7。搬前用守卫口径预检（`importlib` 加载 `scripts/check-contract-shape.py` 调 `count_fields` / `count_port_methods`），超限者同 commit 登记 `contract-shape.baseline.json` 新路径。已知撞墙项见 §3.1。
+17. **搬进 `*/api/` 即触发形状守卫**（shared 路径不在扫描面、api 在）：字段 ≤20、端口方法 ≤7。搬前用守卫口径预检（`importlib` 加载 `scripts/checks/check-contract-shape.py` 调 `count_fields` / `count_port_methods`），超限者同 commit 登记 `contract-shape.baseline.json` 新路径。已知撞墙项见 §3.1。
 
 ## 9. 执行台账（执行 Agent 填写）
 
