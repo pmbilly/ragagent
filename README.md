@@ -254,7 +254,6 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 │   └── app/             # :app  组合根 + 17 个业务域
 ├── frontend/            # Vue 3 + Vite：apps/{console,widget} + packages/*
 ├── docreader/           # 文档解析 gRPC proto
-├── otlp-proto/          # OTLP 追踪 proto
 ├── mcp-server/          # MCP 参考服务（独立交付物，不参与 Java 构建）
 ├── migrations/          # Flyway 迁移脚本
 ├── scripts/             # 工程脚本（起停、契约校验、架构守卫）

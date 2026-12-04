@@ -73,7 +73,7 @@ def check_stray_dirs() -> list[str]:
     problems = []
     scan = [(ROOT, ROOT_ALLOW)]
     for mod in (ROOT / "backend/app", ROOT / "common", ROOT / "backend/model-runtime", ROOT / "backend/retrieval-engine", ROOT / "backend/agent-engine", ROOT / ROOT / "frontend", ROOT / "mcp-server",
-                ROOT / "docreader", ROOT / "otlp-proto", ROOT / "migrations", ROOT / "docs",
+                ROOT / "docreader", ROOT / "migrations", ROOT / "docs",
                 ROOT / "scripts"):
         if mod.is_dir():
             scan.append((mod, MODULE_ALLOW))

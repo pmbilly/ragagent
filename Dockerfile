@@ -19,8 +19,7 @@ COPY backend/model-runtime/pom.xml ./backend/model-runtime/
 COPY backend/retrieval-engine/pom.xml ./backend/retrieval-engine/
 COPY backend/agent-engine/pom.xml ./backend/agent-engine/
 COPY backend/app/pom.xml ./backend/app/
-# proto 源目录是生成代码的唯一来源（framework 的 OTLP、app 的 docreader）——漏拷即编译失败
-COPY otlp-proto ./otlp-proto
+# proto 源目录：app 的 docreader（framework 的 OTLP 用官方 jar）——漏拷即编译失败
 COPY docreader ./docreader
 COPY migrations ./migrations
 # 后端模块整目录拷贝（含 backend/config 的 checkstyle 配置）

@@ -11,6 +11,8 @@ import io.opentelemetry.proto.trace.v1.ScopeSpans;
 import io.opentelemetry.proto.trace.v1.Span;
 import io.opentelemetry.proto.trace.v1.Status;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -135,5 +137,23 @@ class OtlpHttpExporterTest {
         assertEquals("a1b2c3d4e5f60718",
                 LangfuseAttributes.toHex(LangfuseAttributes.hexToBytes("a1b2c3d4e5f60718")));
         assertEquals("测试", new String("测试".getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    @DisplayName("OTLP 编码金样：确定性 span 的 protobuf 字节 sha256 稳定")
+    void encodingGolden() throws Exception {
+        RecordedSpan recorded = new RecordedSpan(
+                "0af7651916cd43dd8448eb211c80319c", "b7ad6b7169203331", null, "rerank", 1000L);
+        recorded.endNanos = 2000L;
+        recorded.putAttribute(LangfuseAttributes.ATTR_OBS_TYPE, LangfuseAttributes.OBS_TYPE_SPAN);
+        recorded.putAttribute(LangfuseAttributes.ATTR_OBS_INPUT, "{\"query\":\"q\"}");
+        recorded.recordError("java.lang.IllegalStateException", "boom");
+        recorded.setErrorStatus("boom");
+
+        byte[] bytes = new OtlpHttpExporter(config()).buildRequest(List.of(recorded)).toByteArray();
+        String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        // 录制于 vendored proto（2026-12-05，切换官方 opentelemetry-proto jar 前）；换产物必须逐字节一致。
+        assertEquals("913b11bb28e690146bf1c11843c6968b765317a01d85adc3b23c9c2feab2229b", hash);
+        assertEquals(431, bytes.length);
     }
 }
