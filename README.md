@@ -267,9 +267,14 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 
 ## 开发与测试
 
+Agent/自动化请先读 [`AGENTS.md`](AGENTS.md)；日常与全量的命令口径如下。
+
 ```bash
-# 后端全量闸门：格式检查 + 架构守卫 + 单元/合约测试 + javadoc
-mvn -B verify
+# 日常快检（约 4 分钟；跳过 @SpringBootTest 与 @Tag("slow")，含 62 守卫）
+bash scripts/dev/fast-check.sh
+
+# 后端全量闸门（PR/发布前；全部 4,730 条 app 测试 + 62 守卫 + javadoc）
+mvn -B clean verify
 
 # 定向测试（迭代用；单模块构建前需先 `mvn -B -DskipTests install`，否则跨模块夹具解析不到）
 mvn -B -pl app test -Dtest='com.ragagent.session.*'
@@ -292,7 +297,7 @@ cd frontend && npm run type-check && npm test
 **参与贡献**
 
 1. 从 `main` 切出特性分支，保持提交粒度可回滚；
-2. 提交前本地跑通 `mvn -B verify`（与 CI 同口径）与前端 `npm run type-check && npm test`；
+2. 提交前本地跑通 `bash scripts/dev/fast-check.sh`；PR/发布前跑 `mvn -B clean verify`（与 CI 同口径）与前端 `npm run type-check && npm test`；
 3. 涉及 HTTP 契约的改动，请同步前端类型并重录契约金片；
 4. 新增依赖请登记到根 `pom.xml` 的 `<properties>` + `<dependencyManagement>`（版本唯一来源），不要写在模块 pom 里。
 

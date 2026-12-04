@@ -7,6 +7,13 @@
 > **纪律**：只留活信息；历史走归档 + `git log --grep`。
 > **分支**：`v0.11.x`（2026-11-08 自 `v0.10.x` 的 `b419993ac` 切出）。
 
+## 🤖 构建/测试入口（Agent 必读）
+
+- 日常迭代：`bash scripts/dev/fast-check.sh`（约 4 分钟；跳过 `@SpringBootTest` / `@Tag("slow")`，含 62 守卫）。
+- PR / 发布：`mvn -B clean verify`（全量 4,730 条 app 测试 + 62 守卫 + javadoc，约 8～9 分钟）。
+- 完整约定见 [`AGENTS.md`](../../AGENTS.md)；快慢分层见 `docs/24-测试体系与质量门禁.md` §24.9。
+- **不要用 `mvn test` 替代全量门**；fast 档不是交付依据。
+
 ## 🚩 2026-12-04 Spring Boot 3.5.16 + Spring Modulith 1.4.14（分支 `v0.12.3`）
 
 **状态**：BM-0~BM-7 已完成；方案 `docs/internal/plans/boot-3.5.16-spring-modulith-2026-12-04.md`。分支 `v0.12.3` 本地提交，**未推送**。
