@@ -528,7 +528,7 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | 范围 | PRE 基线 | 本批各任务后 | 差异解释 |
 |---|---|---|---|
 | framework / model-runtime / retrieval-engine / agent-engine / app | 242 / 299(跳1) / 158 / 168 / 4730(跳1) | 236 / 299(跳1) / 158 / 168 / **4691(跳1)** | framework -7（删 InProcessTaskQueue/RetryDelayOverride 测试）；app -44（删 6 个旧队列替身/Redis 测试类，新增 outbox handler 2 + envelope 1 + ArchUnit/en_US/outbox 事务 5） |
-| failsafe（真 PG IT） | 41 | **43**（+JobRunrStorageIT 2 tests；P0-1 跳过） | P0-1 未做；JR-1/2 存储与 outbox 契约新增 2 |
+| failsafe（真 PG IT） | 41 | **44**（+JobRunrStorageIT 2 + JobOutboxExecutionIT 1；P0-1 跳过） | P0-1 未做；JR-1/2 存储/outbox/E2E 契约新增 3 |
 | 守卫 | 62 | 63（P0-4 +1） | `check-map-budget`；README checks 目录 54→55 |
 | 前端 | 861 | 861（type-check / check:api / check-i18n / scan-i18n-gaps / build 全绿） | P0 不动前端契约 |
 

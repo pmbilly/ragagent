@@ -9,7 +9,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.jobrunr.scheduling.JobBuilder;
-import org.jobrunr.scheduling.JobScheduler;
+import org.jobrunr.scheduling.JobRequestScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
  * 以跨租户读取；worker 侧再恢复租户。</p>
  */
 @Component
-@ConditionalOnBean(JobScheduler.class)
+@ConditionalOnBean(JobRequestScheduler.class)
 @ConditionalOnProperty(prefix = "jobrunr.job-scheduler", name = "enabled",
         havingValue = "true", matchIfMissing = true)
 public class JobOutboxRelay {
@@ -34,14 +34,14 @@ public class JobOutboxRelay {
     private static final int MAX_ATTEMPTS = 5;
 
     private final JobOutboxRepository repository;
-    private final JobScheduler scheduler;
+    private final JobRequestScheduler scheduler;
     private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread thread = new Thread(r, "job-outbox-relay");
         thread.setDaemon(true);
         return thread;
     });
 
-    public JobOutboxRelay(JobOutboxRepository repository, JobScheduler scheduler) {
+    public JobOutboxRelay(JobOutboxRepository repository, JobRequestScheduler scheduler) {
         this.repository = repository;
         this.scheduler = scheduler;
     }
