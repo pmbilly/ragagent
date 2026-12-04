@@ -10,9 +10,20 @@
 ## 🤖 构建/测试入口（Agent 必读）
 
 - 日常迭代：`bash scripts/dev/fast-check.sh`（约 4 分钟；跳过 `@SpringBootTest` / `@Tag("slow")`，含 63 守卫）。
-- PR / 发布：`mvn -B clean verify`（全量 4,730 条 app 测试 + 63 守卫 + javadoc，约 8～9 分钟）。
+- PR / 发布：`mvn -B clean verify`（全量 4,732 条 app 测试 + 63 守卫 + javadoc，约 8～9 分钟）。
 - 完整约定见 [`AGENTS.md`](../../AGENTS.md)；快慢分层见 `docs/24-测试体系与质量门禁.md` §24.9。
 - **不要用 `mvn test` 替代全量门**；fast 档不是交付依据。
+
+## 🚩 2026-12-05 蓝图 P0 收官（分支 `v0.12.4`）
+
+**状态**：PRE + P0-2/P0-3/P0-4 完成；**P0-1 按用户 2026-12-04 拍板跳过**。分支 `v0.12.4` 本地提交，**未推送**。方案：`docs/internal/plans/blueprint-p0-p1-execution-plan-2026-12-04.md`（§14 台账已回填）。
+
+- **P0-2 命名清零**：8 个 `*Support` 与 14 个停用引擎 `*Ops` 语义改名；`orGoZero→orZeroTime`（回落 `0001-01-01T00:00:00Z` 零值哨兵，不是 1970 纪元）；顺带清 `parseGoDuration*`/`isGoBlank`/`formatGoFloatF`/`EmbeddingStatusLine.go`；新增 ArchUnit 主码 `Ops/Support/Helper/Facade` 后缀禁令，`ProbeSupport` 红态探针有效。
+- **P0-3 i18n B15**：旧设施删除已由 `79173b53c`（2026-11-28）完成、零残留；28 处 `expression` 全为内层已注册业务码透传，`expression-allowlist.tsv` 门禁输出 `expression:0`（28/28）；`DomainCodeMessagesTest` 补显式 en-US 与默认 bundle 等价断言；校对状态见 `proofing-status.md`（**工程完成；发布完成未达成**，机器初稿未人工校对）。
+- **P0-4 Map 棘轮**：1,145 处分类（A 外部载荷 246 / B 动态配置 216 / C SQL 返回 0 / D Jackson 299 / E 内部拼装 384）；新增 `check-map-budget`（63 守卫）+ 分诊文档 `map-triage-2026-12-04.md`；C 类 SQL 返回 Map 已零残留。
+- **终验（2026-12-05）**：`mvn -B clean verify` app **4732/0/0/1**、framework 242、model-runtime 299（跳 1）、retrieval 158、agent-engine 168；**63 守卫**；前端 861 + type-check + check:api + check-i18n + scan-i18n-gaps + build；冒烟 `/health=200`、API 文档 404；真 PG IT 41 未变（P0-1 跳过）。
+- **提交**：`2b56e3d71`/`eb3a4f18e`（Go 命名）、`8429e5b86`（Support）、`3037c86ae`（Ops）、`92fe963bf`（ArchUnit）、`975422a32`/`747dd3502`（B15）、`9d66a4ce7`（Map）。
+- **下一步**：P1-5（net.devh 删除 + otlp-proto→官方 jar）→ P1-2 JobRunr → P1-3 MCP → P1-4 决策批 → P1-1 Sa-Token 拍板门。
 
 ## 🚩 2026-12-04 Spring Boot 3.5.16 + Spring Modulith 1.4.14（分支 `v0.12.3`）
 

@@ -273,7 +273,7 @@ Agent/自动化请先读 [`AGENTS.md`](AGENTS.md)；日常与全量的命令口�
 # 日常快检（约 4 分钟；跳过 @SpringBootTest 与 @Tag("slow")，含 63 守卫）
 bash scripts/dev/fast-check.sh
 
-# 后端全量闸门（PR/发布前；全部 4,730 条 app 测试 + 63 守卫 + javadoc）
+# 后端全量闸门（PR/发布前；全部 4,732 条 app 测试 + 63 守卫 + javadoc）
 mvn -B clean verify
 
 # 定向测试（迭代用；单模块构建前需先 `mvn -B -DskipTests install`，否则跨模块夹具解析不到）
