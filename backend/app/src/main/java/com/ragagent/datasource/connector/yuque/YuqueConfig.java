@@ -108,7 +108,7 @@ public class YuqueConfig {
         } catch (RuntimeException e) {
             throw new ConnectorException("parse yuque credentials: " + e.getMessage(), e);
         }
-        if (isGoBlank(cfg.apiToken)) {
+        if (isBlank(cfg.apiToken)) {
             throw new ConnectorException.InvalidCredentials("apiToken is required");
         }
         ConnectorHttp.validateConnectorBaseUrl(cfg.baseURL());
@@ -116,7 +116,7 @@ public class YuqueConfig {
     }
 
     /** 空白判定（含 U+00A0 / U+3000，比 {@code isBlank} 更严）。 */
-    private static boolean isGoBlank(String s) {
+    private static boolean isBlank(String s) {
         if (s == null) {
             return true;
         }

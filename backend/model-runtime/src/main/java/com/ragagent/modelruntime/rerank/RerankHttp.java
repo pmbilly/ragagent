@@ -59,7 +59,7 @@ public final class RerankHttp {
         try {
             HttpResponse<byte[]> resp = LlmTransport.send(builder.build(),
                     LlmTransport.DEFAULT_MAX_REDIRECTS, HttpResponse.BodyHandlers.ofByteArray());
-            return new Result(resp.statusCode(), EmbeddingStatusLine.go(resp.statusCode()),
+            return new Result(resp.statusCode(), EmbeddingStatusLine.of(resp.statusCode()),
                     new String(resp.body(), StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new RerankException(e.getMessage() == null
@@ -90,7 +90,7 @@ public final class RerankHttp {
         private EmbeddingStatusLine() {
         }
 
-        static String go(int code) {
+        static String of(int code) {
             return code + " " + switch (code) {
                 case 200 -> "OK";
                 case 201 -> "Created";

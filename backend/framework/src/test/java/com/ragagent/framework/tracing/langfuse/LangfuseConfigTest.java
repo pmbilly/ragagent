@@ -27,17 +27,17 @@ class LangfuseConfigTest {
 
     @Test
     @DisplayName("duration：Go ParseDuration 形态（复合串/小数/非法）")
-    void parseGoDurationMatchesGo() {
-        assertEquals(3000, LangfuseConfig.parseGoDurationMs("3s"));
-        assertEquals(500, LangfuseConfig.parseGoDurationMs("500ms"));
-        assertEquals(90_000, LangfuseConfig.parseGoDurationMs("1m30s"));
-        assertEquals(1500, LangfuseConfig.parseGoDurationMs("1.5s"));
-        assertEquals(3_600_000, LangfuseConfig.parseGoDurationMs("1h"));
-        assertEquals(1, LangfuseConfig.parseGoDurationMs("1000us"));
-        assertEquals(-1, LangfuseConfig.parseGoDurationMs("abc"));
-        assertEquals(-1, LangfuseConfig.parseGoDurationMs("10x"));
-        assertEquals(-1, LangfuseConfig.parseGoDurationMs("-3s"));
-        assertEquals(-1, LangfuseConfig.parseGoDurationMs(""));
+    void parseDurationMatchesMeasured() {
+        assertEquals(3000, LangfuseConfig.parseDurationMs("3s"));
+        assertEquals(500, LangfuseConfig.parseDurationMs("500ms"));
+        assertEquals(90_000, LangfuseConfig.parseDurationMs("1m30s"));
+        assertEquals(1500, LangfuseConfig.parseDurationMs("1.5s"));
+        assertEquals(3_600_000, LangfuseConfig.parseDurationMs("1h"));
+        assertEquals(1, LangfuseConfig.parseDurationMs("1000us"));
+        assertEquals(-1, LangfuseConfig.parseDurationMs("abc"));
+        assertEquals(-1, LangfuseConfig.parseDurationMs("10x"));
+        assertEquals(-1, LangfuseConfig.parseDurationMs("-3s"));
+        assertEquals(-1, LangfuseConfig.parseDurationMs(""));
     }
 
     @Test

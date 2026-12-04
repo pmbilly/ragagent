@@ -601,7 +601,7 @@ public final class DocxBlocks {
             return s;
         }
         if (v instanceof Double || v instanceof Float) {
-            return formatGoFloatF(((Number) v).doubleValue());
+            return formatFloatShortest(((Number) v).doubleValue());
         }
         if (v instanceof Boolean b) {
             return b ? "true" : "false";
@@ -615,7 +615,7 @@ public final class DocxBlocks {
     }
 
     /** 按 'f' 格式 + 最短表示渲染双精度浮点：无指数，整数值不补 .0。 */
-    static String formatGoFloatF(double d) {
+    static String formatFloatShortest(double d) {
         if (Double.isNaN(d)) {
             return "NaN";
         }

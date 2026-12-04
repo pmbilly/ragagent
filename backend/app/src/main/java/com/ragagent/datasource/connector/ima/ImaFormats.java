@@ -158,7 +158,7 @@ public final class ImaFormats {
      * （<b>不含</b> U+00A0），所以这里显式补上。凭据字段实际只可能是 ASCII，
      * 但这条判据同时服务笔记正文的"空内容"判定。</p>
      */
-    public static boolean isGoBlank(String s) {
+    public static boolean isBlank(String s) {
         if (s == null) {
             return true;
         }

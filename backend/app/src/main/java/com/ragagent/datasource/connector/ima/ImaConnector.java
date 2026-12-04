@@ -591,7 +591,7 @@ public class ImaConnector implements Connector {
             log.warn("[IMA] get_doc_content(note {}, title=\"{}\") failed, will retry next sync", noteId, f.getTitle(), e);
             return new FetchOne(null, FetchOutcome.FAILED);
         }
-        if (ImaFormats.isGoBlank(content)) {
+        if (ImaFormats.isBlank(content)) {
             log.info("[IMA] note {} (title=\"{}\") is empty, skipping", noteId, f.getTitle());
             return new FetchOne(null, FetchOutcome.SKIPPED);
         }

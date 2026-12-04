@@ -244,7 +244,7 @@ class HousekeepingServiceTest {
     }
 
     @Test
-    void documentProcessTimeoutFromEnvParsesGoDurations() {
+    void documentProcessTimeoutFromEnvParsesDurations() {
         assertThat(HousekeepingService.documentProcessTimeoutFromEnv((String) null))
                 .isEqualTo(Duration.ofHours(2));
         assertThat(HousekeepingService.documentProcessTimeoutFromEnv(""))

@@ -87,7 +87,7 @@ public class TenantInvitationService {
         if (raw == null || raw.isEmpty()) {
             return DEFAULT_TTL;
         }
-        Duration d = parseGoDuration(raw);
+        Duration d = parseDuration(raw);
         if (d != null && !d.isNegative() && !d.isZero()) {
             return d;
         }
@@ -103,7 +103,7 @@ public class TenantInvitationService {
     }
 
     /** duration 子集解析（"168h" 这类 h/m/s 组合，够 env 覆盖用；不是完整实现） */
-    private static Duration parseGoDuration(String raw) {
+    private static Duration parseDuration(String raw) {
         java.util.regex.Matcher m = java.util.regex.Pattern
                 .compile("^((\\d+)h)?((\\d+)m)?((\\d+)s)?$").matcher(raw.trim());
         if (!m.matches() || (m.group(2) == null && m.group(4) == null && m.group(6) == null)) {

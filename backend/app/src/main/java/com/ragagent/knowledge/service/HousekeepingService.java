@@ -358,12 +358,12 @@ public class HousekeepingService {
         if (raw == null || raw.trim().isEmpty()) {
             return DEFAULT_DOCUMENT_PROCESS_TIMEOUT;
         }
-        Duration parsed = parseGoDuration(raw.trim());
+        Duration parsed = parseDuration(raw.trim());
         return parsed == null || parsed.isZero() || parsed.isNegative()
                 ? DEFAULT_DOCUMENT_PROCESS_TIMEOUT : parsed;
     }
 
-    private static Duration parseGoDuration(String s) {
+    private static Duration parseDuration(String s) {
         if (s.isEmpty()) {
             return null;
         }

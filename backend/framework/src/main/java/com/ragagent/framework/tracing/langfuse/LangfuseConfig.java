@@ -7,8 +7,8 @@ import java.util.Locale;
  * 环境变量驱动（LANGFUSE_*，走 @ConfigurationProperties 绑定），非法/非正值保持默认，
  * 有凭据（PUBLIC_KEY + SECRET_KEY）且未显式禁用时自动启用（与 Python SDK 一致）。
  *
- * <p>时长解析：本包内置最小解析器（ns/us/µs/ms/s/m/h 复合串 + 纯数字按秒）。
- * 与 datasource.connector.yuque.GoDuration 同形，但该类型包私有，故各自维护。</p>
+ * <p>时长解析：本包内置最小解析器（ns/us/µs/ms/s/m/h 复合串 + 纯数字按秒），
+ * 只服务环境变量配置，不对外暴露时长类型。</p>
  */
 public record LangfuseConfig(
         boolean enabled,
@@ -59,7 +59,7 @@ public record LangfuseConfig(
         long flushIntervalMs = DEFAULT_FLUSH_INTERVAL_MS;
         String flushRaw = trim(env.flushInterval());
         if (!flushRaw.isEmpty()) {
-            long d = parseGoDurationMs(flushRaw);
+            long d = parseDurationMs(flushRaw);
             if (d <= 0) {
                 int secs = parseIntOrZero(flushRaw);
                 d = secs > 0 ? secs * 1000L : 0;
@@ -78,7 +78,7 @@ public record LangfuseConfig(
         long requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS;
         String timeoutRaw = trim(env.requestTimeout());
         if (!timeoutRaw.isEmpty()) {
-            long d = parseGoDurationMs(timeoutRaw);
+            long d = parseDurationMs(timeoutRaw);
             if (d > 0) {
                 requestTimeoutMs = d;
             }
@@ -164,7 +164,7 @@ public record LangfuseConfig(
      * 时长解析的最小实现（支持 {@code 1h30m}、{@code 500ms}、
      * {@code 1.5s}、负号）；无法解析或结果 &lt;= 0 → 返回 -1（调用方保持默认）。
      */
-    static long parseGoDurationMs(String orig) {
+    static long parseDurationMs(String orig) {
         if (orig == null || orig.isEmpty()) {
             return -1;
         }

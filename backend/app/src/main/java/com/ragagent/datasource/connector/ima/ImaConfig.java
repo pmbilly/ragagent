@@ -124,10 +124,10 @@ public class ImaConfig {
         } catch (RuntimeException e) {
             throw new ConnectorException("parse ima credentials: " + e.getMessage(), e);
         }
-        if (ImaFormats.isGoBlank(cfg.clientId)) {
+        if (ImaFormats.isBlank(cfg.clientId)) {
             throw new ConnectorException.InvalidCredentials("clientId is required");
         }
-        if (ImaFormats.isGoBlank(cfg.apiKey)) {
+        if (ImaFormats.isBlank(cfg.apiKey)) {
             throw new ConnectorException.InvalidCredentials("apiKey is required");
         }
         // 基地址过 SSRF 策略，失败时原文抛出（不包装）。
