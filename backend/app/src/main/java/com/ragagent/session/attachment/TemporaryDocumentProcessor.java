@@ -5,6 +5,8 @@ import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.knowledge.api.DocumentChunkingPort;
 import com.ragagent.knowledge.api.image.ImageRefRewriter;
 import com.ragagent.knowledge.api.parser.DocReaderParsePort;
@@ -89,8 +91,10 @@ final class TemporaryDocumentProcessor {
     /** 任务入队：进程内 executor 投递，失败直接 {@code markFailed}。 */
     void enqueueProcess(long tenantId, String documentId) {
         long docId = IdCodec.required(documentId, "document_id");
+        // worker 线程没有请求上下文：带提交方身份与文档租户进作用域，否则 TenantLine 拒绝注入
+        TenantContextSnapshot snapshot = TenantContextSnapshot.capture().withTenantId(tenantId);
         try {
-            executor.submit(() -> processWithRetry(tenantId, docId));
+            executor.submit(() -> TenantScope.run(snapshot, () -> processWithRetry(tenantId, docId)));
         } catch (RuntimeException e) {
             log.error("schedule attachment parsing failed: document={}", documentId, e);
             repo.markFailed(tenantId, docId, "failed to schedule document parsing");
