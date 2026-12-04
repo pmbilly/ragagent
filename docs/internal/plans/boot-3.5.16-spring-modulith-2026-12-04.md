@@ -1028,7 +1028,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 | BM-1 Boot 3.5.16 | 已完成 |  | `mvn -B clean verify` 绿（4723 / 241 / 299 / 158 / 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过；版本守卫红态探针有效 | 2 处已确认契约差异：JSON 列号 4→1、OpenAPI 3 处中文描述修正 |
 | BM-2 17 域模型 | 已完成 |  | 模块精确 17 域；`mvn -B clean verify` 绿（app 4725 / 其余同基线）；62 守卫；初始违例 3086 条（全部为未暴露 api/特殊面，无模块环） | ArchUnit 由 1.3.0 升 1.4.2（Modulith 传递版本） |
 | BM-3 公开面与依赖台账 | 已完成 |  | 源码 import + Modulith 3086 违例 + R-3 交叉对账；40 条边；17 域矩阵与 5 个 Named Interface 登记；customer 脚本修正后 strict 绿 | 未执行整份 `--write`（见 D-09） |
-| BM-4 favorite 样板 | 未开始 |  |  |  |
+| BM-4 favorite 样板 | 已完成 |  | 显式空依赖 + api/dto Named Interface；3 组红态探针全部有效；`mvn -B clean verify` 绿（app 4728）；62 守卫；favorite 契约 5 项 + 边界 3 项 | 无 |
 | BM-5A 基础域 | 未开始 |  |  |  |
 | BM-5B storage/auth | 未开始 |  |  |  |
 | BM-5C customer/channel/agentmanagement | 未开始 |  |  |  |
@@ -1114,6 +1114,16 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 - `check-domain-contracts.py` 未 `--write`：基线仍为 6 条；`--list` 的 4 条客户侧新增边均为 level-ok，不触发棘轮。整份重写会把 340 行现状一次性吞进基线，留 D-09。
 - 根 public 类型盘点：仅 `com.ragagent.mcp.McpWiring`（@Configuration，无跨域消费者）；BM-5D 等价移到 `mcp.config` 并同步装配点清单。
 - 证据目录：`build/assessment/boot-modulith/modulith/domain-contracts-list.txt`（已 gitignore）。
+
+### 14.9 BM-4 favorite 样板证据（2026-12-04）
+
+- 结构：`favorite` 显式 `allowedDependencies = {}`；`favorite.api`/`favorite.dto` 分别登记 `api`/`dto`；`FavoriteCode`、`FavoriteResponse` exposed，`UserResourceFavoriteService` internal。
+- 红态探针：
+  1. 临时新增 `audit.ProbeFavoriteLeak` 引用 favorite.service：Modulith 报精确边 `audit -> favorite.service.UserResourceFavoriteService`，边界测试红；既有 `check-domain-contracts` 同样红。
+  2. favorite 临时改 OPEN：`isOpen()==false` 断言红。
+  3. 临时移除 `@NamedInterface("api")`：公开面断言红。
+- 探针均未提交；恢复后定向回归 10/0/0/0、全量 `mvn -B clean verify` 4728/241/299/158/168、62 守卫全绿。
+- 证据目录：`build/assessment/boot-modulith/modulith/favorite-*.log`（已 gitignore）。
 
 ---
 
