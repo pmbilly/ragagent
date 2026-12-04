@@ -11,7 +11,9 @@ import com.ragagent.config.TenantDataSourceWiring;
 import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.domain.KnowledgeTag;
+import com.ragagent.knowledge.mapper.GrepChunkMapper;
 import com.ragagent.knowledge.mapper.KnowledgeTagMapper;
+import com.ragagent.knowledge.mapper.row.GrepKbScope;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseTenantResolverAdapter;
 import com.ragagent.model.domain.Model;
@@ -88,6 +90,8 @@ class PostgresTenantLineAutoIT {
     private VectorStoreRepository vectorStoreRepository;
     @Autowired
     private StorageBackendMapper storageBackendMapper;
+    @Autowired
+    private GrepChunkMapper grepChunkMapper;
 
     private static final AtomicInteger TENANT_SEQ = new AtomicInteger(9700);
 
@@ -450,6 +454,22 @@ class PostgresTenantLineAutoIT {
             assertThat(vectorStoreRepository.updateConnectionConfig(read)).isEqualTo(1);
             assertThat(vectorStoreRepository.getById(tenant, storeId)
                     .getConnectionConfig().version).isEqualTo("16.3");
+        } finally {
+            TenantContext.clear();
+        }
+    }
+
+    @Test
+    @DisplayName("auto 档：chunks JOIN knowledges 的租户条件按表别名注入，不产生歧义列")
+    void grepJoinIsQualifiedByTableAlias() {
+        tenantA = TENANT_SEQ.incrementAndGet();
+        long kb = kbIdOf(tenantA);
+        TenantContext.set((long) tenantA, null, null, false, null, false);
+        try {
+            // 别名缺失时注入裸 tenant_id，两表同名列 ⇒ PG 报 ambiguous；有别名才能执行
+            assertThat(grepChunkMapper.grepPostgres(List.of(), List.of(),
+                    List.of(new GrepKbScope(kb, (long) tenantA)), List.of("it-no-match")))
+                    .isEmpty();
         } finally {
             TenantContext.clear();
         }

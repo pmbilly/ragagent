@@ -107,9 +107,9 @@
                m.images, m.channel, m.rendered_content, m.attachments, m.agent_id,
                m.agent_tenant_id, m.model_id, m.execution_context, m.artifacts,
                m.used_memories, m.usage, m.tenant_id,
-               sessions.title AS session_title
+               s.title AS session_title
         FROM messages m
-        INNER JOIN sessions ON sessions.id = m.session_id AND sessions.deleted_at IS NULL
+        INNER JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
         WHERE m.deleted_at IS NULL AND m.knowledge_id IN
         <foreach collection="knowledgeIds" item="kid" open="(" separator="," close=")">#{kid}</foreach>
     </select>

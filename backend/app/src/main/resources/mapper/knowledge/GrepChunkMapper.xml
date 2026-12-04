@@ -13,58 +13,62 @@
             AND (
             <trim prefixOverrides="OR ">
                 <if test="knowledgeIds != null and knowledgeIds.size() > 0">
-                    chunks.knowledge_id IN
+                    c.knowledge_id IN
                     <foreach collection="knowledgeIds" item="kid" open="(" separator="," close=")">#{kid}</foreach>
                 </if>
                 <foreach collection="tagScopes" item="t">
-                    OR (chunks.knowledge_base_id = #{t.knowledgeBaseId}
+                    OR (c.knowledge_base_id = #{t.knowledgeBaseId}
                         AND EXISTS (SELECT 1 FROM knowledge_tag_relations ktr
-                                    WHERE ktr.knowledge_id = chunks.knowledge_id
+                                    WHERE ktr.knowledge_id = c.knowledge_id
                                       AND ktr.tag_id IN
                                       <foreach collection="t.tagIds" item="tid" open="(" separator="," close=")">#{tid}</foreach>))
                 </foreach>
                 <foreach collection="kbScopes" item="k">
-                    OR (chunks.knowledge_base_id = #{k.knowledgeBaseId})
+                    OR (c.knowledge_base_id = #{k.knowledgeBaseId})
                 </foreach>
             </trim>
             )
         </if>
     </sql>
 
+    <!--
+      两张表都必须带别名：TenantLine 注入的租户条件按别名限定（c.tenant_id / k.tenant_id），
+      无别名时注入裸 tenant_id，两个表都有该列 ⇒ PG 报 column reference ambiguous。
+    -->
     <sql id="selectHead">
-        SELECT chunks.id, chunks.content, chunks.chunk_index, chunks.knowledge_id,
-               chunks.knowledge_base_id, chunks.chunk_type, chunks.metadata,
-               knowledges.title AS knowledge_title
-        FROM chunks JOIN knowledges ON chunks.knowledge_id = knowledges.id
-        WHERE chunks.is_enabled = TRUE AND chunks.deleted_at IS NULL
-          AND knowledges.deleted_at IS NULL
+        SELECT c.id, c.content, c.chunk_index, c.knowledge_id,
+               c.knowledge_base_id, c.chunk_type, c.metadata,
+               k.title AS knowledge_title
+        FROM chunks c JOIN knowledges k ON c.knowledge_id = k.id
+        WHERE c.is_enabled = TRUE AND c.deleted_at IS NULL
+          AND k.deleted_at IS NULL
     </sql>
 
     <select id="grepPostgres" resultType="com.ragagent.knowledge.mapper.row.GrepChunkRow">
         <include refid="selectHead"/>
         <include refid="scopeClause"/>
         AND (
-            <foreach collection="patterns" item="q" separator=" OR ">chunks.content ~* #{q}</foreach>
+            <foreach collection="patterns" item="q" separator=" OR ">c.content ~* #{q}</foreach>
         )
-        ORDER BY chunks.created_at DESC LIMIT 500
+        ORDER BY c.created_at DESC LIMIT 500
     </select>
 
     <select id="grepGeneric" resultType="com.ragagent.knowledge.mapper.row.GrepChunkRow">
         <include refid="selectHead"/>
         <include refid="scopeClause"/>
         AND (
-            <foreach collection="patterns" item="q" separator=" OR ">chunks.content REGEXP #{q}</foreach>
+            <foreach collection="patterns" item="q" separator=" OR ">c.content REGEXP #{q}</foreach>
         )
-        ORDER BY chunks.created_at DESC LIMIT 500
+        ORDER BY c.created_at DESC LIMIT 500
     </select>
 
     <select id="grepH2" resultType="com.ragagent.knowledge.mapper.row.GrepChunkRow">
         <include refid="selectHead"/>
         <include refid="scopeClause"/>
         AND (
-            <foreach collection="patterns" item="q" separator=" OR ">REGEXP_LIKE(chunks.content, #{q}, 'i')</foreach>
+            <foreach collection="patterns" item="q" separator=" OR ">REGEXP_LIKE(c.content, #{q}, 'i')</foreach>
         )
-        ORDER BY chunks.created_at DESC LIMIT 500
+        ORDER BY c.created_at DESC LIMIT 500
     </select>
 
     <select id="countEnabledChunks" resultType="com.ragagent.knowledge.mapper.row.KnowledgeCountRow">
