@@ -1029,7 +1029,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 | BM-2 17 域模型 | 已完成 |  | 模块精确 17 域；`mvn -B clean verify` 绿（app 4725 / 其余同基线）；62 守卫；初始违例 3086 条（全部为未暴露 api/特殊面，无模块环） | ArchUnit 由 1.3.0 升 1.4.2（Modulith 传递版本） |
 | BM-3 公开面与依赖台账 | 已完成 |  | 源码 import + Modulith 3086 违例 + R-3 交叉对账；40 条边；17 域矩阵与 5 个 Named Interface 登记；customer 脚本修正后 strict 绿 | 未执行整份 `--write`（见 D-09） |
 | BM-4 favorite 样板 | 已完成 |  | 显式空依赖 + api/dto Named Interface；3 组红态探针全部有效；`mvn -B clean verify` 绿（app 4728）；62 守卫；favorite 契约 5 项 + 边界 3 项 | 无 |
-| BM-5A 基础域 | 未开始 |  |  |  |
+| BM-5A 基础域 | 已完成 |  | audit/model/vectorstore 空依赖、websearch 依赖 audit/auth；4 个 api Named Interface；违例 3086→2649，5A 目标域剩余 0 | 为满足 websearch 声明，提前登记 auth.api（5B 再收 auth 根） |
 | BM-5B storage/auth | 未开始 |  |  |  |
 | BM-5C customer/channel/agentmanagement | 未开始 |  |  |  |
 | BM-5D datasource/knowledge/memory/mcp | 未开始 |  |  |  |

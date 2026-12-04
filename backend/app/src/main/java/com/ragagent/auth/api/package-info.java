@@ -7,4 +7,5 @@
  *
  * <p>依赖 {@code framework} 与 {@code auth}；入口 {@link com.ragagent.auth.api.AuthUserErrors}。</p>
  */
+@org.springframework.modulith.NamedInterface("api")
 package com.ragagent.auth.api;
