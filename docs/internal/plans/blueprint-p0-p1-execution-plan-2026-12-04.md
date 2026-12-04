@@ -514,7 +514,9 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | P1-2 JR-1 | 完成 | `2bcc2fca9`、`517c69e8a`、`5bb0ab24a` | JobRunr 9.0.1 + V3 5 系统表（S 类）+ V4 outbox；full verify app 4735/63 守卫；app failsafe 42/0/0/0（含 JobRunrStorageIT）；`SchemaBaselineContractTest` 63 表 0 mismatch；H2 同事务 3/3 | **OSS 无 Spring 事务集成**（Pro 功能）→ 用户拍板 A：outbox + JobRunr；relay/队列切换进 JR-2 |
 | P1-2 JR-2~4 | 未开始 | | | 待做：outbox relay、五个队列 handler 切换、删 Redis 队列族与替身下沉、dashboard/SystemController |
 | P1-3 M-0 | 完成（退回自研） | docs 待提交 | `docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`：2.2.0 legacy 支持 2025-11-25；OAuth 注入/池化可；**逐跳 SSRF 与 cancelled 不支持** | 按 D26 退回自研；M-3 改为自研缺口小批，不引入 mcp-core |
-| P1-3 M-1/M-2/M-4 | 未开始 | | | M-1 cancelled、M-2 fail-open 删除、M-4 Nimbus |
+| P1-3 M-2 | 完成 | `f27e43879` | `GateTest` 23/23；GateOptions 去 failClose 字段/环境查找；失败一律 fail-close | 其余 15 处弹性语义未动（编制期已核） |
+| P1-3 M-1 | 完成 | `54eb3c468` | `McpClientProtocolTest` 20/20（含取消用例：服务端收到 cancelled，requestId 一致） | 通知用不带取消的 ctx 发送；`removeCancelListener` 防泄漏 |
+| P1-3 M-4 | 未开始 | | | Nimbus OIDC 收编（D27） |
 | P1-4 | 完成 | docs 待提交 | 三 ADR 落盘 `p1-lock-cache-events-decisions-2026-12-04.md`；Caffeine 0 命中、afterCommit 2 处业务落点、无 Modulith events 工件 | 决策：不引 Redisson / 不立项两级缓存 / 暂不引入 events；重评条件已写 |
 | P1-1 ST-0（→门） | **完成，停拍板门** | docs 待提交 | `sa-token-migration-2026-11-22.md` §8 v2：现实快照、触发条件①/②未触发、K5 代价表、结论倾向 | 未创建依赖/未改会话/未动 auth_tokens；等用户 GO/缓做拍板 |
 
