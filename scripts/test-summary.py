@@ -43,6 +43,8 @@ ALLOWED_SKIPS: tuple[tuple[str, str], ...] = (
      "需真实 provider API key（联网 + 计费），刻意不自动化"),
     ("JiebaTokenizerDiffTest.*",
      "需 Go sdkTokenize 的对照产物（不在本仓）"),
+    ("SchemaBaselineContractTest.*",
+     "需 RAGAGENT_PG_IT=true 与真 PG（独立 PG IT job 覆盖）"),
 )
 
 
