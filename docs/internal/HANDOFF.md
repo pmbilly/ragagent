@@ -14,6 +14,11 @@
 - 完整约定见 [`AGENTS.md`](../../AGENTS.md)；快慢分层见 `docs/24-测试体系与质量门禁.md` §24.9。
 - **不要用 `mvn test` 替代全量门**；fast 档不是交付依据。
 
+## 🚩 2026-12-05 P1-4 决策批 + P1-1 ST-0（分支 `v0.12.4`）
+
+- **P1-4**：`p1-lock-cache-events-decisions-2026-12-04.md` 三 ADR——分布式锁继续自研（不引 Redisson，9 个锁类/租约/fail-open 已在）；两级缓存不立项（Caffeine 0 命中，无多副本 RTT 证据）；暂不引入 Modulith events（afterCommit 2 处业务落点已是正确形态，任务型提交后动作由 outbox 覆盖）。
+- **P1-1 ST-0**：`sa-token-migration-2026-11-22.md` §8 v2——触发条件①C 端登录未立项、②多端会话无新需求，仅剩③团队拍板；K5（Redis 故障扩大到控制台全挂）与 3~5 天代价成立。**停在拍板门**，未创建依赖/未改会话/未动 auth_tokens。
+
 ## 🚩 2026-12-05 P1-5 依赖收尾 + JR-0 盘点（分支 `v0.12.4`）
 
 **状态**：P1-5 完成；P1-2 只完成 JR-0 盘点，JR-1 未开工。分支本地提交，**未推送**。
@@ -22,7 +27,7 @@
 - **OTLP 换官方 jar**：`io.opentelemetry.proto:opentelemetry-proto:**1.3.2-alpha**`（POM 依赖 protobuf 3.23.4，与仓内 3.25.5 同线）；不选最新 1.7.0-alpha（protobuf 4.31 与 docreader protoc 3.25.5 生成链冲突）。删除仓库根 `otlp-proto/` 4 份 proto、framework protobuf 插件、Dockerfile COPY 与游离目录白名单。
 - **逐字节金样**：`OtlpHttpExporterTest#encodingGolden` 记录确定性 span 的 protobuf sha256 `913b11bb…`、LEN 431；切换官方 jar 后仍一致。
 - **终验**：`mvn -B clean verify` framework **243**（+金样）、model-runtime 299（跳1）、retrieval 158、agent 168、app 4732（跳1）；63 守卫；冒烟 `/health=200`、文档 404。提交 `651e893b7`。
-- **JR-0**：`jobrunr-migration-2026-12-04.md` 盘点 27 个相关类（含计划外框架基座/两个 broader wiring/`KnowledgeProcessWorker`），确认 `WikiPendingQueue` 是 DB 状态机、`QaQueue` 是运行时协调，均保留；JR-1 前置=同事务入队 spike + 建表/租户登记 + Jackson 版本。
+- **JR-0/JR-1**：`jobrunr-migration-2026-12-04.md` 盘点 27 个相关类；JobRunr **9.0.1** + V3 五张系统表（S 类）+ V4 `job_outbox` 已落。**OSS 无 Spring 事务集成**（Pro 功能；`DefaultSqlStorageProvider` 自 commit），经用户拍板改 **outbox + JobRunr**：`JobOutboxWriter` 与业务同事务写行，relay 待 JR-2。H2 回滚/提交 3/3、真 PG `JobRunrStorageIT` 绿；`jobrunr.background-job-server.enabled` 默认 false（`JOBRUNR_WORKER_ENABLED` 开关）。
 
 ## 🚩 2026-12-05 蓝图 P0 收官（分支 `v0.12.4`）
 

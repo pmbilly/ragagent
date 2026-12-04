@@ -2,7 +2,17 @@
 
 > 编制日期：2026-12-04（2026-12-05 回填执行状态）
 > 方案依据：`blueprint-p0-p1-execution-plan-2026-12-04.md` §8（P1-2）
-> 状态：**JR-0 完成（本文件）；JR-1 及以后未开工。** 本文件只做定性与证据，不迁移代码。
+> 状态：**JR-0 完成；JR-1 完成（基座 + outbox）；JR-2~4 未开工。** JR-1 关键结论：JobRunr OSS 不能加入 Spring 事务（Pro 功能），经用户拍板改为 outbox + JobRunr。
+
+## 8. JR-1 执行结果（2026-12-05）
+
+- **依赖**：`org.jobrunr:jobrunr-spring-boot-3-starter:9.0.1`；其 POM 依赖 `spring-boot-starter:3.5.16`，与仓内 Boot 同版；无 Jackson 冲突。
+- **存储**：V3 `jobrunr_*` 5 张系统表（官方 v000~v017 最终 schema，`skip-create=true`）；分类新增 **S 类**（无 tenant_id、不挂 RLS），schema/租户/RLS/属主守卫同步；H2 `TestSchema` 加对照表。
+- **同事务结论**：JobRunr OSS `DefaultSqlStorageProvider` 每次操作 `dataSource.getConnection()` + `Transaction.commit()`，不读 Spring 事务；官方文档亦把 Spring 事务集成列为 Pro。用户拍板 A：**V4 `job_outbox` + relay**。
+- **outbox 基座**：V4 `job_outbox`（A 类租户表，RLS `tenant_isolation`）；`framework.task.JobOutboxWriter` 用 `JdbcTemplate` 加入调用方事务。H2 证明回滚双零/提交双行；真 PG `JobRunrStorageIT` 证明 V3/V4 schema、app 角色 DML、JobRunr 可 enqueue。
+- **尚未接线**：outbox relay、JobRequestHandler/队列切换、删 Redis 队列族、dashboard/SystemController。当前 `jobrunr.background-job-server.enabled` 默认 false（生产开关 `JOBRUNR_WORKER_ENABLED`）。
+
+JR-1 两个实现坑（已修）：v000 不能用全零 UUID（JobRunr 迁移锁哨兵）；`installedOn` 必须是过去的 `Instant`（未来时间会等待迁移锁超时）。
 
 ## 1. 现状：两套语义并存
 
