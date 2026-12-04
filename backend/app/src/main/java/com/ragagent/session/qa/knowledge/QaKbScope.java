@@ -17,7 +17,7 @@ import java.util.Set;
  * {@code SessionQaResolution} 的**KB 范围簇**：从 agent 配置推导可用知识库集合、
  * KB 与 agent 约束的匹配判定、检索租户推导与调用方读权限判定。
  *
- * <p>依赖只有知识目录端口与 {@code QaScopeSupport} 纯 helper；不持有宿主
+ * <p>依赖只有知识目录端口与 {@code QaScopeResolver} 纯函数；不持有宿主
  * {@code SessionKnowledgeQaService}（架构规则防宿主回引）。门面对每个搬走成员留一行
  * 薄委托，宿主与同族调用点零改动。</p>
  */
@@ -60,7 +60,7 @@ final class QaKbScope {
                 return kbIds;
             }
             case "selected" -> {
-                List<String> configured = QaScopeSupport.stringListOf(agentCfg.get("knowledgeBases"));
+                List<String> configured = QaScopeResolver.stringListOf(agentCfg.get("knowledgeBases"));
                 log.info("KBSelectionMode=selected: using {} configured knowledge bases", configured.size());
                 return configured;
             }
@@ -69,7 +69,7 @@ final class QaKbScope {
                 return new ArrayList<>();
             }
             default -> {
-                List<String> configured = QaScopeSupport.stringListOf(agentCfg.get("knowledgeBases"));
+                List<String> configured = QaScopeResolver.stringListOf(agentCfg.get("knowledgeBases"));
                 if (!configured.isEmpty()) {
                     log.info("KBSelectionMode not set: using {} configured knowledge bases", configured.size());
                 }
@@ -106,6 +106,6 @@ final class QaKbScope {
             return false;
         }
         // ② 租户判定（空间分享裁撤：跨租户共享授权链不再使用，仅本租户可读）。
-        return QaScopeSupport.kbReadableByCaller(retrievalTenantId, ownerTenantId, () -> false);
+        return QaScopeResolver.kbReadableByCaller(retrievalTenantId, ownerTenantId, () -> false);
     }
 }

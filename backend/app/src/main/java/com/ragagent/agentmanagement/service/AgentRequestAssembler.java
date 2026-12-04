@@ -13,16 +13,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Agent 请求体的装配助手：动态 config 归一、API-Key KB scope 校验、tagScopes 查询参数解析。
+ * Agent 请求体的装配器：动态 config 归一、API-Key KB scope 校验、tagScopes 查询参数解析。
  *
  * <p>从 {@code AgentController} 的私有静态段移出：控制器只依赖本类的 typing 结果，
  * 动态配置叶子（agent config）不上控制器签名。</p>
  */
-public final class AgentRequestSupport {
+public final class AgentRequestAssembler {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    private AgentRequestSupport() {
+    private AgentRequestAssembler() {
     }
 
     /** config 字段：null/JSON null/非对象 → 空对象；对象内的对象 ID 叶子归一为字符串。 */

@@ -32,7 +32,7 @@ final class ChatManageFactory {
         cm.setTenantId(tenantId);
         cm.setImages(req.imageUrls);
         cm.setAttachments(PipelineViews.ofAttachments(req.attachments));
-        cm.setLanguage(QaScopeSupport.currentLanguage());
+        cm.setLanguage(QaScopeResolver.currentLanguage());
         cm.getQueryPlan().setRewriteQuery(req.query);
         cm.getQueryPlan().setImageDescription(req.imageDescription);
         cm.getQueryPlan().setQuotedContext(req.quotedContext);

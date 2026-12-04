@@ -27,7 +27,7 @@ final class AgentSpanRecorder {
             }
         }
         Map<String, Object> spanInput = new LinkedHashMap<>();
-        spanInput.put("query", AgentRunSupport.truncateRunes(query, AgentRunSupport.LANGFUSE_QUERY_PREVIEW));
+        spanInput.put("query", AgentRunTelemetry.truncateRunes(query, AgentRunTelemetry.LANGFUSE_QUERY_PREVIEW));
         spanInput.put("query_len", query.length());
         spanInput.put("context_msgs", contextMsgs);
         spanInput.put("image_count", imageCount);
@@ -49,7 +49,7 @@ final class AgentSpanRecorder {
         if (span == null) {
             return;
         }
-        int totalToolCalls = AgentRunSupport.countTotalToolCalls(state.getRoundSteps());
+        int totalToolCalls = AgentRunTelemetry.countTotalToolCalls(state.getRoundSteps());
         Map<String, Object> output = new LinkedHashMap<>();
         output.put("rounds", state.getCurrentRound());
         output.put("steps", state.getRoundSteps().size());
@@ -57,7 +57,7 @@ final class AgentSpanRecorder {
         output.put("complete", state.isComplete());
         output.put("final_answer_len", state.getFinalAnswer().length());
         output.put("finalAnswer",
-                AgentRunSupport.truncateRunes(state.getFinalAnswer(), AgentRunSupport.LANGFUSE_QUERY_PREVIEW));
+                AgentRunTelemetry.truncateRunes(state.getFinalAnswer(), AgentRunTelemetry.LANGFUSE_QUERY_PREVIEW));
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("rounds", state.getCurrentRound());
         meta.put("steps", state.getRoundSteps().size());

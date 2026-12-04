@@ -70,34 +70,34 @@ public class EmbedChannelPublicController {
     public ResponseEntity<ExchangeResponse> exchange(
             @PathVariable("channelId") String channelId,
             @RequestBody(required = false) EmbedExchangeRequest request) {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
-        String auth = EmbedChannelSupport.trim(EmbedChannelSupport.request0().getHeader("Authorization"));
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
+        String auth = EmbedChannelPresentation.trim(EmbedChannelPresentation.request0().getHeader("Authorization"));
         boolean publishToken = auth.startsWith("Embed ")
                 && !EmbedTokens.isSessionToken(auth.substring("Embed ".length()));
         if (!publishToken) {
-            return EmbedChannelSupport.plainError(ChannelCode.PUBLISH_TOKEN_REQUIRED, 403);
+            return EmbedChannelPresentation.plainError(ChannelCode.PUBLISH_TOKEN_REQUIRED, 403);
         }
-        var assertion = EmbedChannelSupport.readAssertion(service, ch,
+        var assertion = EmbedChannelPresentation.readAssertion(service, ch,
                 request == null ? "" : request.customerToken());
-        var decision = EmbedAccessPolicy.decide(ch.getAuthMode(), EmbedChannelSupport.hasSecret(service, ch), assertion);
+        var decision = EmbedAccessPolicy.decide(ch.getAuthMode(), EmbedChannelPresentation.hasSecret(service, ch), assertion);
         if (decision.rejection().isPresent()) {
             var rejection = decision.rejection().get();
-            return EmbedChannelSupport.plainError(rejection.code(), rejection.status());
+            return EmbedChannelPresentation.plainError(rejection.code(), rejection.status());
         }
         String customerId = "";
         String rejected = decision.identityRejected().map(Enum::name).orElse("");
         if (decision.issueCustomer().isPresent()) {
             var payload = decision.issueCustomer().get();
-            customerId = EmbedChannelSupport.ensureActiveCustomer(customerAccountPort, ch, payload);
+            customerId = EmbedChannelPresentation.ensureActiveCustomer(customerAccountPort, ch, payload);
         }
         EmbedChannelService.IssueResult result;
         try {
             result = service.issueSessionToken(IdCodec.format(ch.getId()), customerId);
         } catch (EmbedError e) {
             if (e.kind == EmbedError.Kind.SESSION_UNAVAILABLE) {
-                return EmbedChannelSupport.plainError(ChannelCode.SESSION_TOKENS_UNAVAILABLE, 503);
+                return EmbedChannelPresentation.plainError(ChannelCode.SESSION_TOKENS_UNAVAILABLE, 503);
             }
-            return EmbedChannelSupport.plainError(ChannelCode.SESSION_TOKEN_ISSUE_FAILED, 500);
+            return EmbedChannelPresentation.plainError(ChannelCode.SESSION_TOKEN_ISSUE_FAILED, 500);
         }
         return ResponseEntity.ok(new ExchangeResponse(result.expiresIn(), result.token(),
                 rejected.isEmpty() ? null : rejected));
@@ -107,7 +107,7 @@ public class EmbedChannelPublicController {
     @GetMapping("/api/v1/embed/{channelId}/config")
     public ResponseEntity<EmbedPublicConfig> config(
             @PathVariable("channelId") String channelId) {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
         return ResponseEntity.ok(service.publicConfig(ch));
     }
 
@@ -120,7 +120,7 @@ public class EmbedChannelPublicController {
     public ResponseEntity<SuggestedQuestionsResponse> suggestedQuestions(
             @PathVariable("channelId") String channelId,
             @RequestParam(name = "limit", required = false) String limit) {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
         if (!ch.isShowSuggestedQuestions()) {
             return ResponseEntity.ok(new SuggestedQuestionsResponse(List.of()));
         }
@@ -139,7 +139,7 @@ public class EmbedChannelPublicController {
         try {
             questions = service.suggestedQuestions(ch, limitInt);
         } catch (RuntimeException e) {
-            return EmbedChannelSupport.plainError(ChannelCode.SUGGESTED_QUESTIONS_FAILED, 500);
+            return EmbedChannelPresentation.plainError(ChannelCode.SUGGESTED_QUESTIONS_FAILED, 500);
         }
         return ResponseEntity.ok(new SuggestedQuestionsResponse(questions == null ? List.of() : questions));
     }
@@ -147,18 +147,18 @@ public class EmbedChannelPublicController {
     /** 公开分块读取（白名单校验 + 404/403 分支）。 */
     @GetMapping("/api/v1/embed/{channelId}/chunks/{chunkId}")
     public ResponseEntity<ChunkRowView> chunk(@PathVariable("chunkId") String chunkId) {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
         String cid = LogSanitizer.sanitize(chunkId);
         if (cid.isEmpty()) {
-            return EmbedChannelSupport.plainError(ChannelCode.CHUNK_ID_REQUIRED, 400);
+            return EmbedChannelPresentation.plainError(ChannelCode.CHUNK_ID_REQUIRED, 400);
         }
         try {
             ChunkRowView chunk = service.embedChunk(ch, cid);
             return ResponseEntity.ok(chunk);
         } catch (EmbedChannelService.ChunkNotFoundError e) {
-            return EmbedChannelSupport.plainError(ChannelCode.CHUNK_NOT_FOUND, 404);
+            return EmbedChannelPresentation.plainError(ChannelCode.CHUNK_NOT_FOUND, 404);
         } catch (EmbedChannelService.ChunkForbiddenError e) {
-            return EmbedChannelSupport.plainError(ChannelCode.CHUNK_NOT_ACCESSIBLE, 403);
+            return EmbedChannelPresentation.plainError(ChannelCode.CHUNK_NOT_ACCESSIBLE, 403);
         }
     }
 
@@ -176,16 +176,16 @@ public class EmbedChannelPublicController {
     @PostMapping("/api/v1/embed/{channelId}/sessions")
     public ResponseEntity<SessionCreatedResponse> createSession(
             @PathVariable("channelId") String channelId) {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
-        long tenantId = EmbedChannelSupport.currentTenant();
-        String visitor = EmbedChannelSupport.trim(
-                EmbedChannelSupport.request0().getHeader("X-Embed-Visitor"));
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
+        long tenantId = EmbedChannelPresentation.currentTenant();
+        String visitor = EmbedChannelPresentation.trim(
+                EmbedChannelPresentation.request0().getHeader("X-Embed-Visitor"));
         if (!visitor.isEmpty() && !EmbedTokens.validVisitorId(visitor)) {
-            return EmbedChannelSupport.plainError(ChannelCode.INVALID_VISITOR_ID, 400);
+            return EmbedChannelPresentation.plainError(ChannelCode.INVALID_VISITOR_ID, 400);
         }
         String customerId = currentCustomerId();
         if (!customerId.isEmpty() && !customerAccountPort.isActive(ch.getTenantId(), customerId)) {
-            return EmbedChannelSupport.plainError(ChannelCode.CUSTOMER_DISABLED, 403);
+            return EmbedChannelPresentation.plainError(ChannelCode.CUSTOMER_DISABLED, 403);
         }
         String createdId;
         try {
@@ -195,7 +195,7 @@ public class EmbedChannelPublicController {
                     : sessionLifecycle.createCustomerSession(tenantId, IdCodec.format(ch.getId()),
                             EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), customerId);
         } catch (RuntimeException e) {
-            return EmbedChannelSupport.plainError(ChannelCode.SESSION_CREATE_FAILED, 500);
+            return EmbedChannelPresentation.plainError(ChannelCode.SESSION_CREATE_FAILED, 500);
         }
         return ResponseEntity.status(201)
                 .body(new SessionCreatedResponse(createdId, EmbedTokens.signHandle(ch, createdId)));
@@ -215,13 +215,13 @@ public class EmbedChannelPublicController {
     public ResponseEntity<SessionDeletedResponse> deleteSession(
             @PathVariable("channelId") String channelId,
             @PathVariable("sessionId") String sessionId) {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
-        long tenantId = EmbedChannelSupport.currentTenant();
-        String visitor = EmbedChannelSupport.trim(
-                EmbedChannelSupport.request0().getHeader("X-Embed-Visitor"));
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
+        long tenantId = EmbedChannelPresentation.currentTenant();
+        String visitor = EmbedChannelPresentation.trim(
+                EmbedChannelPresentation.request0().getHeader("X-Embed-Visitor"));
         String customerId = currentCustomerId();
         if (customerId.isEmpty() && !EmbedTokens.validVisitorId(visitor)) {
-            return EmbedChannelSupport.plainError(ChannelCode.INVALID_VISITOR_ID, 400);
+            return EmbedChannelPresentation.plainError(ChannelCode.INVALID_VISITOR_ID, 400);
         }
         boolean deleted;
         try {
@@ -231,10 +231,10 @@ public class EmbedChannelPublicController {
                     : sessionLifecycle.deleteCustomerSession(tenantId,
                             EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), customerId, sessionId);
         } catch (RuntimeException e) {
-            return EmbedChannelSupport.plainError(ChannelCode.SESSION_DELETE_FAILED, 500);
+            return EmbedChannelPresentation.plainError(ChannelCode.SESSION_DELETE_FAILED, 500);
         }
         if (!deleted) {
-            return EmbedChannelSupport.plainError(ChannelCode.SESSION_NOT_FOUND, 404);
+            return EmbedChannelPresentation.plainError(ChannelCode.SESSION_NOT_FOUND, 404);
         }
         return ResponseEntity.ok(new SessionDeletedResponse(true));
     }
@@ -257,13 +257,13 @@ public class EmbedChannelPublicController {
     @GetMapping("/api/v1/embed/{channelId}/sessions")
     public ResponseEntity<SessionsResponse> listSessions(
             @PathVariable("channelId") String channelId) {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
-        long tenantId = EmbedChannelSupport.currentTenant();
-        String visitor = EmbedChannelSupport.trim(
-                EmbedChannelSupport.request0().getHeader("X-Embed-Visitor"));
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
+        long tenantId = EmbedChannelPresentation.currentTenant();
+        String visitor = EmbedChannelPresentation.trim(
+                EmbedChannelPresentation.request0().getHeader("X-Embed-Visitor"));
         String customerId = currentCustomerId();
         if (customerId.isEmpty() && !EmbedTokens.validVisitorId(visitor)) {
-            return EmbedChannelSupport.plainError(ChannelCode.INVALID_VISITOR_ID, 400);
+            return EmbedChannelPresentation.plainError(ChannelCode.INVALID_VISITOR_ID, 400);
         }
         List<EmbedSessionLifecyclePort.VisitorSessionRow> rows;
         try {
@@ -275,7 +275,7 @@ public class EmbedChannelPublicController {
                             EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), customerId,
                             MAX_HISTORY_SESSIONS);
         } catch (RuntimeException e) {
-            return EmbedChannelSupport.plainError(ChannelCode.SESSION_LIST_FAILED, 500);
+            return EmbedChannelPresentation.plainError(ChannelCode.SESSION_LIST_FAILED, 500);
         }
         List<SessionItem> sessions = new ArrayList<>(rows.size());
         for (EmbedSessionLifecyclePort.VisitorSessionRow row : rows) {
@@ -295,7 +295,7 @@ public class EmbedChannelPublicController {
     @GetMapping("/api/v1/embed/{channelId}/viewer")
     public ResponseEntity<ViewerResponse> viewer(
             @PathVariable("channelId") String channelId) {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
         String customerId = currentCustomerId();
         if (customerId.isEmpty()) {
             return ResponseEntity.ok(new ViewerResponse("", "", ""));
@@ -318,26 +318,26 @@ public class EmbedChannelPublicController {
     @PostMapping("/api/v1/embed/{channelId}/sessions/claim")
     public ResponseEntity<ClaimResponse> claim(
             @PathVariable("channelId") String channelId) {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
         String customerId = currentCustomerId();
         if (customerId.isEmpty()) {
-            return EmbedChannelSupport.plainError(ChannelCode.CUSTOMER_TOKEN_REQUIRED, 401);
+            return EmbedChannelPresentation.plainError(ChannelCode.CUSTOMER_TOKEN_REQUIRED, 401);
         }
         if (!customerAccountPort.isActive(ch.getTenantId(), customerId)) {
-            return EmbedChannelSupport.plainError(ChannelCode.CUSTOMER_DISABLED, 403);
+            return EmbedChannelPresentation.plainError(ChannelCode.CUSTOMER_DISABLED, 403);
         }
-        String visitor = EmbedChannelSupport.trim(
-                EmbedChannelSupport.request0().getHeader("X-Embed-Visitor"));
+        String visitor = EmbedChannelPresentation.trim(
+                EmbedChannelPresentation.request0().getHeader("X-Embed-Visitor"));
         if (!EmbedTokens.validVisitorId(visitor)) {
-            return EmbedChannelSupport.plainError(ChannelCode.INVALID_VISITOR_ID, 400);
+            return EmbedChannelPresentation.plainError(ChannelCode.INVALID_VISITOR_ID, 400);
         }
-        long tenantId = EmbedChannelSupport.currentTenant();
+        long tenantId = EmbedChannelPresentation.currentTenant();
         int claimed;
         try {
             claimed = sessionLifecycle.claimVisitorSessions(tenantId,
                     EmbedChannelService.embedSessionDescription(IdCodec.format(ch.getId())), customerId, visitor);
         } catch (RuntimeException e) {
-            return EmbedChannelSupport.plainError(ChannelCode.SESSION_CLAIM_FAILED, 500);
+            return EmbedChannelPresentation.plainError(ChannelCode.SESSION_CLAIM_FAILED, 500);
         }
         return ResponseEntity.ok(new ClaimResponse(claimed));
     }

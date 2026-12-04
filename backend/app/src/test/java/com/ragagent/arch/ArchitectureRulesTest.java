@@ -1204,7 +1204,7 @@ class ArchitectureRulesTest {
     private static final Set<String> QA_RESOLUTION_COLLABORATORS = Set.of(
             "SessionQaResolution", "SessionQaFallback", "QaModelSelection", "QaKbScope",
             "QaMentionTagScope", "QaSearchTargets", "QaChatManageOverrides", "QaWebSearchParams",
-            "QaScopeSupport", "QaExecutionPlan", "QaExecutionPlanAssembler", "QaPipelineRunner",
+            "QaScopeResolver", "QaExecutionPlan", "QaExecutionPlanAssembler", "QaPipelineRunner",
             "QaKnowledgeSearchExecutor");
 
     private static final String QA_FACADE_PACKAGE = "com.ragagent.session.qa.knowledge";

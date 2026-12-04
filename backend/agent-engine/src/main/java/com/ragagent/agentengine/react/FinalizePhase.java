@@ -52,7 +52,7 @@ final class FinalizePhase {
      */
     void streamFinalAnswerToEventBus(String query, AgentState state, String sessionId,
             List<ChatMessage> conversation) {
-        int totalToolCalls = AgentRunSupport.countTotalToolCalls(state.getRoundSteps());
+        int totalToolCalls = AgentRunTelemetry.countTotalToolCalls(state.getRoundSteps());
         log.info("[Agent][FinalAnswer] Synthesizing from {} steps, {} tool calls",
                 state.getRoundSteps().size(), totalToolCalls);
         log.info("[PIPELINE] stage=Agent action=final_answer_start session_id=\"{}\" query=\"{}\" steps={} tool_results={}",

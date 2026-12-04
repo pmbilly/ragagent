@@ -6,9 +6,9 @@ import com.ragagent.datasource.domain.sync.SyncCursor;
 /**
  * 同步游标续跑规则：手动全量的第一次尝试丢 cursor，其余路径从上一次检查点续。
  */
-public final class SyncCursorSupport {
+public final class SyncCursorPolicy {
 
-    private SyncCursorSupport() {
+    private SyncCursorPolicy() {
     }
 
     /**

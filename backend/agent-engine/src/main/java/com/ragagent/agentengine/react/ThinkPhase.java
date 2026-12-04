@@ -169,7 +169,7 @@ final class ThinkPhase {
             log.info("[PIPELINE] stage=Agent action=think_failed iteration={} error=\"\"", iteration, error);
 
             // 优雅降级：有历史工具结果时从它们合成最终答案，而不是全丢。
-            int totalTC = AgentRunSupport.countTotalToolCalls(state.getRoundSteps());
+            int totalTC = AgentRunTelemetry.countTotalToolCalls(state.getRoundSteps());
             if (totalTC > 0) {
                 log.warn("[Agent] LLM failed but have {} steps with {} tool calls — attempting final answer synthesis from existing results",
                         state.getRoundSteps().size(), totalTC);

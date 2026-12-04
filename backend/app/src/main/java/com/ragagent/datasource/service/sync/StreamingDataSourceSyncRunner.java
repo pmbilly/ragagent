@@ -76,7 +76,7 @@ public final class StreamingDataSourceSyncRunner {
         int attempt = 0;
         SyncCursor startCursor;
         try {
-            startCursor = SyncCursorSupport.streamStartCursor(ds, forceFull, attempt);
+            startCursor = SyncCursorPolicy.streamStartCursor(ds, forceFull, attempt);
         } catch (RuntimeException e) {
             log.error("[datasource] failed to parse sync cursor", e);
             resultService.updateSyncRunResult(ds, syncLog, new SyncResult(), null,

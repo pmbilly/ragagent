@@ -7,7 +7,7 @@ import com.ragagent.framework.jsonbind.JsonMappers;
 import org.junit.jupiter.api.Test;
 
 /** Agent config 的对象 ID 叶子在落库前统一为字符串；tag/seq 显示序列保持数字。 */
-class AgentRequestSupportTest {
+class AgentRequestAssemblerTest {
 
     @Test
     void normalizesObjectIdLeaves() throws Exception {
@@ -17,7 +17,7 @@ class AgentRequestSupportTest {
                  "nested":{"knowledgeBaseId":2128298766956683266},"seqId":42}
                 """);
 
-        ObjectNode out = AgentRequestSupport.normalizeConfig(cfg);
+        ObjectNode out = AgentRequestAssembler.normalizeConfig(cfg);
 
         assertThat(out.path("modelId").isTextual()).isTrue();
         assertThat(out.path("knowledgeBases").get(0).isTextual()).isTrue();

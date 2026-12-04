@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * span 行构造与转换（纯 helper）：名称码点截断（255 + hash 后缀）、spanId 生成、
+ * span 行构造与转换（纯函数）：名称码点截断（255 + hash 后缀）、spanId 生成、
  * {@link KnowledgeProcessingSpan} ↔ {@link SpanRef}、错误文本截断（message 1024 /
  * detail 8192）与 best-effort upsert 出口。
  *

@@ -45,7 +45,7 @@ class EmbedChatPayloadPatchTest {
         req.agentEnabled = false;
 
         CreateKnowledgeQARequest patched =
-                EmbedChannelSupport.patchEmbedChatPayload(req, channel(true, true), true);
+                EmbedChannelPresentation.patchEmbedChatPayload(req, channel(true, true), true);
 
         // 渠道值覆盖客户端值
         assertThat(patched.agentId).isEqualTo("agent-1");
@@ -60,12 +60,12 @@ class EmbedChatPayloadPatchTest {
     void clientWebSearchCountsOnlyWhenChannelAllowsIt() {
         CreateKnowledgeQARequest allowed = request();
         allowed.webSearchEnabled = true;
-        assertThat(EmbedChannelSupport.patchEmbedChatPayload(
+        assertThat(EmbedChannelPresentation.patchEmbedChatPayload(
                 allowed, channel(true, true), false).webSearchEnabled).isTrue();
 
         CreateKnowledgeQARequest denied = request();
         denied.webSearchEnabled = true;
-        assertThat(EmbedChannelSupport.patchEmbedChatPayload(
+        assertThat(EmbedChannelPresentation.patchEmbedChatPayload(
                 denied, channel(false, true), false).webSearchEnabled).isFalse();
     }
 
@@ -83,7 +83,7 @@ class EmbedChatPayloadPatchTest {
         req.attachmentIds = new ArrayList<>(List.of("att-1"));
 
         CreateKnowledgeQARequest stripped =
-                EmbedChannelSupport.patchEmbedChatPayload(req, channel(true, false), false);
+                EmbedChannelPresentation.patchEmbedChatPayload(req, channel(true, false), false);
 
         assertThat(stripped.images).isNull();
         assertThat(stripped.attachmentUploads).isNull();
@@ -92,14 +92,14 @@ class EmbedChatPayloadPatchTest {
         // 渠道允许上传时原样保留
         CreateKnowledgeQARequest kept = request();
         kept.attachmentIds = new ArrayList<>(List.of("att-1"));
-        assertThat(EmbedChannelSupport.patchEmbedChatPayload(
+        assertThat(EmbedChannelPresentation.patchEmbedChatPayload(
                 kept, channel(true, true), false).attachmentIds).containsExactly("att-1");
     }
 
     @Test
     void emptyBodyBecomesEmptyRequest() {
         CreateKnowledgeQARequest patched =
-                EmbedChannelSupport.patchEmbedChatPayload(null, channel(true, true), false);
+                EmbedChannelPresentation.patchEmbedChatPayload(null, channel(true, true), false);
         assertThat(patched.query).isEmpty();
         assertThat(patched.agentId).isEqualTo("agent-1");
         assertThat(patched.knowledgeBaseIds()).isEmpty();

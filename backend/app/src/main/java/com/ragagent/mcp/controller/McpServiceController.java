@@ -121,8 +121,8 @@ public class McpServiceController {
     }
 
     private ResponseEntity<McpMetadata> mcpMetadata(String id, boolean refresh) {
-        long tenant = McpControllerSupport.requireTenant();
-        String serviceId = McpControllerSupport.sanitize(id);
+        long tenant = McpControllerPresentation.requireTenant();
+        String serviceId = McpControllerPresentation.sanitize(id);
 
         // ⚠️ 服务存在性校验与 Admin 门禁必须**在**重映射 try 之外：
         // 这两处直接抛业务异常后返回，不经过 mcpMetadataAppError。
@@ -202,8 +202,8 @@ throw BizException.of(McpCode.SHARED_REFRESH_ADMIN_REQUIRED, 403);
     /** 权限 Viewer+。 */
     @GetMapping("/{id}/tool-approvals")
     public ResponseEntity<List<McpToolApprovalResponse>> listMCPToolApprovals(@PathVariable("id") String id) {
-        long tenantId = McpControllerSupport.requireTenant();
-        String serviceId = McpControllerSupport.sanitize(id);
+        long tenantId = McpControllerPresentation.requireTenant();
+        String serviceId = McpControllerPresentation.sanitize(id);
         List<McpToolApprovalResponse> out;
         try {
             out = mcpToolApprovalService.listByService(tenantId, serviceId).stream()
@@ -233,8 +233,8 @@ throw BizException.of(McpCode.SHARED_REFRESH_ADMIN_REQUIRED, 403);
     public ApiResponse<Void> setMCPToolApproval(@PathVariable("id") String id,
                                                 @PathVariable("toolName") String toolName,
                                                 @RequestBody(required = false) McpToolApprovalPolicyRequest body) {
-        long tenantId = McpControllerSupport.requireTenant();
-        String serviceId = McpControllerSupport.sanitize(id);
+        long tenantId = McpControllerPresentation.requireTenant();
+        String serviceId = McpControllerPresentation.sanitize(id);
         if (body == null) {
             throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }

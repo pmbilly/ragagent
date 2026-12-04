@@ -17,7 +17,7 @@ import java.util.Set;
  * （system_prompt / context / 采样与检索参数 / 各能力开关）覆盖到 {@code ChatManage} 上，
  * 以及从 agentRow + 配置读出提示词（{@code resolveCustomAgentPrompts}）。
  *
- * <p>依赖只有知识目录端口、{@link QaKbScope} 协作者与 {@code QaScopeSupport} 纯 helper；
+ * <p>依赖只有知识目录端口、{@link QaKbScope} 协作者与 {@code QaScopeResolver} 纯函数；
  * 不持有宿主 {@code SessionKnowledgeQaService}（架构规则防宿主回引）。公共嵌套类型
  * {@code SessionKnowledgeQaService.SearchTargetView} 按既有设计留门面（数据形状不迁移）。</p>
  */
@@ -40,12 +40,12 @@ final class QaSearchTargets {
     public List<SessionKnowledgeQaService.SearchTargetView> buildSearchTargets(long tenantId, List<String> knowledgeBaseIds,
             List<String> knowledgeIds, List<QaRequestAssembler.TagScope> tagScopes) {
         List<SessionKnowledgeQaService.SearchTargetView> targets = new ArrayList<>();
-        Map<String, List<String>> tagIdsByKb = QaScopeSupport.mergeTagScopesByKb(tagScopes);
+        Map<String, List<String>> tagIdsByKb = QaScopeResolver.mergeTagScopesByKb(tagScopes);
         Map<String, Long> kbTenantMap = new LinkedHashMap<>();
         Set<String> fullKbSet = new LinkedHashSet<>();
         List<String> kbIdsToFetch = new ArrayList<>(knowledgeBaseIds);
         kbIdsToFetch.addAll(tagIdsByKb.keySet());
-        kbIdsToFetch = QaScopeSupport.uniqueNonEmptyStrings(kbIdsToFetch);
+        kbIdsToFetch = QaScopeResolver.uniqueNonEmptyStrings(kbIdsToFetch);
         Map<String, KnowledgeBaseRowView> kbById = new LinkedHashMap<>();
         if (!kbIdsToFetch.isEmpty()) {
             List<KnowledgeBaseRowView> kbs = new ArrayList<>();
@@ -150,7 +150,7 @@ final class QaSearchTargets {
                 continue;
             }
             KnowledgeBaseRowView kb = kbById.get(kbId);
-            List<String> explicitKnowledgeIds = QaScopeSupport.uniqueNonEmptyStrings(
+            List<String> explicitKnowledgeIds = QaScopeResolver.uniqueNonEmptyStrings(
                     kbToKnowledgeIds.getOrDefault(kbId, new ArrayList<>()));
             boolean useDocumentTagResolution = kb == null || !"faq".equals(kb.getType());
             if (kb == null) {
@@ -161,9 +161,9 @@ final class QaSearchTargets {
                 tagKnowledgeIds = entryRead
                         .listKnowledgeIdsByTagIds(kbTenant, kbId, tagIds);
                 if (!explicitKnowledgeIds.isEmpty()) {
-                    tagKnowledgeIds = QaScopeSupport.intersectStrings(tagKnowledgeIds, explicitKnowledgeIds);
+                    tagKnowledgeIds = QaScopeResolver.intersectStrings(tagKnowledgeIds, explicitKnowledgeIds);
                 }
-                tagKnowledgeIds = QaScopeSupport.uniqueNonEmptyStrings(tagKnowledgeIds);
+                tagKnowledgeIds = QaScopeResolver.uniqueNonEmptyStrings(tagKnowledgeIds);
                 if (tagKnowledgeIds.isEmpty()) {
                     continue;
                 }

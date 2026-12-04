@@ -19,14 +19,14 @@ class SessionKnowledgeQaKbScopeTest {
 
     @Test
     void ownTenantIsReadable() {
-        assertThat(QaScopeSupport.kbReadableByCaller(10002L, 10002L, () -> false))
+        assertThat(QaScopeResolver.kbReadableByCaller(10002L, 10002L, () -> false))
                 .as("同作用域租户（Go：caller.TenantID == ownerTenantID && required == Viewer ⇒ true）")
                 .isTrue();
     }
 
     @Test
     void agentTenantScopeReadsAgentOwnKb() {
-        assertThat(QaScopeSupport.kbReadableByCaller(10004L, 10004L, () -> false))
+        assertThat(QaScopeResolver.kbReadableByCaller(10004L, 10004L, () -> false))
                 .as("共享 agent：作用域租户 = agent 租户，读 agent 自己的 KB ⇒ 可读"
                         + "（Go 的 SharedAgentGrant 语义）")
                 .isTrue();
@@ -34,28 +34,28 @@ class SessionKnowledgeQaKbScopeTest {
 
     @Test
     void foreignTenantWithoutShareIsNotReadable() {
-        assertThat(QaScopeSupport.kbReadableByCaller(10002L, 10004L, () -> false))
+        assertThat(QaScopeResolver.kbReadableByCaller(10002L, 10004L, () -> false))
                 .as("外租户且无共享 ⇒ 不可读（该 KB 须被丢弃，不进检索范围）")
                 .isFalse();
     }
 
     @Test
     void foreignTenantWithSharedViewerIsReadable() {
-        assertThat(QaScopeSupport.kbReadableByCaller(10002L, 10004L, () -> true))
+        assertThat(QaScopeResolver.kbReadableByCaller(10002L, 10004L, () -> true))
                 .as("外租户但组织共享 ≥ viewer ⇒ 可读（Go：p.shares.Check(kbID, required)）")
                 .isTrue();
     }
 
     @Test
     void missingCallerOrOwnerIsNotReadable() {
-        assertThat(QaScopeSupport.kbReadableByCaller(null, 10002L, () -> true)).isFalse();
-        assertThat(QaScopeSupport.kbReadableByCaller(0L, 10002L, () -> true)).isFalse();
-        assertThat(QaScopeSupport.kbReadableByCaller(10002L, 0L, () -> true)).isFalse();
+        assertThat(QaScopeResolver.kbReadableByCaller(null, 10002L, () -> true)).isFalse();
+        assertThat(QaScopeResolver.kbReadableByCaller(0L, 10002L, () -> true)).isFalse();
+        assertThat(QaScopeResolver.kbReadableByCaller(10002L, 0L, () -> true)).isFalse();
     }
 
     @Test
     void nullShareProbeIsNotReadable() {
-        assertThat(QaScopeSupport.kbReadableByCaller(10002L, 10004L, null))
+        assertThat(QaScopeResolver.kbReadableByCaller(10002L, 10004L, null))
                 .as("共享服务不可用（未装配）时按不可读处理——更严不泄漏")
                 .isFalse();
     }

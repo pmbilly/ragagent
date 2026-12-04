@@ -397,9 +397,9 @@ public class AgentEngine {
         }
 
         List<ChatTool> tools = buildToolsForLLM();
-        String toolListStr = String.join(", ", AgentRunSupport.listToolNames(tools));
+        String toolListStr = String.join(", ", AgentRunTelemetry.listToolNames(tools));
         log.info("[Agent] Ready: {} messages, {} tools [{}], mcp_catalog={} chars, {} images",
-                messages.size(), tools.size(), toolListStr, AgentRunSupport.mcpCatalogDescriptionLen(tools),
+                messages.size(), tools.size(), toolListStr, AgentRunTelemetry.mcpCatalogDescriptionLen(tools),
                 imgCount);
 
         AgentRunContext ctx = new AgentRunContext(sessionId, messageId, query, messages, tools,
@@ -473,7 +473,7 @@ public class AgentEngine {
                 if (cancelErr != null) {
                     log.warn("[Agent] Context cancelled at round {}: {}", state.getCurrentRound() + 1,
                             cancelErr);
-                    int totalTC = AgentRunSupport.countTotalToolCalls(state.getRoundSteps());
+                    int totalTC = AgentRunTelemetry.countTotalToolCalls(state.getRoundSteps());
                     if (totalTC > 0) {
                         log.info("[Agent] Synthesizing final answer from {} existing tool results", totalTC);
                         finalize.streamFinalAnswerToEventBus(query, state, ctx.sessionId, messagesRef.items);
@@ -525,14 +525,14 @@ public class AgentEngine {
 
     // finish reason 判定（供测试与 ReAct 迭代共用）
 
-    /** 自然停 finish reason（实现见 {@link AgentRunSupport}）。 */
+    /** 自然停 finish reason（实现见 {@link AgentRunTelemetry}）。 */
     static boolean isNaturalStopFinishReason(String reason) {
-        return AgentRunSupport.isNaturalStopFinishReason(reason);
+        return AgentRunTelemetry.isNaturalStopFinishReason(reason);
     }
 
-    /** 截断 finish reason（实现见 {@link AgentRunSupport}）。 */
+    /** 截断 finish reason（实现见 {@link AgentRunTelemetry}）。 */
     static boolean isLengthFinishReason(String reason) {
-        return AgentRunSupport.isLengthFinishReason(reason);
+        return AgentRunTelemetry.isLengthFinishReason(reason);
     }
 
     /**
@@ -543,7 +543,7 @@ public class AgentEngine {
     }
 
     static List<String> listToolNames(List<ChatTool> tools) {
-        return AgentRunSupport.listToolNames(tools);
+        return AgentRunTelemetry.listToolNames(tools);
     }
 
     /** LLM 函数调用用的工具列表。 */

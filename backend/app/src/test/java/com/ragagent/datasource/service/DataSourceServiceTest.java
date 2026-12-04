@@ -38,7 +38,7 @@ import com.ragagent.datasource.service.sync.DataSourceSyncInitiatorResolver;
 import com.ragagent.datasource.service.sync.DataSourceSyncResultService;
 import com.ragagent.datasource.service.sync.KnowledgeBridge;
 import com.ragagent.datasource.service.sync.StreamingDataSourceSyncRunner;
-import com.ragagent.datasource.service.sync.SyncCursorSupport;
+import com.ragagent.datasource.service.sync.SyncCursorPolicy;
 import com.ragagent.datasource.task.DataSourceSyncEnqueueException;
 import com.ragagent.datasource.task.DataSourceSyncTaskHandler;
 import com.ragagent.datasource.task.Scheduler;
@@ -1046,9 +1046,9 @@ class DataSourceServiceTest {
         stored.setLastSyncTime(OffsetDateTime.now(ZoneOffset.UTC));
         ds.setLastSyncCursor(stored.toJSON());
 
-        assertThat(SyncCursorSupport.streamStartCursor(ds, true, 0)).isNull();
-        assertThat(SyncCursorSupport.streamStartCursor(ds, true, 1)).isNotNull();
-        assertThat(SyncCursorSupport.streamStartCursor(ds, false, 0)).isNotNull();
+        assertThat(SyncCursorPolicy.streamStartCursor(ds, true, 0)).isNull();
+        assertThat(SyncCursorPolicy.streamStartCursor(ds, true, 1)).isNotNull();
+        assertThat(SyncCursorPolicy.streamStartCursor(ds, false, 0)).isNotNull();
     }
 
     @Test

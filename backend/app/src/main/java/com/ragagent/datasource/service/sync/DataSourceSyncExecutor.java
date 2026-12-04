@@ -100,7 +100,7 @@ public final class DataSourceSyncExecutor {
         boolean full = payload.forceFull()
                 || DataSourceConstants.SYNC_MODE_FULL.equals(ds.getSyncMode());
         FetchOutcome fetched = batchRunner.fetch(connector, ctx.config(),
-                SyncCursorSupport.safeParseCursor(ds), full);
+                SyncCursorPolicy.safeParseCursor(ds), full);
         log.info("[datasource] {} sync fetched {} items", full ? "full" : "incremental",
                 fetched.items() == null ? 0 : fetched.items().size());
 

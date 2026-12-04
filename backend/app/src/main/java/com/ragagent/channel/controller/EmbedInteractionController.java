@@ -85,10 +85,10 @@ public class EmbedInteractionController {
         EmitterSseSink sink = new EmitterSseSink(emitter, response);
         // 同步 prelude（渠道解析 request0()/会话/patch）在请求线程——校验错误落普通 JSON；
         // port 实现（session 侧）内部做 bind/parse 同步校验并起虚拟线程执行（身份快照在 port 侧捕获）。
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
         ensureSession(LogSanitizer.sanitize(sessionId));
         CreateKnowledgeQARequest patched =
-                EmbedChannelSupport.patchEmbedChatPayload(request, ch, false);
+                EmbedChannelPresentation.patchEmbedChatPayload(request, ch, false);
         // 校验经 port 契约（400 契约在请求线程落成 JSON；头由 sink 首帧前兜底，避免 preset Content-Type 卡死异常渲染）
         sessionPort.validateChat(patched);
         sessionPort.knowledgeQa(LogSanitizer.sanitize(sessionId), patched, resourceUrls, sink);
@@ -105,10 +105,10 @@ public class EmbedInteractionController {
         SseEmitter emitter = SseEndpoints.newStream();
         EmitterSseSink sink = new EmitterSseSink(emitter, response);
         // 同步 prelude 在请求线程；port 实现内部做 bind/parse/模式判定并起虚拟线程执行。
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
         ensureSession(LogSanitizer.sanitize(sessionId));
         CreateKnowledgeQARequest patched =
-                EmbedChannelSupport.patchEmbedChatPayload(request, ch, true);
+                EmbedChannelPresentation.patchEmbedChatPayload(request, ch, true);
         sessionPort.validateChat(patched);
         // 分派按 agent 配置的 agentMode 判定（prepareAgentQA 内解析）：默认 quick-answer
         // 配置解析为 NORMAL 模式，行为与历史 knowledgeQa 直派一致；租户显式改过内建
@@ -207,12 +207,12 @@ public class EmbedInteractionController {
     public ApiResponse<Void> events(@PathVariable("sessionId") String sessionId,
                                     @RequestBody(required = false) EmbedEventRequest req) {
         // 调用即鉴权（取不到渠道会抛 unauthorized）；返回值本方法不用
-        EmbedChannelRows.channel(EmbedChannelSupport.request0());
+        EmbedChannelRows.channel(EmbedChannelPresentation.request0());
         ensureSession(LogSanitizer.sanitize(sessionId));
         if (req == null) {
             throw BizException.of(ChannelCode.INVALID_REQUEST_BODY, 400);   // 返回位不可用 ⇒ 就地展开
         }
-        String eventType = EmbedChannelSupport.trim(req.type());
+        String eventType = EmbedChannelPresentation.trim(req.type());
         if (!"message_sent".equals(eventType) && !"message_received".equals(eventType)) {
             throw BizException.of(ChannelCode.UNSUPPORTED_EVENT_TYPE, 400);   // 返回位不可用 ⇒ 就地展开
         }
@@ -278,7 +278,7 @@ public class EmbedInteractionController {
      * （全局处理器渲染纯字符串错误信封）；成功时上下文已改写为 embed_session 主体。
      */
     void ensureSession(String sessionId) {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
         long tenantId = ch.getTenantId() == null ? 0 : ch.getTenantId();
         if (sessionId == null || sessionId.isEmpty()) {
             throw BizException.of(ChannelCode.SESSION_ID_REQUIRED, 400);
@@ -295,12 +295,12 @@ public class EmbedInteractionController {
         if (sess.userId() == null || sess.userId().trim().isEmpty()) {
             sessionGate.attachOwner(tenantId, IdCodec.format(ch.getId()), sessionId);
         }
-        String sig = EmbedChannelSupport.trim(EmbedChannelSupport.request0().getHeader("X-Embed-Session"));
+        String sig = EmbedChannelPresentation.trim(EmbedChannelPresentation.request0().getHeader("X-Embed-Session"));
         if (!EmbedTokens.verifyHandle(ch, sessionId, sig)) {
             throw BizException.of(ChannelCode.SESSION_SIGNATURE_INVALID, 403);
         }
         // X-Embed-Visitor：合法时挂到上下文（filter 已设过一次，这里幂等）
-        String visitor = EmbedChannelSupport.trim(EmbedChannelSupport.request0().getHeader("X-Embed-Visitor"));
+        String visitor = EmbedChannelPresentation.trim(EmbedChannelPresentation.request0().getHeader("X-Embed-Visitor"));
         if (!visitor.isEmpty() && !EmbedTokens.validVisitorId(visitor)) {
             throw BizException.of(ChannelCode.INVALID_VISITOR_ID, 400);
         }
@@ -348,7 +348,7 @@ public class EmbedInteractionController {
      * 键名取该实体的字段名（不包 data/success 信封）。
      */
     EmbedSuppressedSuggestionsResponse suppressedIfChannelOff() {
-        var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
+        var ch = EmbedChannelRows.channel(EmbedChannelPresentation.request0());
         if (ch == null || !ch.isShowSuggestedQuestions()) {
             return new EmbedSuppressedSuggestionsResponse(
                     List.of(), "suppressed", "channel_disabled");

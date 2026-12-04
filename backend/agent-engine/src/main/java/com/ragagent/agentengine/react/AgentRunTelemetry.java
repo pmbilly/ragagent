@@ -9,16 +9,16 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * ReAct 运行期的纯函数工具：finish reason 分类、消息/工具计数、码点截断。
+ * ReAct 运行期的纯函数：finish reason 分类、消息/工具计数、码点截断。
  *
  * <p>无状态、不持有引擎；供主循环、各段协作者与 Langfuse span 共用。</p>
  */
-public final class AgentRunSupport {
+public final class AgentRunTelemetry {
 
     /** agent span 输入里 query/终答的预览上限。 */
     public static final int LANGFUSE_QUERY_PREVIEW = 2000;
 
-    private AgentRunSupport() {
+    private AgentRunTelemetry() {
     }
 
     /** 按码点截断 + 尾加 "…"（实现见 ToolCallFormatting）。 */

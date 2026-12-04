@@ -137,9 +137,9 @@ throw BizException.of(McpCode.UNKNOWN_CREDENTIAL_FIELD, 400, LogSanitizer.saniti
         return value;
     }
 
-    /** 与 {@link McpControllerSupport#rawMessage} 同口径：带码异常按 en-US 渲染。 */
+    /** 与 {@link McpControllerPresentation#rawMessage} 同口径：带码异常按 en-US 渲染。 */
     private static String rawMessage(RuntimeException e, ErrorMessageRenderer renderer) {
-        return McpControllerSupport.rawMessage(e, renderer);
+        return McpControllerPresentation.rawMessage(e, renderer);
     }
 
     /** 成功响应：裸对象（不带 {data,success} 信封）。 */

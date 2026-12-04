@@ -10,7 +10,7 @@ import com.ragagent.agentmanagement.dto.AgentResponses;
 import com.ragagent.agentmanagement.dto.AgentView;
 import com.ragagent.agentmanagement.dto.CreateAgentRequest;
 import com.ragagent.agentmanagement.dto.UpdateAgentRequest;
-import com.ragagent.agentmanagement.service.AgentRequestSupport;
+import com.ragagent.agentmanagement.service.AgentRequestAssembler;
 import com.ragagent.agentmanagement.service.CustomAgentService;
 import com.ragagent.agentmanagement.service.builtin.BuiltinAgentRegistry;
 import com.ragagent.agentmanagement.service.config.AgentPlaceholders;
@@ -98,8 +98,8 @@ public class AgentController {
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<AgentViewRespVo> create(
             @NonNullBody @RequestBody @Valid CreateAgentRequest request) {
-        ObjectNode cfg = AgentRequestSupport.normalizeConfig(request.config());
-        AgentRequestSupport.authorizeKnowledgeScope(cfg);
+        ObjectNode cfg = AgentRequestAssembler.normalizeConfig(request.config());
+        AgentRequestAssembler.authorizeKnowledgeScope(cfg);
         var result = service.createAgent(request.name(), text(request.description()),
                 text(request.avatar()), cfg);
         return ResponseEntity.status(HttpStatus.CREATED).body(AgentAssembler.toVo(AgentResponses.agent(result)));
@@ -121,8 +121,8 @@ public class AgentController {
             @NonNullBody @RequestBody UpdateAgentRequest request, HttpServletRequest req) {
         requireNonEmpty(id);
         service.requireOwnedOrAdmin(id);
-        ObjectNode cfg = AgentRequestSupport.normalizeConfig(request.config());
-        AgentRequestSupport.authorizeKnowledgeScope(cfg);
+        ObjectNode cfg = AgentRequestAssembler.normalizeConfig(request.config());
+        AgentRequestAssembler.authorizeKnowledgeScope(cfg);
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
         var result = service.updateAgent(id, text(request.name()), text(request.description()),
                 text(request.avatar()), cfg, locale);
@@ -147,7 +147,7 @@ public class AgentController {
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
         // 先 getAgentByID（404 路径），再对 source config 做 API-Key scope 校验
         var source = service.getAgentById(id, locale);
-        AgentRequestSupport.authorizeKnowledgeScope(AgentRequestSupport.normalizeConfig(source.config()));
+        AgentRequestAssembler.authorizeKnowledgeScope(AgentRequestAssembler.normalizeConfig(source.config()));
         var result = service.copyAgent(id, locale);
         return ResponseEntity.status(201).body(AgentAssembler.toVo(AgentResponses.agent(result)));
     }
@@ -163,7 +163,7 @@ public class AgentController {
         requireNonEmpty(id);
         List<String> kbIds = splitCsv(kbIdsStr);
         List<String> knowledgeIds = splitCsv(knowledgeIdsStr);
-        List<TagScope> tagScopes = AgentRequestSupport.parseTagScopes(tagScopesStr);
+        List<TagScope> tagScopes = AgentRequestAssembler.parseTagScopes(tagScopesStr);
         int limit = 0;
         if (limitStr != null && !limitStr.isEmpty()) {
             try {

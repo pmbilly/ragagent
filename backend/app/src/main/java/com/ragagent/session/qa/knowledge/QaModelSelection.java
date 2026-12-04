@@ -17,7 +17,7 @@ import java.util.Set;
  * {@code SessionQaResolution} 的**模型选择簇**：按请求/知识库/会话推导 chat 模型 id
  * （findModel/selectChatModelId 内部实现）与 KB 查找（findKb/findKnowledgeBase）。
  *
- * <p>依赖只有两个窄端口（模型目录 + 知识目录）与 {@code QaScopeSupport} 纯 helper；
+ * <p>依赖只有两个窄端口（模型目录 + 知识目录）与 {@code QaScopeResolver} 纯函数；
  * 不持有宿主 {@code SessionKnowledgeQaService}（架构规则防宿主回引）。门面对**每个搬走的成员**留一行
  * 薄委托，宿主与同族剩余成员的调用点零改动。</p>
  */
@@ -80,7 +80,7 @@ final class QaModelSelection {
     String selectChatModelId(Session session, List<String> knowledgeBaseIds, List<String> knowledgeIds) {
         List<String> kbIds = new ArrayList<>(knowledgeBaseIds);
         if (kbIds.isEmpty() && !knowledgeIds.isEmpty()) {
-            long tenantId = QaScopeSupport.requireTenantId();
+            long tenantId = QaScopeResolver.requireTenantId();
             try {
                 List<KnowledgeRowView> knowledgeList = entryRead.getKnowledgeBatchWithSharedAccess(
                         tenantId, knowledgeIds);

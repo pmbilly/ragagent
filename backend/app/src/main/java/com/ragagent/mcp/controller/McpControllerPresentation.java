@@ -14,9 +14,9 @@ import org.springframework.http.ResponseEntity;
  * MCP 服务双控制器（{@code McpServiceController} / {@code McpServiceAdminController}）
  * 共享的无状态 HTTP 件：租户/脱敏/文案与响应工具。只放纯函数。
  */
-final class McpControllerSupport {
+final class McpControllerPresentation {
 
-    private McpControllerSupport() {
+    private McpControllerPresentation() {
     }
 
     /** 租户 ID 缺失或为 0 时抛 400 */

@@ -24,9 +24,9 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  * 上下文与组构件。原 {@code EmbedChannelController} 静态段的收口落点；
  * 只放纯函数与常量，不放业务状态。
  */
-final class EmbedChannelSupport {
+final class EmbedChannelPresentation {
 
-    private EmbedChannelSupport() {
+    private EmbedChannelPresentation() {
     }
 
     // ── 请求体 ──

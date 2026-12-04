@@ -15,7 +15,7 @@ import com.ragagent.model.dto.ModelDebugObservations;
 import com.ragagent.model.dto.ModelDebugRequestPreview;
 import com.ragagent.model.dto.ModelDebugResult;
 import com.ragagent.model.dto.ModelDebugTarget;
-import com.ragagent.model.service.ModelDebugFormSupport;
+import com.ragagent.model.service.ModelDebugFormParser;
 import com.ragagent.model.service.ModelService;
 import com.ragagent.model.service.ModelService.ModelNotFoundException;
 import com.ragagent.modelruntime.api.AsrTranscriber;
@@ -119,11 +119,11 @@ public class ModelDebugController {
         if (input.getBytes(StandardCharsets.UTF_8).length > MAX_INPUT_BYTES) {
             throw BizException.of(ModelCode.DEBUG_INPUT_TOO_LONG, 400);
         }
-        ModelDebugRequestPreview.Options opts = ModelDebugFormSupport.parseOptions(optionsRaw);
+        ModelDebugRequestPreview.Options opts = ModelDebugFormParser.parseOptions(optionsRaw);
 
         List<String> documents = null;
         if (documentsRaw != null && !documentsRaw.trim().isEmpty()) {
-            documents = ModelDebugFormSupport.parseDocuments(documentsRaw);
+            documents = ModelDebugFormParser.parseDocuments(documentsRaw);
             if (documents.size() > MAX_DOCUMENTS) {
                 throw BizException.of(ModelCode.DEBUG_DOCUMENTS_TOO_MANY, 400);
             }

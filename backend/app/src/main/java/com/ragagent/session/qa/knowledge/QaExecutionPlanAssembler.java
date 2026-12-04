@@ -85,7 +85,7 @@ final class QaExecutionPlanAssembler {
                 retrievalTenantId, kb, searchTargets, chatModelId, chatModelSupportsVision,
                 vlmModelId));
 
-        boolean hasKb = QaScopeSupport.hasKnowledgeRetrievalScope(searchTargets,
+        boolean hasKb = QaScopeResolver.hasKnowledgeRetrievalScope(searchTargets,
                 kb.kbIds(), kb.knowledgeIds());
         List<PipelineEventType> pipeline =
                 selectPipeline(req, chatManage, hasKb, chatModelSupportsVision);

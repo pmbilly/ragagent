@@ -12,15 +12,15 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /**
- * QA 解析簇共用的纯集合/scope 辅助。
+ * QA 解析簇共用的纯集合/scope 规则。
  *
  * <p>解析协作者（{@code QaModelSelection}/{@code QaKbScope}/
  * {@code QaMentionTagScope}/{@code QaSearchTargets}）只依赖端口与协作者，
- * 不经宿主静态回引取这些 helpers；调用方直接引用本类。</p>
+ * 不经宿主静态回引取这些纯函数；调用方直接引用本类。</p>
  */
-final class QaScopeSupport {
+final class QaScopeResolver {
 
-    private QaScopeSupport() {
+    private QaScopeResolver() {
     }
 
     /** 当前语言（dev 缺省 en-US）。 */

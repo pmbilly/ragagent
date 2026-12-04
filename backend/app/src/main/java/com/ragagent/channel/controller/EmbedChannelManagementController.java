@@ -60,37 +60,37 @@ public class EmbedChannelManagementController {
                                                       @RequestBody(required = false) EmbedChannelRequest req) {
         requireChannelBody(req);
         try {
-            service.validateAllowedOrigins(EmbedChannelSupport.stringList(req.allowedOrigins()));
+            service.validateAllowedOrigins(EmbedChannelPresentation.stringList(req.allowedOrigins()));
             if (req.launcherIcon() != null) {
                 EmbedChannelValidations.validateLauncherIcon(req.launcherIcon().trim());
             }
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
-        var input = EmbedChannelSupport.newChannelInput();
-        input.setName(EmbedChannelSupport.orEmpty(req.name()));
+        var input = EmbedChannelPresentation.newChannelInput();
+        input.setName(EmbedChannelPresentation.orEmpty(req.name()));
         input.setEnabled(Boolean.TRUE.equals(req.enabled()));
-        input.setAllowedOrigins(EmbedChannelSupport.allowedOriginsColumn(req.allowedOrigins()));
-        input.setWelcomeMessage(EmbedChannelSupport.orEmpty(req.welcomeMessage()));
+        input.setAllowedOrigins(EmbedChannelPresentation.allowedOriginsColumn(req.allowedOrigins()));
+        input.setWelcomeMessage(EmbedChannelPresentation.orEmpty(req.welcomeMessage()));
         input.setRateLimitPerMinute(req.rateLimitPerMinute() == null ? 0 : req.rateLimitPerMinute());
         input.setRateLimitPerDay(req.rateLimitPerDay() == null ? 0 : req.rateLimitPerDay());
-        input.setPrimaryColor(EmbedChannelSupport.orEmpty(req.primaryColor()));
-        input.setPageTitle(EmbedChannelSupport.orEmpty(req.pageTitle()));
-        input.setHeaderTitleMode(EmbedChannelSupport.orEmpty(req.headerTitleMode()));
+        input.setPrimaryColor(EmbedChannelPresentation.orEmpty(req.primaryColor()));
+        input.setPageTitle(EmbedChannelPresentation.orEmpty(req.pageTitle()));
+        input.setHeaderTitleMode(EmbedChannelPresentation.orEmpty(req.headerTitleMode()));
         input.setAuthMode(req.authMode());
         input.setShowSuggestedQuestions(!Boolean.FALSE.equals(req.showSuggestedQuestions()));
         input.setShowThinking(Boolean.TRUE.equals(req.showThinking()));
-        input.setWidgetPosition(EmbedChannelSupport.orEmpty(req.widgetPosition()));
+        input.setWidgetPosition(EmbedChannelPresentation.orEmpty(req.widgetPosition()));
         input.setAllowWebSearch(Boolean.TRUE.equals(req.allowWebSearch()));
         input.setAllowFileUpload(Boolean.TRUE.equals(req.allowFileUpload()));
-        input.setDefaultLocale(EmbedChannelService.normalizeDefaultLocale(EmbedChannelSupport.orEmpty(req.defaultLocale())));
-        input.setLauncherIcon(EmbedChannelSupport.orEmpty(req.launcherIcon()));
+        input.setDefaultLocale(EmbedChannelService.normalizeDefaultLocale(EmbedChannelPresentation.orEmpty(req.defaultLocale())));
+        input.setLauncherIcon(EmbedChannelPresentation.orEmpty(req.launcherIcon()));
         try {
-            var ch = service.create(EmbedChannelSupport.currentTenant(), LogSanitizer.sanitize(agentId), input);
+            var ch = service.create(EmbedChannelPresentation.currentTenant(), LogSanitizer.sanitize(agentId), input);
             // 201 + 裸对象
             return ResponseEntity.status(201).body(EmbedChannelRows.row(ch, true));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
     }
 
@@ -99,10 +99,10 @@ public class EmbedChannelManagementController {
     public ResponseEntity<List<EmbedChannelRows.EmbedChannelRow>> listByAgent(@PathVariable("id") String agentId) {
         try {
             var rows =
-                    service.listByAgent(EmbedChannelSupport.currentTenant(), LogSanitizer.sanitize(agentId));
+                    service.listByAgent(EmbedChannelPresentation.currentTenant(), LogSanitizer.sanitize(agentId));
             return ResponseEntity.ok(EmbedChannelRows.rows(rows));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
     }
 
@@ -110,9 +110,9 @@ public class EmbedChannelManagementController {
     @GetMapping({"/api/admin/v1/embed-channels", "/api/open/v1/embed-channels"})
     public ResponseEntity<List<EmbedChannelRows.EmbedChannelRow>> listAll() {
         try {
-            return ResponseEntity.ok(EmbedChannelRows.rows(service.listByTenant(EmbedChannelSupport.currentTenant())));
+            return ResponseEntity.ok(EmbedChannelRows.rows(service.listByTenant(EmbedChannelPresentation.currentTenant())));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
     }
 
@@ -120,10 +120,10 @@ public class EmbedChannelManagementController {
     @GetMapping({"/api/admin/v1/embed-channels/{channelId}", "/api/open/v1/embed-channels/{channelId}"})
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> get(@PathVariable("channelId") String channelId) {
         try {
-            var ch = service.getOwnedChannel(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
+            var ch = service.getOwnedChannel(EmbedChannelPresentation.currentTenant(), EmbedChannelPresentation.trim(channelId));
             return ResponseEntity.ok(EmbedChannelRows.row(ch, true));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
     }
 
@@ -134,7 +134,7 @@ public class EmbedChannelManagementController {
         requireChannelBody(req);
         try {
             if (req.allowedOrigins() != null) {
-                service.validateAllowedOrigins(EmbedChannelSupport.stringList(req.allowedOrigins()));
+                service.validateAllowedOrigins(EmbedChannelPresentation.stringList(req.allowedOrigins()));
             }
             if (req.webhookUrl() != null) {
                 EmbedChannelValidations.validateWebhookUrl(req.webhookUrl());
@@ -143,10 +143,10 @@ public class EmbedChannelManagementController {
                 EmbedChannelValidations.validateLauncherIcon(req.launcherIcon().trim());
             }
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
         UpdateCommand cmd = new UpdateCommand();
-        cmd.name = EmbedChannelSupport.orEmpty(req.name());
+        cmd.name = EmbedChannelPresentation.orEmpty(req.name());
         cmd.welcomeMessage = req.welcomeMessage();
         cmd.primaryColor = req.primaryColor();
         cmd.pageTitle = req.pageTitle();
@@ -169,10 +169,10 @@ public class EmbedChannelManagementController {
         cmd.allowedOriginsColumn = req.allowedOrigins() == null
                 ? "null" : req.allowedOrigins().toString();
         try {
-            var ch = service.update(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId), cmd);
+            var ch = service.update(EmbedChannelPresentation.currentTenant(), EmbedChannelPresentation.trim(channelId), cmd);
             return ResponseEntity.ok(EmbedChannelRows.row(ch, false));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
     }
 
@@ -180,9 +180,9 @@ public class EmbedChannelManagementController {
     @DeleteMapping({"/api/admin/v1/embed-channels/{channelId}", "/api/open/v1/embed-channels/{channelId}"})
     public ApiResponse<Void> delete(@PathVariable("channelId") String channelId) {
         try {
-            service.delete(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
+            service.delete(EmbedChannelPresentation.currentTenant(), EmbedChannelPresentation.trim(channelId));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
@@ -191,10 +191,10 @@ public class EmbedChannelManagementController {
     @PostMapping({"/api/admin/v1/embed-channels/{channelId}/rotate-token", "/api/open/v1/embed-channels/{channelId}/rotate-token"})
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> rotate(@PathVariable("channelId") String channelId) {
         try {
-            var result = service.rotateToken(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
+            var result = service.rotateToken(EmbedChannelPresentation.currentTenant(), EmbedChannelPresentation.trim(channelId));
             return ResponseEntity.ok(EmbedChannelRows.row(result.channel(), result.token()));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
     }
 
@@ -210,11 +210,11 @@ public class EmbedChannelManagementController {
     public ResponseEntity<SsoSecretResponse> rotateSsoSecret(@PathVariable("channelId") String channelId,
                                                                                  @RequestBody(required = false) SsoSecretRotateRequest request) {
         try {
-            var result = ssoSecretService.rotate(EmbedChannelSupport.currentTenant(),
-                    EmbedChannelSupport.trim(channelId), parseGraceSeconds(request));
+            var result = ssoSecretService.rotate(EmbedChannelPresentation.currentTenant(),
+                    EmbedChannelPresentation.trim(channelId), parseGraceSeconds(request));
             return ResponseEntity.ok(new SsoSecretResponse(result.ssoSecret(), result.droppedPrevious()));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
     }
 
@@ -246,11 +246,11 @@ public class EmbedChannelManagementController {
     public ResponseEntity<RevealResponse> revealSsoSecret(
             @PathVariable("channelId") String channelId) {
         try {
-            String secret = ssoSecretService.reveal(EmbedChannelSupport.currentTenant(),
-                    EmbedChannelSupport.trim(channelId));
+            String secret = ssoSecretService.reveal(EmbedChannelPresentation.currentTenant(),
+                    EmbedChannelPresentation.trim(channelId));
             return ResponseEntity.ok(new RevealResponse(secret));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
     }
 
@@ -263,11 +263,11 @@ public class EmbedChannelManagementController {
     public ResponseEntity<RevokeResponse> revokeSsoSecretPrev(
             @PathVariable("channelId") String channelId) {
         try {
-            boolean revoked = ssoSecretService.revoke(EmbedChannelSupport.currentTenant(),
-                    EmbedChannelSupport.trim(channelId));
+            boolean revoked = ssoSecretService.revoke(EmbedChannelPresentation.currentTenant(),
+                    EmbedChannelPresentation.trim(channelId));
             return ResponseEntity.ok(new RevokeResponse(revoked));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
     }
 
@@ -280,12 +280,12 @@ public class EmbedChannelManagementController {
     public ResponseEntity<PreviewResponse> preview(@PathVariable("channelId") String channelId) {
         EmbedChannelService.IssueResult result;
         try {
-            result = service.issuePreviewSession(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
+            result = service.issuePreviewSession(EmbedChannelPresentation.currentTenant(), EmbedChannelPresentation.trim(channelId));
         } catch (EmbedError e) {
             if (e.kind == EmbedError.Kind.CHANNEL_DISABLED) {
-                return EmbedChannelSupport.plainError(ChannelCode.EMBED_CHANNEL_DISABLED, 403);
+                return EmbedChannelPresentation.plainError(ChannelCode.EMBED_CHANNEL_DISABLED, 403);
             }
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
         return ResponseEntity.ok(new PreviewResponse(result.expiresIn(), result.token()));
     }
@@ -297,11 +297,11 @@ public class EmbedChannelManagementController {
     @GetMapping({"/api/admin/v1/embed-channels/{channelId}/stats", "/api/open/v1/embed-channels/{channelId}/stats"})
     public ResponseEntity<StatsResponse> stats(@PathVariable("channelId") String channelId) {
         try {
-            service.getOwnedChannel(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
+            service.getOwnedChannel(EmbedChannelPresentation.currentTenant(), EmbedChannelPresentation.trim(channelId));
         } catch (EmbedError e) {
-            throw EmbedChannelSupport.writeMgmtError(e);
+            throw EmbedChannelPresentation.writeMgmtError(e);
         }
-        long total = sessionGate.countSessions(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
+        long total = sessionGate.countSessions(EmbedChannelPresentation.currentTenant(), EmbedChannelPresentation.trim(channelId));
         return ResponseEntity.ok(new StatsResponse(total));
     }
 
@@ -316,11 +316,11 @@ public class EmbedChannelManagementController {
         // 始终 200：auth_request 子请求 5xx 会让 nginx 对 /embed/ 整体 500（fail-closed），
         // 嵌入页不可用——内部错误降级为"不下发 CSP 头"。
         try {
-            var ch = service.findAnyById(EmbedChannelSupport.trim(channelId));
+            var ch = service.findAnyById(EmbedChannelPresentation.trim(channelId));
             if (ch == null) {
                 return ResponseEntity.ok().build();
             }
-            return EmbedChannelSupport.framePolicyResponse(
+            return EmbedChannelPresentation.framePolicyResponse(
                     EmbedFramePolicy.forAllowlist(EmbedChannelService.allowedOriginsList(ch)));
         } catch (RuntimeException e) {
             return ResponseEntity.ok().build();

@@ -14,11 +14,11 @@ import java.util.List;
  *
  * <p>从控制器私有静态段移出：控制器不再手工 {@code readTree}；错误码/文案不变。</p>
  */
-public final class ModelDebugFormSupport {
+public final class ModelDebugFormParser {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    private ModelDebugFormSupport() {
+    private ModelDebugFormParser() {
     }
 
     /** options JSON 解析：null / 空 → 零值；类型/范围错误 → 400。 */

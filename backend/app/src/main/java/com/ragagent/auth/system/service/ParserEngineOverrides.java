@@ -7,9 +7,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** 租户 parser 配置（jsonb / 任意 Java 值）→ parser-engine 契约的 overrides map。 */
-public final class ParserEngineOverridesSupport {
+public final class ParserEngineOverrides {
 
-    private ParserEngineOverridesSupport() {
+    private ParserEngineOverrides() {
     }
 
     public static Map<String, String> fromConfig(Object config) {

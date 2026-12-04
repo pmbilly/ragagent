@@ -102,8 +102,8 @@ final class McpUsageInstructionsGenerator {
     public ResponseEntity<UsageInstructionsResponse> generateMCPUsageInstructions(
             @PathVariable("id") String id,
             @RequestBody(required = false) UsageInstructionsRequest request) {
-        long tenant = McpControllerSupport.requireTenant();
-        String serviceId = McpControllerSupport.sanitize(id);
+        long tenant = McpControllerPresentation.requireTenant();
+        String serviceId = McpControllerPresentation.sanitize(id);
         String language = "Simplified Chinese";
         if (request != null && request.language() != null) {
             String mapped = LANGUAGE_MAP.get(request.language());
@@ -173,7 +173,7 @@ throw BizException.of(McpCode.USAGE_GENERATION_FAILED, 503);
 throw BizException.of(McpCode.USAGE_GENERATION_INVALID, 503);
         }
         // 裸对象（无 {data,success} 信封），键名＝DTO 字段名
-        return McpControllerSupport.ok(new UsageInstructionsResponse(text));
+        return McpControllerPresentation.ok(new UsageInstructionsResponse(text));
     }
 
     /**

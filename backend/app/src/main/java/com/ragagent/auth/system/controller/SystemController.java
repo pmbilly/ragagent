@@ -7,7 +7,7 @@ import com.ragagent.auth.api.SystemCode;
 import com.ragagent.auth.system.dto.DocReaderReconnectRequest;
 import com.ragagent.auth.system.dto.SystemDtos;
 import com.ragagent.auth.system.service.DeploymentCapabilitiesHolder;
-import com.ragagent.auth.system.service.ParserEngineOverridesSupport;
+import com.ragagent.auth.system.service.ParserEngineOverrides;
 import com.ragagent.auth.system.service.SystemInfoService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
@@ -184,7 +184,7 @@ public class SystemController {
 
     /** overrides 组装：租户 ParserEngineConfig → 契约 map（解析在 support）。 */
     private Map<String, String> engineOverrides() {
-        return ParserEngineOverridesSupport.fromConfig(
+        return ParserEngineOverrides.fromConfig(
                 tenantConfigLookup.parserEngineConfig(currentTenantId()));
     }
 
