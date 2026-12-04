@@ -416,9 +416,9 @@ public class DriveConnector implements StreamingConnector {
             return List.of();
         }
 
-        OffsetDateTime editTime = FeishuConfigCodec.orGoZero(
+        OffsetDateTime editTime = FeishuConfigCodec.orZeroTime(
                 FeishuConfigCodec.parseFeishuTimestamp(file.getModifiedTime()));
-        OffsetDateTime createTime = FeishuConfigCodec.orGoZero(
+        OffsetDateTime createTime = FeishuConfigCodec.orZeroTime(
                 FeishuConfigCodec.parseFeishuTimestamp(file.getCreatedTime()));
         // Channel 标记知识的"来源"标签。云盘用自己的渠道（feishu_drive / lark_drive），
         // 于是云盘文档显示"飞书云盘"/"Lark 云盘"，与 wiki 连接器的"飞书"区分开。
@@ -657,7 +657,7 @@ public class DriveConnector implements StreamingConnector {
         r.setUrl(file.getUrl());
         r.setParentId(parentId);
         r.setHasChildren("folder".equals(file.getType()));
-        r.setModifiedAt(FeishuConfigCodec.orGoZero(modifiedAt));
+        r.setModifiedAt(FeishuConfigCodec.orZeroTime(modifiedAt));
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("fileToken", file.getToken());
         meta.put("objType", file.getType());

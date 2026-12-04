@@ -91,10 +91,10 @@ public final class DocxFetcher {
 
         public String resourceId = "";
 
-        public OffsetDateTime editTime = FeishuConfigCodec.orGoZero(null);
+        public OffsetDateTime editTime = FeishuConfigCodec.orZeroTime(null);
 
         /** 飞书侧的文档创建时间；未知时归一为零值时间。 */
-        public OffsetDateTime createTime = FeishuConfigCodec.orGoZero(null);
+        public OffsetDateTime createTime = FeishuConfigCodec.orZeroTime(null);
 
         /** 基础 metadata（各连接器自己拼，含 obj_token/obj_type/channel…）。 */
         public Map<String, String> baseMeta = new LinkedHashMap<>();

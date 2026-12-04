@@ -497,7 +497,7 @@ public class WikiConnector implements StreamingConnector {
         if (t != null) {
             return t;
         }
-        return FeishuConfigCodec.orGoZero(FeishuConfigCodec.parseFeishuTimestamp(node.getNodeEditTime()));
+        return FeishuConfigCodec.orZeroTime(FeishuConfigCodec.parseFeishuTimestamp(node.getNodeEditTime()));
     }
 
     /** {@code obj_create_time}，回落 {@code node_create_time}。 */
@@ -506,7 +506,7 @@ public class WikiConnector implements StreamingConnector {
         if (t != null) {
             return t;
         }
-        return FeishuConfigCodec.orGoZero(FeishuConfigCodec.parseFeishuTimestamp(node.getNodeCreateTime()));
+        return FeishuConfigCodec.orZeroTime(FeishuConfigCodec.parseFeishuTimestamp(node.getNodeCreateTime()));
     }
 
     // 辅助函数
@@ -547,7 +547,7 @@ public class WikiConnector implements StreamingConnector {
         r.setUrl(region.wikiUrl(node.getNodeToken()));
         r.setParentId(parentId);
         r.setHasChildren(node.isHasChild());
-        r.setModifiedAt(FeishuConfigCodec.orGoZero(modifiedAt));
+        r.setModifiedAt(FeishuConfigCodec.orZeroTime(modifiedAt));
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("spaceId", spaceId);
         meta.put("nodeToken", node.getNodeToken());

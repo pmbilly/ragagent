@@ -103,7 +103,7 @@ public final class FeishuConfigCodec {
      * 把飞书 unix 秒时间戳字符串转成时间。
      *
      * <p><b>空串/解析失败 → {@code null}</b>（表示未知），而 {@code "0"} 是<b>合法</b>的
-     * （1970-01-01，不是未知）。需要零值语义的赋值处经 {@link #orGoZero} 回落。</p>
+     * （1970-01-01，不是未知）。需要把缺失时间落到零值哨兵的赋值处经 {@link #orZeroTime} 回落。</p>
      *
      * <p>时区用 JVM 默认。</p>
      */
@@ -120,10 +120,11 @@ public final class FeishuConfigCodec {
     }
 
     /**
-     * 时间字段的零值语义：{@code null} 表示"未知"，落到领域对象/序列化时
-     * 统一经这里回落成 {@code "0001-01-01T00:00:00Z"} 字面量。
+     * 缺失时间（{@code null}）回落到零值时间哨兵 {@code "0001-01-01T00:00:00Z"}。
+     *
+     * <p>合法的 {@code "0"} 时间戳仍解析为 1970-01-01 纪元，两者语义不同，不可混用。</p>
      */
-    public static OffsetDateTime orGoZero(OffsetDateTime v) {
+    public static OffsetDateTime orZeroTime(OffsetDateTime v) {
         return v == null ? ZeroTimeSerializer.ZERO_DATE_TIME : v;
     }
 }

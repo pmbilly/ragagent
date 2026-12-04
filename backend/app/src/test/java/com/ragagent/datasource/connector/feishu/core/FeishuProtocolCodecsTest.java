@@ -339,11 +339,11 @@ class FeishuProtocolCodecsTest {
     }
 
     @Test
-    void orGoZeroFallsBackToGoZeroLiteral() {
-        assertThat(FeishuConfigCodec.orGoZero(null).toInstant())
+    void orZeroTimeFallsBackToZeroTimeSentinel() {
+        assertThat(FeishuConfigCodec.orZeroTime(null).toInstant())
                 .isEqualTo(java.time.Instant.parse("0001-01-01T00:00:00Z"));
         OffsetDateTime t = FeishuConfigCodec.parseFeishuTimestamp("1711468800");
-        assertThat(FeishuConfigCodec.orGoZero(t)).isSameAs(t);
+        assertThat(FeishuConfigCodec.orZeroTime(t)).isSameAs(t);
     }
 
     // ──────────────────────────────────────────────────────────────────
