@@ -2,6 +2,7 @@ package com.ragagent.storage.fileserve;
 
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.framework.tenant.TenantContext;
@@ -283,7 +284,8 @@ public class FileProxyService implements FileProxyPort {
 
     // ── GET+HEAD /r/{token}（capability URL）────────────────────────────────
 
-    /** 无鉴权，短时令牌自证。 */
+    /** 无鉴权，短时令牌自证；链路要跨租户读资源、存储后端与租户存储配置。 */
+    @IgnoreTenant(purpose = "文件能力链接：按令牌直出资源（无鉴权入口）")
     public void serveResourceGrant(String token, HttpServletRequest request,
             HttpServletResponse response) throws IOException {
         StoredResource resource = catalog.resolveAccessGrant(token).orElse(null);

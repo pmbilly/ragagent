@@ -354,11 +354,14 @@ public class ImChannelService {
      * 确定性前缀：渠道行缺失（404）→ disabled（503）。适配器工厂 +
      * 平台验签/解析由 {@code ImChannelLifecycleService.adapterFor} 在控制器层判定。
      *
+     * <p>IM 平台回调在认证链之前（平台用自身签名校验），请求线程没有租户上下文，
+     * 所以走仓储的窄系统通道按 id 反查。</p>
+     *
      * @return 渠道行（仅 enabled 且 404/503 检查已过的调用点使用）
      */
     public ImChannelEntity ensureChannelForCallback(String channelId) {
         Long numericId = optionalId(channelId);
-        ImChannelEntity fresh = numericId == null ? null : repo.getById(numericId);
+        ImChannelEntity fresh = numericId == null ? null : repo.getByIdAny(numericId);
         if (fresh == null) {
             // 记录不存在 → 404 "channel not found"
             throw new CallbackChannelNotFoundException();

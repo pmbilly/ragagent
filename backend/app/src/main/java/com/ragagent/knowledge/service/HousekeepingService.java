@@ -2,6 +2,7 @@ package com.ragagent.knowledge.service;
 
 
 import com.ragagent.framework.persistence.IgnoreTenant;
+import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.knowledge.config.HousekeepingProperties;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.repository.KnowledgeMaintenanceRepository;
@@ -181,6 +182,11 @@ public class HousekeepingService {
 
     @IgnoreTenant(purpose = "超时清理：跨租户扫描")
     public void runSweep() {
+        // sweepLoop 在同类内部自调用，代理不介入 ⇒ 注解不生效，这里显式进 system 作用域。
+        TenantSystemScope.run("超时清理：跨租户扫描", this::sweepInSystemScope);
+    }
+
+    private void sweepInSystemScope() {
         Duration threshold = staleThreshold();
         OffsetDateTime cutoff = OffsetDateTime.now(ZoneOffset.UTC).minus(threshold);
 

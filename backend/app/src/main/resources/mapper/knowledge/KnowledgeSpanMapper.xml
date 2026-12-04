@@ -7,9 +7,14 @@
 -->
 <mapper namespace="com.ragagent.knowledge.mapper.KnowledgeSpanMapper">
 
+    <!--
+      output 必须带双引号：JSqlParser 把裸 output 当关键字，租户拦截器解析 SQL 时
+      直接失败（SELECT/INSERT/UPDATE 都抛 MybatisPlusException）。加引号后语句在
+      PG 与 H2 都是同一列，语义不变。
+    -->
     <sql id="spanCols">
         id, knowledge_id, tenant_id, attempt, span_id, parent_span_id, name, kind, status,
-        input, output, metadata, error_code, error_message, error_detail,
+        input, "output", metadata, error_code, error_message, error_detail,
         started_at, finished_at, duration_ms, created_at, updated_at
     </sql>
 
@@ -62,7 +67,7 @@
             duration_ms = EXCLUDED.duration_ms,
             updated_at = EXCLUDED.updated_at
             <if test="row.input != null">, input = EXCLUDED.input</if>
-            <if test="row.output != null">, output = EXCLUDED.output</if>
+            <if test="row.output != null">, "output" = EXCLUDED."output"</if>
             <if test="row.metadata != null">, metadata = EXCLUDED.metadata</if>
     </insert>
 
@@ -92,7 +97,7 @@
             duration_ms = #{row.durationMs},
             updated_at = #{now}
             <if test="row.input != null">, input = #{row.input,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}</if>
-            <if test="row.output != null">, output = #{row.output,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}</if>
+            <if test="row.output != null">, "output" = #{row.output,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}</if>
             <if test="row.metadata != null">, metadata = #{row.metadata,typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler}</if>
         WHERE knowledge_id = #{row.knowledgeId} AND attempt = #{row.attempt}
           AND span_id = #{row.spanId}

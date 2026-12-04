@@ -214,6 +214,10 @@
       "purpose": "capability token 按 hash 定位资源"
     },
     {
+      "method": "com.ragagent.storage.fileserve.FileProxyService#serveResourceGrant",
+      "purpose": "文件能力链接：按令牌直出资源（无鉴权入口）"
+    },
+    {
       "method": "com.ragagent.audit.repository.AuditLogRepository#deleteOlderThan",
       "purpose": "审计保留期全局清理"
     },

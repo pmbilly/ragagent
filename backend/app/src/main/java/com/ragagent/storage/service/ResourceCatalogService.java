@@ -88,7 +88,12 @@ public class ResourceCatalogService {
         return new ResolvedPath(resource.get().getPhysicalPath(), resource.get(), false);
     }
 
-    /** token → 存活资源；任何一步落空 → empty。 */
+    /**
+     * token → 存活资源；任何一步落空 → empty。
+     *
+     * <p>{@code /r/{token}} 无鉴权，令牌自证：查令牌与资源都必须跨租户，
+     * 租户由资源行自身决定（调用方随后按 {@code resource.getTenantId()} 取存储配置）。</p>
+     */
     public Optional<StoredResource> resolveAccessGrant(String token) {
         String trimmed = token == null ? "" : token.trim();
         Optional<Long> resourceId =

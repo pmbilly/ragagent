@@ -3,7 +3,9 @@ spring:
   flyway:
     enabled: false
   datasource:
-    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
+    # CASE_INSENSITIVE_IDENTIFIERS：H2 把未加引号的列名存成大写，SQL 里带引号的
+    # "output"（见 KnowledgeSpanMapper.xml）要能命中它；PG 侧列名本就是小写。
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;CASE_INSENSITIVE_IDENTIFIERS=TRUE
     driver-class-name: org.h2.Driver
     username: sa
     password:
