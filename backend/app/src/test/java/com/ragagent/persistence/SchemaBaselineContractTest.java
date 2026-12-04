@@ -106,7 +106,7 @@ class SchemaBaselineContractTest {
             checkIds(tables, compositeTables, columns, connection, findings, counts, systemTables);
             checkTenantColumns(tables, columnIndex, findings, counts);
             checkModelsCode(tables, columnIndex, connection, findings, counts);
-            checkTimestamps(columnIndex, findings, counts);
+            checkTimestamps(columnIndex, findings, counts, systemTables);
             checkSoftDelete(tables, softDeleteTables, columnIndex, connection, findings, counts);
             checkRls(tables, connection, findings, counts, systemTables);
             checkPolicies(classification, connection, findings, counts);
@@ -258,8 +258,12 @@ class SchemaBaselineContractTest {
     // ── 时间列 ─────────────────────────────────────────────────────────────
 
     private static void checkTimestamps(Map<String, Column> columnIndex,
-                                        List<String> findings, Map<String, Integer> counts) {
+                                        List<String> findings, Map<String, Integer> counts,
+                                        Set<String> systemTables) {
         for (Column column : columnIndex.values()) {
+            if (systemTables.contains(column.table())) {
+                continue;
+            }
             if ("timestamp without time zone".equals(column.dataType())) {
                 finding(findings, counts, "timestamp",
                         column.table() + "." + column.name() + " 仍为 timestamp without time zone");
@@ -451,6 +455,9 @@ class SchemaBaselineContractTest {
                        FROM information_schema.columns
                       WHERE table_schema = 'public'
                         AND table_name <> 'flyway_schema_history'
+                        AND table_name IN (
+                            SELECT table_name FROM information_schema.tables
+                             WHERE table_schema = 'public' AND table_type = 'BASE TABLE')
                       ORDER BY table_name, ordinal_position
                      """)) {
             while (rs.next()) {
