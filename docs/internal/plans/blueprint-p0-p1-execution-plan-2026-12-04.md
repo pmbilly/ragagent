@@ -512,20 +512,22 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | P1-5a/b | 完成 | `651e893b7` | 依赖树 net.devh 零残留、grpc 全 1.66.0；OTLP 金样 sha256 切换前后逐字节一致（LEN 431）；`OtlpHttpExporterTest` 5/5、`DocReaderClientTest` 5/5；full verify 243/299(跳1)/158/168/4732(跳1)，63 守卫，冒烟绿 | OTel proto 选 1.3.2-alpha（protobuf 3.x 线）而非最新 1.7.0-alpha（protobuf 4.x，与仓内 3.25.5 冲突）；starter 删除后需显式 4 个 grpc 依赖，不能裸删 |
 | P1-2 JR-0 | 完成 | `d6d9f9f82` | 27 个相关类定性、入队点、映射与风险落盘 `jobrunr-migration-2026-12-04.md` | JR-1 前置：同事务入队 spike、建表/租户登记、Jackson 版本 |
 | P1-2 JR-1 | 完成 | `2bcc2fca9`、`517c69e8a`、`5bb0ab24a` | JobRunr 9.0.1 + V3 5 系统表（S 类）+ V4 outbox；full verify app 4735/63 守卫；app failsafe 42/0/0/0（含 JobRunrStorageIT）；`SchemaBaselineContractTest` 63 表 0 mismatch；H2 同事务 3/3 | **OSS 无 Spring 事务集成**（Pro 功能）→ 用户拍板 A：outbox + JobRunr；relay/队列切换进 JR-2 |
-| P1-2 JR-2~4 | 未开始 | | | 待做：outbox relay、五个队列 handler 切换、删 Redis 队列族与替身下沉、dashboard/SystemController |
+| P1-2 JR-2 | 完成 | 待提交 | outbox relay + `OutboxJobRequestHandler`；memory/chunk/question/wiki/datasource 五队列切 outbox；outbox 状态机 pending→dispatched→sent/dead；handler 2/2、真 PG 去重/延迟 IT 2/2 | TaskID 合并靠 pending/dispatched 唯一索引；重试预算随 job |
+| P1-2 JR-3 | 完成 | 待提交 | Redis/InProcess 队列族与 `RetryPolicy`/`RedisTaskQueueCore` 删除；H2 测试以 mock 端口为主，未保留替身 | 无替身下沉；JobRunr+H2 不启用 |
+| P1-2 JR-4 | 完成（偏差） | 待提交 | `SystemController` runtime 端点保持 Lite（available=false/503，wire 形状零变化）；dashboard 默认关闭 | 无 asynq 队列→JobRunr job 的等价映射；面板接入成本高（方案允许关闭+文档） |
 | P1-3 M-0 | 完成（退回自研） | docs 待提交 | `docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`：2.2.0 legacy 支持 2025-11-25；OAuth 注入/池化可；**逐跳 SSRF 与 cancelled 不支持** | 按 D26 退回自研；M-3 改为自研缺口小批，不引入 mcp-core |
 | P1-3 M-2 | 完成 | `f27e43879` | `GateTest` 23/23；GateOptions 去 failClose 字段/环境查找；失败一律 fail-close | 其余 15 处弹性语义未动（编制期已核） |
 | P1-3 M-1 | 完成 | `54eb3c468` | `McpClientProtocolTest` 20/20（含取消用例：服务端收到 cancelled，requestId 一致） | 通知用不带取消的 ctx 发送；`removeCancelListener` 防泄漏 |
-| P1-3 M-4 | 未开始 | | | Nimbus OIDC 收编（D27） |
+| P1-3 M-4 | 完成（不适用） | docs 待提交 | `2026-12-05-nimbus-oidc-assessment.md`：auth OIDC code exchange/discovery 未实现、mcp 无 JWT/JWKS 校验 | 无可替换的 JOSE 流程；不引入 oauth2-oidc-sdk（D20） |
 | P1-4 | 完成 | docs 待提交 | 三 ADR 落盘 `p1-lock-cache-events-decisions-2026-12-04.md`；Caffeine 0 命中、afterCommit 2 处业务落点、无 Modulith events 工件 | 决策：不引 Redisson / 不立项两级缓存 / 暂不引入 events；重评条件已写 |
-| P1-1 ST-0（→门） | **完成，停拍板门** | docs 待提交 | `sa-token-migration-2026-11-22.md` §8 v2：现实快照、触发条件①/②未触发、K5 代价表、结论倾向 | 未创建依赖/未改会话/未动 auth_tokens；等用户 GO/缓做拍板 |
+| P1-1 ST-0（→门） | 完成（缓做） | docs 待提交 | §8 v2：触发条件①/②未触发、K5 代价成立；无 GO 信号，按推荐继续缓做 | 未创建依赖/未改会话/未动 auth_tokens；登记 D20 偏离 |
 
 ### 14.2 测试数量对账
 
 | 范围 | PRE 基线 | 本批各任务后 | 差异解释 |
 |---|---|---|---|
-| framework / model-runtime / retrieval-engine / agent-engine / app | 242 / 299(跳1) / 158 / 168 / 4730(跳1) | 243 / 299(跳1) / 158 / 168 / **4735(跳1)** | framework +1（OTLP 金样）；app +5（ArchUnit 规则、en_US 等价、outbox 3）；JobRunr 存储 IT 进 failsafe |
-| failsafe（真 PG IT） | 41 | **42**（+JobRunrStorageIT；P0-1 跳过） | P0-1 未做；JR-1 存储契约新增 1 |
+| framework / model-runtime / retrieval-engine / agent-engine / app | 242 / 299(跳1) / 158 / 168 / 4730(跳1) | 236 / 299(跳1) / 158 / 168 / **4691(跳1)** | framework -7（删 InProcessTaskQueue/RetryDelayOverride 测试）；app -44（删 6 个旧队列替身/Redis 测试类，新增 outbox handler 2 + envelope 1 + ArchUnit/en_US/outbox 事务 5） |
+| failsafe（真 PG IT） | 41 | **43**（+JobRunrStorageIT 2 tests；P0-1 跳过） | P0-1 未做；JR-1/2 存储与 outbox 契约新增 2 |
 | 守卫 | 62 | 63（P0-4 +1） | `check-map-budget`；README checks 目录 54→55 |
 | 前端 | 861 | 861（type-check / check:api / check-i18n / scan-i18n-gaps / build 全绿） | P0 不动前端契约 |
 
@@ -535,7 +537,7 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 |---|---|---|---|---|
 | org.jobrunr:jobrunr-spring-boot-3-starter | **9.0.1** | P1-2 | starter POM 依赖 `spring-boot-starter:3.5.16`（与仓内同版）；app dependency:tree | V3 建表 + `skip-create=true` |
 | io.modelcontextprotocol.sdk:mcp-core | 2.2.0（实测存在，**不采纳**） | P1-3 | 源码 spike 见 `2026-12-04-mcp-java-sdk-spike.md` | 逐跳 SSRF / cancelled 不支持 → D26 退回自研；不写入依赖 |
-| com.nimbusds:oauth2-oidc-sdk | 11.x（待实测锁） | P1-3 | | |
+| com.nimbusds:oauth2-oidc-sdk | **不采纳** | P1-3 | M-4 评估：无 JOSE/JWT 验证流程可收编 | 11.39.1 存在但无调用点 |
 | io.opentelemetry.proto:opentelemetry-proto | **1.3.2-alpha** | P1-5 | `dependency:tree`：framework 直连；其 POM 声明 protobuf-java 3.23.4，仓内 pin 3.25.5 | 替换自维护 proto；最新 1.7.0-alpha 走 protobuf 4.31，与 3.x 生成链冲突故不选 |
 | io.grpc:grpc-api / grpc-netty-shaded | 1.66.0 | P1-5 | 显式依赖树（starter 删除后） | 原由 net.devh starter 传递 1.63.0；现统一 1.66.0 |
 | cn.dev33:sa-token-* | 1.46.0 | P1-1（GO 后） | | 拍板门后 |
@@ -561,3 +563,9 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | D13 | JobRunr 迁移锁哨兵 id = 全零 UUID；`installedOn` 必须是**过去**的 `Instant`（未来时间会触发 “migrations timed out”） | V3 的 v000 改非零 UUID、时间改 `2026-12-04T00:00:00Z`；已在 `2bcc2fca9` 修正 |
 | D14 | JobRunr 表 id 为 UUID/字符串（官方 schema），不能按业务表 bigint 规约改造 | 新增 **S 类**（运行时系统表，无 tenant_id、不挂 RLS）；`checkIds/checkRls/checkPolicies` 对 S 跳过，57 应用表规则不变；用户确认保持官方方案 |
 | D15 | MCP SDK 2.2.0 spike 两项关键不通过：JDK HttpClient 无逐跳 SSRF 钩子；源码无 `notifications/cancelled` 模型/API（且有 Reactor 3.9.0-RC1/Jackson 2.22 传递） | 按 D26 退回自研；M-1/M-2/M-4 继续在自研客户端上做；不引入 mcp-core |
+| D16 | JobRunr OSS 无事务入队已由 outbox 补；但 outbox 状态机需要 **pending→dispatched→sent/dead** 才能在“运行中”继续占 TaskID | V5 增 `not_before`/`max_retries`/pending+dispatched 唯一索引；relay 标记 dispatched，handler 成功/终态失败收口 |
+| D17 | `SystemController` runtime 的 asynq 队列名（core/postprocess/...）在 JobRunr 无等价 job type 映射 | 保持 Lite 响应（available=false/503，wire 形状零变化）；不做假映射，偏差登记 |
+| D18 | JobRunr dashboard 需要 admin 鉴权/frame-ancestors 适配；JR-4 拍板项默认“成本高则关闭+文档” | `jobrunr.dashboard.enabled=false`；worker 默认开启（`JOBRUNR_WORKER_ENABLED:true`） |
+| D19 | JR-3 的 InProcess 替身未下沉 testFixtures：五队列已无进程内实现，H2/单测以 mock 端口覆盖 | 直接删除替身（方案 JR-3 允许“实测可接受则删替身”）；JobRunr 只在真 PG IT/生产装配 |
+| D20 | M-4 Nimbus：当前 auth OIDC code exchange/discovery 未实现、MCP OAuth 无 JWT/JWKS 校验，无手写 JOSE 流程可收编 | 不引入 oauth2-oidc-sdk；重评条件见评估文档 |
+| D21 | P1-1 Sa-Token：ST-0 交付后无 GO 信号；触发条件①/②未触发、K5 代价成立 | 按推荐继续缓做并登记偏离；未做任何迁移代码，后续 GO 时继承 WP3a~3e |

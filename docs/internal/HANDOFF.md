@@ -17,8 +17,9 @@
 ## 🚩 2026-12-05 P1-4 决策批 + P1-1 ST-0（分支 `v0.12.4`）
 
 - **P1-4**：`p1-lock-cache-events-decisions-2026-12-04.md` 三 ADR——分布式锁继续自研（不引 Redisson，9 个锁类/租约/fail-open 已在）；两级缓存不立项（Caffeine 0 命中，无多副本 RTT 证据）；暂不引入 Modulith events（afterCommit 2 处业务落点已是正确形态，任务型提交后动作由 outbox 覆盖）。
-- **P1-1 ST-0**：`sa-token-migration-2026-11-22.md` §8 v2——触发条件①C 端登录未立项、②多端会话无新需求，仅剩③团队拍板；K5（Redis 故障扩大到控制台全挂）与 3~5 天代价成立。**停在拍板门**，未创建依赖/未改会话/未动 auth_tokens。
+- **P1-1 ST-0**：`sa-token-migration-2026-11-22.md` §8 v2——触发条件①C 端登录未立项、②多端会话无新需求，仅剩③团队拍板；K5（Redis 故障扩大到控制台全挂）与 3~5 天代价成立。**无 GO 信号，按推荐继续缓做**，未创建依赖/未改会话/未动 auth_tokens（D20/D21）。
 - **P1-3 M-0**：`docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`——MCP SDK 2.2.0 legacy 支持 2025-11-25、OAuth 注入与池化可，但 **JDK HttpClient 无逐跳 SSRF 钩子、源码无 `notifications/cancelled`**；按 D26 退回自研，M-3 改为自研缺口小批，不引入 mcp-core。
+- **P1-3 M-4**：`2026-12-05-nimbus-oidc-assessment.md`——auth OIDC 的 code exchange/discovery 未实现、mcp OAuth 不校验 JWT/JWKS，无手写 JOSE 流程可收编；**不引入 Nimbus**（不适用，非暂缓）。
 - **P1-3 M-1/M-2**：取消时向服务端发 `notifications/cancelled`（requestId 一致、reason=user cancelled；`McpClientProtocolTest` 20/20）；删除审批 `RAGAGENT_AGENT_TOOL_APPROVAL_FAIL_OPEN` 开关，策略查询失败一律 fail-close（`GateTest` 23/23）。M-4 Nimbus 未做。
 
 ## 🚩 2026-12-05 P1-5 依赖收尾 + JR-0 盘点（分支 `v0.12.4`）
@@ -29,7 +30,7 @@
 - **OTLP 换官方 jar**：`io.opentelemetry.proto:opentelemetry-proto:**1.3.2-alpha**`（POM 依赖 protobuf 3.23.4，与仓内 3.25.5 同线）；不选最新 1.7.0-alpha（protobuf 4.31 与 docreader protoc 3.25.5 生成链冲突）。删除仓库根 `otlp-proto/` 4 份 proto、framework protobuf 插件、Dockerfile COPY 与游离目录白名单。
 - **逐字节金样**：`OtlpHttpExporterTest#encodingGolden` 记录确定性 span 的 protobuf sha256 `913b11bb…`、LEN 431；切换官方 jar 后仍一致。
 - **终验**：`mvn -B clean verify` framework **243**（+金样）、model-runtime 299（跳1）、retrieval 158、agent 168、app 4732（跳1）；63 守卫；冒烟 `/health=200`、文档 404。提交 `651e893b7`。
-- **JR-0/JR-1**：`jobrunr-migration-2026-12-04.md` 盘点 27 个相关类；JobRunr **9.0.1** + V3 五张系统表（S 类）+ V4 `job_outbox` 已落。**OSS 无 Spring 事务集成**（Pro 功能；`DefaultSqlStorageProvider` 自 commit），经用户拍板改 **outbox + JobRunr**：`JobOutboxWriter` 与业务同事务写行，relay 待 JR-2。H2 回滚/提交 3/3、真 PG `JobRunrStorageIT` 绿、app failsafe **42/0/0/0**、`SchemaBaselineContractTest` **63 表 0 mismatch**；full verify app **4735**/63 守卫。`jobrunr.background-job-server.enabled` 默认 false（`JOBRUNR_WORKER_ENABLED` 开关）。
+- **JR-0/JR-1/JR-2**：JobRunr **9.0.1** + V3 五系统表（S 类）+ V4/V5 outbox（`not_before`/`max_retries`/TaskID 去重）；五队列（memory/chunk/question/wiki/datasource）全部切 outbox→JobRunr，Redis/InProcess 队列族与 `RetryPolicy`/`RedisTaskQueueCore` 删除。**OSS 无 Spring 事务**（Pro）→ outbox：`JobOutboxWriter` 同事务写行，relay 投递，handler 收口 sent/dead。H2 回滚/提交 3/3、handler 2/2、PG `JobRunrStorageIT` **2/2**（去重+延迟）、app failsafe **43/0/0/0**；full verify app **4691**/framework 236/63 守卫。worker 默认开（`JOBRUNR_WORKER_ENABLED:true`），dashboard 默认关；runtime 端点保持 Lite（D16~D19）。
 
 ## 🚩 2026-12-05 蓝图 P0 收官（分支 `v0.12.4`）
 

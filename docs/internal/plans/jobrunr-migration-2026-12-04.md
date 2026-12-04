@@ -115,7 +115,13 @@ JobRunr 的增量价值是：**入队与业务写库同事务**、开箱的重�
 - JR-1 是**同事务 + 建表 + 租户登记**三件事的 spike 批；未通过前不进入 JR-2。
 - 本批没有改任何队列代码。
 
-## 9. JR-2 实施设计（待执行）
+## 9. JR-2 实施设计（2026-12-05 已完成）
+
+> 完成状态：outbox relay + `OutboxJobRequestHandler` 已落；memory/chunk/question/wiki/datasource
+> 五队列全部切 outbox → JobRunr；Redis/InProcess 队列族与框架 `RetryPolicy`/`RedisTaskQueueCore` 已删。
+> outbox 状态机为 `pending → dispatched → sent/dead`（V5 `not_before`/`max_retries`/dedupe 唯一索引）。
+> `SystemController` runtime 端点保持 Lite（无 asynq→JobRunr 等价映射）；dashboard 默认关闭。
+> 验证：handler 2/2、真 PG `JobRunrStorageIT` 2/2（含 TaskID 去重/延迟）、五队列相关测试绿。
 
 ### 9.1 relay 与 handler
 
