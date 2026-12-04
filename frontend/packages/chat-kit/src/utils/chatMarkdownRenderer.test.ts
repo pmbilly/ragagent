@@ -434,6 +434,18 @@ test('resolveCitationChunkId maps context index to retrieval chunk UUID', () => 
   )
 })
 
+test('resolveCitationChunkId keeps concrete chunk ids over document-level refs', () => {
+  // 来源列表合并后每条文档的 id 是 knowledgeId，不能拿它当分块 id 去查
+  const refs = [
+    { id: '2128389141549486082', knowledgeId: '2128389141549486082', knowledgeTitle: 'Doc A', chunkType: 'document' },
+  ]
+
+  assert.equal(
+    resolveCitationChunkId('2128391827506290690', { doc: 'Doc A' }, refs),
+    '2128391827506290690',
+  )
+})
+
 test('renderChatMarkdown preserves chunk UUIDs when escapeMarkdown strips UUIDs from prose', () => {
   const renderer = createChatMarkdownRenderer({
     imageRenderer: ({ href, text }) => `<img src="${href}" alt="${text}">`,

@@ -84,13 +84,17 @@ function docTitlesMatch(a: string, b: string): boolean {
 }
 
 /** Map model context index (1, FAQ-1, DOC-2) to the real chunk UUID from retrieval results. */
+const CONCRETE_CHUNK_ID_RE = /^\d{6,}$/
+
 export function resolveCitationChunkId(
   rawChunkId: string,
   attrs: { doc?: string; kbId?: string },
   refs?: CitationKnowledgeRef[] | null,
 ): string {
   const raw = String(rawChunkId || '').trim()
-  if (!raw || UUID_RE.test(raw)) return raw
+  // 具体分块 id（UUID / 雪花号）就是权威值：refs 里的文档级 id 是 knowledgeId，
+  // 拿它去 /chunks/by-id 只会 404（来源列表合并后每条文档只剩 knowledgeId）。
+  if (!raw || UUID_RE.test(raw) || CONCRETE_CHUNK_ID_RE.test(raw)) return raw
 
   // 归一：refs 可能来自 SSE 重建段（camelCase）或历史库存（snake）
   const list = (refs || [])
@@ -107,7 +111,7 @@ export function resolveCitationChunkId(
         docTitlesMatch(doc, r.knowledgeTitle || '') ||
         docTitlesMatch(doc, r.knowledgeFilename || ''),
     )
-    if (byDoc?.id) return byDoc.id
+    if (byDoc?.id && String(byDoc.id) !== String(byDoc.knowledgeId || '')) return byDoc.id
   }
 
   const faqMatch = raw.match(/^FAQ-(\d+)$/i)
