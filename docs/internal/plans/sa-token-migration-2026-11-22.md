@@ -189,3 +189,54 @@ HANDOFF/overview 鉴权叙事重写、route-policy-map 终态、本计划 §7 �
 - [ ] 域边增量清单 + check-domain-contracts 基线变化（WP3d）
 - [ ] 偏差终裁（P1~P6 实际执行结果）（WP3e）
 - [ ] jjwt/auth_tokens 删除证据（WP3d）
+
+## 8. ST-0 重估（v2，2026-12-05 执行）
+
+> 本节是 P1-1 的拍板门交付；**不改原文、不执行迁移**。方案依据：
+> `blueprint-p0-p1-execution-plan-2026-12-04.md` §10。
+
+### 8.1 现实快照（旧方案编制于 W1/L 系列之前）
+
+**已变**：
+
+- 规则面已由 W1 收口：`config/route` 统一策略 + `check-route-policy` 守卫 + 路由台账 396 条全 done；
+  “规则散落难测试”这一旧方案的主要收益已被拿走。
+- L 系列已落：L2 会话归属/claim、L3 标准 JWS、L4 登录模式、L6 只递票；
+  `CustomerIdentityToken` 也已使用标准 JWS 语义。
+- Modulith 17 域零违例；auth/customer/channel/session 边界已稳定，域内替换的阻力和风险低于旧方案时代。
+- `passports` / `customers` 已入 V1；widget 代客登录走 Embed token（宿主代客，不是访客自主登录）。
+
+**未变**：
+
+- `jjwt 0.12.6` 仍是会话主链：主码影响面约 6 个文件（`JwtService`、`UserSessionService`、`UserService`、
+  `APIKeyAuthChannel`、`TenantAPIPrincipalController`、`CustomerIdentityToken`）。
+- `auth_tokens` 表仍存（V1）；三 StpLogic 号位未立；`rg 'StpLogic|sa-token' backend --type java` = 0。
+
+### 8.2 触发条件逐一评估
+
+| # | 触发条件（2026-11-23 拍板 3-B） | 现状 | 判定 |
+|---|---|---|---|
+| ① | C 端客户登录立项 | widget 是**代客登录**（宿主签 Embed token），不是访客自主登录；C 端登录未立项 | 未触发 |
+| ② | 多端会话管理需求 | 无新的多端/踢下线/会话列表需求登记 | 未触发 |
+| ③ | 团队拍板与 furnace 对齐 | **本门即③** | 待用户拍板 |
+
+### 8.3 代价表
+
+| 维度 | 收益 | 代价 |
+|---|---|---|
+| 团队/生态 | 与 furnace 团队习惯对齐；三 StpLogic 完整形态 | 引入 `sa-token-*` 1.46.0；与 furnace 的版本/配置需团队确认 |
+| 会话能力 | 踢下线/会话管理/多端开箱 | 现有会话归属/claim 已覆盖主路径；新增能力当前无消费方 |
+| 可用性 | — | **K5 仍成立**：`sa-token-redis-jackson` 把 Redis 故障面从 embed/限流扩大到**控制台全挂**；无状态 JWS 现状不受影响 |
+| 工作量 | — | 3~5 天（继承旧方案 WP3a~3e；含金片 token 更新、L 系列回归重跑） |
+| 契约 | — | `AuthContractTest` 族金片 token 值更新；L3 刚标准化的 JWS 语义随 token 形态切换（行为等价矩阵“允许变化面”覆盖） |
+
+### 8.4 结论倾向（供拍板）
+
+结构收益已被 W1/Modulith 拿走，K5 代价真实存在；若无“与 furnace 对齐”的团队刚需，
+**维持缓做 + 登记偏离**是更小代价选项。若对齐刚需成立，按旧方案 WP3a~3e 执行
+（该方案已含 D1~D8 拍板推荐、行为等价矩阵、K1~K10 坑表、双锚 diff=0 机器证明法，无需重新设计）。
+
+### 8.5 拍板门
+
+- 本批**停在本次 ST-0**，不创建 `sa-token` 依赖、不改会话实现、不动 `auth_tokens`。
+- 用户选择 GO 时，按 §4 WP3a~3e 执行；选择继续缓做时，在 P1 台账登记偏离并关闭本批。
