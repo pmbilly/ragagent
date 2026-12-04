@@ -123,9 +123,9 @@ public class OpenSearchRetrieveRepository
     boolean keywordsReady;
     OpenSearchDriverException keywordsErr;
 
-    final OpenSearchSearchOps searchOps;
-    final OpenSearchWriteOps writeOps;
-    final OpenSearchAdminOps adminOps;
+    final OpenSearchSearcher searchOps;
+    final OpenSearchWriter writeOps;
+    final OpenSearchIndexAdmin adminOps;
 
     /** 驱动内部缺省配置：shards=4/replicas=1/lucene/16/100/100。 */
     static final class InternalCfg {
@@ -225,11 +225,11 @@ public class OpenSearchRetrieveRepository
             this.http = builder.build();
         }
         // 探针在构造期（注册期即显形），不建索引
-        this.adminOps = new OpenSearchAdminOps(this);
+        this.adminOps = new OpenSearchIndexAdmin(this);
         probeVersion();
         probeKnnPlugin();
-        this.searchOps = new OpenSearchSearchOps(this);
-        this.writeOps = new OpenSearchWriteOps(this);
+        this.searchOps = new OpenSearchSearcher(this);
+        this.writeOps = new OpenSearchWriter(this);
         log.info("[OpenSearch] repository ready (baseIndex={}, knn_engine={}, hnsw_m={})",
                 this.baseIndex, this.cfg.knnEngine, this.cfg.hnswM);
     }

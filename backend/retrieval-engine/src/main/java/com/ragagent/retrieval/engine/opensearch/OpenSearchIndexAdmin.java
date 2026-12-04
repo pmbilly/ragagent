@@ -21,13 +21,13 @@ import org.slf4j.LoggerFactory;
  * alias 短路与漂移指纹校验（CONFIG_INVALID "manual reindex required"）、
  * keyword 专用索引 mutex+flag、构造期版本/k-NN 插件探针、别名 CRUD（自持 HttpRequest）。
  */
-final class OpenSearchAdminOps {
+final class OpenSearchIndexAdmin {
 
-    private static final Logger log = LoggerFactory.getLogger(OpenSearchAdminOps.class);
+    private static final Logger log = LoggerFactory.getLogger(OpenSearchIndexAdmin.class);
 
     private final OpenSearchRetrieveRepository service;
 
-    OpenSearchAdminOps(OpenSearchRetrieveRepository service) {
+    OpenSearchIndexAdmin(OpenSearchRetrieveRepository service) {
         this.service = service;
     }
 

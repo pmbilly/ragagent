@@ -14,13 +14,13 @@ import org.slf4j.LoggerFactory;
  * Weaviate 引擎的检索簇：vector（GraphQL nearVector，certainty=threshold）与 keywords
  * （跨集合 BM25，单集合失败直接报错——与 Qdrant 的跳过相反）两路、GraphQL 响应解析。
  */
-final class WeaviateSearchOps {
+final class WeaviateSearcher {
 
-    private static final Logger log = LoggerFactory.getLogger(WeaviateSearchOps.class);
+    private static final Logger log = LoggerFactory.getLogger(WeaviateSearcher.class);
 
     private final WeaviateRetrieveRepository service;
 
-    WeaviateSearchOps(WeaviateRetrieveRepository service) {
+    WeaviateSearcher(WeaviateRetrieveRepository service) {
         this.service = service;
     }
 

@@ -18,13 +18,13 @@ import org.slf4j.LoggerFactory;
  * ContainsAny 批量删除、PATCH merge 批量更新（有意修正：不用整对象替换）、
  * where+offset 分页拷贝（命名向量回搬）。
  */
-final class WeaviateWriteOps {
+final class WeaviateWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(WeaviateWriteOps.class);
+    private static final Logger log = LoggerFactory.getLogger(WeaviateWriter.class);
 
     private final WeaviateRetrieveRepository service;
 
-    WeaviateWriteOps(WeaviateRetrieveRepository service) {
+    WeaviateWriter(WeaviateRetrieveRepository service) {
         this.service = service;
     }
 

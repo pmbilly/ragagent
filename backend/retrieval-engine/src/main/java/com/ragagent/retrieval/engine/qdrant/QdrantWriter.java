@@ -18,13 +18,13 @@ import org.slf4j.LoggerFactory;
  * 按维度分组 100 分片 upsert、按字段过滤删除、跨集合 SetPayload 批量更新、
  * CopyIndices 分页拷贝（64/页，含向量回搬与 SourceID 三态改写）。
  */
-final class QdrantWriteOps {
+final class QdrantWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(QdrantWriteOps.class);
+    private static final Logger log = LoggerFactory.getLogger(QdrantWriter.class);
 
     private final QdrantRetrieveRepository service;
 
-    QdrantWriteOps(QdrantRetrieveRepository service) {
+    QdrantWriter(QdrantRetrieveRepository service) {
         this.service = service;
     }
 

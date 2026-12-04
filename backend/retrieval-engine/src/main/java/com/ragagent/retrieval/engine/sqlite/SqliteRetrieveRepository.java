@@ -67,8 +67,8 @@ public class SqliteRetrieveRepository
     /** 内存库必须复用同一连接（否则每次连接都是新库）。 */
     private volatile Connection memoryConnection;
 
-    final SqliteSearchOps searchOps;
-    final SqliteWriteOps writeOps;
+    final SqliteSearcher searchOps;
+    final SqliteWriter writeOps;
 
     public SqliteRetrieveRepository(String dbPath) {
         String path = dbPath == null || dbPath.trim().isEmpty() ? DEFAULT_PATH : dbPath.trim();
@@ -87,8 +87,8 @@ public class SqliteRetrieveRepository
         }
         migrate();
         ensureExistingVecTables();
-        this.searchOps = new SqliteSearchOps(this);
-        this.writeOps = new SqliteWriteOps(this);
+        this.searchOps = new SqliteSearcher(this);
+        this.writeOps = new SqliteWriter(this);
     }
 
     /** 启动自举：建表（AutoMigrate 风格）+ FTS5 初始化 + 补建既有向量表。 */

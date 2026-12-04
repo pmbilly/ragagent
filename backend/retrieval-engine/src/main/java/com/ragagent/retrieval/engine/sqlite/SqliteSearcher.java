@@ -17,13 +17,13 @@ import org.slf4j.LoggerFactory;
  * SQLite 引擎的检索簇：keywords/vector 双路分派（空类型两路都跑并合并——本店特例）、
  * FTS5 关键词查询、vec0 形状的 KNN（先取 k 近邻再收窄）、行读取与过滤构造。
  */
-final class SqliteSearchOps {
+final class SqliteSearcher {
 
-    private static final Logger log = LoggerFactory.getLogger(SqliteSearchOps.class);
+    private static final Logger log = LoggerFactory.getLogger(SqliteSearcher.class);
 
     private final SqliteRetrieveRepository service;
 
-    SqliteSearchOps(SqliteRetrieveRepository service) {
+    SqliteSearcher(SqliteRetrieveRepository service) {
         this.service = service;
     }
 

@@ -95,8 +95,8 @@ public class TencentVectorDbRetrieveRepository
     private final int shardsNum;
     private final int replicasNum;
 
-    final TencentVectorDbSearchOps searchOps;
-    final TencentVectorDbWriteOps writeOps;
+    final TencentVectorDbSearcher searchOps;
+    final TencentVectorDbWriter writeOps;
 
     private final ConcurrentHashMap<Integer, Boolean> initialized = new ConcurrentHashMap<>();
     private volatile TencentVectorDbBm25 bm25;
@@ -113,8 +113,8 @@ public class TencentVectorDbRetrieveRepository
         this.useDimensionSuffix = useDimensionSuffix;
         this.shardsNum = shardsNum <= 0 ? 1 : shardsNum;
         this.replicasNum = replicasNum;
-        this.searchOps = new TencentVectorDbSearchOps(this);
-        this.writeOps = new TencentVectorDbWriteOps(this);
+        this.searchOps = new TencentVectorDbSearcher(this);
+        this.writeOps = new TencentVectorDbWriter(this);
     }
 
     /** 构造入口：建 client + 建库/集合名解析。 */

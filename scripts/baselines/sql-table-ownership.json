@@ -178,14 +178,14 @@
    "tables": []
   },
   {
-   "class": "com.ragagent.retrieval.engine.sqlite.SqliteSearchOps",
-   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/sqlite/SqliteSearchOps.java",
+   "class": "com.ragagent.retrieval.engine.sqlite.SqliteSearcher",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/sqlite/SqliteSearcher.java",
    "domain": "retrieval",
    "tables": []
   },
   {
-   "class": "com.ragagent.retrieval.engine.sqlite.SqliteWriteOps",
-   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/sqlite/SqliteWriteOps.java",
+   "class": "com.ragagent.retrieval.engine.sqlite.SqliteWriter",
+   "file": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/sqlite/SqliteWriter.java",
    "domain": "retrieval",
    "tables": []
   },

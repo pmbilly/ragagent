@@ -18,13 +18,13 @@ import org.slf4j.LoggerFactory;
  * Tencent VectorDB 引擎的检索簇：vector（判存 + HNSW 搜索，threshold 走 radius）与
  * keywords（BM25 稀疏向量全文检索，全失败要报错）两路、过滤串构造、命中解析。
  */
-final class TencentVectorDbSearchOps {
+final class TencentVectorDbSearcher {
 
-    private static final Logger log = LoggerFactory.getLogger(TencentVectorDbSearchOps.class);
+    private static final Logger log = LoggerFactory.getLogger(TencentVectorDbSearcher.class);
 
     private final TencentVectorDbRetrieveRepository service;
 
-    TencentVectorDbSearchOps(TencentVectorDbRetrieveRepository service) {
+    TencentVectorDbSearcher(TencentVectorDbRetrieveRepository service) {
         this.service = service;
     }
 

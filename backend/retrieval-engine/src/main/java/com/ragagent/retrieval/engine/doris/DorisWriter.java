@@ -19,13 +19,13 @@ import org.slf4j.LoggerFactory;
  * 保持"按 id 替换"）、terms 删除、rewrite 批量改写（legacy 路径随兼容模式）、
  * CopyIndices 分页（批 64）+ 三态 SourceID、move 的完整性校验。
  */
-final class DorisWriteOps {
+final class DorisWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(DorisWriteOps.class);
+    private static final Logger log = LoggerFactory.getLogger(DorisWriter.class);
 
     private final DorisRetrieveRepository service;
 
-    DorisWriteOps(DorisRetrieveRepository service) {
+    DorisWriter(DorisRetrieveRepository service) {
         this.service = service;
     }
 

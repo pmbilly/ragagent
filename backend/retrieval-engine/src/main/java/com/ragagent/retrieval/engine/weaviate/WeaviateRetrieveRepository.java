@@ -86,8 +86,8 @@ public class WeaviateRetrieveRepository
     private final int replicationFactor;
     private final int desiredShardCount;
 
-    final WeaviateSearchOps searchOps;
-    final WeaviateWriteOps writeOps;
+    final WeaviateSearcher searchOps;
+    final WeaviateWriter writeOps;
 
     /** 已初始化集合表：dim -> true。 */
     private final ConcurrentHashMap<Integer, Boolean> initializedCollections =
@@ -100,8 +100,8 @@ public class WeaviateRetrieveRepository
                 ? DEFAULT_COLLECTION_NAME : collectionBaseName;
         this.replicationFactor = replicationFactor;
         this.desiredShardCount = desiredShardCount;
-        this.searchOps = new WeaviateSearchOps(this);
-        this.writeOps = new WeaviateWriteOps(this);
+        this.searchOps = new WeaviateSearcher(this);
+        this.writeOps = new WeaviateWriter(this);
     }
 
     /** 构造入口：建 client + 解析 collection 名。 */

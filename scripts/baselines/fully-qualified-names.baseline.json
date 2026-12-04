@@ -351,7 +351,7 @@
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/milvus/MilvusRestClient.java": 2,
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/milvus/MilvusRetrieveRepository.java": 1,
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/opensearch/OpenSearchRetrieveRepository.java": 12,
-  "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/opensearch/OpenSearchWriteOps.java": 2,
+  "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/opensearch/OpenSearchWriter.java": 2,
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/pgvector/PgVectorEngineRepository.java": 1,
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/pgvector/PgVectorRetrieveRepository.java": 10,
   "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/qdrant/QdrantRestClient.java": 3,

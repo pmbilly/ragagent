@@ -17,13 +17,13 @@ import org.slf4j.LoggerFactory;
  * SQLite 引擎的写入/删除/批量更新/拷贝簇：INSERT OR IGNORE + FTS5 同步 + 向量行、
  * 三种按列删除（先查行再级联删向量/FTS）、逐 chunk 元数据批量更新、跨 KB 拷贝（新 UUID SourceID）。
  */
-final class SqliteWriteOps {
+final class SqliteWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(SqliteWriteOps.class);
+    private static final Logger log = LoggerFactory.getLogger(SqliteWriter.class);
 
     private final SqliteRetrieveRepository service;
 
-    SqliteWriteOps(SqliteRetrieveRepository service) {
+    SqliteWriter(SqliteRetrieveRepository service) {
         this.service = service;
     }
 

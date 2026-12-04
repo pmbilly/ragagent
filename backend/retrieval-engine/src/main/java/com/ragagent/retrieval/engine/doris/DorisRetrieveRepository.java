@@ -77,11 +77,11 @@ public class DorisRetrieveRepository
     final DorisCompatMode compatModeRequested;
 
     /** 兼容模式解析结果（含错误）只解析一次。 */
-    volatile DorisAdminOps.CompatResolution compatResolution;
+    volatile DorisIndexAdmin.CompatResolution compatResolution;
 
-    final DorisSearchOps searchOps;
-    final DorisWriteOps writeOps;
-    final DorisAdminOps adminOps;
+    final DorisSearcher searchOps;
+    final DorisWriter writeOps;
+    final DorisIndexAdmin adminOps;
 
     /** 已确保建过表的维度（dim -> true）。 */
     final ConcurrentHashMap<Integer, Boolean> initializedTables = new ConcurrentHashMap<>();
@@ -97,9 +97,9 @@ public class DorisRetrieveRepository
         this.bucketsNum = bucketsNum;
         this.replicationNum = replicationNum;
         this.compatModeRequested = compatModeRequested;
-        this.searchOps = new DorisSearchOps(this);
-        this.writeOps = new DorisWriteOps(this);
-        this.adminOps = new DorisAdminOps(this);
+        this.searchOps = new DorisSearcher(this);
+        this.writeOps = new DorisWriter(this);
+        this.adminOps = new DorisIndexAdmin(this);
     }
 
     /**

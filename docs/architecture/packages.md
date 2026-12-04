@@ -420,11 +420,11 @@
 | `:retrieval-engine` | `com.ragagent.retrieval.engine.doris` | 引擎 · doris：DorisRetrieveRepository / DorisStreamLoadClient / DorisVectorEmbedding…。 |
 | `:retrieval-engine` | `com.ragagent.retrieval.engine.elasticsearch` | 引擎 · elasticsearch：ElasticsearchV8RetrieveRepository / ElasticsearchV8SearchClient / ElasticsearchV8IndexWriter…。 |
 | `:retrieval-engine` | `com.ragagent.retrieval.engine.milvus` | 引擎 · milvus：MilvusRetrieveRepository / MilvusVectorEmbedding / MilvusRestClient…。 |
-| `:retrieval-engine` | `com.ragagent.retrieval.engine.opensearch` | 引擎 · opensearch：OpenSearchRetrieveRepository / OpenSearchSearchOps / OpenSearchWriteOps…。 |
+| `:retrieval-engine` | `com.ragagent.retrieval.engine.opensearch` | 引擎 · opensearch：OpenSearchRetrieveRepository / OpenSearchSearcher / OpenSearchWriter…。 |
 | `:retrieval-engine` | `com.ragagent.retrieval.engine.pgvector` | PostgreSQL/pgvector/pgvector+PGroonga 驱动实现（keywords/vector 读写面）。 |
 | `:retrieval-engine` | `com.ragagent.retrieval.engine.qdrant` | 引擎 · qdrant：QdrantRetrieveRepository / QdrantVectorEmbedding / QdrantRestClient…。 |
-| `:retrieval-engine` | `com.ragagent.retrieval.engine.sqlite` | 引擎 · sqlite：SqliteRetrieveRepository / SqliteCjkBigram / SqliteSearchOps…。 |
-| `:retrieval-engine` | `com.ragagent.retrieval.engine.tencentvectordb` | 引擎 · tencentvectordb：TencentVectorDbRetrieveRepository / TencentVectorDbRestClient / TencentVectorDbSearchOps…。 |
+| `:retrieval-engine` | `com.ragagent.retrieval.engine.sqlite` | 引擎 · sqlite：SqliteRetrieveRepository / SqliteCjkBigram / SqliteSearcher…。 |
+| `:retrieval-engine` | `com.ragagent.retrieval.engine.tencentvectordb` | 引擎 · tencentvectordb：TencentVectorDbRetrieveRepository / TencentVectorDbRestClient / TencentVectorDbSearcher…。 |
 | `:retrieval-engine` | `com.ragagent.retrieval.engine.weaviate` | 引擎 · weaviate：WeaviateRetrieveRepository / WeaviateVectorEmbedding / WeaviateRestClient…。 |
 | `:retrieval-engine` | `com.ragagent.retrieval.graph` | Neo4j 图谱仓储与配置。 |
 | `:retrieval-engine` | `com.ragagent.retrieval.hybrid` | 混合检索编排：多 KB/store 分组、扇出、RRF 融合、FAQ 后处理与结果装配。 |

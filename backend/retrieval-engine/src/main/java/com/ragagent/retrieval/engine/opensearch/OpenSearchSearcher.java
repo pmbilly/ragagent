@@ -17,13 +17,13 @@ import org.slf4j.LoggerFactory;
  * OpenSearch 引擎的检索簇：k-NN（min_score 直通 COSINESIMIL）与 BM25 两路、
  * 类型化过滤构造（无 JSON 注入面）、D12 不变量（_id==chunk_id）告警、单包结果协议。
  */
-final class OpenSearchSearchOps {
+final class OpenSearchSearcher {
 
-    private static final Logger log = LoggerFactory.getLogger(OpenSearchSearchOps.class);
+    private static final Logger log = LoggerFactory.getLogger(OpenSearchSearcher.class);
 
     private final OpenSearchRetrieveRepository service;
 
-    OpenSearchSearchOps(OpenSearchRetrieveRepository service) {
+    OpenSearchSearcher(OpenSearchRetrieveRepository service) {
         this.service = service;
     }
 

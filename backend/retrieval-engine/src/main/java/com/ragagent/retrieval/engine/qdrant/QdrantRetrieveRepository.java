@@ -85,8 +85,8 @@ public class QdrantRetrieveRepository
     private final int shardNumber;
     private final int replicationFactor;
 
-    final QdrantSearchOps searchOps;
-    final QdrantWriteOps writeOps;
+    final QdrantSearcher searchOps;
+    final QdrantWriter writeOps;
 
     /** 已初始化集合表：dim -> true。 */
     private final ConcurrentHashMap<Integer, Boolean> initializedCollections =
@@ -99,8 +99,8 @@ public class QdrantRetrieveRepository
                 ? DEFAULT_COLLECTION_NAME : collectionBaseName;
         this.shardNumber = shardNumber;
         this.replicationFactor = replicationFactor;
-        this.searchOps = new QdrantSearchOps(this);
-        this.writeOps = new QdrantWriteOps(this);
+        this.searchOps = new QdrantSearcher(this);
+        this.writeOps = new QdrantWriter(this);
     }
 
     /** 构造入口：建 client + 解析 collection 名。 */

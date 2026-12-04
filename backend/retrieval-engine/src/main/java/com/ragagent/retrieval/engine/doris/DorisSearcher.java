@@ -14,13 +14,13 @@ import org.slf4j.LoggerFactory;
  * Doris 引擎的检索簇：向量（单位化 + inner_product/cosine 双模式 + HAVING score 过滤）与
  * keywords（match 全文）两路、行映射与结果包装、取回错误包装。
  */
-final class DorisSearchOps {
+final class DorisSearcher {
 
-    private static final Logger log = LoggerFactory.getLogger(DorisSearchOps.class);
+    private static final Logger log = LoggerFactory.getLogger(DorisSearcher.class);
 
     private final DorisRetrieveRepository service;
 
-    DorisSearchOps(DorisRetrieveRepository service) {
+    DorisSearcher(DorisRetrieveRepository service) {
         this.service = service;
     }
 

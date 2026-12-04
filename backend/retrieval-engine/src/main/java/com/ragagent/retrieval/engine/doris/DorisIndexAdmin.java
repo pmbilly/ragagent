@@ -13,13 +13,13 @@ import org.slf4j.LoggerFactory;
  * Doris 引擎的兼容模式解析与表管理簇：compat AUTO 探测（结果只解析一次，含错误缓存）、
  * 建表（分桶/副本/布尔重写）、ANN 索引就绪轮询、既有表枚举。
  */
-final class DorisAdminOps {
+final class DorisIndexAdmin {
 
-    private static final Logger log = LoggerFactory.getLogger(DorisAdminOps.class);
+    private static final Logger log = LoggerFactory.getLogger(DorisIndexAdmin.class);
 
     private final DorisRetrieveRepository service;
 
-    DorisAdminOps(DorisRetrieveRepository service) {
+    DorisIndexAdmin(DorisRetrieveRepository service) {
         this.service = service;
     }
 

@@ -16,13 +16,13 @@ import org.slf4j.LoggerFactory;
  * Qdrant 引擎的检索簇：vector（/points/search，集合不存在返回空）与 keywords
  * （跨集合 /points/scroll 合并截 TopK）两路、过滤构造（baseFilter）、行映射与结果包装。
  */
-final class QdrantSearchOps {
+final class QdrantSearcher {
 
-    private static final Logger log = LoggerFactory.getLogger(QdrantSearchOps.class);
+    private static final Logger log = LoggerFactory.getLogger(QdrantSearcher.class);
 
     private final QdrantRetrieveRepository service;
 
-    QdrantSearchOps(QdrantRetrieveRepository service) {
+    QdrantSearcher(QdrantRetrieveRepository service) {
         this.service = service;
     }
 

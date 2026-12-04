@@ -19,13 +19,13 @@ import org.slf4j.LoggerFactory;
  * Tencent VectorDB 引擎的写入/删除/批量更新/拷贝簇：BM25 编码后 Upsert（buildIndex=true）、
  * filter 串删除、Update API 批量改字段、offset 分页拷贝（sha256 三态 SourceID）。
  */
-final class TencentVectorDbWriteOps {
+final class TencentVectorDbWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(TencentVectorDbWriteOps.class);
+    private static final Logger log = LoggerFactory.getLogger(TencentVectorDbWriter.class);
 
     private final TencentVectorDbRetrieveRepository service;
 
-    TencentVectorDbWriteOps(TencentVectorDbRetrieveRepository service) {
+    TencentVectorDbWriter(TencentVectorDbRetrieveRepository service) {
         this.service = service;
     }
 

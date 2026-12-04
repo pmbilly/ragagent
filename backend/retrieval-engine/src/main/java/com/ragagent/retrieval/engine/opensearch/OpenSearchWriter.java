@@ -17,13 +17,13 @@ import org.slf4j.LoggerFactory;
  * update_by_query painless 批量改写、CopyIndices 分页（批 500）+ 三态 SourceID、
  * move 的完整性校验（requireComplete）。
  */
-final class OpenSearchWriteOps {
+final class OpenSearchWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(OpenSearchWriteOps.class);
+    private static final Logger log = LoggerFactory.getLogger(OpenSearchWriter.class);
 
     private final OpenSearchRetrieveRepository service;
 
-    OpenSearchWriteOps(OpenSearchRetrieveRepository service) {
+    OpenSearchWriter(OpenSearchRetrieveRepository service) {
         this.service = service;
     }
 

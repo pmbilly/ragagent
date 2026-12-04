@@ -1,5 +1,5 @@
 /**
- * 引擎 · sqlite：SqliteRetrieveRepository / SqliteCjkBigram / SqliteSearchOps…。
+ * 引擎 · sqlite：SqliteRetrieveRepository / SqliteCjkBigram / SqliteSearcher…。
  *
  * <p>依赖 {@code retrieval}；入口 {@link com.ragagent.retrieval.engine.sqlite.SqliteRetrieveRepository}。</p>
  */
