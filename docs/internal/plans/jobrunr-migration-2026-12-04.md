@@ -155,7 +155,7 @@ JobRunr 的增量价值是：**入队与业务写库同事务**、开箱的重�
 2. **knowledge chunk/question**：两端口切 outbox；删两套 Redis/InProcess 实现与 `AbstractRedisKnowledgeTaskQueue`/`KnowledgeRedisWiring`；跑 finalizing/fan-out 测试。
 3. **wiki**：`dedupe_key=TaskID`；relay 合并窗口；保留死信表；删 Wiki Redis/InProcess 与 `WikiRedisWiring`。
 4. **datasource**：`dedupe_key=dssync:<ds>:<yyyyMMddHHmm>`；outbox 唯一约束/冲突映射为 `Outcome.TASK_ID_CONFLICT`；删 Redis/InProcess 与 wiring。
-5. **系统面**：`SystemController.runtime-queues/runtime-tasks` 数据源改 JobRunr `JobStats`（wire 形状零变化，无法等价字段置空登记）；dashboard 接 admin 面或关闭（拍板项 4）。
+5. **系统面**：`SystemAdminController.runtime-queues/runtime-tasks` 数据源改 JobRunr `JobStats`（wire 形状零变化，无法等价字段置空登记）；dashboard 默认关闭（见 §10）。
 
 ### 9.4 测试与探针
 
@@ -171,3 +171,48 @@ JobRunr 的增量价值是：**入队与业务写库同事务**、开箱的重�
 - JobRunr handler 无法在 worker 内恢复租户上下文（Spring/JobActivator 装配问题）→ 停在 relay 层上报；
 - 某队列的合并/超时语义在 JobRunr 无等价且 handler 内无法补齐 → 单列该队列保留旧实现；
 - H2/无 PG 测试面因 JobRunr 初始化不可用且端口替身无法覆盖 → 评估 testFixtures 方案的取舍后上报。
+
+## 10. JR-4 运行时视图（已完成）
+
+实现落点：`RuntimeJobViewService`（auth/system/service）投影 JobRunr 存储，
+`SystemAdminController` 只编排；存储 Bean 不存在（测试档未启用 JobRunr）时退化为
+`available=false` + 空列表。
+
+### 10.1 概览映射（JobStats → queues）
+
+JobRunr 没有 asynq 的多命名队列，概览返回**一个聚合行** `jobrunr`：
+
+| 视图字段 | JobStats 来源 | 说明 |
+|---|---|---|
+| `pending` | enqueued + awaiting | AWAITING 并入待处理 |
+| `active` | processing | |
+| `scheduled` | scheduled | 待重试任务也落 SCHEDULED |
+| `retry` | — | 无独立 retry 状态 → 0 |
+| `archived` | failed | 终态失败（死信） |
+| `completed` | succeeded | |
+| `processed` / `failed` | allTimeSucceeded / failed | |
+| `size` | total | |
+| `latency_ms` / `memory_usage_bytes` | — | 无等价指标 → null |
+| `timestamp` | stats.timeStamp | fallback now（epoch 秒） |
+
+`pools`/`upstreamConcurrency` 等配置面字段保持原实现；`queues` 形状（`List<Object>`）
+与 OpenAPI 快照零漂移。
+
+### 10.2 任务页映射
+
+仅 `queue=jobrunr` 读 JobRunr；其余历史 asynq 队列名保持 `available=false` 空页。
+
+- 状态：ENQUEUED/AWAITING→pending、PROCESSING→active、SCHEDULED→scheduled、
+  FAILED→archived、SUCCEEDED→completed；`retry` 无等价状态 → 空页。
+- 分页：`OffsetBasedPageRequest(order=createdAt ASC)`；cursor 从请求参数读取但不进
+  OpenAPI（`HttpServletRequest` 不参与契约导出），`nextCursor` 为 JobRunr 页串。
+- 类型：relay 以 `withName(jobType)` 写入 job 名；旧 job 回退 `jobType:` 标签。
+- 租户/去重键：relay 写 `tenant:<id>` 与 `dedupe:<key>` 标签（JobRunr 上限 3 个标签，
+  第三槽只在有去重键时使用）。知识库/文档等引用不在 JobRunr 存储中 → null。
+
+### 10.3 未接入
+
+- 删除/取消/立即执行与清空死信仍返回 503：端点响应形状与前端契约未定，避免
+  OpenAPI 漂移；JobRunr 的 `deletePermanently`/`deleteJobsPermanently` 可在后续单项接入。
+- dashboard：`JOBRUNR_DASHBOARD_ENABLED=false`（admin 鉴权与 frame-ancestors 适配成本高，
+  方案允许关闭+文档）。

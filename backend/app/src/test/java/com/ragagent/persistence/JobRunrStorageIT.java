@@ -1,8 +1,11 @@
 package com.ragagent.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.auth.system.service.RuntimeJobViewService;
 import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
 import com.ragagent.datasource.domain.sync.DataSourceSyncTaskQueue;
 import com.ragagent.datasource.domain.sync.TaskInitiator;
@@ -23,6 +26,7 @@ import org.jobrunr.storage.sql.common.SqlStorageProviderFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
@@ -73,6 +77,18 @@ class JobRunrStorageIT {
             assertThat(admin.queryForObject(
                     "SELECT count(*) FROM jobrunr_jobs WHERE id = ?",
                     Integer.class, id.toString())).as("job 已落 jobrunr_jobs").isEqualTo(1);
+
+            RuntimeJobViewService view = new RuntimeJobViewService(objectProvider(storage));
+            RuntimeJobViewService.QueueSnapshot snapshot = view.snapshot();
+            assertThat(snapshot.available()).isTrue();
+            RuntimeJobViewService.QueueRow queue =
+                    (RuntimeJobViewService.QueueRow) snapshot.queues().get(0);
+            assertThat(queue.pending()).as("入队 job 计入 pending").isGreaterThanOrEqualTo(1);
+            RuntimeJobViewService.TaskPage tasks =
+                    view.tasks(RuntimeJobViewService.JOBRUNR_QUEUE, "pending", 20, null);
+            assertThat(tasks.available()).isTrue();
+            assertThat(tasks.tasks()).isNotEmpty();
+
             admin.update("DELETE FROM jobrunr_jobs WHERE id = ?", id.toString());
         }
     }
@@ -112,5 +128,12 @@ class JobRunrStorageIT {
 
         assertThat(admin.queryForObject("SELECT count(*) FROM job_outbox", Integer.class)).isEqualTo(3);
         admin.update("DELETE FROM job_outbox");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ObjectProvider<StorageProvider> objectProvider(StorageProvider storage) {
+        ObjectProvider<StorageProvider> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(storage);
+        return provider;
     }
 }

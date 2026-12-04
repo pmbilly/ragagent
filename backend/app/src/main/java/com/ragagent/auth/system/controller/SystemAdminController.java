@@ -13,6 +13,7 @@ import com.ragagent.auth.api.TenantStorageQuotaPort;
 import com.ragagent.auth.apikey.service.ApiKeyAdminAdapter;
 import com.ragagent.auth.system.dto.SystemDtos;
 import com.ragagent.auth.system.dto.SystemSettingResponse;
+import com.ragagent.auth.system.service.RuntimeJobViewService;
 import com.ragagent.auth.system.service.SystemAdminUserService;
 import com.ragagent.auth.system.service.SystemSettingService;
 import com.ragagent.framework.error.BizException;
@@ -26,6 +27,7 @@ import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.framework.web.RejectEmptyBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -55,8 +57,10 @@ import org.springframework.web.bind.annotation.RestController;
  * 动作成功（重置密码 / 删除密钥 / 重置设置）→ 204；错误一律 AppError 信封
  * （请求校验用显式 message，如 {@code userId: 不能为空}）。</p>
  *
- * <p><b>runtime/queues 是 Lite 形态</b>（进程内队列）：
- * available=false + queues=[]；mutate/purge → 503 "Task queue is unavailable"。</p>
+ * <p><b>runtime/queues 读 JobRunr 存储</b>：概览计数取 {@code JobStats} 聚合成
+ * 单行 {@code jobrunr}，任务页按 JobRunr 状态分页；未启用 JobRunr 的部署/测试档
+ * 退化为 available=false + 空列表。删除/取消/立即执行与清空死信未接入 →
+ * 503 "Task queue is unavailable"。</p>
  */
 @RestController
 @ApiResult
@@ -71,17 +75,20 @@ public class SystemAdminController {
     private final ApiKeyAdminAdapter apiKeyAdmin;
     private final AuditWritePort auditWriter;
     private final TenantStorageQuotaPort tenantStorageQuotaPort;
+    private final RuntimeJobViewService runtimeJobs;
 
     public SystemAdminController(SystemAdminUserService users,
                                  SystemSettingService settings,
                                  ApiKeyAdminAdapter apiKeyAdmin,
                                  AuditWritePort auditWriter,
-                                 TenantStorageQuotaPort tenantStorageQuotaPort) {
+                                 TenantStorageQuotaPort tenantStorageQuotaPort,
+                                 RuntimeJobViewService runtimeJobs) {
         this.tenantStorageQuotaPort = tenantStorageQuotaPort;
         this.users = users;
         this.settings = settings;
         this.apiKeyAdmin = apiKeyAdmin;
         this.auditWriter = auditWriter;
+        this.runtimeJobs = runtimeJobs;
     }
 
     // ──：系统管理员升降级 ──────────────────────────────────────────────
@@ -369,10 +376,11 @@ public class SystemAdminController {
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
 
-    // ── 运行时队列（Lite） ────────────────────────────────────────────────
+    // ── 运行时队列（JobRunr） ─────────────────────────────────────────────
 
     /** 运行时队列名（isKnownRuntimeQueue 的判定集）。 */
     private static final List<String> KNOWN_QUEUES = List.of(
+            RuntimeJobViewService.JOBRUNR_QUEUE,
             "default", "chat_attachment", "postprocess", "summary", "multimodal",
             "graph", "question", "memory", "sync", "low", "wiki");
 
@@ -397,11 +405,12 @@ public class SystemAdminController {
                 new SystemDtos.RuntimeWorkerPool("maintenance", maintenance, 2, 0, 0, 0, 0),
                 new SystemDtos.RuntimeWorkerPool("shared", shared, 7, 0, 0, 0, 0),
                 new SystemDtos.RuntimeWorkerPool("wiki", wiki, 1, 0, 0, 0, 0));
-        // Lite：无上游队列统计 → available=false + queues=[]；
+        // 队列计数取 JobRunr JobStats 聚合行；未启用 JobRunr → available=false + []。
         // 本地限流器 RuntimeStats 恒可用（available=true）且进程内无已获取信号量 → []
+        RuntimeJobViewService.QueueSnapshot snapshot = runtimeJobs.snapshot();
         return ResponseEntity.ok(new SystemDtos.RuntimeQueuesResponse(
-                false, upstreamTotal, upstreamTotal, wiki, pools,
-                List.of(), true, List.of(), java.time.Instant.now().getEpochSecond()));
+                snapshot.available(), upstreamTotal, upstreamTotal, wiki, pools,
+                snapshot.queues(), true, List.of(), snapshot.timestamp()));
     }
 
     /** 正数折叠（<1 → fallback）。 */
@@ -414,7 +423,8 @@ public class SystemAdminController {
     public ResponseEntity<SystemDtos.RuntimeTasksResponse> listRuntimeTasks(
             @PathVariable("queue") String queue,
             @RequestParam(name = "state", required = false) String state,
-            @RequestParam(name = "pageSize", required = false) String pageSize) {
+            @RequestParam(name = "pageSize", required = false) String pageSize,
+            HttpServletRequest servletRequest) {
         if (!KNOWN_QUEUES.contains(queue)) {
             throw BizException.of(SystemCode.TASK_QUEUE_UNKNOWN, 400);
         }
@@ -435,8 +445,11 @@ public class SystemAdminController {
         if (size > 100) {
             size = 100;
         }
-        // Lite：noopTaskInspector 不实现 RuntimeTaskInspector → available=false 空页
-        return ResponseEntity.ok(new SystemDtos.RuntimeTasksResponse(false, List.of(), size, false, null));
+        // cursor 由前端回传；不声明为 @RequestParam 以保持 OpenAPI 形状不变
+        RuntimeJobViewService.TaskPage page =
+                runtimeJobs.tasks(queue, state, size, servletRequest.getParameter("cursor"));
+        return ResponseEntity.ok(new SystemDtos.RuntimeTasksResponse(
+                page.available(), page.tasks(), page.pageSize(), page.hasMore(), page.nextCursor()));
     }
 
     @PostMapping("/runtime/queues/{queue}/tasks/{taskId}/actions/{action}")
@@ -446,7 +459,7 @@ public class SystemAdminController {
         if (!KNOWN_QUEUES.contains(queue) || taskId.isEmpty()) {
             throw BizException.of(SystemCode.TASK_ID_INVALID, 400);
         }
-        // Lite：进程内队列不支持任务变更 → 503
+        // JobRunr OSS 可删除/重排，但该端点响应形状与前端契约未定 → 暂保持 503
         throw BizException.of(SystemCode.TASK_QUEUE_UNAVAILABLE, 503);
     }
 

@@ -4,6 +4,7 @@ import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.framework.task.JobOutboxRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -63,7 +64,16 @@ public class JobOutboxRelay {
                 List<JobOutboxRepository.Pending> rows = repository.pending(BATCH);
                 for (JobOutboxRepository.Pending row : rows) {
                     try {
+                        // JobRunr 上限 3 个标签；类型由 job 名承载，标签只留租户与去重键。
+                        List<String> labels = new ArrayList<>(3);
+                        labels.add("outbox");
+                        labels.add("tenant:" + row.tenantId());
+                        if (row.dedupeKey() != null && !row.dedupeKey().isBlank()) {
+                            labels.add("dedupe:" + row.dedupeKey());
+                        }
                         scheduler.create(JobBuilder.aJob()
+                                .withName(row.jobType())
+                                .withLabels(labels)
                                 .withAmountOfRetries(row.maxRetries())
                                 .withJobRequest(new OutboxJobRequest(row.id(), row.tenantId(),
                                         row.jobType(), row.payload(), row.maxRetries())));

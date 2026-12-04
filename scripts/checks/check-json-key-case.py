@@ -174,6 +174,9 @@ BASELINE: dict[str, set[str]] = {
     # has_knowledge_base/has_web_search 是模板目录接口的既有响应键（前端消费，约束不动前端）；
     # extract_entity/extract_graph/fabri_text/with_no_tag/with_tag 是 extract_config.yaml 的既有模板 id/段名（模型提示词资产）。
     'auth/service/prompt/PromptTemplateCatalog.java': {'has_knowledge_base', 'has_web_search'},
+    # 管理端运行时视图沿用既有 asynq 队列/任务契约：前端 QueueStat 与 RuntimeTask 直接消费
+    # 这些下划线键，改 camel 即破坏 wire 形状（需前后端与夹具同改，属独立换锚）。
+    'auth/system/service/RuntimeJobViewService.java': {'allowed_actions', 'last_error', 'last_failed_at', 'latency_ms', 'memory_usage_bytes'},
     'knowledge/api/prompt/ExtractPrompts.java': {'extract_entity', 'extract_graph', 'fabri_text', 'with_no_tag', 'with_tag'},
     # 会话配置读取面（A③-㊶ 知识支持面上提 L1 时随类换锚，旧路径条目已清）：`file_types` 是存量 DB
     # 配置键（parser_engine_rules 的既有形态），改键会破坏存量数据——非新增契约。
