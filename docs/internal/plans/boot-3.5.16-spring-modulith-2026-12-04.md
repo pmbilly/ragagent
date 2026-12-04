@@ -975,7 +975,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 |---|---|---|---|---|
 | BM-0 基线冻结 | 已完成 |  | `mvn -B clean verify` 绿（app 4723 / framework 241 / model-runtime 299 / retrieval 158 / agent-engine 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过 | 见 D-06～D-08 |
 | BM-1 Boot 3.5.16 | 已完成 |  | `mvn -B clean verify` 绿（4723 / 241 / 299 / 158 / 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过；版本守卫红态探针有效 | 2 处已确认契约差异：JSON 列号 4→1、OpenAPI 3 处中文描述修正 |
-| BM-2 17 域模型 | 未开始 |  |  |  |
+| BM-2 17 域模型 | 已完成 |  | 模块精确 17 域；`mvn -B clean verify` 绿（app 4725 / 其余同基线）；62 守卫；初始违例 3086 条（全部为未暴露 api/特殊面，无模块环） | ArchUnit 由 1.3.0 升 1.4.2（Modulith 传递版本） |
 | BM-3 公开面与依赖台账 | 未开始 |  |  |  |
 | BM-4 favorite 样板 | 未开始 |  |  |  |
 | BM-5A 基础域 | 未开始 |  |  |  |
@@ -995,7 +995,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 | model-runtime | 299 / 0 / 0 / 1 | 299 / 0 / 0 / 1 |  | 跳过为 `RemoteApiChatTest.liveRemoteApiChat`（无 provider key，白名单） |
 | retrieval-engine | 158 / 0 / 0 / 0 | 158 / 0 / 0 / 0 |  |  |
 | agent-engine | 168 / 0 / 0 / 0 | 168 / 0 / 0 / 0 |  |  |
-| app | 4723 / 0 / 0 / 1 | 4723 / 0 / 0 / 1 |  | 无 PG 环境时 `SchemaBaselineContractTest` 条件跳过；PG 运行 4723 / 0 / 0 / 0 |
+| app | 4723 / 0 / 0 / 1 | 4725 / 0 / 0 / 1 |  | 无 PG 环境时 `SchemaBaselineContractTest` 条件跳过；PG 运行 4723 / 0 / 0 / 0；BM-2 新增 2 条模型测试 |
 | 真 PG IT | failsafe 41 / 0 / 0 / 0 | 41 / 0 / 0 / 0 |  | 报告门槛 20 + 9，零跳过 |
 | 前端 | 861 / 0 | 861 / 0 |  | type-check、check:api、build 同批通过 |
 
@@ -1009,7 +1009,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 | JUnit Platform | 1.10.5 | 1.12.2 | 依赖树/Surefire |
 | jakarta.servlet-api | 6.0.0 | 6.0.0 | Boot 3.5.16 仍为 6.0.0 |
 | Spring Modulith | 无 | 1.4.14 | 本批明确目标；core 1.4.14 的 POM 依赖 ArchUnit 1.4.2，BM-2 实测决定是否同步 |
-| ArchUnit | 1.3.0 | 待 BM-2 实测 | 方案原假设不预升；与 Modulith 1.4.14 的传递依赖冲突时按证据升级 |
+| ArchUnit | 1.3.0 | 1.4.2 | Modulith core 1.4.14 的 POM 依赖 1.4.2；根 POM 原 1.3.0 会把传递版本压回旧线。升到 1.4.2 后现有 44 项架构测试全绿 |
 
 ### 14.4 未解决偏差登记
 
@@ -1045,6 +1045,15 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
   2. OpenAPI 三处中文 description 由历史双重编码乱码修正为正确中文；语义比对路径/schema 零变化；同步重生成 `frontend/packages/api-client/src/schema.d.ts`（仅 3 行注释）。
 - 未变项：`@MockBean` 两处仅 deprecation warning（测试编译不启用 `-Werror`），不在 BM-1 混入替换。
 - 证据目录：`build/assessment/boot-modulith/boot-3.5.16/`（已 gitignore，不提交）。
+
+### 14.7 BM-2 模型证据（2026-12-04）
+
+- 依赖：`spring-modulith-api:1.4.14`（compile）、`spring-modulith-core:1.4.14`（test）；无 events/runtime/actuator/observability 工件。
+- ArchUnit：Modulith 传递要求 1.4.2，根 POM 由 1.3.0 升到 1.4.2；`ArchitectureRulesTest` 等 44 项架构测试全绿。
+- 模型：`BusinessApplicationModulesTest` 精确断言 17 域，排除 config/framework/modelruntime/retrieval/agentengine；每个域 base package 有类。
+- 初始违例 3086 条，全部为 `depends on non-exposed type`，无模块环；按目标一级子包：api 2587、wiki 215、knowledge 109、support 90、fileserve 41、datasource 25、web 11、sql 8。该计数只作诊断，不是永久基线。
+- 结论：所有违例都能由 `api` + `wiki`（knowledge.wiki.api）+ `runtime`（agenttools 五个运行面）+ `support/fileserve`（storage）覆盖，无需 dto 公开面（当前零跨域 dto 依赖）。
+- 证据目录：`build/assessment/boot-modulith/modulith/`（已 gitignore，不提交）。
 
 ---
 

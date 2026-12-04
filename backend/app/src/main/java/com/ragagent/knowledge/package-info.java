@@ -10,4 +10,5 @@
  * {@code KnowledgeMaintenancePort}、{@code KnowledgeSpanPort}、{@code KnowledgeBaseGateway} 等<br>
  * <b>依赖</b>：{@code contract}、{@code platform}；检索与模型经契约端口。</p>
  */
+@org.springframework.modulith.ApplicationModule
 package com.ragagent.knowledge;

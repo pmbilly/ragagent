@@ -7,4 +7,5 @@
  * <b>对外契约面</b>：{@code UserLookupPort}（身份经 {@code TenantContext} 与 contract 载荷下传）<br>
  * <b>依赖</b>：{@code contract}、{@code platform}、同模块 {@code tenant}。</p>
  */
+@org.springframework.modulith.ApplicationModule
 package com.ragagent.auth;

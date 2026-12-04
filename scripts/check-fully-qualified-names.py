@@ -8,6 +8,7 @@ spotless 不管、大部分测试也不管——只有域级约定测试会拦�
 判定（与 `KnowledgeCodeConventionsTest#noFullyQualifiedNamesInCode` 同口径）：
 
   * 只扫 `src/main/java` 的代码行，跳过 `import` / `package` 行、`//` 与块注释；
+  * package-info 的包注解按声明行跳过——Java 要求注解写在 `package` 前，无法 import 缩短；
   * 正则 `(?:[a-z][\\w]*\\.){2,}[A-Z]\\w*`，即「至少两段小写包名 + 大驼峰类名」；
   * 行内引号数为奇数时视为字符串字面量，跳过（错误文案里出现全限定名不算）。
 
@@ -47,6 +48,7 @@ def scan() -> tuple[dict, dict]:
         rel = path.relative_to(ROOT).as_posix()
         in_block = False
         found = []
+        is_package_info = path.name == "package-info.java"
         for idx, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             trimmed = line.strip()
             if "/*" in line and "*/" not in line:
@@ -57,6 +59,9 @@ def scan() -> tuple[dict, dict]:
                 and not trimmed.startswith("//")
                 and not trimmed.startswith("import ")
                 and not trimmed.startswith("package ")
+                # package-info 的包注解必须写在 package 声明前，无法用 import 缩短；
+                # 它属于包声明，不算代码里的内联全限定名。
+                and not (is_package_info and trimmed.startswith("@"))
             )
             if code_line:
                 for m in FQN.finditer(line):

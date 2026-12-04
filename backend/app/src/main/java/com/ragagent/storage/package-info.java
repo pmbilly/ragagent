@@ -8,4 +8,5 @@
  * {@code GlobalFileServicePort}、{@code ResourceCatalogPort}<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  */
+@org.springframework.modulith.ApplicationModule
 package com.ragagent.storage;

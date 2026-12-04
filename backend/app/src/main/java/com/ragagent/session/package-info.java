@@ -12,4 +12,5 @@
  * {@code tool/}（Agent 工具后端）与 {@code config/}（QA 装配）。对外只暴露 controller 的 HTTP 面
  * 与 session.api 的载荷端口；memory 蒸馏、问答管线往返都用载荷而非本域实体。</p>
  */
+@org.springframework.modulith.ApplicationModule
 package com.ragagent.session;

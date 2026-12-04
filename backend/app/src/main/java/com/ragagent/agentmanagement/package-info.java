@@ -11,4 +11,5 @@
  * <p>agent config jsonb 的内层键（{@code agent_mode}/{@code system_prompt} 族）由管理面、
  * 引擎、嵌入渠道与会话共享，保持 snake。</p>
  */
+@org.springframework.modulith.ApplicationModule
 package com.ragagent.agentmanagement;

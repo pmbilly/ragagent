@@ -6,4 +6,5 @@
  *
  * <p>IM 长连接渠道与挂件渠道的合并域（蓝图渠道内部重组项）；URL 与线格式对前端零变化。</p>
  */
+@org.springframework.modulith.ApplicationModule
 package com.ragagent.channel;

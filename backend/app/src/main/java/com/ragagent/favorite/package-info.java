@@ -6,4 +6,5 @@
  * <b>对外契约面</b>：无<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  */
+@org.springframework.modulith.ApplicationModule
 package com.ragagent.favorite;

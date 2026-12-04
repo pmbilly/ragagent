@@ -8,4 +8,5 @@
  * <b>对外契约面</b>：{@code ModelCatalogReader}<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  */
+@org.springframework.modulith.ApplicationModule
 package com.ragagent.model;

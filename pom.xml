@@ -39,7 +39,7 @@
     <protobuf.version>3.25.5</protobuf.version>
     <grpc.version>1.66.0</grpc.version>
     <mybatis-plus.version>3.5.17</mybatis-plus.version>
-    <archunit.version>1.3.0</archunit.version>
+    <archunit.version>1.4.2</archunit.version>
     <jjwt.version>0.12.6</jjwt.version>
     <awssdk.version>2.31.68</awssdk.version>
     <duckdb.version>1.1.3</duckdb.version>
@@ -50,6 +50,7 @@
     <qcloud-cos.version>5.6.227</qcloud-cos.version>
     <volcengine-tos.version>2.9.19</volcengine-tos.version>
     <springdoc.version>2.8.17</springdoc.version>
+    <spring-modulith.version>1.4.14</spring-modulith.version>
     <!-- Boot BOM 不管理 springdoc；显式定版，避免最近优先取到传递链上的旧版 -->
     <swagger-annotations.version>2.2.55</swagger-annotations.version>
     <jakarta-servlet.version>6.0.0</jakarta-servlet.version>
@@ -78,6 +79,15 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-dependencies</artifactId>
         <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
+      <!-- Modulith 只在 app 测试侧建模业务域，BOM 版本仍只在此定义 -->
+      <dependency>
+        <groupId>org.springframework.modulith</groupId>
+        <artifactId>spring-modulith-bom</artifactId>
+        <version>${spring-modulith.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>

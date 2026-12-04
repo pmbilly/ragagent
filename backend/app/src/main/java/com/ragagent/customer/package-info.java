@@ -6,4 +6,5 @@
  * <b>对外契约面</b>：无<br>
  * <b>依赖</b>：{@code platform}、{@code framework}。</p>
  */
+@org.springframework.modulith.ApplicationModule
 package com.ragagent.customer;

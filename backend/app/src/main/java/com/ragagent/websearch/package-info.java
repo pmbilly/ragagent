@@ -7,4 +7,5 @@
  * <b>对外契约面</b>：{@code WebSearchProviderPort}、{@code WebSearchTempStatePort}<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  */
+@org.springframework.modulith.ApplicationModule
 package com.ragagent.websearch;
