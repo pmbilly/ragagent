@@ -20,6 +20,7 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -261,6 +262,17 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleMethodNotSupported(
             HttpRequestMethodNotSupportedException ex, HttpServletRequest req) {
         return respond(AppError.of(FrameworkCode.METHOD_NOT_ALLOWED, 405), req);
+    }
+
+    /**
+     * 客户端在文件/视频流传输中提前断开（Broken pipe）。
+     *
+     * <p>响应已提交，不能再写 JSON 错误信封；这不是服务端异常，按 DEBUG 记录即可，
+     * 避免每次取消下载都打 ERROR 并触发二次 {@code HttpMessageNotWritableException}。</p>
+     */
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void handleClientAbort(AsyncRequestNotUsableException ex) {
+        log.debug("client aborted response", ex);
     }
 
     @ExceptionHandler(Exception.class)
