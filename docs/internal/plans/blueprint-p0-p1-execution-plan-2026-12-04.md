@@ -509,8 +509,9 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | P0-3 | 完成 | `975422a32`、`747dd3502` | allowlist 门禁 `expression:0`（28/28）；`DomainCodeMessagesTest` 2/2（含 en_US 等价）、`AppMessagesStructureTest` 2/2、`FrameworkMessagesStructureTest` 3/3、`CodeCacheTest` 5/5 | B15 删除旧设施已由 `79173b53c` 完成，本项只剩 allowlist + 校对状态 + 终验 |
 | P0-4 | 完成 | `9d66a4ce7` | `check-map-budget` 绿；红态探针 app 753>752 红后复绿；`run-guards.sh` 63 条 EXIT=0 | 分诊文档落盘；C 类 SQL 返回 Map 0 处 |
 | P0 终验 | 完成 | — | 2026-12-05 `mvn -B clean verify`：app 4732/0/0/1、framework 242、model-runtime 299（跳1）、retrieval 158、agent 168；守 63；前端 861 + 全检查 + build；冒烟 `/health=200`、文档 404 | 真 PG IT 41 未变（P0-1 跳过） |
-| P1-5a/b | 未开始 | | | |
-| P1-2 JR-0~4 | 未开始 | | | |
+| P1-5a/b | 完成 | `651e893b7` | 依赖树 net.devh 零残留、grpc 全 1.66.0；OTLP 金样 sha256 切换前后逐字节一致（LEN 431）；`OtlpHttpExporterTest` 5/5、`DocReaderClientTest` 5/5；full verify 243/299(跳1)/158/168/4732(跳1)，63 守卫，冒烟绿 | OTel proto 选 1.3.2-alpha（protobuf 3.x 线）而非最新 1.7.0-alpha（protobuf 4.x，与仓内 3.25.5 冲突）；starter 删除后需显式 4 个 grpc 依赖，不能裸删 |
+| P1-2 JR-0 | 完成 | `docs` 待提交 | 27 个相关类定性、入队点、映射与风险落盘 `jobrunr-migration-2026-12-04.md` | JR-1 前置：同事务入队 spike、建表/租户登记、Jackson 版本 |
+| P1-2 JR-1~4 | 未开始 | | | 依赖 JR-0 的前置风险结论 |
 | P1-3 M-0~4 | 未开始 | | | |
 | P1-4 | 未开始 | | | |
 | P1-1 ST-0（→门） | 未开始 | | | |
@@ -531,7 +532,8 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | org.jobrunr:jobrunr-spring-boot-3-starter | 9.0.1（待实测锁） | P1-2 | | 建表策略 A/B |
 | io.modelcontextprotocol.sdk:mcp-core | 2.2.0（待实测锁） | P1-3 | | spike 前置 |
 | com.nimbusds:oauth2-oidc-sdk | 11.x（待实测锁） | P1-3 | | |
-| io.opentelemetry.proto:opentelemetry-proto | 1.x（待实测锁） | P1-5 | | 替换自维护 proto |
+| io.opentelemetry.proto:opentelemetry-proto | **1.3.2-alpha** | P1-5 | `dependency:tree`：framework 直连；其 POM 声明 protobuf-java 3.23.4，仓内 pin 3.25.5 | 替换自维护 proto；最新 1.7.0-alpha 走 protobuf 4.31，与 3.x 生成链冲突故不选 |
+| io.grpc:grpc-api / grpc-netty-shaded | 1.66.0 | P1-5 | 显式依赖树（starter 删除后） | 原由 net.devh starter 传递 1.63.0；现统一 1.66.0 |
 | cn.dev33:sa-token-* | 1.46.0 | P1-1（GO 后） | | 拍板门后 |
 
 ### 14.4 偏差登记
@@ -549,3 +551,5 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | D7 | P0-3 的“删除旧设施”已在 2026-11-28 由 `79173b53c` 完成（`ErrorCode`/`ErrorResponseCodeMapper`/legacy 字段/纯文案工厂全清零） | P0-3 实际范围缩为：expression allowlist + 校对状态 + en_US 等价断言 + 终验；证据见 `proofing-status.md` §6 |
 | D8 | P0-2c 四个 path-keyed 基线无法用 `--write` 换锚（守卫把改名读成“新增”，拒绝收紧） | 手工等值移锚后 check 模式全绿；已在提交 `3037c86ae` 说明 |
 | D9 | P0-2d 红态探针新增主码类会触发生成文档守卫（module-package-map/domain-index）先行红 | 探针期间用 `compile` + `surefire:test` 绕过守卫验证规则本身；探针删除后正常全绿 |
+| D10 | P1-5 OTel 官方 jar 最新 1.7.0-alpha 依赖 protobuf-java 4.31，与仓内 3.25.5 生成链不兼容（docreader protoc 3.25.5） | 选 **1.3.2-alpha**（protobuf 3.x）；OTLP 金样 sha256 切换前后一致。若将来升级 protobuf 4.x，再整体抬 OTel 版本 |
+| D11 | P1-5a 不能“裸删 starter”：它传递 grpc-api/netty-shaded 1.63（docreader 手写 ManagedChannel 与测试 NettyServerBuilder 依赖） | 显式补 `grpc-api/grpc-protobuf/grpc-stub/grpc-netty-shaded` 1.66.0；依赖树零 net.devh |

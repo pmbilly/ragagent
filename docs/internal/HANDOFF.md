@@ -14,6 +14,16 @@
 - 完整约定见 [`AGENTS.md`](../../AGENTS.md)；快慢分层见 `docs/24-测试体系与质量门禁.md` §24.9。
 - **不要用 `mvn test` 替代全量门**；fast 档不是交付依据。
 
+## 🚩 2026-12-05 P1-5 依赖收尾 + JR-0 盘点（分支 `v0.12.4`）
+
+**状态**：P1-5 完成；P1-2 只完成 JR-0 盘点，JR-1 未开工。分支本地提交，**未推送**。
+
+- **net.devh starter 删除**：docreader 手写 `ManagedChannel`，starter 无消费者；但它是 grpc-api/netty-shaded 1.63 的唯一传递来源，故显式补 `grpc-api/grpc-protobuf/grpc-stub/grpc-netty-shaded` 并统一 **1.66.0**。依赖树 net.devh 零残留；`DocReaderClientTest` 5/5。
+- **OTLP 换官方 jar**：`io.opentelemetry.proto:opentelemetry-proto:**1.3.2-alpha**`（POM 依赖 protobuf 3.23.4，与仓内 3.25.5 同线）；不选最新 1.7.0-alpha（protobuf 4.31 与 docreader protoc 3.25.5 生成链冲突）。删除仓库根 `otlp-proto/` 4 份 proto、framework protobuf 插件、Dockerfile COPY 与游离目录白名单。
+- **逐字节金样**：`OtlpHttpExporterTest#encodingGolden` 记录确定性 span 的 protobuf sha256 `913b11bb…`、LEN 431；切换官方 jar 后仍一致。
+- **终验**：`mvn -B clean verify` framework **243**（+金样）、model-runtime 299（跳1）、retrieval 158、agent 168、app 4732（跳1）；63 守卫；冒烟 `/health=200`、文档 404。提交 `651e893b7`。
+- **JR-0**：`jobrunr-migration-2026-12-04.md` 盘点 27 个相关类（含计划外框架基座/两个 broader wiring/`KnowledgeProcessWorker`），确认 `WikiPendingQueue` 是 DB 状态机、`QaQueue` 是运行时协调，均保留；JR-1 前置=同事务入队 spike + 建表/租户登记 + Jackson 版本。
+
 ## 🚩 2026-12-05 蓝图 P0 收官（分支 `v0.12.4`）
 
 **状态**：PRE + P0-2/P0-3/P0-4 完成；**P0-1 按用户 2026-12-04 拍板跳过**。分支 `v0.12.4` 本地提交，**未推送**。方案：`docs/internal/plans/blueprint-p0-p1-execution-plan-2026-12-04.md`（§14 台账已回填）。
