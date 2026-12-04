@@ -3020,6 +3020,11 @@ const handleAddToKnowledge = (answerEvent: any) => {
   &.is-embedded {
     .answer-content.markdown-content {
       font-size: 14px;
+
+      // 正文链接也跟随气泡基准：mixin 给 a 写死了字号，这里用更高权重覆盖
+      :deep(a) {
+        font-size: 14px;
+      }
     }
   }
   --agent-step-text-size: 14px;
