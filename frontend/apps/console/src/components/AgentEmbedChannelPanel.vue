@@ -13,6 +13,7 @@
         </div>
 
         <div v-else-if="!loading" class="channel-grid">
+          <p v-if="channels.length === 0" class="channel-grid__empty">{{ $t('embedPublish.empty') }}</p>
           <button v-for="ch in channels" :key="ch.id" type="button" class="channel-card channel-card--clickable"
             @click="openDrawer(ch)">
             <div class="channel-card__badge">
@@ -1885,5 +1886,12 @@ const toggleEnabled = async (ch: EmbedChannel, enabled: boolean) => {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.channel-grid__empty {
+  grid-column: 1 / -1;
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--td-text-color-placeholder);
 }
 </style>

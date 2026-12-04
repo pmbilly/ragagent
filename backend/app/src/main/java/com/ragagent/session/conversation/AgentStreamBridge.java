@@ -86,6 +86,8 @@ public final class AgentStreamBridge {
     private final Map<String, Long> eventStartTimes = new LinkedHashMap<>();
     /** 本轮 assistant 行的共享写入锁（与最终答复/快答时间线同一监视器）。 */
     private final TurnMessageGate messageGate;
+    /** 引用输出开关：关闭时既不落库也不下发 references（来源列表/正文标记都不出现）。 */
+    private final boolean citationsEnabled;
 
     /** 单个 answer event id 下的分片累积。 */
     private static final class AnswerSegment {
@@ -130,6 +132,7 @@ public final class AgentStreamBridge {
         this.emitter = new AgentStreamEmitter(sessionId, assistantMessageId, streamManager);
         this.eventBus = eventBus;
         this.messageGate = handle.gate();
+        this.citationsEnabled = handle.citationsEnabled();
     }
 
     public Message getAssistantMessage() {
@@ -336,6 +339,9 @@ public final class AgentStreamBridge {
         if (!(evt.getData() instanceof AgentReferencesData data)) {
             return null;
         }
+        if (!citationsEnabled) {
+            return null;
+        }
         synchronized (messageGate.monitor()) {
             // Extract knowledge references（Java：List<SearchResult> 直 cast，Map 回退重建）
             if (data.getReferences() instanceof List<?> refs) {
@@ -522,7 +528,8 @@ public final class AgentStreamBridge {
                 assistantMessage.setAgentDurationMs(data.getTotalDurationMs());
 
                 // Update knowledge references if provided
-                if (data.getKnowledgeRefs() != null && !data.getKnowledgeRefs().isEmpty()) {
+                if (citationsEnabled && data.getKnowledgeRefs() != null
+                        && !data.getKnowledgeRefs().isEmpty()) {
                     List<SearchResult> refs = new ArrayList<>();
                     for (Object ref : data.getKnowledgeRefs()) {
                         if (ref instanceof SearchResult sr) {

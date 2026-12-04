@@ -185,7 +185,8 @@ public final class QaSseOrchestrator {
         // AgentStreamBridge 订阅（16 种事件）
         AgentStreamBridge bridge = new AgentStreamBridge(reqCtx.sessionId, reqCtx.assistantMessageId(),
                 reqCtx.requestId, OffsetDateTime.now(),
-                new TurnMessageHandle(reqCtx.assistantMessage, streamCtx.messageGate),
+                new TurnMessageHandle(reqCtx.assistantMessage, streamCtx.messageGate,
+                        citationsEnabled(reqCtx)),
                 streamManager, eventBus);
         bridge.subscribe();
 
@@ -304,4 +305,11 @@ public final class QaSseOrchestrator {
         }
         step.getToolCalls().add(call);
     }
+
+    /** 引用输出开关：智能体显式关闭时，正文标记与来源列表都不下发。 */
+    private static boolean citationsEnabled(QaRequestAssembler.QaRequestContext reqCtx) {
+        return reqCtx.agentConfig == null
+                || reqCtx.agentConfig.path("citationEnabled").asBoolean(true);
+    }
+
 }

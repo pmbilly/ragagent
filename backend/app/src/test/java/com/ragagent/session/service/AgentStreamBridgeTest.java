@@ -191,6 +191,24 @@ class AgentStreamBridgeTest {
     }
 
     @Test
+    void referencesAreDroppedWhenCitationsDisabled() {
+        Message quietMessage = new Message();
+        quietMessage.setId(MESSAGE_PK);
+        AgentStreamBridge quietBridge = new AgentStreamBridge(SESSION, MESSAGE, "req-2",
+                OffsetDateTime.now(),
+                new TurnMessageHandle(quietMessage, new TurnMessageGate(), false),
+                streamManager, bus);
+        quietBridge.subscribe();
+
+        SearchResult hit = new SearchResult();
+        hit.setId("k-2");
+        bus.emitAndWait(Event.newEvent(EventType.EVENT_AGENT_REFERENCES,
+                new AgentReferencesData(List.of(hit), 1)));
+
+        assertThat(quietMessage.getKnowledgeReferences()).isEmpty();
+    }
+
+    @Test
     void memoryRecalledPersistsEntitiesAndStreamsTheSameViews() {
         List<PipelineUsedMemoryView> views =
                 List.of(new PipelineUsedMemoryView("m-1", "fact", "用户偏好中文回答"));

@@ -325,6 +325,9 @@ final class SessionQaFallback {
 
     /** 发送 knowledge_references 事件。 */
     static void emitKnowledgeReferencesEvent(ChatManage chatManage) {
+        if (chatManage != null && !chatManage.citationsEnabled()) {
+            return;
+        }
         if (chatManage == null || chatManage.getRuntime().getEventBus() == null
                 || chatManage.getMerged().getResults() == null || chatManage.getMerged().getResults().isEmpty()) {
             return;
