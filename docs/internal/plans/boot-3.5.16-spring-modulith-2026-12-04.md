@@ -939,6 +939,22 @@ test(backend): 对照迁移已覆盖的模块边界守卫
 
 若没有可安全删除项，只更新覆盖矩阵和文档，不制造代码变更。
 
+### 12.4 实施结果：覆盖矩阵（2026-12-04）
+
+| 现有规则 | Modulith 是否等价覆盖 | 决定 |
+|---|---|---|
+| R-1 跨域内部包/实现 import | 对已建模 17 域的“非 Named Interface”访问等价；不覆盖 config 组合根和包级细化 | 保留（纵深防御，报告更细） |
+| capability level / 上下级方向 | 不等价：allowedDependencies 是显式白名单，不表达三级语义 | 保留 |
+| E1 跨域 `.domain` 实体 import | 内部包检查可拦，但独立语义/基线仍需 | 保留 |
+| R-3 实际目录 ↔ 17 域清单 | 与模型清单部分重叠，但还管非域顶层包与 B257 清单 | 保留 |
+| 包级 SCC / 4 组基线 | 不等价；模块零环不等于包级零环 | 保留 |
+| A1～A22 ArchUnit | 大部分与 Modulith 无关 | 保留 |
+| SQL 表属主 / Mapper XML / JDBC / 租户 / RLS / 路由 / 错误码 / OpenAPI | 不覆盖 | 保留 |
+
+**结论：本批不删除任何守卫**。新增的 `BusinessApplicationModulesTest` 与最终 `verify()` 只增加类级模块结构门禁；`scripts/run-guards.sh` 仍为 62 条，CI 注释已改为“条数以实际输出为准”，未新建重复 job。
+
+提交：`test(backend): 对照迁移已覆盖的模块边界守卫`。
+
 ---
 
 ## 13. BM-7：最终验收与交付
@@ -1035,7 +1051,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 | BM-5D datasource/knowledge/memory/mcp | 已完成 |  | 四域显式依赖；McpWiring 等价移入 mcp.config 并同步装配点/包索引/域索引；违例保持 0；62 守卫 | 包索引/overview 的 package-info 计数同步 426→427 |
 | BM-5E agenttools/initialization | 已完成 |  | agenttools 依赖 auth/knowledge/websearch api；initialization 依赖 knowledge/storage api；违例保持 0；62 守卫 | 无 |
 | BM-5F session | 已完成 |  | session 显式声明 14 个依赖（含 agenttools runtime、knowledge wiki）；17 域全部收口；违例保持 0；62 守卫 | 无 |
-| BM-6 守卫对照 | 未开始 |  |  |  |
+| BM-6 守卫对照 | 已完成 |  | 7 类规则逐项对照；结论“全部保留”，无删除；CI 注释 48→以实际输出为准；62 守卫仍绿 | 无 |
 | BM-7 最终验收 | 未开始 |  |  |  |
 
 ### 14.2 测试数量对账
