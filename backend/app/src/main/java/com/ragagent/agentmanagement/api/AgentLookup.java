@@ -32,8 +32,9 @@ public interface AgentLookup {
      * 该租户下存在 agent 数据行（**不含**内建注册表兜底）。
      *
      * <p>与 {@code #isAgentOwned} 的差别：内建 agent 未落行时本方法为 {@code false}——
-     * im 换绑校验按"行存在"判存（内建 id 未落行不可绑定）。未知 agent、跨租户、空 id、
-     * 查询异常、行租户列缺失或不匹配一律 {@code false}。</p>
+     * 用于"行存在"类判定（如 IM 渠道列表可见性）；换绑等归属校验走 {@code isAgentOwned}
+     * （含内建注册表兜底）。未知 agent、跨租户、空 id、查询异常、行租户列缺失或不匹配
+     * 一律 {@code false}。</p>
      */
     boolean hasAgentRow(long tenantId, String agentId);
 

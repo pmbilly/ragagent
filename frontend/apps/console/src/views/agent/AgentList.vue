@@ -125,9 +125,9 @@
               </div>
               <!-- 收藏按钮：浮在卡片右上角；.card-header padding-right 已为
                    "更多"按钮腾出空间，避免重叠。 -->
-              <button type="button" class="agent-favorite-star"
+              <button v-if="!agent.builtin" type="button" class="agent-favorite-star"
                 :class="{ 'is-favorited': isAgentFavorited(agent.id) }"
-                @click.stop="toggleFavoriteAgent(agent.id, $event)">
+                @click.stop="toggleFavoriteAgent(agent, $event)">
                 <t-icon :name="isAgentFavorited(agent.id) ? 'star-filled' : 'star'" size="14px" />
               </button>
               <div class="card-header">
@@ -295,9 +295,9 @@
                 </svg>
               </div>
 
-              <button type="button" class="agent-favorite-star"
+              <button v-if="!agent.builtin" type="button" class="agent-favorite-star"
                 :class="{ 'is-favorited': isAgentFavorited(agent.id) }"
-                @click.stop="toggleFavoriteAgent(agent.id, $event)">
+                @click.stop="toggleFavoriteAgent(agent, $event)">
                 <t-icon :name="isAgentFavorited(agent.id) ? 'star-filled' : 'star'" size="14px" />
               </button>
               <!-- 卡片头部 -->
@@ -803,9 +803,11 @@ const handleCardClick = (agent: DisplayAgent | AgentWithUI) => {
   handleEdit(agent as AgentWithUI)
 }
 
-const toggleFavoriteAgent = (agentId: string, evt?: Event) => {
+const toggleFavoriteAgent = (agent: DisplayAgent | AgentWithUI, evt?: Event) => {
   evt?.stopPropagation()
-  pins.toggleFavorite('agent', agentId)
+  // 收藏表 resource_id 是 bigint；内置键是 builtin-* 字符串，后端会 400
+  if (agent.builtin) return
+  pins.toggleFavorite('agent', agent.id)
 }
 const isAgentFavorited = (agentId: string) => pins.isFavorite('agent', agentId)
 

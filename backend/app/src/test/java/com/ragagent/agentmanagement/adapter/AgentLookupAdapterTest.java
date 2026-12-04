@@ -16,10 +16,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@link AgentLookupAdapter} 的语义钉子（A③-⑰ im→agentmanagement 清零时新增的面）：
+ * {@link AgentLookupAdapter} 的语义钉子：
  * <ul>
  *   <li>{@code hasAgentRow} 与 {@code isAgentOwned} 的分道——内建 agent 无行时前者
- *       {@code false}、后者 {@code true}（im 换绑按"行存在"判存，内建 id 未落行不可绑定）；</li>
+ *       {@code false}、后者 {@code true}（前者用于"行存在"类判定，换绑走后者）；</li>
+ *   <li>{@code isAgentOwned} 对自定义行显式比对租户列（不单靠 RLS）；</li>
  *   <li>{@code defaultedConfig} 的边界：空 / 非法 JSON / 非对象 ⇒ {@code null}，
  *       合法对象 ⇒ 就地补缺省且保留原字段。</li>
  * </ul>
@@ -34,17 +35,19 @@ class AgentLookupAdapterTest {
     }
 
     @Test
-    @DisplayName("hasAgentRow：行在且租户匹配 ⇒ true；内建 id 无行 ⇒ false（与 isAgentOwned 分道）")
+    @DisplayName("hasAgentRow/isAgentOwned：行在且租户匹配 ⇒ true；跨租户 ⇒ false；内建无行 ⇒ 仅 isAgentOwned true")
     void hasAgentRowSemantics() {
         CustomAgentMapper mapper = mock(CustomAgentMapper.class);
         AgentLookupAdapter adapter = new AgentLookupAdapter(new CustomAgentRepository(mapper), null, null);
 
         when(mapper.getByIdAndTenant(101L, 13L)).thenReturn(row(101L, 13L));
         assertTrue(adapter.hasAgentRow(13L, "101"));
+        assertTrue(adapter.isAgentOwned(13L, "101"));
 
-        // 防御性第二道：行租户列与入参不一致 ⇒ false
+        // 防御性第二道：行租户列与入参不一致 ⇒ 两个方法都 false
         when(mapper.getByIdAndTenant(102L, 13L)).thenReturn(row(102L, 14L));
         assertFalse(adapter.hasAgentRow(13L, "102"));
+        assertFalse(adapter.isAgentOwned(13L, "102"));
 
         // 内建 id 无行：hasAgentRow false；isAgentOwned 走注册表兜底 true
         assertFalse(adapter.hasAgentRow(13L, "builtin-quick-answer"));
@@ -54,6 +57,7 @@ class AgentLookupAdapterTest {
         assertFalse(adapter.hasAgentRow(13L, "   "));
         when(mapper.getByIdAndTenant(3L, 13L)).thenThrow(new RuntimeException("db down"));
         assertFalse(adapter.hasAgentRow(13L, "3"));
+        assertFalse(adapter.isAgentOwned(13L, "3"));
     }
 
     @Test

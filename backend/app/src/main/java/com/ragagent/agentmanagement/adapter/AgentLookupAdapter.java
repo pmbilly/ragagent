@@ -21,8 +21,8 @@ import org.springframework.stereotype.Component;
  * {@link AgentLookup} 的 agentmanagement 侧实现：读路径（行查询 / 视图成形 / 推荐问题）都发生在属主域。
  *
  * <p>语义与迁移前调用方内联的实现逐一对齐：embedchannel 的 {@code ensureAgentOwned} / {@code tryAgent} /
- * {@code suggestedQuestions}（含"mapper 异常 ⇒ 视为未知"与"内建注册表兜底"两条）；im 的换绑校验
- * （{@link #hasAgentRow}：仅数据行存在，无内建兜底）与渠道列表（{@link #builtinAgentIds}）。</p>
+ * {@code suggestedQuestions}（含"mapper 异常 ⇒ 视为未知"与"内建注册表兜底"两条）；im 的渠道列表
+ * 可见性（{@link #hasAgentRow}：仅数据行存在，无内建兜底）与渠道列表（{@link #builtinAgentIds}）。</p>
  */
 @Component
 public class AgentLookupAdapter implements AgentLookup {
@@ -54,7 +54,9 @@ public class AgentLookupAdapter implements AgentLookup {
             return false;
         }
         try {
-            if (agentRepository.getByIdAndTenant(numeric, tenantId) != null) {
+            CustomAgentEntity row = agentRepository.getByIdAndTenant(numeric, tenantId);
+            // 与 hasAgentRow 同口径：显式比对租户列，不单靠 RLS（dev 超级用户会绕过 RLS）
+            if (row != null && Objects.equals(row.getTenantId(), tenantId)) {
                 return true;
             }
         } catch (RuntimeException e) {

@@ -245,9 +245,9 @@ public class ImChannelService {
         if (trimmed.isEmpty()) {
             throw new IllegalArgumentException("agent_id is required");
         }
-        // agent 不存在或 tenant 不匹配 → "agent not found"（仅判数据行，内建 id 未落行不可绑定）
+        // agent 不存在或 tenant 不匹配 → "agent not found"（内置走注册表兜底，与嵌入渠道同口径）
         long tenantId = channel.getTenantId() == null ? 0 : channel.getTenantId();
-        if (!agentLookup.hasAgentRow(tenantId, trimmed)) {
+        if (!agentLookup.isAgentOwned(tenantId, trimmed)) {
             throw new AgentNotFoundException();
         }
         channel.setAgentId(trimmed);
