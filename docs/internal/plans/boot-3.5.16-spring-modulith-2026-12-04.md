@@ -1031,7 +1031,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 | BM-4 favorite 样板 | 已完成 |  | 显式空依赖 + api/dto Named Interface；3 组红态探针全部有效；`mvn -B clean verify` 绿（app 4728）；62 守卫；favorite 契约 5 项 + 边界 3 项 | 无 |
 | BM-5A 基础域 | 已完成 |  | audit/model/vectorstore 空依赖、websearch 依赖 audit/auth；4 个 api Named Interface；违例 3086→2649，5A 目标域剩余 0 | 为满足 websearch 声明，提前登记 auth.api（5B 再收 auth 根） |
 | BM-5B storage/auth | 已完成 |  | storage 空依赖 + api/support/fileserve；auth 依赖 audit/storage api；违例 2649→2404，storage/auth 目标剩余 0 | 无 |
-| BM-5C customer/channel/agentmanagement | 未开始 |  |  |  |
+| BM-5C customer/channel/agentmanagement | 已完成 |  | 三域显式依赖声明；公开面前置后违例 2404→0，5C 声明后保持 0；62 守卫 | 为消除声明顺序耦合，28 个 Named Interface 先单独提交 |
 | BM-5D datasource/knowledge/memory/mcp | 未开始 |  |  |  |
 | BM-5E agenttools/initialization | 未开始 |  |  |  |
 | BM-5F session | 未开始 |  |  |  |

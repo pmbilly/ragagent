@@ -6,5 +6,6 @@
  * <b>对外契约面</b>：无<br>
  * <b>依赖</b>：{@code platform}、{@code framework}。</p>
  */
-@org.springframework.modulith.ApplicationModule
+@org.springframework.modulith.ApplicationModule(
+        allowedDependencies = {"audit :: api"})
 package com.ragagent.customer;
