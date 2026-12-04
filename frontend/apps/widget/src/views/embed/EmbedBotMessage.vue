@@ -264,6 +264,11 @@ onMounted(() => {
   // The shared mixin bakes in a 16px base for the main chat; the embed widget
   // uses the bubble's 14px for denser reading.
   font-size: 14px;
+
+  // 共享 mixin 给链接写死了字号，这里让 embed 内的链接回到正文的 14px
+  :deep(a) {
+    font-size: 14px;
+  }
 }
 
 .embed-citation-float {
