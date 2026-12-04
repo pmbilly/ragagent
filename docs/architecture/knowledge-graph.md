@@ -5,7 +5,7 @@
 
 ## 启用条件
 
-图谱能力需要 Neo4j，且由环境变量门控：
+图谱能力需要 Neo4j，且由环境变量门控。本仓 dev 的 Neo4j 已收进 `docker-compose.yml`，**默认不启动**：`docker compose --profile neo4j up -d neo4j`。
 
 | 变量 | 说明 |
 |---|---|

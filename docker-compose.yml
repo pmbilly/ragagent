@@ -1,4 +1,4 @@
-# ragagent 本地 dev 环境（基础设施：postgres / redis / ocr / docreader）
+# ragagent 本地 dev 环境（基础设施：postgres / redis / ocr / docreader；neo4j 走 profile）
 
 services:
   postgres:
@@ -56,5 +56,28 @@ services:
       - "50051:50051"
     restart: unless-stopped
 
+  # 知识图谱（可选）：默认不随 up 启动，启用命令见 .env.example 的 NEO4J_* 段。
+  neo4j:
+    image: neo4j:5.26-community
+    container_name: RagAgent-neo4j-dev
+    profiles: ["neo4j"]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-ragagent123}
+      NEO4J_PLUGINS: '["apoc"]'
+      NEO4J_dbms_security_procedures_unrestricted: "apoc.*"
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#*/}\" 'RETURN 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
 volumes:
   postgres-data:
+  neo4j-data:
