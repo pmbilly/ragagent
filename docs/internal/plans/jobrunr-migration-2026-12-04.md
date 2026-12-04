@@ -114,3 +114,54 @@ JobRunr 的增量价值是：**入队与业务写库同事务**、开箱的重�
 - JR-0 完成：27 个相关类的定性、入队点、映射与风险已落盘。
 - JR-1 是**同事务 + 建表 + 租户登记**三件事的 spike 批；未通过前不进入 JR-2。
 - 本批没有改任何队列代码。
+
+## 9. JR-2 实施设计（待执行）
+
+### 9.1 relay 与 handler
+
+- **relay**：独立 Bean（`JobOutboxRelay`）：
+  - 启动后 daemon 调度（1s）扫 `job_outbox status='pending'`（`TenantSystemScope` 下按 `created_at` 升序，limit 100）；
+  - 每条通过 `JobRequestScheduler.enqueue(new OutboxJobRequest(outboxId, tenantId, jobType, payload))` 投 JobRunr；
+  - 成功后 `status='sent', sent_at=now()`；失败 `attempts+1, last_error`，attempts 超阈值置 `dead`（保留行供排查）；
+  - 与业务提交解耦：业务只写 outbox；relay 是 at-least-once，handler 幂等。
+- **handler**：单一 `OutboxJobRequestHandler implements JobRequestHandler<OutboxJobRequest>`：
+  - `OutboxJobRequest` 字段 `outboxId/tenantId/jobType/payload`；
+  - 首行 `TenantContext.set(tenantId, ...)`，finally `clear()`；
+  - 按 `jobType` 从注入的 `Map<String, OutboxTaskHandler>` 分派；未知类型记失败（不静默）。
+- **生产开关**：`jobrunr.background-job-server.enabled=${JOBRUNR_WORKER_ENABLED:true}`（JR-2 起的默认值；测试档仍 false）。
+
+### 9.2 队列映射（逐条切轨）
+
+| 现队列 | outbox job_type | 触发点 | 必须保留 |
+|---|---|---|---|
+| `MemoryExtractTaskQueue` | `memory:extract` | `MemoryExtractionService:254`（延迟 `ExtractDelay`） | 延迟、失败释放槽、handler 幂等 |
+| `ChunkExtractTaskQueue` | `knowledge:chunk-extract` | `KnowledgeFinalizingStage:248` | 失败释放 finalizing 槽；追踪载体续接 |
+| `QuestionGenerationTaskQueue` | `knowledge:question-gen` | `KnowledgeFinalizingStage:278` | 批任务、追踪载体 |
+| `WikiIngestTaskQueue` | `wiki:ingest` | `WikiIngestEnqueuer` / `FollowUpScheduler` / `BatchHandler` | 30s 延迟、TaskID 合并（outbox `dedupe_key` + pending 唯一）、60m/30m 超时、死信 |
+| `DataSourceSyncTaskQueue` | `datasource:sync` | `DataSourceService:581` / `Scheduler:330` | TaskID 全局去重（dedupe_key）、重试预算、30m 超时、冲突记 canceled |
+
+- `WikiPendingQueue` 与 `QaQueue` 保留（JR-0 已定性）。
+- `KnowledgeProcessWorker`（进程内状态机 + 启动恢复）**本批不动**；后续可单独评估。
+
+### 9.3 逐队列落地顺序与验证
+
+1. **memory**（最小）：writer 入 outbox + memory handler；`MemoryExtractTaskQueue` 端口保留但实现改为 outbox 适配；删 `InProcess/RedisMemoryExtractTaskQueue`；跑 `MemoryExtractionService` 相关测试 + 一条“事务回滚 outbox 无行”用例。
+2. **knowledge chunk/question**：两端口切 outbox；删两套 Redis/InProcess 实现与 `AbstractRedisKnowledgeTaskQueue`/`KnowledgeRedisWiring`；跑 finalizing/fan-out 测试。
+3. **wiki**：`dedupe_key=TaskID`；relay 合并窗口；保留死信表；删 Wiki Redis/InProcess 与 `WikiRedisWiring`。
+4. **datasource**：`dedupe_key=dssync:<ds>:<yyyyMMddHHmm>`；outbox 唯一约束/冲突映射为 `Outcome.TASK_ID_CONFLICT`；删 Redis/InProcess 与 wiring。
+5. **系统面**：`SystemController.runtime-queues/runtime-tasks` 数据源改 JobRunr `JobStats`（wire 形状零变化，无法等价字段置空登记）；dashboard 接 admin 面或关闭（拍板项 4）。
+
+### 9.4 测试与探针
+
+- 业务事务回滚 → outbox 无行（H2 已有；各队列切换后复跑）。
+- 同事务提交 → relay 投递 → JobRunr job 行存在 → handler 执行（真 PG IT，app 角色）。
+- 租户：handler 内 `TenantContext` == 入队租户（去掉 set 必红）。
+- 重试：handler 必抛 → JobRunr 重试计数；outbox attempts/last_error。
+- 延迟/去重：wiki 同 TaskID 第二次入队不产生第二 job；datasource 冲突记 canceled。
+- 删除 Redis 队列后：`rg 'Redis.*TaskQueue|AbstractRedisKnowledgeTaskQueue' backend` = 0；`InProcess*` 只剩 testFixtures。
+
+### 9.5 停止条件
+
+- JobRunr handler 无法在 worker 内恢复租户上下文（Spring/JobActivator 装配问题）→ 停在 relay 层上报；
+- 某队列的合并/超时语义在 JobRunr 无等价且 handler 内无法补齐 → 单列该队列保留旧实现；
+- H2/无 PG 测试面因 JobRunr 初始化不可用且端口替身无法覆盖 → 评估 testFixtures 方案的取舍后上报。
