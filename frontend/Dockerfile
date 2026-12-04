@@ -35,7 +35,9 @@ ENV VITE_IS_DOCKER=true
 ENV NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE_SIZE}"
 
 # package-lock references file:vendor/xlsx-*.tgz — copy before npm ci.
+# patches/ must be present too: postinstall runs patch-package.
 COPY package.json package-lock.json ./
+COPY patches ./patches
 COPY packages ./packages
 COPY vendor ./vendor
 RUN if [ -n "$NPM_REGISTRY" ]; then \

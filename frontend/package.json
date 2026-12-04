@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "postinstall": "patch-package",
     "dev": "npm run dev -w @ragagent/console",
     "gen:api": "openapi-typescript ../backend/app/src/test/resources/contracts/openapi-snapshot.json -o packages/api-client/src/schema.d.ts",
     "check:api": "node scripts/check-api.mjs",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "openapi-typescript": "^7.13.0",
+    "patch-package": "^8.0.1",
     "tsx": "^4.23.1"
   },
   "overrides": {
