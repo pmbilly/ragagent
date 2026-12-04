@@ -92,6 +92,7 @@
    "embeddings"
   ],
   "framework": [
+   "job_outbox",
    "jobrunr_migrations",
    "jobrunr_jobs",
    "jobrunr_recurring_jobs",

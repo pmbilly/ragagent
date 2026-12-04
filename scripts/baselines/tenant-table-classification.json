@@ -65,6 +65,7 @@
     {"table": "wiki_page_issues", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
     {"table": "wiki_page_revisions", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
     {"table": "wiki_pages", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
+    {"table": "job_outbox", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true, "note": "事务性 outbox：业务事务内写，relay 提交后投递 JobRunr"},
     {"table": "jobrunr_migrations", "class": "S", "probeRegistry": false},
     {"table": "jobrunr_jobs", "class": "S", "probeRegistry": false},
     {"table": "jobrunr_recurring_jobs", "class": "S", "probeRegistry": false},

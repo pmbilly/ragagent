@@ -946,6 +946,12 @@ public final class TestSchema {
                 "processFreeMemory BIGINT NOT NULL, processAllocatedMemory BIGINT NOT NULL," +
                 "processCpuLoad NUMERIC(3, 2) NOT NULL, deleteSucceededJobsAfter VARCHAR(32)," +
                 "permanentlyDeleteJobsAfter VARCHAR(32), name VARCHAR(128))");
+        jdbc.execute("CREATE TABLE IF NOT EXISTS job_outbox (" +
+                "id BIGINT PRIMARY KEY, tenant_id BIGINT NOT NULL, job_type VARCHAR(64) NOT NULL," +
+                "payload VARCHAR NOT NULL, dedupe_key VARCHAR(128), status VARCHAR(16) NOT NULL DEFAULT 'pending'," +
+                "attempts INT NOT NULL DEFAULT 0, last_error VARCHAR," +
+                "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
+                "sent_at TIMESTAMP WITH TIME ZONE)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS jobrunr_metadata (" +
                 "id VARCHAR(156) PRIMARY KEY, name VARCHAR(92) NOT NULL, owner VARCHAR(64) NOT NULL," +
                 "\"value\" VARCHAR NOT NULL, createdAt TIMESTAMP NOT NULL, updatedAt TIMESTAMP NOT NULL)");
@@ -1022,6 +1028,7 @@ public final class TestSchema {
         // 系统设置
         jdbc.execute("DELETE FROM system_settings");
         // JobRunr 调度器系统表（S 类；按子表→父表与任务表清空）
+        jdbc.execute("DELETE FROM job_outbox");
         jdbc.execute("DELETE FROM jobrunr_metadata");
         jdbc.execute("DELETE FROM jobrunr_jobs");
         jdbc.execute("DELETE FROM jobrunr_recurring_jobs");
