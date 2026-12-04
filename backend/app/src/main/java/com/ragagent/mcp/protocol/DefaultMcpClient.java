@@ -2,6 +2,7 @@ package com.ragagent.mcp.protocol;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.mcp.domain.McpAdvancedConfig;
@@ -303,7 +304,8 @@ public final class DefaultMcpClient implements McpClient {
             if (args != null) {
                 params.put("arguments", args);
             }
-            JsonRpcResponse response = oauthCall(ctx, () -> send(McpProtocol.METHOD_TOOLS_CALL, params, ctx));
+            JsonRpcRequest request = new JsonRpcRequest(nextRequestId(), McpProtocol.METHOD_TOOLS_CALL, params);
+            JsonRpcResponse response = oauthCall(ctx, () -> sendCancellableToolCall(request, ctx));
             JsonNode result = response.result() == null ? MAPPER.createObjectNode() : response.result();
             List<ContentItem> content = new ArrayList<>();
             for (JsonNode item : result.path("content")) {
@@ -371,9 +373,46 @@ public final class DefaultMcpClient implements McpClient {
 
     /** 发一条带数字 ID 的请求并做通用错误处理。 */
     private JsonRpcResponse send(String method, Object params, McpContext ctx) {
-        JsonRpcResponse response = transport.send(new JsonRpcRequest(nextRequestId(), method, params), ctx);
+        return sendRequest(new JsonRpcRequest(nextRequestId(), method, params), ctx);
+    }
+
+    /**
+     * tools/call 取消通知：用户停止时向服务端发 {@code notifications/cancelled}
+     * （requestId = 本次 JSON-RPC id），再让调用按原路径收束。
+     */
+    private JsonRpcResponse sendCancellableToolCall(JsonRpcRequest request, McpContext ctx) {
+        AtomicBoolean notified = new AtomicBoolean();
+        Runnable onCancel = () -> {
+            if (!notified.compareAndSet(false, true)) {
+                return;
+            }
+            try {
+                ObjectNode params = MAPPER.createObjectNode();
+                if (request.id() instanceof Number number) {
+                    params.put("requestId", number.longValue());
+                } else {
+                    params.put("requestId", String.valueOf(request.id()));
+                }
+                params.put("reason", "user cancelled");
+                // 通知本身不能被取消检查拦下：只保留 deadline，取消标志置 NEVER。
+                McpContext notifyCtx = McpContext.of(ctx.deadline(), McpCancellation.NEVER);
+                transport.sendNotification(McpProtocol.METHOD_CANCELLED_NOTIFICATION, params, notifyCtx);
+            } catch (RuntimeException e) {
+                log.debug("failed to send MCP cancel notification", e);
+            }
+        };
+        ctx.cancellation().onCancel(onCancel);
+        try {
+            return sendRequest(request, ctx);
+        } finally {
+            ctx.cancellation().removeCancelListener(onCancel);
+        }
+    }
+
+    private JsonRpcResponse sendRequest(JsonRpcRequest request, McpContext ctx) {
+        JsonRpcResponse response = transport.send(request, ctx);
         if (response == null) {
-            throw new McpException(McpErrorCode.INVALID_RESPONSE, "empty " + method + " response");
+            throw new McpException(McpErrorCode.INVALID_RESPONSE, "empty " + request.method() + " response");
         }
         if (response.hasError()) {
             throw response.errorAsException();

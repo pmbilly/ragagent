@@ -77,6 +77,7 @@ public final class McpProtocol {
 
     public static final String METHOD_INITIALIZE = "initialize";
     public static final String METHOD_INITIALIZED_NOTIFICATION = "notifications/initialized";
+    public static final String METHOD_CANCELLED_NOTIFICATION = "notifications/cancelled";
     public static final String METHOD_TOOLS_LIST = "tools/list";
     public static final String METHOD_TOOLS_CALL = "tools/call";
     public static final String METHOD_RESOURCES_LIST = "resources/list";

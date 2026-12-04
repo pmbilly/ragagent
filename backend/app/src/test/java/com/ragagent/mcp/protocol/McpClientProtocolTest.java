@@ -16,6 +16,10 @@ import com.ragagent.mcp.domain.McpTransportType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -60,6 +64,19 @@ class McpClientProtocolTest {
 
     private static McpContext ctx() {
         return McpContext.deadline(Instant.now().plusSeconds(10));
+    }
+
+    private static void awaitTrue(BooleanSupplier condition) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        while (!condition.getAsBoolean() && System.nanoTime() < deadline) {
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        assertTrue(condition.getAsBoolean());
     }
 
     @Nested
@@ -188,6 +205,48 @@ class McpClientProtocolTest {
                 assertEquals("image", result.content().get(1).type());
                 assertEquals("QUJD", result.content().get(1).data());
                 assertEquals("image/png", result.content().get(1).mimeType());
+            }
+        }
+
+        @Test
+        @DisplayName("tools/call 取消：先发 notifications/cancelled，再收束调用")
+        void cancelledToolCallNotifiesServer() throws Exception {
+            try (McpServerStub server = new McpServerStub()) {
+                CountDownLatch gate = new CountDownLatch(1);
+                server.responders.put(McpProtocol.METHOD_TOOLS_CALL, (request, path) -> {
+                    try {
+                        gate.await(5, TimeUnit.SECONDS);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    ObjectNode result = McpServerStub.MAPPER.createObjectNode();
+                    result.put("isError", false);
+                    result.set("content", McpServerStub.MAPPER.createArrayNode());
+                    return result;
+                });
+                McpClient client = McpClientFactory.createClient(
+                        new McpClientConfig(service(server.url("/mcp"))));
+                client.connect(ctx());
+                client.initialize(ctx());
+
+                McpCancellation cancellation = new McpCancellation();
+                McpContext callCtx = McpContext.of(Instant.now().plusSeconds(10), cancellation);
+                try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+                    var future = executor.submit(() -> client.callTool("echo", Map.of("msg", "hi"), callCtx));
+                    awaitTrue(() -> server.methods.contains(McpProtocol.METHOD_TOOLS_CALL));
+                    cancellation.cancel();
+                    awaitTrue(() -> server.methods.contains(McpProtocol.METHOD_CANCELLED_NOTIFICATION));
+                    gate.countDown();
+                    future.get(5, TimeUnit.SECONDS);
+                }
+
+                String cancelBody = server.requestBodies.stream()
+                        .filter(b -> b.contains(McpProtocol.METHOD_CANCELLED_NOTIFICATION))
+                        .findFirst().orElseThrow();
+                var body = McpServerStub.MAPPER.readTree(cancelBody);
+                assertTrue(body.path("params").has("requestId"));
+                assertEquals("user cancelled", body.path("params").path("reason").asText());
+                client.disconnect();
             }
         }
 

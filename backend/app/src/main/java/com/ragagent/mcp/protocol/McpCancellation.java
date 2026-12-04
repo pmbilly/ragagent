@@ -101,6 +101,11 @@ public final class McpCancellation {
         onCancel(thread::interrupt);
     }
 
+    /** 摘除取消回调（调用正常结束时防泄漏）。 */
+    public void removeCancelListener(Runnable listener) {
+        listeners.remove(listener);
+    }
+
     /** 已取消则抛异常。 */
     public void throwIfCancelled() {
         if (isCancelled()) {
