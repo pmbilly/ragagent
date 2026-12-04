@@ -3,7 +3,7 @@
 `run-guards.sh` 是唯一入口；CI 的 backend job 在 `process-test-classes` 调用它。
 其余文件按职责分目录，新增脚本按下表放置。
 
-## 1. 守卫规则 `checks/check-*.py`（54）
+## 1. 守卫规则 `checks/check-*.py`（55）
 
 按检查对象分：
 
@@ -11,7 +11,7 @@
 - **接口/契约/前端**：`check-api-envelope`、`check-controller-purity`、`check-controller-contract-types`、`check-route-policy`、`check-api-route-groups`、`check-contract-sync`、`check-json-key-case`、`check-event-face-case`、`check-fe-*`、`check-version-consistency`。
 - **持久化/租户**：`check-schema-parity`、`check-insert-id`、`check-tenant-scope`、`check-async-tenant-scope`、`check-tenant-table-classification`、`check-tenant-rls-policies`。
 - **文档/生成物**：`check-doc-truth`、`check-reference-truth`、`check-known-gaps`、`check-qa-flow`、`check-ingest-flow`、`check-comment-*`、`check-internal-codes`、`check-log-*`。
-- **规模/卫生**：`check-file-size`、`check-method-length`、`check-parameter-count`、`check-hygiene-budget`、`check-dead-members`、`check-fully-qualified-names`、`check-stray-dirs`、`check-go-anchors`、`check-exception-semantics`、`check-tool-registry`。
+- **规模/卫生**：`check-file-size`、`check-method-length`、`check-parameter-count`、`check-hygiene-budget`、`check-map-budget`、`check-dead-members`、`check-fully-qualified-names`、`check-stray-dirs`、`check-go-anchors`、`check-exception-semantics`、`check-tool-registry`。
 
 新增规则：文件命名 `check-<area>.py`，写进 `run-guards.sh`，并配一条红态探针。
 

@@ -9,8 +9,8 @@
 
 ## 🤖 构建/测试入口（Agent 必读）
 
-- 日常迭代：`bash scripts/dev/fast-check.sh`（约 4 分钟；跳过 `@SpringBootTest` / `@Tag("slow")`，含 62 守卫）。
-- PR / 发布：`mvn -B clean verify`（全量 4,730 条 app 测试 + 62 守卫 + javadoc，约 8～9 分钟）。
+- 日常迭代：`bash scripts/dev/fast-check.sh`（约 4 分钟；跳过 `@SpringBootTest` / `@Tag("slow")`，含 63 守卫）。
+- PR / 发布：`mvn -B clean verify`（全量 4,730 条 app 测试 + 63 守卫 + javadoc，约 8～9 分钟）。
 - 完整约定见 [`AGENTS.md`](../../AGENTS.md)；快慢分层见 `docs/24-测试体系与质量门禁.md` §24.9。
 - **不要用 `mvn test` 替代全量门**；fast 档不是交付依据。
 

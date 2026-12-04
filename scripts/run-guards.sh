@@ -34,6 +34,7 @@ run '大文件棘轮（B121：不得新增 >600 行主源码）' python3 scripts
 run '方法长度棘轮（M1 起步，2026-11-23 收紧至 >80 行只许减，新增即红）' python3 scripts/checks/check-method-length.py
 run '参数数量棘轮（WPQ2c：>7 参方法/构造器只许减，新增即红）' python3 scripts/checks/check-parameter-count.py
 run '卫生预算计数（>100 行方法 / trim 副本 / ≥8 参构造器 只许减）' python3 scripts/checks/check-hygiene-budget.py
+run 'Map 预算（模块上限只许降，新增必须同模块消化）' python3 scripts/checks/check-map-budget.py
 run '目录卫生（B124：游离目录 / 死包目录）' python3 scripts/checks/check-stray-dirs.py
 run '死成员守卫（B131）'             python3 scripts/checks/check-dead-members.py
 run '内联全限定名棘轮（只许减：import 后用短名）' python3 scripts/checks/check-fully-qualified-names.py

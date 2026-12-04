@@ -1,0 +1,11 @@
+{
+  "note": "Map<String,Object> 模块预算（2026-12-04 实测）；只许收紧：--write 只在无超额时下调上限。",
+  "limits": {
+    "framework": 51,
+    "model-runtime": 63,
+    "retrieval-engine": 192,
+    "agent-engine": 87,
+    "app": 752
+  },
+  "total": 1145
+}

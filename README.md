@@ -270,10 +270,10 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 Agent/自动化请先读 [`AGENTS.md`](AGENTS.md)；日常与全量的命令口径如下。
 
 ```bash
-# 日常快检（约 4 分钟；跳过 @SpringBootTest 与 @Tag("slow")，含 62 守卫）
+# 日常快检（约 4 分钟；跳过 @SpringBootTest 与 @Tag("slow")，含 63 守卫）
 bash scripts/dev/fast-check.sh
 
-# 后端全量闸门（PR/发布前；全部 4,730 条 app 测试 + 62 守卫 + javadoc）
+# 后端全量闸门（PR/发布前；全部 4,730 条 app 测试 + 63 守卫 + javadoc）
 mvn -B clean verify
 
 # 定向测试（迭代用；单模块构建前需先 `mvn -B -DskipTests install`，否则跨模块夹具解析不到）
@@ -292,7 +292,7 @@ cd frontend && npm run type-check && npm test
 - **架构规则**：模块依赖矩阵、契约层纯度、禁止裸读环境变量、禁止双装配与分层倒挂等，均由 ArchUnit + 脚本守卫在 CI 强制
 - **测试**：5,500+ 条用例；Redis / 外部驱动等环境相关用例可跳过，但跳过项需登记理由（覆盖的消失是累积性的）
 - **集成测试**：Milvus / Elasticsearch 驱动的 `*IT` 用 Testcontainers 自起真实容器，**本地按需执行**（`-Pit`），不进 CI 常态
-- **CI**：四个 job —— 后端（真实 PostgreSQL + Redis + 全量测试 + 62 守卫）· 镜像构建与迁移自检 · 前端 · PG 租户隔离 IT
+- **CI**：四个 job —— 后端（真实 PostgreSQL + Redis + 全量测试 + 63 守卫）· 镜像构建与迁移自检 · 前端 · PG 租户隔离 IT
 
 **参与贡献**
 
