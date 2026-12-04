@@ -1538,8 +1538,8 @@
                       </div>
                       <div class="setting-control">
                         <div class="slider-wrapper">
-                          <t-slider v-model="formData.config.keywordThreshold" :min="0" :max="1" :step="0.01" />
-                          <span class="slider-value">{{ formData.config.keywordThreshold?.toFixed(2) }}</span>
+                          <t-slider v-model="formData.config.keywordThreshold" :min="0" :max="1" :step="0.1" />
+                          <span class="slider-value">{{ formData.config.keywordThreshold?.toFixed(1) }}</span>
                         </div>
                       </div>
                     </div>
@@ -1552,8 +1552,8 @@
                       </div>
                       <div class="setting-control">
                         <div class="slider-wrapper">
-                          <t-slider v-model="formData.config.vectorThreshold" :min="0" :max="1" :step="0.01" />
-                          <span class="slider-value">{{ formData.config.vectorThreshold?.toFixed(2) }}</span>
+                          <t-slider v-model="formData.config.vectorThreshold" :min="0" :max="1" :step="0.1" />
+                          <span class="slider-value">{{ formData.config.vectorThreshold?.toFixed(1) }}</span>
                         </div>
                       </div>
                     </div>
@@ -1577,7 +1577,7 @@
                       </div>
                       <div class="setting-control">
                         <div class="slider-wrapper">
-                          <t-slider v-model="formData.config.rerankThreshold" :min="-10" :max="10" :step="0.01" />
+                          <t-slider v-model="formData.config.rerankThreshold" :min="0" :max="1" :step="0.1" />
                           <span class="slider-value">{{ formData.config.rerankThreshold?.toFixed(1) }}</span>
                         </div>
                       </div>
@@ -1980,12 +1980,12 @@ const defaultRewritePromptSystem = ref('');
 const defaultRewritePromptUser = ref('');
 const defaultFallbackPrompt = ref('');
 const defaultFallbackResponse = ref('');
-// 默认检索参数
+// 默认检索参数（与后端 application.yml 的 conversation.* 对齐）
 const defaultEmbeddingTopK = ref(10);
 const defaultKeywordThreshold = ref(0.3);
-const defaultVectorThreshold = ref(0.5);
-const defaultRerankTopK = ref(5);
-const defaultRerankThreshold = ref(0.5);
+const defaultVectorThreshold = ref(0.2);
+const defaultRerankTopK = ref(10);
+const defaultRerankThreshold = ref(0.3);
 const defaultQuickAnswerMaxCompletionTokens = 2048;
 const defaultSmartReasoningMaxCompletionTokens = 4096;
 const defaultTemperature = ref(0.7);
@@ -2425,9 +2425,9 @@ const defaultFormData = {
     // 检索策略设置
     embeddingTopK: 10,
     keywordThreshold: 0.3,
-    vectorThreshold: 0.5,
-    rerankTopK: 5,
-    rerankThreshold: 0.5,
+    vectorThreshold: 0.2,
+    rerankTopK: 10,
+    rerankThreshold: 0.3,
     // 高级设置（普通模式）
     enableQueryExpansion: true,
     enableRewrite: true,
@@ -3475,12 +3475,15 @@ const loadDependencies = async () => {
       placeholderData.value = editorResources.placeholders;
     }
 
+    // 空间从未保存过检索配置时接口返回全 0 对象（TopK 0 不是有效值）→ 沿用系统默认
     const rc = editorResources.tenantRetrievalConfig as Record<string, number> | null;
-    if (rc?.embeddingTopK) defaultEmbeddingTopK.value = rc.embeddingTopK;
-    if (rc?.keywordThreshold !== undefined) defaultKeywordThreshold.value = rc.keywordThreshold;
-    if (rc?.vectorThreshold !== undefined) defaultVectorThreshold.value = rc.vectorThreshold;
-    if (rc?.rerankTopK) defaultRerankTopK.value = rc.rerankTopK;
-    if (rc?.rerankThreshold !== undefined) defaultRerankThreshold.value = rc.rerankThreshold;
+    if (rc && Number(rc.embeddingTopK) > 0) {
+      defaultEmbeddingTopK.value = rc.embeddingTopK;
+      if (rc.keywordThreshold !== undefined) defaultKeywordThreshold.value = rc.keywordThreshold;
+      if (rc.vectorThreshold !== undefined) defaultVectorThreshold.value = rc.vectorThreshold;
+      if (rc.rerankTopK) defaultRerankTopK.value = rc.rerankTopK;
+      if (rc.rerankThreshold !== undefined) defaultRerankThreshold.value = rc.rerankThreshold;
+    }
   } catch (e) {
     console.error('Failed to load dependencies', e);
   }
@@ -4901,7 +4904,6 @@ const handleSave = async () => {
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
-  overflow: hidden;
 
   &.setting-control-full {
     width: 100%;

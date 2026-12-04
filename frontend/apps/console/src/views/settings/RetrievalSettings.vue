@@ -45,13 +45,13 @@
       <div class="setting-item">
         <div class="setting-label-row">
           <span>{{ t('retrievalSettings.vectorThresholdLabel') }}</span>
-          <span class="value-display">{{ localConfig.vectorThreshold.toFixed(2) }}</span>
+          <span class="value-display">{{ localConfig.vectorThreshold.toFixed(1) }}</span>
         </div>
         <t-slider
           v-model="localConfig.vectorThreshold"
           :min="0"
           :max="1"
-          :step="0.05"
+          :step="0.1"
           :disabled="!canEdit"
           @change="handleParamChange"
         />
@@ -61,13 +61,13 @@
       <div class="setting-item">
         <div class="setting-label-row">
           <span>{{ t('retrievalSettings.keywordThresholdLabel') }}</span>
-          <span class="value-display">{{ localConfig.keywordThreshold.toFixed(2) }}</span>
+          <span class="value-display">{{ localConfig.keywordThreshold.toFixed(1) }}</span>
         </div>
         <t-slider
           v-model="localConfig.keywordThreshold"
           :min="0"
           :max="1"
-          :step="0.05"
+          :step="0.1"
           :disabled="!canEdit"
           @change="handleParamChange"
         />
@@ -93,12 +93,12 @@
       <div class="setting-item">
         <div class="setting-label-row">
           <span>{{ t('retrievalSettings.rerankThresholdLabel') }}</span>
-          <span class="value-display">{{ localConfig.rerankThreshold.toFixed(2) }}</span>
+          <span class="value-display">{{ localConfig.rerankThreshold.toFixed(1) }}</span>
         </div>
         <t-slider
           v-model="localConfig.rerankThreshold"
-          :min="-10"
-          :max="10"
+          :min="0"
+          :max="1"
           :step="0.1"
           :disabled="!canEdit"
           @change="handleParamChange"
@@ -128,11 +128,11 @@ const authStore = useAuthStore()
 const canEdit = computed(() => authStore.hasRole('admin'))
 
 const defaultConfig: RetrievalConfig = {
-  embeddingTopK: 50,
-  vectorThreshold: 0.15,
+  embeddingTopK: 10,
+  vectorThreshold: 0.2,
   keywordThreshold: 0.3,
   rerankTopK: 10,
-  rerankThreshold: 0.2,
+  rerankThreshold: 0.3,
   rerankModelId: '',
 }
 
@@ -145,19 +145,22 @@ const loadConfig = async () => {
     const response = await getTenantRetrievalConfig()
     if (response.data) {
       const cfg = response.data
-      Object.assign(localConfig, {
-        embeddingTopK: cfg.embeddingTopK || defaultConfig.embeddingTopK,
-        vectorThreshold: cfg.vectorThreshold || defaultConfig.vectorThreshold,
-        keywordThreshold: cfg.keywordThreshold || defaultConfig.keywordThreshold,
-        rerankTopK: cfg.rerankTopK || defaultConfig.rerankTopK,
-        rerankThreshold: cfg.rerankThreshold ?? defaultConfig.rerankThreshold,
-        rerankModelId: cfg.rerankModelId || '',
-        // rrf 三键本页不渲染，仅原样透传（服务端省略键时保持 undefined，序列化自动丢弃）
-        rrfK: cfg.rrfK,
-        rrfVectorWeight: cfg.rrfVectorWeight,
-        rrfKeywordWeight: cfg.rrfKeywordWeight,
-      })
-      initialConfig = { ...localConfig }
+      // 空间从未保存过检索配置时接口返回全 0 对象（TopK 0 不是有效值）→ 保持系统默认
+      if (cfg.embeddingTopK > 0) {
+        Object.assign(localConfig, {
+          embeddingTopK: cfg.embeddingTopK,
+          vectorThreshold: cfg.vectorThreshold ?? defaultConfig.vectorThreshold,
+          keywordThreshold: cfg.keywordThreshold ?? defaultConfig.keywordThreshold,
+          rerankTopK: cfg.rerankTopK || defaultConfig.rerankTopK,
+          rerankThreshold: cfg.rerankThreshold ?? defaultConfig.rerankThreshold,
+          rerankModelId: cfg.rerankModelId || '',
+          // rrf 三键本页不渲染，仅原样透传（服务端省略键时保持 undefined，序列化自动丢弃）
+          rrfK: cfg.rrfK,
+          rrfVectorWeight: cfg.rrfVectorWeight,
+          rrfKeywordWeight: cfg.rrfKeywordWeight,
+        })
+        initialConfig = { ...localConfig }
+      }
     }
   } catch (error: any) {
     console.error('Failed to load retrieval config:', error)
