@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.AgentPromptPlaceholders;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.InputSanitizer;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.ChunkTypes;
 import com.ragagent.retrieval.api.RetrievalObsRows;
@@ -246,7 +248,9 @@ public final class PluginIntoChatMessage implements Plugin {
         f.put("rendered_content_len", chatManage.getAnswer().getUserContent().length());
         PipelineLog.info("IntoChatMessage", "persist_rendered_content", f);
         final PipelineState cm = chatManage;
-        Thread.ofVirtual().start(() -> {
+        // 派生线程没有 ThreadLocal：不回放租户快照，更新会按 tenant 过滤掉 0 行
+        final TenantContextSnapshot persistTenant = TenantContextSnapshot.capture();
+        Thread.ofVirtual().start(() -> TenantScope.run(persistTenant, () -> {
             try {
                 messageService.updateMessageRenderedContent(cm.getSessionId(),
                         cm.getRuntime().getUserMessageId(), cm.getAnswer().getUserContent());
@@ -257,7 +261,7 @@ public final class PluginIntoChatMessage implements Plugin {
                 w.put("error", e.getMessage());
                 PipelineLog.warn("IntoChatMessage", "persist_rendered_content_error", w);
             }
-        });
+        }));
     }
 
     /** &lt;documents&gt; 元数据头（title/desc/metadata 转义）。 */

@@ -7,6 +7,8 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -392,7 +394,9 @@ public class KnowledgeTagService {
         if (knowledgeIds.isEmpty()) {
             return;
         }
-        taskExecutor.submit("tag-knowledge-delete", () -> {
+        // 派生线程没有 ThreadLocal：回放提交方租户快照，否则回收批量按 tenant 过滤 0 行
+        final TenantContextSnapshot deleteTenant = TenantContextSnapshot.capture();
+        taskExecutor.submit("tag-knowledge-delete", () -> TenantScope.run(deleteTenant, () -> {
             try {
                 batchOpsService.batchDeleteKnowledge(IdCodec.format(kb.getId()),
                         knowledgeIds.stream().map(IdCodec::format).toList());
@@ -400,7 +404,7 @@ public class KnowledgeTagService {
             } catch (RuntimeException e) {
                 log.warn("[tag] knowledge list delete failed (kb={}, tag={}, count={})", kb.getId(), tag.getId(), knowledgeIds.size(), e);
             }
-        });
+        }));
     }
 
     private static Map<String, Object> details(Object... keyValues) {

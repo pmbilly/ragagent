@@ -1,0 +1,208 @@
+{
+  "note": "异步任务租户守卫（check-async-tenant-scope.py）的已评审例外。paths 为整目录/文件（结构上不触业务库），methods 为「租户由被调用方装配」等静态不可见情形。条目必须仍能匹配提交点，否则判过期（只许减）。",
+  "paths": [
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/channel/connector/",
+      "reason": "IM 平台长连接/心跳/帧分发线程：纯协议收发，不查业务库"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/agenttools/web/",
+      "reason": "网页抓取并发：纯 HTTP + 内存缓存，不查业务库"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/mcp/protocol/",
+      "reason": "MCP 传输线程：协议读写与空闲清理，租户由 callerSnapshot 显式携带"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/mcp/tool/",
+      "reason": "MCP 工具预热并发：按 callerSnapshot 预加载连接，不查业务库"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/mcp/oauth/store/",
+      "reason": "OAuth state 过期清理：进程内内存表"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java",
+      "reason": "用法说明生成：纯 LLM HTTP 调用"
+    },
+    {
+      "prefix": "backend/framework/src/main/java/com/ragagent/framework/task/",
+      "reason": "任务队列内核：租户随 payload 传递，由提交方负责上下文"
+    },
+    {
+      "prefix": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/",
+      "reason": "检索引擎并发：JdbcTemplate/外部引擎不经过租户拦截器，租户由检索参数携带"
+    },
+    {
+      "prefix": "backend/model-runtime/src/main/java/com/ragagent/modelruntime/",
+      "reason": "模型运行时并发：HTTP 流式读、限流与批量嵌入，不查业务库"
+    },
+    {
+      "prefix": "backend/framework/src/main/java/com/ragagent/framework/tracing/",
+      "reason": "Langfuse 上报/导出线程：纯网络上报，不查业务库"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java",
+      "reason": "分块预览并发：纯 CPU 计算"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/knowledge/service/HousekeepingService.java",
+      "reason": "sweepLoop→runSweep 内 TenantSystemScope 系统清扫"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/knowledge/wiki/repository/ingest/InProcessWikiIngestTaskQueue.java",
+      "reason": "wiki 任务 handler 入口 WikiBatchExecutor.enterTenantScope(payload.tenantId)"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/knowledge/wiki/repository/ingest/InProcessWikiInflightLimiter.java",
+      "reason": "inflight 计数续租：内存/Redis，不查业务库"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/knowledge/wiki/repository/ingest/RedisWikiInflightLimiter.java",
+      "reason": "inflight 计数续租：Redis，不查业务库"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/knowledge/wiki/repository/ingest/RedisWikiFinalizeLock.java",
+      "reason": "finalize 锁 TTL 续约：Redis"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/mcp/approval/ApprovalCancellations.java",
+      "reason": "审批取消轮询：内存/流，不查业务库"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/mcp/approval/Gate.java",
+      "reason": "审批订阅线程：内存队列"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/memory/service/MemoryRunBudget.java",
+      "reason": "记忆预算内的模型调用：HTTP"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java",
+      "reason": "Ollama 模型下载：进度存进程内任务表，不查业务库"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginWebFetch.java",
+      "reason": "网页抓取并发：纯 HTTP"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/storage/provider/OssFileService.java",
+      "reason": "对象存储分片上传：纯 HTTP"
+    },
+    {
+      "prefix": "backend/framework/src/main/java/com/ragagent/framework/concurrent/SingleFlight.java",
+      "reason": "通用单飞执行器：回调由调用方负责上下文"
+    },
+    {
+      "prefix": "backend/framework/src/main/java/com/ragagent/framework/stream/StreamStopWatcher.java",
+      "reason": "停流监视：Redis 轮询 + 取消回调"
+    }
+  ],
+  "methods": [
+    {
+      "file": "backend/app/src/main/java/com/ragagent/audit/service/AuditLogRetentionRunner.java",
+      "method": "start",
+      "reason": "清扫走系统通道（AuditLogRepository#deleteOlderThan 标 @IgnoreTenant）"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/channel/service/im/ImChannelRuntime.java",
+      "method": "startChannelConfigSubscriber",
+      "reason": "Redis 订阅 + 渠道运行时重载，不查业务库"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/channel/service/im/ImChannelRuntime.java",
+      "method": "startLeaderRenewLoop",
+      "reason": "Redis 选主续约，不查业务库"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/channel/service/im/ImChannelRuntime.java",
+      "method": "scheduleLeaderRetry",
+      "reason": "Redis 选主重试，不查业务库"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportService.java",
+      "method": "upsertEntries",
+      "reason": "被调用方 FaqImportExecutionService#processImport 入口 TenantContext.set(job.tenantId)"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagService.java",
+      "method": "scheduleIndexDelete",
+      "reason": "只删外部向量索引，不经过租户拦截器"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/knowledge/task/ingest/KnowledgeImageOcr.java",
+      "method": "recognizeAll",
+      "reason": "HTTP OCR + 文件读取，tenantId 显式传参，不查业务库"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/knowledge/task/ingest/KnowledgeProcessWorker.java",
+      "method": "enqueue",
+      "reason": "process() 内由 KnowledgeTenantResolver 进入租户作用域"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/knowledge/task/ingest/KnowledgeTaskExecutor.java",
+      "method": "submit",
+      "reason": "执行器内核：任务体自行拷贝上下文（类注释约定）"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiLlmAdapter.java",
+      "method": "awaitWikiPromptWarmup",
+      "reason": "内存 map 过期清理"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/session/attachment/TemporaryDocumentService.java",
+      "method": "startCleanupTicker",
+      "reason": "cleanupExpired 内逐文档 TenantScope.run"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java",
+      "method": "continueStream",
+      "reason": "Redis 事件回放，不查业务库"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/session/qa/QaSseOrchestrator.java",
+      "method": "setupSSEStream",
+      "reason": "终态收尾经 turnFinalizer.runWithTenant 进租户作用域"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java",
+      "method": "executeQA",
+      "reason": "QaAsyncTurnRunner.start 内 TenantScope.run(requestTenant)"
+    },
+    {
+      "file": "backend/agent-engine/src/main/java/com/ragagent/agentengine/react/ToolCallDispatcher.java",
+      "method": "executeParallel",
+      "reason": "ToolBatchExecutor 内按 tenant 包 TenantScope.run"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/channel/callback/ImCallbackHandler.java",
+      "method": "handle",
+      "reason": "orchestrator.handleMessage 内 TenantScope.run 并按渠道绑租户"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/channel/runtime/QaQueue.java",
+      "method": "start",
+      "reason": "worker 出队后由 ImQaRunner.executeQARequest 设 IM 身份与租户"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/datasource/task/InProcessDataSourceSyncTaskQueue.java",
+      "method": "enqueue",
+      "reason": "任务体 DataSourceSyncTaskHandler.handle 按 payload.tenantId 进 TenantScope"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/datasource/task/InProcessDataSourceSyncTaskQueue.java",
+      "method": "runOnce",
+      "reason": "任务体 DataSourceSyncTaskHandler.handle 按 payload.tenantId 进 TenantScope"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/datasource/task/Scheduler.java",
+      "method": "addEntryLocked",
+      "reason": "triggerSync 内 TenantSystemScope（跨租户调度通道）"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/session/qa/SteerFollowUpRunner.java",
+      "method": "run",
+      "reason": "execution.execute → QaTurnExecutor → QaAsyncTurnRunner.start 内 TenantScope.run"
+    }
+  ]
+}

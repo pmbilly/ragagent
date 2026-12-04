@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.AgentPromptPlaceholders;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.memory.api.MemoryQueryPort;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
@@ -145,9 +147,11 @@ public final class PluginQueryUnderstand implements Plugin {
         // --- 解析结构化输出 ---
         parseOutput(chatManage, response.getContent());
 
-        // 图片描述异步落库（不阻塞本轮结果）
+        // 图片描述异步落库（不阻塞本轮结果）：派生线程要回放租户快照才能写库
         if (!chatManage.getQueryPlan().getImageDescription().isEmpty() && !chatManage.getRuntime().getUserMessageId().isEmpty()) {
-            Thread.ofVirtual().start(() -> updateUserMessageImageCaption(chatManage));
+            final TenantContextSnapshot captionTenant = TenantContextSnapshot.capture();
+            Thread.ofVirtual().start(() -> TenantScope.run(captionTenant,
+                    () -> updateUserMessageImageCaption(chatManage)));
         }
 
         // --- 非检索意图的提示词覆写 ---

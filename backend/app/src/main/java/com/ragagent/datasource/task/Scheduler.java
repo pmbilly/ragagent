@@ -11,6 +11,7 @@ import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.datasource.repository.DataSourceRepository;
 import com.ragagent.datasource.repository.SyncLogRepository;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.TenantSystemScope;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -275,6 +276,12 @@ public class Scheduler implements DataSourceSchedulePort {
      */
     // 包可见：测试可直接触发一次
     void triggerSync(String dataSourceId, long tenantId) {
+        // 定时线程没有租户上下文；调度本身是跨租户系统通道（按 ds id 精确定位）
+        TenantSystemScope.run("数据源定时同步：跨租户调度",
+                () -> triggerSyncInSystemScope(dataSourceId, tenantId));
+    }
+
+    private void triggerSyncInSystemScope(String dataSourceId, long tenantId) {
         DataSource ds;
         try {
             ds = dsRepo.findById(optionalId(dataSourceId));

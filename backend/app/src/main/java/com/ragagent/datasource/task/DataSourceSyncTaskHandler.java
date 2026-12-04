@@ -3,6 +3,8 @@ package com.ragagent.datasource.task;
 import com.ragagent.datasource.domain.sync.DataSourceSyncHandler;
 import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
 import com.ragagent.datasource.service.sync.DataSourceSyncExecutor;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,6 +24,13 @@ public class DataSourceSyncTaskHandler implements DataSourceSyncHandler {
 
     @Override
     public void handle(DataSourceSyncPayload payload) {
-        executor.handle(payload);
+        // worker 线程没有请求上下文：按载荷租户进作用域，否则仓储读被 TenantLine 拒绝
+        if (payload.tenantId() <= 0) {
+            executor.handle(payload);
+            return;
+        }
+        TenantContextSnapshot identity =
+                TenantContextSnapshot.capture().withTenantId(payload.tenantId());
+        TenantScope.run(identity, () -> executor.handle(payload));
     }
 }
