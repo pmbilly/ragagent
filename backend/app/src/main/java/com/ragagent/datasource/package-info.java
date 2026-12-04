@@ -7,5 +7,6 @@
  * <b>对外契约面</b>：无（写入知识库走 {@code knowledge.api} 端口）<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  */
-@org.springframework.modulith.ApplicationModule
+@org.springframework.modulith.ApplicationModule(
+        allowedDependencies = {"audit :: api", "knowledge :: api"})
 package com.ragagent.datasource;

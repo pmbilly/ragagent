@@ -53,7 +53,7 @@
       "kind": "domain-internal",
       "why": "wiki 队列与分布式锁的 Redis 实现选择"
     },
-    "com.ragagent.mcp.McpWiring": {
+    "com.ragagent.mcp.config.McpWiring": {
       "kind": "domain-internal",
       "why": "MCP 服务与工具发现装配：客户端与协议实现在本域"
     },

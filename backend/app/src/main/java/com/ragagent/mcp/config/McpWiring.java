@@ -1,4 +1,4 @@
-package com.ragagent.mcp;
+package com.ragagent.mcp.config;
 
 import com.ragagent.mcp.approval.Cancellation;
 import com.ragagent.mcp.approval.ToolApprovalGate;

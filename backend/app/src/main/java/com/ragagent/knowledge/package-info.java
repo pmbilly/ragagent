@@ -10,5 +10,15 @@
  * {@code KnowledgeMaintenancePort}、{@code KnowledgeSpanPort}、{@code KnowledgeBaseGateway} 等<br>
  * <b>依赖</b>：{@code contract}、{@code platform}；检索与模型经契约端口。</p>
  */
-@org.springframework.modulith.ApplicationModule
+@org.springframework.modulith.ApplicationModule(
+        allowedDependencies = {
+                "audit :: api",
+                "auth :: api",
+                "model :: api",
+                "storage :: api",
+                "storage :: fileserve",
+                "storage :: support",
+                "vectorstore :: api",
+                "websearch :: api"
+        })
 package com.ragagent.knowledge;

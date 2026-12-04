@@ -63,7 +63,7 @@
     "com.ragagent.embedchannel.EmbedWiring",
     "com.ragagent.knowledge.task.KnowledgeProcessWiring",
     "com.ragagent.knowledge.task.KnowledgeRedisWiring",
-    "com.ragagent.mcp.McpWiring",
+    "com.ragagent.mcp.config.McpWiring",
     "com.ragagent.mcp.oauth.wiring.McpOAuthWiring",
     "com.ragagent.memory.runtime.MemoryTaskQueueWiring",
     "com.ragagent.framework.http.LlmTransportWiring",
