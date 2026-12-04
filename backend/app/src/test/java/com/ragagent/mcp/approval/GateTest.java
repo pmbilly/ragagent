@@ -49,7 +49,7 @@ class GateTest {
 
     /** 从全局配置装 {@link GateOptions}（审批超时秒数） */
     private static GateOptions options(int timeoutSeconds) {
-        return GateOptions.fromConfig(timeoutSeconds, true);
+        return GateOptions.fromConfig(timeoutSeconds);
     }
 
     private static List<ResponseType> types(RecordingEventBus bus) {
@@ -188,17 +188,8 @@ class GateTest {
     void needsApprovalFailCloseOnCheckerError() {
         StubChecker checker = new StubChecker();
         checker.requiredError = new IllegalStateException("db down");
-        Gate gate = track(new Gate(GateOptions.defaults().withFailClose(true), checker, null));
+        Gate gate = track(new Gate(GateOptions.defaults(), checker, null));
         assertTrue(gate.needsApproval(Cancellation.none(), 1, "1", "tool"));
-    }
-
-    /** 补充用例：RAGAGENT_AGENT_TOOL_APPROVAL_FAIL_OPEN=true 的 fail-open 行为。 */
-    @Test
-    void needsApprovalFailOpenOnCheckerError() {
-        StubChecker checker = new StubChecker();
-        checker.requiredError = new IllegalStateException("db down");
-        Gate gate = track(new Gate(GateOptions.defaults().withFailClose(false), checker, null));
-        assertFalse(gate.needsApproval(Cancellation.none(), 1, "1", "tool"));
     }
 
     /** 身份缺失（tenant 0 / serviceId 空 / toolName 空）不进入审批门。 */

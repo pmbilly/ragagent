@@ -11,7 +11,7 @@ import java.util.Map;
  */
 public interface ToolApprovalGate {
 
-    /** 该工具调用是否需要审批（策略查询错误已在实现内按 fail-close / fail-open 吞掉）。 */
+    /** 该工具调用是否需要审批（策略查询错误已在实现内按 fail-close 处理：仍要求审批）。 */
     boolean needsApproval(Cancellation ctx, long tenantId, String serviceId, String toolName);
 
     /** 该工具当前是否启用；查询失败时抛运行时异常（与 {@code #needsApproval} 的吞错口径不同）。 */

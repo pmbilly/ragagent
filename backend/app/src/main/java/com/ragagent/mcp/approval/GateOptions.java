@@ -1,15 +1,13 @@
 package com.ragagent.mcp.approval;
 
-import com.ragagent.framework.config.AppEnvLookup;
 import java.time.Duration;
 import java.util.UUID;
 
 /**
  * Gate 的装配参数。
  *
- * <p>超时来源：{@code toolApprovalTimeoutSeconds}（&gt; 0 生效，否则 10 分钟）；
- * fail-open 开关：环境变量 {@code RAGAGENT_AGENT_TOOL_APPROVAL_FAIL_OPEN}（仅当值为 "true"，
- * 忽略大小写与空白，才 fail-open，默认 <b>fail-close</b>：策略查询失败时仍要求人工批准）。</p>
+ * <p>超时来源：{@code toolApprovalTimeoutSeconds}（&gt; 0 生效，否则 10 分钟）。
+ * 策略查询失败一律 <b>fail-close</b>（仍要求人工批准）；fail-open 环境开关已删除。</p>
  *
  * <p>{@code ackTimeout} 与 {@code instanceId} 均带默认值、不影响默认行为：
  * <ul>
@@ -20,7 +18,6 @@ import java.util.UUID;
  */
 public record GateOptions(
         Duration timeout,
-        boolean failClose,
         Duration ackTimeout,
         String instanceId) {
 
@@ -39,50 +36,31 @@ public record GateOptions(
 
     /** 全默认：10 分钟超时 + fail-close */
     public static GateOptions defaults() {
-        return new GateOptions(DEFAULT_TIMEOUT, true, DEFAULT_ACK_TIMEOUT, DEFAULT_INSTANCE_ID);
+        return new GateOptions(DEFAULT_TIMEOUT, DEFAULT_ACK_TIMEOUT, DEFAULT_INSTANCE_ID);
     }
 
     /**
-     * 按配置装配：{@code toolApprovalTimeoutSeconds > 0 ? 该值 : 10min}；
-     * fail-close 由环境变量决定（见类注释）。
+     * 按配置装配：{@code toolApprovalTimeoutSeconds > 0 ? 该值 : 10min}；策略失败一律 fail-close。
      *
      * @param toolApprovalTimeoutSeconds 审批等待秒数；null 表示未配置（用默认 10 分钟）
      */
     public static GateOptions fromConfig(Integer toolApprovalTimeoutSeconds) {
-        return fromConfig(toolApprovalTimeoutSeconds, failCloseFromEnv());
-    }
-
-    /** 同上，但显式指定 failClose（便于测试与后续把开关接到配置文件） */
-    public static GateOptions fromConfig(Integer toolApprovalTimeoutSeconds, boolean failClose) {
         Duration timeout = DEFAULT_TIMEOUT;
         if (toolApprovalTimeoutSeconds != null && toolApprovalTimeoutSeconds > 0) {
             timeout = Duration.ofSeconds(toolApprovalTimeoutSeconds);
         }
-        return new GateOptions(timeout, failClose, DEFAULT_ACK_TIMEOUT, DEFAULT_INSTANCE_ID);
-    }
-
-    /**
-     * 只有 {@link Gate#FAIL_OPEN_ENV} 的值为 "true"（忽略大小写与空白）才返回 false（fail-open）；
-     * 否则返回 true（fail-close）。
-     */
-    public static boolean failCloseFromEnv() {
-        String raw = AppEnvLookup.get(Gate.FAIL_OPEN_ENV);
-        return !"true".equalsIgnoreCase(raw == null ? "" : raw.trim());
+        return new GateOptions(timeout, DEFAULT_ACK_TIMEOUT, DEFAULT_INSTANCE_ID);
     }
 
     public GateOptions withTimeout(Duration v) {
-        return new GateOptions(v, failClose, ackTimeout, instanceId);
-    }
-
-    public GateOptions withFailClose(boolean v) {
-        return new GateOptions(timeout, v, ackTimeout, instanceId);
+        return new GateOptions(v, ackTimeout, instanceId);
     }
 
     public GateOptions withAckTimeout(Duration v) {
-        return new GateOptions(timeout, failClose, v, instanceId);
+        return new GateOptions(timeout, v, instanceId);
     }
 
     public GateOptions withInstanceId(String v) {
-        return new GateOptions(timeout, failClose, ackTimeout, v);
+        return new GateOptions(timeout, ackTimeout, v);
     }
 }

@@ -5,7 +5,7 @@ package com.ragagent.mcp.approval;
  * "这个工具需要人工批准吗 / 还启用着吗"。
  *
  * <p>实现方通常由 mcp 侧的策略适配器承接；查询失败用异常表达
- * （{@link ToolApprovalGate#needsApproval} 按 fail-close / fail-open 处理，
+ * （{@link ToolApprovalGate#needsApproval} 一律按 fail-close 处理，
  * {@link ToolApprovalGate#isEnabled} 直接向上抛）。</p>
  */
 public interface ToolPolicyChecker extends ToolEnabledChecker {

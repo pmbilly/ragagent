@@ -56,12 +56,6 @@ public class Gate implements ToolApprovalGate, AutoCloseable {
      */
     public static final String NAMESPACE_ENV = "RAGAGENT_REDIS_NAMESPACE";
 
-    /**
-     * fail-open 开关：只有值为 "true"（忽略大小写与首尾空白）才 fail-open；
-     * 默认 fail-close——策略查询出错时**仍要求审批**，避免瞬时 DB 故障悄悄放行危险工具。
-     */
-    public static final String FAIL_OPEN_ENV = "RAGAGENT_AGENT_TOOL_APPROVAL_FAIL_OPEN";
-
     /** 订阅生效等待窗口：2 秒 */
     private static final Duration SUBSCRIBE_TIMEOUT = Duration.ofSeconds(2);
     /** 订阅循环的收消息轮询间隔（仅用于周期性检查关闭标志） */
@@ -80,8 +74,6 @@ public class Gate implements ToolApprovalGate, AutoCloseable {
     private final Duration timeout;
     /** Redis pubsub；为 null 即单实例模式 */
     private final RedisPubSub redis;
-    /** true = 策略查询失败时仍要求审批 */
-    private final boolean failClose;
     /** 实例标识（可注入），用于忽略自己发布的 pubsub 报文 */
     private final String instanceId;
     /** 跨实例 ack 等待窗口（可配置） */
@@ -98,7 +90,6 @@ public class Gate implements ToolApprovalGate, AutoCloseable {
         this.checker = checker;
         this.timeout = opts.timeout();
         this.redis = redis;
-        this.failClose = opts.failClose();
         this.instanceId = opts.instanceId();
         this.ackTimeout = opts.ackTimeout();
         if (redis != null) {
@@ -128,7 +119,7 @@ public class Gate implements ToolApprovalGate, AutoCloseable {
 
     /**
      * 是否需要停下来等人工确认。
-     * checker 为 null / 身份缺失 → false；查询出错时按 fail-close（要求审批）或 fail-open（放行）处理。
+     * checker 为 null / 身份缺失 → false；策略查询出错一律 fail-close（要求审批）。
      */
     @Override
     public boolean needsApproval(Cancellation ctx, long tenantId, String serviceId, String toolName) {
@@ -140,12 +131,8 @@ public class Gate implements ToolApprovalGate, AutoCloseable {
         try {
             return checker.isRequired(ctx, tenantId, serviceId, toolName);
         } catch (RuntimeException e) {
-            if (failClose) {
-                log.warn("mcp tool approval check failed (fail-close: requiring approval)", e);
-                return true;
-            }
-            log.warn("mcp tool approval check failed (fail-open: skip gate)", e);
-            return false;
+            log.warn("mcp tool approval check failed (fail-close: requiring approval)", e);
+            return true;
         }
     }
 
