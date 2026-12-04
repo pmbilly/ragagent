@@ -983,6 +983,8 @@ BusinessApplicationModules.of().verify();
 
 报告型 `detectViolations()` 可以保留用于诊断，但最终门禁必须是无过滤的 `verify()`。执行 Agent 应用源码扫描测试确认 `verify()` 存在于实际测试类中，避免只写文档不接线。
 
+**实施**：最终门禁落在 `backend/app/src/test/java/com/ragagent/arch/BusinessApplicationModulesVerifyTest.java`；除 `verify()` 外还精确断言 17 域依赖矩阵、Named Interface 清单、显式空数组、无 unnamed root 公开类型、无 `:: *`、无实现包暴露、无违例 filter/基线文件。三组红态演练结果见 §14.10。
+
 ### 13.2 最终红态演练
 
 至少在最终 `verify()` 上验证三类探针：
@@ -1040,31 +1042,31 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 
 | 任务 | 状态 | 提交 SHA | 实际验证 | 遗留/偏差 |
 |---|---|---|---|---|
-| BM-0 基线冻结 | 已完成 |  | `mvn -B clean verify` 绿（app 4723 / framework 241 / model-runtime 299 / retrieval 158 / agent-engine 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过 | 见 D-06～D-08 |
-| BM-1 Boot 3.5.16 | 已完成 |  | `mvn -B clean verify` 绿（4723 / 241 / 299 / 158 / 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过；版本守卫红态探针有效 | 2 处已确认契约差异：JSON 列号 4→1、OpenAPI 3 处中文描述修正 |
-| BM-2 17 域模型 | 已完成 |  | 模块精确 17 域；`mvn -B clean verify` 绿（app 4725 / 其余同基线）；62 守卫；初始违例 3086 条（全部为未暴露 api/特殊面，无模块环） | ArchUnit 由 1.3.0 升 1.4.2（Modulith 传递版本） |
-| BM-3 公开面与依赖台账 | 已完成 |  | 源码 import + Modulith 3086 违例 + R-3 交叉对账；40 条边；17 域矩阵与 5 个 Named Interface 登记；customer 脚本修正后 strict 绿 | 未执行整份 `--write`（见 D-09） |
-| BM-4 favorite 样板 | 已完成 |  | 显式空依赖 + api/dto Named Interface；3 组红态探针全部有效；`mvn -B clean verify` 绿（app 4728）；62 守卫；favorite 契约 5 项 + 边界 3 项 | 无 |
-| BM-5A 基础域 | 已完成 |  | audit/model/vectorstore 空依赖、websearch 依赖 audit/auth；4 个 api Named Interface；违例 3086→2649，5A 目标域剩余 0 | 为满足 websearch 声明，提前登记 auth.api（5B 再收 auth 根） |
-| BM-5B storage/auth | 已完成 |  | storage 空依赖 + api/support/fileserve；auth 依赖 audit/storage api；违例 2649→2404，storage/auth 目标剩余 0 | 无 |
-| BM-5C customer/channel/agentmanagement | 已完成 |  | 三域显式依赖声明；公开面前置后违例 2404→0，5C 声明后保持 0；62 守卫 | 为消除声明顺序耦合，28 个 Named Interface 先单独提交 |
-| BM-5D datasource/knowledge/memory/mcp | 已完成 |  | 四域显式依赖；McpWiring 等价移入 mcp.config 并同步装配点/包索引/域索引；违例保持 0；62 守卫 | 包索引/overview 的 package-info 计数同步 426→427 |
-| BM-5E agenttools/initialization | 已完成 |  | agenttools 依赖 auth/knowledge/websearch api；initialization 依赖 knowledge/storage api；违例保持 0；62 守卫 | 无 |
-| BM-5F session | 已完成 |  | session 显式声明 14 个依赖（含 agenttools runtime、knowledge wiki）；17 域全部收口；违例保持 0；62 守卫 | 无 |
-| BM-6 守卫对照 | 已完成 |  | 7 类规则逐项对照；结论“全部保留”，无删除；CI 注释 48→以实际输出为准；62 守卫仍绿 | 无 |
-| BM-7 最终验收 | 未开始 |  |  |  |
+| BM-0 基线冻结 | 已完成 | `1b117f8db` + `07c2cdc5a` | `mvn -B clean verify` 绿（app 4723 / framework 241 / model-runtime 299 / retrieval 158 / agent-engine 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过 | 见 D-06～D-08 |
+| BM-1 Boot 3.5.16 | 已完成 | `f7d0c7400` | `mvn -B clean verify` 绿（4723 / 241 / 299 / 158 / 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过；版本守卫红态探针有效 | 2 处已确认契约差异：JSON 列号 4→1、OpenAPI 3 处中文描述修正 |
+| BM-2 17 域模型 | 已完成 | `01ad871b1` | 模块精确 17 域；`mvn -B clean verify` 绿（app 4725 / 其余同基线）；62 守卫；初始违例 3086 条（全部为未暴露 api/特殊面，无模块环） | ArchUnit 由 1.3.0 升 1.4.2（Modulith 传递版本） |
+| BM-3 公开面与依赖台账 | 已完成 | `af8e98003` | 源码 import + Modulith 3086 违例 + R-3 交叉对账；40 条边；17 域矩阵与 5 个 Named Interface 登记；customer 脚本修正后 strict 绿 | 未执行整份 `--write`（见 D-09） |
+| BM-4 favorite 样板 | 已完成 | `77d922d1e` | 显式空依赖 + api/dto Named Interface；3 组红态探针全部有效；`mvn -B clean verify` 绿（app 4728）；62 守卫；favorite 契约 5 项 + 边界 3 项 | 无 |
+| BM-5A 基础域 | 已完成 | `faa6c586a` | audit/model/vectorstore 空依赖、websearch 依赖 audit/auth；4 个 api Named Interface；违例 3086→2649，5A 目标域剩余 0 | 为满足 websearch 声明，提前登记 auth.api（5B 再收 auth 根） |
+| BM-5B storage/auth | 已完成 | `3ae6d7f63` | storage 空依赖 + api/support/fileserve；auth 依赖 audit/storage api；违例 2649→2404，storage/auth 目标剩余 0 | 无 |
+| BM-5C customer/channel/agentmanagement | 已完成 | `e0352f0dc` + `b62d2f2ee` | 三域显式依赖声明；公开面登记后违例 2404→0，5C 声明后保持 0；62 守卫 | 为消除声明顺序耦合，28 个 Named Interface 先单独提交（`e0352f0dc`） |
+| BM-5D datasource/knowledge/memory/mcp | 已完成 | `9ee5de00c` | 四域显式依赖；McpWiring 等价移入 mcp.config 并同步装配点/包索引/域索引；违例保持 0；62 守卫 | 包索引/overview 的 package-info 计数同步 426→427 |
+| BM-5E agenttools/initialization | 已完成 | `f06c3fdfb` | agenttools 依赖 auth/knowledge/websearch api；initialization 依赖 knowledge/storage api；违例保持 0；62 守卫 | 无 |
+| BM-5F session | 已完成 | `b3ff5b000` | session 显式声明 14 个依赖（含 agenttools runtime、knowledge wiki）；17 域全部收口；违例保持 0；62 守卫 | 无 |
+| BM-6 守卫对照 | 已完成 | `884680898` | 7 类规则逐项对照；结论“全部保留”，无删除；CI 注释 48→以实际输出为准；62 守卫仍绿 | 无 |
+| BM-7 最终验收 | 已完成 |  | 无过滤 `verify()` + 三组红态均红后恢复；最终全量 app 4730；62 守卫；前端 861；PG IT 41；冒烟通过；镜像 jar+迁移 | 见 §14.10 |
 
 ### 14.2 测试数量对账
 
 | 范围 | BM-0 run/failure/error/skipped | BM-1 | BM-7 | 差异解释 |
 |---|---|---|---|---|
-| framework | 241 / 0 / 0 / 0 | 241 / 0 / 0 / 0 |  |  |
-| model-runtime | 299 / 0 / 0 / 1 | 299 / 0 / 0 / 1 |  | 跳过为 `RemoteApiChatTest.liveRemoteApiChat`（无 provider key，白名单） |
-| retrieval-engine | 158 / 0 / 0 / 0 | 158 / 0 / 0 / 0 |  |  |
-| agent-engine | 168 / 0 / 0 / 0 | 168 / 0 / 0 / 0 |  |  |
-| app | 4723 / 0 / 0 / 1 | 4725 / 0 / 0 / 1 |  | 无 PG 环境时 `SchemaBaselineContractTest` 条件跳过；PG 运行 4723 / 0 / 0 / 0；BM-2 新增 2 条模型测试 |
-| 真 PG IT | failsafe 41 / 0 / 0 / 0 | 41 / 0 / 0 / 0 |  | 报告门槛 20 + 9，零跳过 |
-| 前端 | 861 / 0 | 861 / 0 |  | type-check、check:api、build 同批通过 |
+| framework | 241 / 0 / 0 / 0 | 241 / 0 / 0 / 0 | 241 / 0 / 0 / 0 |  |
+| model-runtime | 299 / 0 / 0 / 1 | 299 / 0 / 0 / 1 | 299 / 0 / 0 / 1 | 跳过为 `RemoteApiChatTest.liveRemoteApiChat`（无 provider key，白名单） |
+| retrieval-engine | 158 / 0 / 0 / 0 | 158 / 0 / 0 / 0 | 158 / 0 / 0 / 0 |  |
+| agent-engine | 168 / 0 / 0 / 0 | 168 / 0 / 0 / 0 | 168 / 0 / 0 / 0 |  |
+| app | 4723 / 0 / 0 / 1 | 4725 / 0 / 0 / 1 | 4730 / 0 / 0 / 1 | 无 PG 环境时 `SchemaBaselineContractTest` 条件跳过；PG 运行 4730 / 0 / 0 / 0；BM-2 +2、BM-4 +3、BM-7 +2 模型测试 |
+| 真 PG IT | failsafe 41 / 0 / 0 / 0 | 41 / 0 / 0 / 0 | 41 / 0 / 0 / 0 | 报告门槛 20 + 9，零跳过 |
+| 前端 | 861 / 0 | 861 / 0 | 861 / 0 | type-check、check:api、build 同批通过 |
 
 ### 14.3 依赖变化登记
 
@@ -1140,6 +1142,21 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
   3. 临时移除 `@NamedInterface("api")`：公开面断言红。
 - 探针均未提交；恢复后定向回归 10/0/0/0、全量 `mvn -B clean verify` 4728/241/299/158/168、62 守卫全绿。
 - 证据目录：`build/assessment/boot-modulith/modulith/favorite-*.log`（已 gitignore）。
+
+### 14.10 BM-7 最终验收证据（2026-12-04）
+
+- 最终门禁：`BusinessApplicationModulesVerifyTest` 执行无过滤 `ApplicationModules.verify()`；同时精确断言 17 域矩阵、Named Interface 清单、显式空数组、无 unnamed root 公开类型、无 `:: *`、无 controller/service/repository/mapper/domain/adapter 暴露、无违例 filter/基线文件。
+- 三组红态演练（均未提交，恢复后绿）：
+  1. `audit` 引用 `favorite.service.UserResourceFavoriteService` → `verify()` 抛 `Module 'audit' depends on module 'favorite' ... Allowed targets: none`。
+  2. 从 `websearch` 删除 `auth :: api` → `verify()` 抛 `depends on named interface(s) 'auth :: api' ... Allowed targets: audit :: api`，并列出 3 个消费类。
+  3. 临时给 `audit` 加 `knowledge :: api` 并引用 `KnowledgeBaseReadPort` → `verify()` 抛 `Cycle detected: Slice audit ->`。
+- 最终全量：`mvn -B clean verify` app **4730/0/0/1**（framework 241、model-runtime 299/1、retrieval 158、agent-engine 168）；62 守卫；`spotless:check` 通过。
+- 前端：`check:api`、`type-check`、861/0、console+widget build 全绿。
+- 真 PG：`RAGAGENT_PG_IT=true mvn -B -Pit -pl backend/app verify` 通过；failsafe 41/0/0/0；报告门槛 20+9。
+- 冒烟：`/health=200`、`/v3/api-docs=404`、`/scalar=404`。
+- 依赖树：`spring-modulith-api:1.4.14` compile、`spring-modulith-core:1.4.14` test、`archunit:1.4.2` test；无 events/runtime/actuator/observability。
+- Docker：`ragagent-server:ci` 构建通过；镜像内 `/app/app.jar` 与 `/app/build/generated-migrations/V1__baseline.sql` 均存在，`VERSION=boot35-modulith`。
+- 证据目录：`build/assessment/boot-modulith/modulith/`（已 gitignore）。
 
 ---
 

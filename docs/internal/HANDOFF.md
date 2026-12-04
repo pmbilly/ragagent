@@ -7,6 +7,17 @@
 > **纪律**：只留活信息；历史走归档 + `git log --grep`。
 > **分支**：`v0.11.x`（2026-11-08 自 `v0.10.x` 的 `b419993ac` 切出）。
 
+## 🚩 2026-12-04 Spring Boot 3.5.16 + Spring Modulith 1.4.14（分支 `v0.12.3`）
+
+**状态**：BM-0~BM-7 已完成；方案 `docs/internal/plans/boot-3.5.16-spring-modulith-2026-12-04.md`。分支 `v0.12.3` 本地提交，**未推送**。
+
+- **基线（BM-0）**：`mvn -B clean verify` 5589/0/0/2；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟；镜像。
+- **Boot 3.5.16（BM-1）**：Spring 6.2 方法校验 `getAllValidationResults`→`getParameterValidationResults`；Jackson 2.21 非法 JSON `column 4→1`；OpenAPI 三处中文 description 修正（历史双重编码）并重生成 `schema.d.ts`。
+- **Modulith 1.4.14（BM-2~5）**：`spring-modulith-api` compile / `core` test；ArchUnit 1.3.0→1.4.2；17 域 `@ApplicationModule` + 显式 `allowedDependencies`；公开面 `api`、`wiki`、`runtime`、`support`、`fileserve`；`McpWiring`→`mcp.config`；初始 3086 违例→0。
+- **最终门禁（BM-7）**：`BusinessApplicationModulesVerifyTest` 无过滤 `verify()` + 17 域矩阵/公开面精确断言；三组红态演练（跨域实现、删除 allowedDep、模块环）均红后恢复；最终 `mvn -B clean verify` app **4730/0/0/1**，framework 241、model-runtime 299（跳 1）、retrieval 158、agent-engine 168；62 守卫；前端 861；PG IT 41；冒烟；镜像 jar+迁移。
+- **偏差/后续**：`knowledge.wiki.api` 新增 `wiki` 公开面；ArchUnit 随 Modulith 升 1.4.2；D-06 `mvn clean verify` 末尾 javadoc 分叉会删 `build/generated-migrations`（独立守卫/冒烟前恢复）；D-08 架构测试外网 DTD 偶发超时；D-09 域间契约基线仍 6 条（未整份重写）。
+- **下一步 Sa-Token**：复用已稳定的 auth/customer/channel/session 边界，先盘点 JWT/API Key/RBAC/WebSocket/Embed/IM/租户上下文，再做灰度切换；不得回灌本批。
+
 ## 🚩 2026-12-03 数据访问治理专项（分支 `v0.12.2`）
 
 **状态**：Task 0~14 已完成（Task 14 收尾提交待推送）；分支 `v0.12.2` 本地 13 个提交。方案：

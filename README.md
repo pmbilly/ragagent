@@ -106,6 +106,7 @@
 1. **契约面纯 JDK**：跨模块的公开类型集中在各模块的 `api` 包与 `framework.{error,event,json,text,pagination,vocabulary,tenant}`，不允许出现任何框架或实现依赖 —— 它同时是前端契约、API 形状与可测试边界的唯一来源。
 2. **端口下沉，实现在下**：业务域通过契约端口消费能力模块（检索、模型、Agent），实现由装配层注入；跨模块协作不靠"互相 import"，靠端口与组合根。
 3. **服务端分层**：HTTP 面只编排、领域服务承载用例、仓储封装软删与方言差异；一类型一文件，每个包有 `package-info.java` 说明职责与依赖判据。
+4. **业务域模块边界**：17 个域以 Spring Modulith `@ApplicationModule` 建模；跨域只依赖对方 `api`（或经批准的特殊面），`mvn verify` 中的 `ApplicationModules.verify()` 兜底模块环与内部实现泄漏。
 
 **一次问答的数据流**
 
