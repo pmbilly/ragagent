@@ -1308,6 +1308,23 @@ class ArchitectureRulesTest {
         ratchet("B260 运行面→工具实现面", Set.of(), violations);
     }
 
+    // ── 主码命名后缀禁令 ──────────────────────────────────────────────
+
+    /**
+     * 蓝图验收 #1/#2：活跃主码不得出现 {@code Ops/Support/Helper/Facade} 后缀类。
+     *
+     * <p>四后缀是迁移期“什么都往里装”的命名；职责拆分完成后，新类按实际角色命名
+     * （Assembler / Resolver / Policy / Parser / Writer / Searcher…）。规则对全模块主源集生效。</p>
+     */
+    @Test
+    @DisplayName("主码不得出现 Ops/Support/Helper/Facade 后缀类")
+    void mainCodeHasNoLegacySuffixClasses() {
+        noClasses()
+                .that().resideInAPackage("com.ragagent..")
+                .should().haveNameMatching(".*(?:Ops|Support|Helper|Facade)$")
+                .check(MAIN);
+    }
+
     /** 目标包是否落在「业务域 service / mapper」面上（域清单显式列举，避免自身子包假阳性）。 */
     private static boolean isDomainServiceOrMapper(String packageName) {
         for (String domain : FORBIDDEN_DOMAIN_PACKAGES) {
