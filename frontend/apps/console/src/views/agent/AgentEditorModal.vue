@@ -1983,12 +1983,12 @@ const defaultFallbackResponse = ref('');
 // 默认检索参数（与后端 application.yml 的 conversation.* 对齐）
 const defaultEmbeddingTopK = ref(10);
 const defaultKeywordThreshold = ref(0.3);
-const defaultVectorThreshold = ref(0.2);
+const defaultVectorThreshold = ref(0.4);
 const defaultRerankTopK = ref(10);
 const defaultRerankThreshold = ref(0.3);
 const defaultQuickAnswerMaxCompletionTokens = 2048;
 const defaultSmartReasoningMaxCompletionTokens = 4096;
-const defaultTemperature = ref(0.7);
+const defaultTemperature = ref(0.4);
 
 const defaultMaxCompletionTokensFor = (mode: string) => {
   if (mode === 'smart-reasoning') {
@@ -2366,7 +2366,7 @@ const defaultFormData = {
     // 模型设置
     modelId: '',
     rerankModelId: '',
-    temperature: 0.7,
+    temperature: 0.4,
     maxCompletionTokens: 0,
     thinking: false, // 默认禁用思考模式
     citationEnabled: true, // 默认输出知识库/网页来源引用
@@ -2425,7 +2425,7 @@ const defaultFormData = {
     // 检索策略设置
     embeddingTopK: 10,
     keywordThreshold: 0.3,
-    vectorThreshold: 0.2,
+    vectorThreshold: 0.4,
     rerankTopK: 10,
     rerankThreshold: 0.3,
     // 高级设置（普通模式）

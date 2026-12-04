@@ -77,7 +77,7 @@ const defaultSettings: Settings = {
   isAgentEnabled: false,
   agentConfig: {
     maxIterations: 5,
-    temperature: 0.7,
+    temperature: 0.4,
     allowedTools: [],  // 默认为空，需要通过 API 从后端加载
     systemPrompt: "",
   },

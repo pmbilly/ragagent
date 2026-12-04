@@ -18,7 +18,7 @@ public record EffectiveRetrievalConfig(int embeddingTopK, double vectorThreshold
         boolean faqPriorityEnabled, double faqDirectAnswerThreshold, double faqScoreBoost) {
 
     private static final int DEFAULT_EMBEDDING_TOP_K = 30;
-    private static final double DEFAULT_VECTOR_THRESHOLD = 0.2;
+    private static final double DEFAULT_VECTOR_THRESHOLD = 0.4;
     private static final double DEFAULT_KEYWORD_THRESHOLD = 0.3;
     private static final int DEFAULT_RERANK_TOP_K = 30;
     private static final double DEFAULT_RERANK_THRESHOLD = 0.3;

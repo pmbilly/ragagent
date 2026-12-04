@@ -64,11 +64,11 @@ flowchart LR
 
 | 参数 | `conversation:` 默认 | 覆盖键与边界 |
 |---|---|---|
-| 历史轮数 | `max-rounds: 5` | Agent `historyTurns`（`multiTurnEnabled=false` 时强制 0） |
-| 向量阈值 | `vector-threshold: 0.2` | `vectorThreshold`；允许显式 `0`，负数/非法值回落上一层 |
+| 历史轮数 | `max-rounds: 10` | Agent `historyTurns`（`multiTurnEnabled=false` 时强制 0） |
+| 向量阈值 | `vector-threshold: 0.4` | `vectorThreshold`；允许显式 `0`，负数/非法值回落上一层 |
 | 关键词阈值 | `keyword-threshold: 0.3` | `keywordThreshold`；允许显式 `0`，负数/非法值回落上一层 |
-| 召回 TopK | `embedding-top-k: 30` | `embeddingTopK`；仅正数生效 |
-| 重排 TopK | `rerank-top-k: 30` | `rerankTopK`；仅正数生效，独立限制重排/MMR 输出数 |
+| 召回 TopK | `embedding-top-k: 10` | `embeddingTopK`；仅正数生效 |
+| 重排 TopK | `rerank-top-k: 10` | `rerankTopK`；仅正数生效，独立限制重排/MMR 输出数 |
 | 重排阈值 | `rerank-threshold: 0.3` | `rerankThreshold`；允许 `0` 和负数，不再回落默认 |
 | 重排模型 | 空 | 租户与 Agent 的 `rerankModelId`；Agent 空串不覆盖租户值，无 LLM 搜索仍未配置时选择首个 Rerank 模型 |
 | 查询改写 | `enable-rewrite: true` | Agent `enableRewrite` |

@@ -145,7 +145,7 @@ public final class AgentResponses {
         m.put("keywordThreshold", c.path("keywordThreshold").isNumber()
                 ? wireNumber(c, "keywordThreshold") : 0.3);
         m.put("vectorThreshold", c.path("vectorThreshold").isNumber()
-                ? wireNumber(c, "vectorThreshold") : 0.5);
+                ? wireNumber(c, "vectorThreshold") : 0.4);
         m.put("rerankTopK", c.path("rerankTopK").isNumber() ? intOf(c, "rerankTopK") : 5);
         m.put("rerankThreshold", wireNumber(c, "rerankThreshold"));
         m.put("enableQueryExpansion", boolOf(c, "enableQueryExpansion"));

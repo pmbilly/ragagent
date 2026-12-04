@@ -38,7 +38,7 @@ public final class AgentConfigJson {
             ensureSuggestionDefaults((ObjectNode) qs);
         }
         if (cfg.path("temperature").asDouble(0) < 0) {
-            cfg.put("temperature", 0.7);
+            cfg.put("temperature", 0.4);
         }
         int maxIter = cfg.path("maxIterations").asInt(0);
         if (maxIter == 0) {

@@ -154,12 +154,12 @@ im:
 
 # ---- 业务配置（会话/检索等模块的默认值）----
 conversation:
-  max-rounds: 5
+  max-rounds: 10
   keyword-threshold: 0.3
-  embedding-top-k: 30
-  vector-threshold: 0.2
+  embedding-top-k: 10
+  vector-threshold: 0.4
   rerank-threshold: 0.3
-  rerank-top-k: 30
+  rerank-top-k: 10
   fallback-strategy: model
   enable-rewrite: true
   enable-query-expansion: true

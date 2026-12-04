@@ -129,7 +129,7 @@ const canEdit = computed(() => authStore.hasRole('admin'))
 
 const defaultConfig: RetrievalConfig = {
   embeddingTopK: 10,
-  vectorThreshold: 0.2,
+  vectorThreshold: 0.4,
   keywordThreshold: 0.3,
   rerankTopK: 10,
   rerankThreshold: 0.3,
