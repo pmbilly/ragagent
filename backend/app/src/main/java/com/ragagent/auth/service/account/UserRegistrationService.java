@@ -86,7 +86,7 @@ public class UserRegistrationService {
 
         User user = new User();
         user.setUsername(username);
-        user.setEmail(email);
+        user.setEmail(User.normalizeEmail(email));
         user.setPasswordHash(hashedPassword);
         // tenantless 时 tenant_id 落库为 SQL NULL
         // （写 0 会违反 fk_users_tenant）；读回时由领域层归一为 0

@@ -11,6 +11,7 @@ import com.ragagent.framework.persistence.LongIdStringSerializer;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
+import java.util.Locale;
 
 /**
  * users 表实体。
@@ -61,7 +62,12 @@ public class User {
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
     public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    public void setEmail(String email) { this.email = User.normalizeEmail(email); }
+
+    /** 邮箱归一：去空白 + 小写；唯一索引按原值比较，写面先归一再查重。 */
+    public static String normalizeEmail(String raw) {
+        return raw == null ? null : raw.trim().toLowerCase(Locale.ROOT);
+    }
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     /**

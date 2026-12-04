@@ -270,7 +270,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
         }
         User user = new User();
         user.setUsername(username);
-        user.setEmail(email);
+        user.setEmail(User.normalizeEmail(email));
         user.setPasswordHash(passwordEncoder.encode(hashedPassword));
         user.setIsActive(true);
         user.setCreatedAt(OffsetDateTime.now());
@@ -332,7 +332,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
         User u = new User();
         u.setId(IdCodec.optional(v.getId(), "id"));
         u.setUsername(v.getUsername());
-        u.setEmail(v.getEmail());
+        u.setEmail(User.normalizeEmail(v.getEmail()));
         u.setAvatar(v.getAvatar());
         u.setTenantId(v.getTenantId());
         u.setIsActive(v.isIsActive());

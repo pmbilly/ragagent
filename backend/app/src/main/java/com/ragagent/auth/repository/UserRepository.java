@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.stereotype.Repository;
 
 /** 用户仓储：按 id / 邮箱 / 用户名 / 租户查询，整行写回、插入与指针清理。 */
@@ -31,11 +32,12 @@ public class UserRepository {
                 .last("LIMIT 1"));
     }
 
-    /** 按邮箱取未软删的用户（id 升序取第一条）。 */
+    /** 按邮箱取未软删的用户（id 升序取第一条）；大小写不敏感，与注册侧的归一一致。 */
     @IgnoreTenant(purpose = "登录按邮箱读全局身份")
     public User findByEmail(String email) {
+        String normalized = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
         return mapper.selectOne(new LambdaQueryWrapper<User>()
-                .eq(User::getEmail, email)
+                .apply("LOWER(email) = {0}", normalized)
                 .isNull(User::getDeletedAt)
                 .orderByAsc(User::getId)
                 .last("LIMIT 1"));
