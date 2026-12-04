@@ -923,6 +923,32 @@ public final class TestSchema {
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE, tenant_id BIGINT)");
+
+        // JobRunr 9.0.1 SQL Storage（V3 的 H2 对照；列名与迁移一致）。
+        // skip-create=true 的测试上下文仍会实例化 StorageProvider 并校验这些表是否存在。
+        jdbc.execute("CREATE TABLE IF NOT EXISTS jobrunr_migrations (" +
+                "id VARCHAR(36) PRIMARY KEY, script VARCHAR(64) NOT NULL," +
+                "installedOn VARCHAR(29) NOT NULL)");
+        jdbc.execute("CREATE TABLE IF NOT EXISTS jobrunr_jobs (" +
+                "id VARCHAR(36) PRIMARY KEY, version INT NOT NULL, jobAsJson VARCHAR NOT NULL," +
+                "jobSignature VARCHAR(512) NOT NULL, state VARCHAR(36) NOT NULL," +
+                "createdAt TIMESTAMP NOT NULL, updatedAt TIMESTAMP NOT NULL," +
+                "scheduledAt TIMESTAMP, recurringJobId VARCHAR(128))");
+        jdbc.execute("CREATE TABLE IF NOT EXISTS jobrunr_recurring_jobs (" +
+                "id VARCHAR(128) PRIMARY KEY, version INT NOT NULL, jobAsJson VARCHAR NOT NULL," +
+                "createdAt BIGINT NOT NULL DEFAULT 0)");
+        jdbc.execute("CREATE TABLE IF NOT EXISTS jobrunr_backgroundjobservers (" +
+                "id VARCHAR(36) PRIMARY KEY, workerPoolSize INT NOT NULL," +
+                "pollIntervalInSeconds INT NOT NULL, firstHeartbeat TIMESTAMP NOT NULL," +
+                "lastHeartbeat TIMESTAMP NOT NULL, running INT NOT NULL," +
+                "systemTotalMemory BIGINT NOT NULL, systemFreeMemory BIGINT NOT NULL," +
+                "systemCpuLoad NUMERIC(3, 2) NOT NULL, processMaxMemory BIGINT NOT NULL," +
+                "processFreeMemory BIGINT NOT NULL, processAllocatedMemory BIGINT NOT NULL," +
+                "processCpuLoad NUMERIC(3, 2) NOT NULL, deleteSucceededJobsAfter VARCHAR(32)," +
+                "permanentlyDeleteJobsAfter VARCHAR(32), name VARCHAR(128))");
+        jdbc.execute("CREATE TABLE IF NOT EXISTS jobrunr_metadata (" +
+                "id VARCHAR(156) PRIMARY KEY, name VARCHAR(92) NOT NULL, owner VARCHAR(64) NOT NULL," +
+                "\"value\" VARCHAR NOT NULL, createdAt TIMESTAMP NOT NULL, updatedAt TIMESTAMP NOT NULL)");
     }
 
     /**
@@ -995,6 +1021,12 @@ public final class TestSchema {
         jdbc.execute("DELETE FROM resource_access_grants");
         // 系统设置
         jdbc.execute("DELETE FROM system_settings");
+        // JobRunr 调度器系统表（S 类；按子表→父表与任务表清空）
+        jdbc.execute("DELETE FROM jobrunr_metadata");
+        jdbc.execute("DELETE FROM jobrunr_jobs");
+        jdbc.execute("DELETE FROM jobrunr_recurring_jobs");
+        jdbc.execute("DELETE FROM jobrunr_backgroundjobservers");
+        jdbc.execute("DELETE FROM jobrunr_migrations");
         // 用户收藏
         jdbc.execute("DELETE FROM user_resource_favorites");
         // embed 管理面 + im channels 清单面

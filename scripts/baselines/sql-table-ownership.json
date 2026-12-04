@@ -90,6 +90,13 @@
   ],
   "retrieval": [
    "embeddings"
+  ],
+  "framework": [
+   "jobrunr_migrations",
+   "jobrunr_jobs",
+   "jobrunr_recurring_jobs",
+   "jobrunr_backgroundjobservers",
+   "jobrunr_metadata"
   ]
  },
  "sharedCatalog": [

@@ -126,6 +126,12 @@
       <artifactId>flyway-database-postgresql</artifactId>
     </dependency>
 
+    <!-- JobRunr 调度器（V3 建表；skip-create=true） -->
+    <dependency>
+      <groupId>org.jobrunr</groupId>
+      <artifactId>jobrunr-spring-boot-3-starter</artifactId>
+    </dependency>
+
     <!-- gRPC（docreader 客户端直用 grpc-java，不引 starter） -->
     <dependency>
       <groupId>io.grpc</groupId>

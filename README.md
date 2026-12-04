@@ -125,7 +125,7 @@ POST（SSE）                                     ← 前端 / 任意 HTTP 客�
 | 层 | 选型 |
 |---|---|
 | 语言与框架 | JDK 21（虚拟线程用于管线并发与工具并行）· Spring Boot 3.5 |
-| 数据访问 | MyBatis-Plus + 手写 SQL/仓储门面 · Flyway 单一 V1 基线（57 表 · bigint 代理键 · timestamptz · RLS 随 V1 建立） |
+| 数据访问 | MyBatis-Plus + 手写 SQL/仓储门面 · Flyway V1 基线（57 应用表 · bigint 代理键 · timestamptz · RLS）+ V2/V3 增量（5 张 JobRunr 系统表不挂 RLS） |
 | 数据库 | PostgreSQL 17 + pgvector（默认以 PGroonga 提供检索能力）· Redis 7（事件流、限流、跨实例协调） |
 | 检索引擎 | pgvector · Elasticsearch · OpenSearch · Milvus · Qdrant · Weaviate · 腾讯 VectorDB · Doris · SQLite |
 | 模型接入 | 26 家 LLM 提供商 · Embedding / 重排客户端族 · Ollama 本地模型 |

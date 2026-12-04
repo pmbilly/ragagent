@@ -23,9 +23,11 @@ import net.sf.jsqlparser.schema.Column;
  */
 public final class TenantLineSqlHandler implements TenantLineHandler {
 
-    /** D 类全局表 + tenants：沿用探测注册表口径，不注入。 */
+    /** D 类全局表 + tenants + JobRunr 系统表（S 类）：不注入。 */
     private static final Set<String> NO_TENANT_COLUMN_TABLES = Set.of(
-            "users", "auth_tokens", "passports", "system_settings", "tenants");
+            "users", "auth_tokens", "passports", "system_settings", "tenants",
+            "jobrunr_migrations", "jobrunr_jobs", "jobrunr_recurring_jobs",
+            "jobrunr_backgroundjobservers", "jobrunr_metadata");
 
     /** B 类共享目录表。 */
     private static final Set<String> SHARED_CATALOG_TABLES = Set.of(

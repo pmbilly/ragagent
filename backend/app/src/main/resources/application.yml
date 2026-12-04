@@ -170,6 +170,22 @@ springdoc:
   api-docs:
     enabled: ${SPRINGDOC_ENABLED:false}
 
+# JobRunr 调度器存储：V3 已建表；运行时角色无 CREATE，禁止自建。
+# worker/dashboard 在 P1-2 JR-2/JR-4 再打开；当前只建基座不接队列。
+jobrunr:
+  database:
+    skip-create: true
+  job-scheduler:
+    enabled: true
+  background-job-server:
+    enabled: ${JOBRUNR_WORKER_ENABLED:false}
+  dashboard:
+    enabled: ${JOBRUNR_DASHBOARD_ENABLED:false}
+  jobs:
+    default-number-of-retries: 3
+  miscellaneous:
+    allow-anonymous-data-usage: false
+
 logging:
   level:
     com.ragagent: ${LOG_LEVEL:INFO}

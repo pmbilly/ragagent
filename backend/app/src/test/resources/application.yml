@@ -1,5 +1,15 @@
 # 测试专用：契约/单元测试不依赖外部 postgres/redis
 spring:
+  # JR-1 只建基座、不接队列：测试档排除 JobRunr 自动配置（H2 的 TestSchema 在上下文之后才建表，
+  # StorageProvider 会先校验空库）。JR-2 需要用 JobRunr 的测试走真 PG IT 单独装配。
+  autoconfigure:
+    exclude:
+      - org.jobrunr.spring.autoconfigure.JobRunrAutoConfiguration
+      - org.jobrunr.spring.autoconfigure.storage.JobRunrInMemoryStorageAutoConfiguration
+      - org.jobrunr.spring.autoconfigure.storage.JobRunrMongoDBStorageAutoConfiguration
+      - org.jobrunr.spring.autoconfigure.storage.JobRunrDocumentDBStorageAutoConfiguration
+      - org.jobrunr.spring.autoconfigure.storage.JobRunrSqlStorageAutoConfiguration
+      - org.jobrunr.spring.autoconfigure.metrics.JobRunrMetricsAutoConfiguration
   flyway:
     enabled: false
   datasource:
@@ -42,6 +52,17 @@ mybatis-plus:
     map-underscore-to-camel-case: true
   global-config:
     banner: false
+
+# 单测/契约测试不启动 JobRunr worker/dashboard，也不访问 jobrunr_* 表。
+jobrunr:
+  database:
+    skip-create: true
+  job-scheduler:
+    enabled: false
+  background-job-server:
+    enabled: false
+  dashboard:
+    enabled: false
 
 logging:
   level:

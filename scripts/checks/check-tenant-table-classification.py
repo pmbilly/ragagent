@@ -7,7 +7,7 @@
 
   F1 覆盖：`migrations/versioned/V*.sql` 里的每张表都在
      `scripts/baselines/tenant-table-classification.json` 有且只有一个条目；分类里不得有已不存在的表
-  F2 列一致：A 类 `columnState=present` 必须有 `tenant_id`；`pending` 必须还没有该列
+  F2 列一致：S 类为运行时系统表（无 tenant_id、不挂 RLS），跳过列规则；A 类 `columnState=present` 必须有 `tenant_id`；`pending` 必须还没有该列
      （加列批次必须同步把状态改成 present，否则红）；B 类必须有 `tenant_id` 与内置信号；
      C 类租户键必须存在；带 `tenant_id` 的表只能是 A/B（`users` 是登记的 D 类例外）
   F3 已随 TenantFilterGuard 退役删除；`probeRegistry` 仅保留为测试/评审线索
@@ -34,7 +34,7 @@ CLASSIFICATION = ROOT / "scripts/baselines/tenant-table-classification.json"
 MIGRATIONS = sorted((ROOT / "migrations/versioned").glob("V*.sql"))
 
 CONSTRAINT_HEADS = {"primary", "unique", "constraint", "foreign", "key", "index", "check"}
-VALID_CLASSES = {"A", "B", "C", "D"}
+VALID_CLASSES = {"A", "B", "C", "D", "S"}
 
 
 def split_top_level(body: str) -> list[str]:
@@ -124,7 +124,7 @@ def main() -> int:
             problems.append(f"F1 分类重复：{table} 出现多次")
         classified[table] = entry
         if entry.get("class") not in VALID_CLASSES:
-            problems.append(f"F1 分类非法：{table} → {entry.get('class')!r}（只允许 A/B/C/D）")
+            problems.append(f"F1 分类非法：{table} → {entry.get('class')!r}（只允许 A/B/C/D/S）")
 
     tables = migration_tables()
     for table in sorted(set(tables) - set(classified)):
@@ -189,7 +189,7 @@ def main() -> int:
 
     counts = {k: sum(1 for e in entries if e.get("class") == k) for k in sorted(VALID_CLASSES)}
     print(
-        f"✓ 租户表分类：{len(tables)} 张表 = A {counts['A']} + B {counts['B']} + C {counts['C']} + D {counts['D']}")
+        f"✓ 租户表分类：{len(tables)} 张表 = A {counts['A']} + B {counts['B']} + C {counts['C']} + D {counts['D']} + S {counts['S']}")
     return 0
 
 

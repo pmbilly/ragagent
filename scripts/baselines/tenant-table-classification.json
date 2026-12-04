@@ -1,10 +1,11 @@
 {
-  "note": "57 张表的租户分类单一事实源（方案 docs/internal/plans/tenant-plugin-rls-remediation-2026-11-26.md §5）。新增或删除表必须先改这里，scripts/checks/check-tenant-table-classification.py 会与 migrations/versioned 和 TenantFilterGuard.TENANT_TABLES 三方对账。",
+  "note": "62 张表的租户分类单一事实源（57 应用表 + 5 JobRunr 系统表）（方案 docs/internal/plans/tenant-plugin-rls-remediation-2026-11-26.md §5）。新增或删除表必须先改这里，scripts/checks/check-tenant-table-classification.py 会与 migrations/versioned 和 TenantFilterGuard.TENANT_TABLES 三方对账。",
   "classes": {
     "A": "普通直接租户表：tenant_id = 当前租户 OR 合法 system",
     "B": "平台内置目录共享读表：当前租户 + 平台内置行；内置行只由系统通道写",
     "C": "租户主体表：id = 当前租户 OR 合法 system",
-    "D": "全局身份/安全元数据：system-only，无租户等值策略"
+    "D": "全局身份/安全元数据：system-only，无租户等值策略",
+    "S": "运行时系统表（JobRunr 调度器）：无 tenant_id、不挂 RLS；只由调度器/管理面板访问"
   },
   "tables": [
     {"table": "audit_logs", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
@@ -63,6 +64,11 @@
     {"table": "wiki_folders", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
     {"table": "wiki_page_issues", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
     {"table": "wiki_page_revisions", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
-    {"table": "wiki_pages", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true}
+    {"table": "wiki_pages", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
+    {"table": "jobrunr_migrations", "class": "S", "probeRegistry": false},
+    {"table": "jobrunr_jobs", "class": "S", "probeRegistry": false},
+    {"table": "jobrunr_recurring_jobs", "class": "S", "probeRegistry": false},
+    {"table": "jobrunr_backgroundjobservers", "class": "S", "probeRegistry": false},
+    {"table": "jobrunr_metadata", "class": "S", "probeRegistry": false}
   ]
 }

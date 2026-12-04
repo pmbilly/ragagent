@@ -44,8 +44,8 @@ class SchemaBaselineContractTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    /** 方案 §2.1 的物理表数；{@code flyway_schema_history} 不计入。 */
-    private static final int APP_TABLE_COUNT = 57;
+    /** 方案 §2.1 的物理表数 + V3 的 5 张 JobRunr 系统表；{@code flyway_schema_history} 不计入。 */
+    private static final int APP_TABLE_COUNT = 62;
 
     /** V11 把 5 张无租户列的表补齐后，含 {@code tenant_id} 的表为 53 张（方案 §2.1 的 48 为 V11 前口径）。 */
     private static final int TENANT_TABLE_COUNT = 53;
@@ -54,9 +54,11 @@ class SchemaBaselineContractTest {
     private static final Set<String> NULLABLE_TENANT_TABLES =
             Set.of("skills", "tenant_api_keys", "users");
 
-    /** 无 {@code tenant_id} 的表：认证系统通道、公共护照、全局设置、租户自身。 */
+    /** 无 {@code tenant_id} 的表：认证系统通道、公共护照、全局设置、租户自身、JobRunr 系统表。 */
     private static final Set<String> TABLES_WITHOUT_TENANT =
-            Set.of("auth_tokens", "passports", "system_settings", "tenants");
+            Set.of("auth_tokens", "passports", "system_settings", "tenants",
+                    "jobrunr_migrations", "jobrunr_jobs", "jobrunr_recurring_jobs",
+                    "jobrunr_backgroundjobservers", "jobrunr_metadata");
 
     private SchemaBaselineContractTest() {
     }
@@ -84,6 +86,12 @@ class SchemaBaselineContractTest {
         Map<String, Integer> counts = new LinkedHashMap<>();
 
         Set<String> compositeTables = stringSet(exceptions.path("compositeKeyTables"));
+        Set<String> systemTables = new LinkedHashSet<>();
+        for (JsonNode table : classification.path("tables")) {
+            if ("S".equals(table.path("class").asText())) {
+                systemTables.add(table.path("table").asText());
+            }
+        }
         Set<String> softDeleteTables = stringSet(exceptions.path("softDeleteTables"));
         Map<String, Set<String>> publicReferences = publicReferences(exceptions);
 
@@ -95,12 +103,12 @@ class SchemaBaselineContractTest {
 
             Set<String> tables = new LinkedHashSet<>(columns.keySet());
             checkTables(tables, classification, findings, counts);
-            checkIds(tables, compositeTables, columns, connection, findings, counts);
+            checkIds(tables, compositeTables, columns, connection, findings, counts, systemTables);
             checkTenantColumns(tables, columnIndex, findings, counts);
             checkModelsCode(tables, columnIndex, connection, findings, counts);
             checkTimestamps(columnIndex, findings, counts);
             checkSoftDelete(tables, softDeleteTables, columnIndex, connection, findings, counts);
-            checkRls(tables, connection, findings, counts);
+            checkRls(tables, connection, findings, counts, systemTables);
             checkPolicies(classification, connection, findings, counts);
             checkReferences(columnIndex, publicReferences, findings, counts);
             checkSequencesAndDefaults(columnIndex, exceptions, findings, counts);
@@ -134,11 +142,11 @@ class SchemaBaselineContractTest {
 
     private static void checkIds(Set<String> tables, Set<String> compositeTables,
                                  Map<String, Set<String>> columns, Connection connection,
-                                 List<String> findings, Map<String, Integer> counts)
-            throws SQLException {
+                                 List<String> findings, Map<String, Integer> counts,
+                                 Set<String> systemTables) throws SQLException {
         Map<String, List<String>> primaryKeys = primaryKeys(connection);
         for (String table : tables) {
-            if (compositeTables.contains(table)) {
+            if (compositeTables.contains(table) || systemTables.contains(table)) {
                 continue;
             }
             Set<String> columnNames = columns.getOrDefault(table, Set.of());
@@ -304,8 +312,8 @@ class SchemaBaselineContractTest {
     // ── RLS 与策略 ─────────────────────────────────────────────────────────
 
     private static void checkRls(Set<String> tables, Connection connection,
-                                 List<String> findings, Map<String, Integer> counts)
-            throws SQLException {
+                                 List<String> findings, Map<String, Integer> counts,
+                                 Set<String> systemTables) throws SQLException {
         Map<String, boolean[]> flags = new TreeMap<>();
         try (Statement statement = connection.createStatement();
              ResultSet rs = statement.executeQuery("""
@@ -319,6 +327,9 @@ class SchemaBaselineContractTest {
             }
         }
         for (String table : tables) {
+            if (systemTables.contains(table)) {
+                continue;
+            }
             boolean[] f = flags.getOrDefault(table, new boolean[]{false, false});
             if (!f[0] || !f[1]) {
                 finding(findings, counts, "rls",
@@ -341,6 +352,9 @@ class SchemaBaselineContractTest {
         }
         for (JsonNode table : classification.path("tables")) {
             String name = table.path("table").asText();
+            if ("S".equals(table.path("class").asText())) {
+                continue;
+            }
             String expected = expectedPolicy(table.path("class").asText());
             if (expected == null) {
                 finding(findings, counts, "policyClass",

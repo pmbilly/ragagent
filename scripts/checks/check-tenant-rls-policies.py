@@ -33,6 +33,7 @@ POLICY_BY_CLASS = {
           "tenant_directory_update", "tenant_directory_delete"],
     "C": ["tenant_isolation"],
     "D": ["system_only"],
+    "S": [],
 }
 V11_TABLES = ["embeddings", "messages", "knowledge_processing_spans",
               "knowledge_tag_relations", "resource_access_grants"]
@@ -70,6 +71,8 @@ def main() -> int:
         policies.setdefault(name, set()).add(table)
 
     for table, klass in sorted(tables.items()):
+        if klass == "S":
+            continue
         if table not in enabled:
             problems.append(f"R2 缺 ENABLE ROW LEVEL SECURITY：{table}")
         if table not in forced:
@@ -100,9 +103,9 @@ def main() -> int:
         if not tightened and not inline:
             problems.append(f"R5 缺 tenant_id NOT NULL：{table}")
 
+    counts = {k: sum(1 for v in tables.values() if v == k) for k in POLICY_BY_CLASS}
     if verbose:
-        counts = {k: sum(1 for v in tables.values() if v == k) for k in POLICY_BY_CLASS}
-        print(f"  表 {len(tables)}（A {counts['A']} · B {counts['B']} · C {counts['C']} · D {counts['D']}）")
+        print(f"  表 {len(tables)}（A {counts['A']} · B {counts['B']} · C {counts['C']} · D {counts['D']} · S {counts['S']}）")
         print(f"  ENABLE {len(enabled)} · FORCE {len(forced)} · 策略组 {len(policies)}")
 
     if problems:
@@ -110,7 +113,7 @@ def main() -> int:
         for p in problems:
             print("   " + p)
         return 1
-    print(f"✓ RLS 策略：{len(tables)} 表全部 ENABLE+FORCE，策略与分类一致；角色/函数/授权齐备")
+    print(f"✓ RLS 策略：{len(tables)} 表（S 系统表 {counts['S']} 张不挂 RLS）ENABLE+FORCE 与策略一致；角色/函数/授权齐备")
     return 0
 
 
