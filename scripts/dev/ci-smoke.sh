@@ -37,7 +37,7 @@ trap cleanup EXIT
 
 echo "==> smoke: $(basename "$JAR") on :$PORT"
 (
-    cd "$ROOT/backend/app"
+    cd "$ROOT"
     SERVER_PORT="$PORT" \
     DB_HOST="${DB_HOST:-localhost}" \
     DB_PORT="${DB_PORT:-15432}" \
