@@ -717,6 +717,57 @@ test(backend): 建立 17 域 Spring Modulith 结构模型
 docs: 登记 Modulith 公开面与依赖矩阵
 ```
 
+### 9.6 实施结果：公开面与依赖矩阵（2026-12-04）
+
+**证据对账**：源码 import 得到 36 条非 wiki/api 边 + 4 条 customer 源边；Modulith 初始 3086 条违例按目标包分布为 api 2587 / wiki 215 / knowledge 109 / support 90 / fileserve 41 / datasource 25 / web 11 / sql 8。两套证据在“源域 → 目标域”上完全一致；没有任何跨域 `dto` 依赖，也没有模块级环。
+
+**Named Interface 清单**：
+
+| 逻辑名 | 登记包 | 消费者 |
+|---|---|---|
+| `api` | 17 个域根 `api`，以及 `knowledge.api.{catalog,chunk,config,error,faq,image,kb,parser,projection,prompt,text,wiki}` | 全部跨域 api 引用（2587） |
+| `wiki` | `knowledge.wiki.api` | session（94） |
+| `runtime` | `agenttools.{datasource,knowledge,sql,web,wiki}` | session（274） |
+| `support` | `storage.support` | session / channel / knowledge（90） |
+| `fileserve` | `storage.fileserve` | session / channel / knowledge（41） |
+| `dto` | 仅 BM-4 的 `favorite.dto` 样板；当前无跨域 dto 消费者 | 无 |
+
+**17 域 allowedDependencies**（无依赖的域显式空数组）：
+
+```text
+agentmanagement: audit :: api, auth :: api, knowledge :: api, model :: api
+agenttools:      auth :: api, knowledge :: api, websearch :: api
+audit:           {}
+auth:            audit :: api, storage :: api
+channel:         agentmanagement :: api, audit :: api, customer :: api, knowledge :: api,
+                 mcp :: api, storage :: fileserve, storage :: support
+customer:        audit :: api
+datasource:      audit :: api, knowledge :: api
+favorite:        {}
+initialization:  knowledge :: api, storage :: api
+knowledge:       audit :: api, auth :: api, model :: api, storage :: api,
+                 storage :: fileserve, storage :: support, vectorstore :: api, websearch :: api
+mcp:             {}
+memory:          auth :: api, customer :: api
+model:           {}
+session:         agentmanagement :: api, agenttools :: api, agenttools :: runtime,
+                 auth :: api, channel :: api, customer :: api, knowledge :: api,
+                 knowledge :: wiki, mcp :: api, memory :: api, storage :: api,
+                 storage :: fileserve, storage :: support, websearch :: api
+storage:         {}
+vectorstore:     {}
+websearch:       audit :: api, auth :: api
+```
+
+**特殊面处理决定**：
+
+- `knowledge.wiki.api` 原方案未列；实际被 session 直接消费 7 个类。登记 `wiki` 逻辑名，不开放 `knowledge.wiki` 整包（D-01 仍保留内嵌子域事实）。
+- `storage.support/fileserve` 按包登记，只给真实消费者声明；不把 storage 标 OPEN。
+- `agenttools` 五个运行面包合并为 `runtime`，只给 session 声明；不允许新增消费域。
+- `mcp.McpWiring` 是唯一域根 public 类型，当前无跨域消费者；BM-5D 计划等价移到 `mcp.config` 并同步装配点清单，避免 unnamed root 公开面。
+
+**脚本修正**：`check-domain-contracts.py` 的 `DOMAINS` 补 `customer` 后，实际边从 36 变 40（新增 `customer→audit` 等 4 条，全部 level-ok），strict 通过；未执行整份 `--write`，避免 340 行基线重写掩盖审查。`可收紧 4 处` 为既有陈旧类，留待既有专项。
+
 ---
 
 ## 10. BM-4：favorite 纵向样板
@@ -976,7 +1027,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 | BM-0 基线冻结 | 已完成 |  | `mvn -B clean verify` 绿（app 4723 / framework 241 / model-runtime 299 / retrieval 158 / agent-engine 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过 | 见 D-06～D-08 |
 | BM-1 Boot 3.5.16 | 已完成 |  | `mvn -B clean verify` 绿（4723 / 241 / 299 / 158 / 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过；版本守卫红态探针有效 | 2 处已确认契约差异：JSON 列号 4→1、OpenAPI 3 处中文描述修正 |
 | BM-2 17 域模型 | 已完成 |  | 模块精确 17 域；`mvn -B clean verify` 绿（app 4725 / 其余同基线）；62 守卫；初始违例 3086 条（全部为未暴露 api/特殊面，无模块环） | ArchUnit 由 1.3.0 升 1.4.2（Modulith 传递版本） |
-| BM-3 公开面与依赖台账 | 未开始 |  |  |  |
+| BM-3 公开面与依赖台账 | 已完成 |  | 源码 import + Modulith 3086 违例 + R-3 交叉对账；40 条边；17 域矩阵与 5 个 Named Interface 登记；customer 脚本修正后 strict 绿 | 未执行整份 `--write`（见 D-09） |
 | BM-4 favorite 样板 | 未开始 |  |  |  |
 | BM-5A 基础域 | 未开始 |  |  |  |
 | BM-5B storage/auth | 未开始 |  |  |  |
@@ -1023,6 +1074,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 | D-06 | `mvn clean verify` 末尾 javadoc 分叉重跑 `initialize`，删除 `build/generated-migrations` | 既有构建生命周期问题，不在模块边界批次内修 | 另立构建修复；当前在独立守卫/冒烟前手动恢复 |
 | D-07 | `test-summary.py` 未登记 `SchemaBaselineContractTest` 的条件跳过 | BM-0 已按脚本既定机制登记；不改变测试语义 | 已关闭 |
 | D-08 | 架构测试用裸 `DocumentBuilder` 解析 mapper XML，依赖外网 MyBatis DTD；首次 PG IT 因连接超时误红 | 既有测试健壮性问题，重跑已绿；本批不改测试工具 | 后续改为离线 DTD/EntityResolver |
+| D-09 | `check-domain-contracts.py` 基线仍是 6 条，实际已 40 条；另有 4 处陈旧类可收紧 | 整份 `--write` 会重写 340 行并掩盖审查；本批只补 `customer` 清单 | 既有域间契约专项 |
 
 ### 14.5 BM-0 基线证据（2026-12-04）
 
@@ -1054,6 +1106,14 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 - 初始违例 3086 条，全部为 `depends on non-exposed type`，无模块环；按目标一级子包：api 2587、wiki 215、knowledge 109、support 90、fileserve 41、datasource 25、web 11、sql 8。该计数只作诊断，不是永久基线。
 - 结论：所有违例都能由 `api` + `wiki`（knowledge.wiki.api）+ `runtime`（agenttools 五个运行面）+ `support/fileserve`（storage）覆盖，无需 dto 公开面（当前零跨域 dto 依赖）。
 - 证据目录：`build/assessment/boot-modulith/modulith/`（已 gitignore，不提交）。
+
+### 14.8 BM-3 台账证据（2026-12-04）
+
+- 源码 import：466 条 api 引用 + 55 条特殊面（storage.support 43 / fileserve 12、agenttools 运行面 48、knowledge.wiki.api 7）；customer 源边 4 条（`customer→audit` 等），补 `DOMAINS` 后实际 40 条边 / 276 类，strict 通过。
+- Modulith 3086 条违例与 import 边在源/目标域上完全一致；2587 条 api 可全部由 `api` Named Interface 覆盖，其余由 `wiki`/`runtime`/`support`/`fileserve` 覆盖。
+- `check-domain-contracts.py` 未 `--write`：基线仍为 6 条；`--list` 的 4 条客户侧新增边均为 level-ok，不触发棘轮。整份重写会把 340 行现状一次性吞进基线，留 D-09。
+- 根 public 类型盘点：仅 `com.ragagent.mcp.McpWiring`（@Configuration，无跨域消费者）；BM-5D 等价移到 `mcp.config` 并同步装配点清单。
+- 证据目录：`build/assessment/boot-modulith/modulith/domain-contracts-list.txt`（已 gitignore）。
 
 ---
 
