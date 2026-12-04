@@ -30,7 +30,7 @@
 - **OTLP 换官方 jar**：`io.opentelemetry.proto:opentelemetry-proto:**1.3.2-alpha**`（POM 依赖 protobuf 3.23.4，与仓内 3.25.5 同线）；不选最新 1.7.0-alpha（protobuf 4.31 与 docreader protoc 3.25.5 生成链冲突）。删除仓库根 `otlp-proto/` 4 份 proto、framework protobuf 插件、Dockerfile COPY 与游离目录白名单。
 - **逐字节金样**：`OtlpHttpExporterTest#encodingGolden` 记录确定性 span 的 protobuf sha256 `913b11bb…`、LEN 431；切换官方 jar 后仍一致。
 - **终验**：`mvn -B clean verify` framework **243**（+金样）、model-runtime 299（跳1）、retrieval 158、agent 168、app 4732（跳1）；63 守卫；冒烟 `/health=200`、文档 404。提交 `651e893b7`。
-- **JR-0/JR-1/JR-2**：JobRunr **9.0.1** + V3 五系统表（S 类）+ V4/V5 outbox（`not_before`/`max_retries`/TaskID 去重）；五队列（memory/chunk/question/wiki/datasource）全部切 outbox→JobRunr，Redis/InProcess 队列族与 `RetryPolicy`/`RedisTaskQueueCore` 删除。**OSS 无 Spring 事务**（Pro）→ outbox：`JobOutboxWriter` 同事务写行，relay 投递，handler 收口 sent/dead。H2 回滚/提交 3/3、handler 2/2、PG `JobRunrStorageIT` **2/2**（去重+延迟）、app failsafe **43/0/0/0**；full verify app **4691**/framework 236/63 守卫。worker 默认开（`JOBRUNR_WORKER_ENABLED:true`），dashboard 默认关；runtime 端点保持 Lite（D16~D19）。
+- **JR-0/JR-1/JR-2**：JobRunr **9.0.1** + V3 五系统表（S 类）+ V4/V5 outbox（`not_before`/`max_retries`/TaskID 去重）；五队列（memory/chunk/question/wiki/datasource）全部切 outbox→JobRunr，Redis/InProcess 队列族与 `RetryPolicy`/`RedisTaskQueueCore` 删除。**OSS 无 Spring 事务**（Pro）→ outbox：`JobOutboxWriter` 同事务写行，relay 投递，handler 收口 sent/dead。H2 回滚/提交 3/3、handler 2/2、PG `JobRunrStorageIT` **2/2**（去重+延迟）、app failsafe **44/0/0/0**；full verify app **4691**/framework 236/63 守卫。worker 默认开（`JOBRUNR_WORKER_ENABLED:true`），dashboard 默认关；runtime 端点保持 Lite（D16~D19）。
 
 ## 🚩 2026-12-05 蓝图 P0 收官（分支 `v0.12.4`）
 
