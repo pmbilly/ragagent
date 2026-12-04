@@ -518,6 +518,7 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | P1-3 M-0 | 完成（退回自研） | docs 待提交 | `docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`：2.2.0 legacy 支持 2025-11-25；OAuth 注入/池化可；**逐跳 SSRF 与 cancelled 不支持** | 按 D26 退回自研；M-3 改为自研缺口小批，不引入 mcp-core |
 | P1-3 M-2 | 完成 | `f27e43879` | `GateTest` 23/23；GateOptions 去 failClose 字段/环境查找；失败一律 fail-close | 其余 15 处弹性语义未动（编制期已核） |
 | P1-3 M-1 | 完成 | `54eb3c468` | `McpClientProtocolTest` 20/20（含取消用例：服务端收到 cancelled，requestId 一致） | 通知用不带取消的 ctx 发送；`removeCancelListener` 防泄漏 |
+| P1-3 M-3 | 完成（自研缺口登记） | docs | `2026-12-05-mcp-self-developed-gaps.md`：cancelled 已做；list_changed/进度/结构化输出登记不做 | D26 退回自研后的收口 |
 | P1-3 M-4 | 完成（不适用） | docs 待提交 | `2026-12-05-nimbus-oidc-assessment.md`：auth OIDC code exchange/discovery 未实现、mcp 无 JWT/JWKS 校验 | 无可替换的 JOSE 流程；不引入 oauth2-oidc-sdk（D20） |
 | P1-4 | 完成 | docs 待提交 | 三 ADR 落盘 `p1-lock-cache-events-decisions-2026-12-04.md`；Caffeine 0 命中、afterCommit 2 处业务落点、无 Modulith events 工件 | 决策：不引 Redisson / 不立项两级缓存 / 暂不引入 events；重评条件已写 |
 | P1-1 ST-0（→门） | 完成（缓做） | docs 待提交 | §8 v2：触发条件①/②未触发、K5 代价成立；无 GO 信号，按推荐继续缓做 | 未创建依赖/未改会话/未动 auth_tokens；登记 D20 偏离 |

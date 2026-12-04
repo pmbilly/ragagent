@@ -20,7 +20,7 @@
 - **P1-1 ST-0**：`sa-token-migration-2026-11-22.md` §8 v2——触发条件①C 端登录未立项、②多端会话无新需求，仅剩③团队拍板；K5（Redis 故障扩大到控制台全挂）与 3~5 天代价成立。**无 GO 信号，按推荐继续缓做**，未创建依赖/未改会话/未动 auth_tokens（D20/D21）。
 - **P1-3 M-0**：`docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`——MCP SDK 2.2.0 legacy 支持 2025-11-25、OAuth 注入与池化可，但 **JDK HttpClient 无逐跳 SSRF 钩子、源码无 `notifications/cancelled`**；按 D26 退回自研，M-3 改为自研缺口小批，不引入 mcp-core。
 - **P1-3 M-4**：`2026-12-05-nimbus-oidc-assessment.md`——auth OIDC 的 code exchange/discovery 未实现、mcp OAuth 不校验 JWT/JWKS，无手写 JOSE 流程可收编；**不引入 Nimbus**（不适用，非暂缓）。
-- **P1-3 M-1/M-2**：取消时向服务端发 `notifications/cancelled`（requestId 一致、reason=user cancelled；`McpClientProtocolTest` 20/20）；删除审批 `RAGAGENT_AGENT_TOOL_APPROVAL_FAIL_OPEN` 开关，策略查询失败一律 fail-close（`GateTest` 23/23）。M-4 Nimbus 未做。
+- **P1-3 M-1/M-2/M-3**：取消时发 `notifications/cancelled`（20/20）；删除审批 fail-open 开关（23/23）；自研缺口登记（list_changed/进度/结构化输出不做）见 `2026-12-05-mcp-self-developed-gaps.md`。M-4 Nimbus 不适用。
 
 ## 🚩 2026-12-05 P1-5 依赖收尾 + JR-0 盘点（分支 `v0.12.4`）
 
