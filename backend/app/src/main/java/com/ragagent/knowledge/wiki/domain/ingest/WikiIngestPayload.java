@@ -17,7 +17,7 @@ import com.ragagent.framework.tracing.langfuse.TracingContext;
  * 这五个键是 {@code lf_*} 平铺追踪载具的一部分（四个域的队列载荷同形），键名刻意保持
  * snake 并保留空值省略——前缀是防撞名的命名空间，见 HANDOFF 边界清单。</p>
  *
- * <p>载荷只在单 JVM 内的 {@code InProcessWikiIngestTaskQueue} 流动（死信留档除外），
+ * <p>载荷经 outbox + JobRunr 流动（死信留档除外），
  * 自有键名即 Java 字段名（camelCase），键序随声明序。</p>
  */
 // 键序显式钉住：分量上的 @JsonInclude 会让 Jackson 2 把该属性提前，不能依赖声明序。

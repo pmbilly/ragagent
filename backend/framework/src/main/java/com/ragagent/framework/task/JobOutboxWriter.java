@@ -1,7 +1,12 @@
 package com.ragagent.framework.task;
 
 import com.ragagent.framework.persistence.Ids;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
 
 /**
  * 事务性 outbox 写入端：把“提交后要执行的任务”与业务写在同一事务里落库。
@@ -13,12 +18,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <p><b>调用约束</b>：必须在已开启的 Spring 事务内调用（{@link JdbcTemplate} 会复用事务连接）；
  * 本类不自行开事务——否则又回到“入队独立提交”的老问题。handler 必须幂等（at-least-once）。</p>
  */
+@Component
 public final class JobOutboxWriter {
 
     private static final String INSERT = """
             INSERT INTO public.job_outbox
-                (id, tenant_id, job_type, payload, dedupe_key, status, attempts, created_at)
-            VALUES (?, ?, ?, ?, ?, 'pending', 0, now())
+                (id, tenant_id, job_type, payload, dedupe_key, status, attempts, created_at, not_before, max_retries)
+            VALUES (?, ?, ?, ?, ?, 'pending', 0, now(), ?, ?)
             """;
 
     private final JdbcTemplate jdbc;
@@ -35,7 +41,19 @@ public final class JobOutboxWriter {
      * @param payloadJson 已序列化的任务载荷
      * @param dedupeKey   可选去重键；relay 侧按它做幂等/合并
      */
-    public void append(long tenantId, String jobType, String payloadJson, String dedupeKey) {
+    public boolean append(long tenantId, String jobType, String payloadJson, String dedupeKey) {
+        return append(tenantId, jobType, payloadJson, dedupeKey, Duration.ZERO, 3);
+    }
+
+    /** 带首次执行延迟的投递（relay 只取 not_before 已到期的行）。 */
+    public boolean append(long tenantId, String jobType, String payloadJson, String dedupeKey,
+            Duration delay) {
+        return append(tenantId, jobType, payloadJson, dedupeKey, delay, 3);
+    }
+
+    /** 完整投递：延迟 + 重试预算；dedupeKey 冲突（已有 pending 同键）返回 false。 */
+    public boolean append(long tenantId, String jobType, String payloadJson, String dedupeKey,
+            Duration delay, int maxRetries) {
         if (tenantId <= 0) {
             throw new IllegalArgumentException("job_outbox.tenant_id must be positive");
         }
@@ -45,6 +63,15 @@ public final class JobOutboxWriter {
         if (payloadJson == null || payloadJson.isBlank()) {
             throw new IllegalArgumentException("job_outbox.payload must not be blank");
         }
-        jdbc.update(INSERT, Ids.next(), tenantId, jobType, payloadJson, dedupeKey);
+        Duration effective = delay == null || delay.isNegative()
+                ? Duration.ZERO : delay;
+        Timestamp notBefore = Timestamp.from(Instant.now().plus(effective));
+        try {
+            jdbc.update(INSERT, Ids.next(), tenantId, jobType, payloadJson, dedupeKey, notBefore,
+                    Math.max(maxRetries, 0));
+            return true;
+        } catch (DuplicateKeyException duplicate) {
+            return false;
+        }
     }
 }

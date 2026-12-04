@@ -31,7 +31,7 @@ import org.springframework.stereotype.Service;
  * <b>进程内虚拟线程执行器</b>（{@code newVirtualThreadPerTaskExecutor}）——<b>没有跨实例队列</b>。
  * 多副本部署时，上传请求落到哪个副本就由哪个副本处理；进程重启会丢掉在飞任务
  * （由启动恢复任务扫 pending 补投）。跨实例队列只覆盖<b>富化子任务</b>
- * （{@code RedisQuestionGenerationTaskQueue} 等，见 {@code KnowledgeRedisWiring}）。</p>
+ * （`JobOutboxQuestionGenerationQueue` / `JobOutboxChunkExtractQueue` → JobRunr）。</p>
  * <p>状态机：pending →(CAS)→ processing →（无富化子任务）→ completed +
  * enable_status=enabled + processed_at；任一步失败 → failed + error_message；
  * deleting/cancelled 检查点短路。</p>

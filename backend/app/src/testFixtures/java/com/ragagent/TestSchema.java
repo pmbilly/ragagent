@@ -951,7 +951,8 @@ public final class TestSchema {
                 "payload VARCHAR NOT NULL, dedupe_key VARCHAR(128), status VARCHAR(16) NOT NULL DEFAULT 'pending'," +
                 "attempts INT NOT NULL DEFAULT 0, last_error VARCHAR," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
-                "sent_at TIMESTAMP WITH TIME ZONE)");
+                "sent_at TIMESTAMP WITH TIME ZONE, not_before TIMESTAMP WITH TIME ZONE," +
+                "max_retries INT NOT NULL DEFAULT 3)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS jobrunr_metadata (" +
                 "id VARCHAR(156) PRIMARY KEY, name VARCHAR(92) NOT NULL, owner VARCHAR(64) NOT NULL," +
                 "\"value\" VARCHAR NOT NULL, createdAt TIMESTAMP NOT NULL, updatedAt TIMESTAMP NOT NULL)");

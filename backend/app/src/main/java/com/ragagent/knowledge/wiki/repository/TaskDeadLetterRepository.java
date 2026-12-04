@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 死信档案仓储。
  *
  * <p>写入方：服务层重试处理器（每个耗尽批内重试预算的 op 写一行）。队列层不直接写本表
- * ——队列换成进程内虚拟线程队列（见 {@code InProcessWikiIngestTaskQueue}），
+ * ——队列迁 outbox + JobRunr（{@code WikiIngestOutboxHandler}），
  * 队列层的归档由该实现自行处理。</p>
  *
  * <p>读取是运维驱动的：按 scope 列查（定位单个 KB）、按 task_type 列查

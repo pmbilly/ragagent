@@ -4,8 +4,8 @@ package com.ragagent.framework.task;
  * 任务队列的公共契约：命名、启停与测试钩子。
  *
  * <p>各域的投递方法保留自己的语义（有的带 taskId/重试上限/超时，有的带延迟），
- * 不强行归一成一个 {@code submit}——那会丢掉去重与重试语义。H4b 迁到统一基座时，
- * 由基座实现本接口的完整版本（lease / renew / progress / retry / park）。</p>
+ * 不强行归一成一个 {@code submit}——那会丢掉去重与重试语义。传输已统一为
+ * outbox + JobRunr；本接口只留域名、启停与测试钩子的稳定面。</p>
  */
 public interface TaskQueue {
 

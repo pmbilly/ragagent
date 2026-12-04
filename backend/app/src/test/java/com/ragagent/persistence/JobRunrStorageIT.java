@@ -2,6 +2,18 @@ package com.ragagent.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
+import com.ragagent.datasource.domain.sync.DataSourceSyncTaskQueue;
+import com.ragagent.datasource.domain.sync.TaskInitiator;
+import com.ragagent.datasource.task.JobOutboxDataSourceSyncQueue;
+import com.ragagent.framework.task.JobOutboxWriter;
+import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestPayload;
+import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestTask;
+import com.ragagent.knowledge.wiki.repository.ingest.JobOutboxWikiIngestQueue;
+import com.ragagent.memory.domain.extraction.MemoryExtractPayload;
+import com.ragagent.memory.runtime.JobOutboxMemoryExtractQueue;
+import java.time.Duration;
 import javax.sql.DataSource;
 import org.jobrunr.configuration.JobRunr;
 import org.jobrunr.jobs.JobId;
@@ -63,5 +75,42 @@ class JobRunrStorageIT {
                     Integer.class, id.toString())).as("job 已落 jobrunr_jobs").isEqualTo(1);
             admin.update("DELETE FROM jobrunr_jobs WHERE id = ?", id.toString());
         }
+    }
+
+    @Test
+    @DisplayName("outbox 队列：TaskID 去重与延迟落 not_before")
+    void outboxQueuesDedupeAndDelay() throws Exception {
+        var pg = PostgresTenantIsolationInfra.start();
+        JdbcTemplate admin = new JdbcTemplate(new DriverManagerDataSource(
+                pg.getJdbcUrl(), PostgresTenantIsolationInfra.ADMIN_USER,
+                PostgresTenantIsolationInfra.ADMIN_PASSWORD));
+        JobOutboxWriter writer = new JobOutboxWriter(admin);
+
+        JobOutboxWikiIngestQueue wiki = new JobOutboxWikiIngestQueue(writer);
+        String payload = new ObjectMapper().writeValueAsString(
+                new WikiIngestPayload(910003L, "kb-1", "zh"));
+        assertThat(wiki.enqueue(new WikiIngestTask(WikiIngestTask.TYPE_WIKI_INGEST, payload,
+                Duration.ZERO, 3, Duration.ZERO, "wiki-t-1"))).isTrue();
+        assertThat(wiki.enqueue(new WikiIngestTask(WikiIngestTask.TYPE_WIKI_INGEST, payload,
+                Duration.ZERO, 3, Duration.ZERO, "wiki-t-1"))).isFalse();
+
+        JobOutboxDataSourceSyncQueue sync = new JobOutboxDataSourceSyncQueue(writer);
+        DataSourceSyncPayload syncPayload = new DataSourceSyncPayload(
+                TaskInitiator.empty(), "manual", "ds-1", 910003L, "log-1", false, 0);
+        assertThat(sync.enqueue(syncPayload, "dssync:ds-1:202612050200", 3,
+                Duration.ofMinutes(30))).isEqualTo(DataSourceSyncTaskQueue.Outcome.ENQUEUED);
+        assertThat(sync.enqueue(syncPayload, "dssync:ds-1:202612050200", 3,
+                Duration.ofMinutes(30))).isEqualTo(DataSourceSyncTaskQueue.Outcome.TASK_ID_CONFLICT);
+
+        JobOutboxMemoryExtractQueue memory = new JobOutboxMemoryExtractQueue(writer);
+        memory.enqueue(new MemoryExtractPayload(910003L, "s-1", "sess-1", "m-1", "model", "zh"),
+                Duration.ofSeconds(30));
+        assertThat(admin.queryForObject("""
+                SELECT count(*) FROM job_outbox
+                 WHERE job_type = 'memory:extract' AND not_before > now()
+                """, Integer.class)).isEqualTo(1);
+
+        assertThat(admin.queryForObject("SELECT count(*) FROM job_outbox", Integer.class)).isEqualTo(3);
+        admin.update("DELETE FROM job_outbox");
     }
 }

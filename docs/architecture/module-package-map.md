@@ -8,11 +8,11 @@
 
 | 模块 | 主码包根 | 包数 | Java 文件 | 控制器 |
 |---|---|---:|---:|---:|
-| `:framework` | `framework` | 23 | 212 | 1 |
+| `:framework` | `framework` | 23 | 209 | 1 |
 | `:model-runtime` | `modelruntime` | 24 | 239 | 0 |
 | `:retrieval-engine` | `retrieval` | 20 | 149 | 0 |
 | `:agent-engine` | `agentengine` | 13 | 142 | 0 |
-| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 347 | 2327 | 69 |
+| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 347 | 2329 | 69 |
 
 ## 17 个业务域（:app）
 
@@ -29,7 +29,7 @@
 | `initialization` | `com.ragagent.initialization` | 22 | 1 |
 | `knowledge` | `com.ragagent.knowledge` | 647 | 18 |
 | `mcp` | `com.ragagent.mcp` | 184 | 5 |
-| `memory` | `com.ragagent.memory` | 122 | 1 |
+| `memory` | `com.ragagent.memory` | 121 | 1 |
 | `model` | `com.ragagent.model` | 59 | 4 |
 | `session` | `com.ragagent.session` | 259 | 8 |
 | `storage` | `com.ragagent.storage` | 114 | 3 |

@@ -91,14 +91,12 @@ graph TD
 | 装配点 | 负责什么 |
 |---|---|
 | `DataSourceWiring` | 数据源连接器注册（`ConnectorRegistry`），连接器实现全在本域 |
-| `DataSourceTaskQueueWiring` | 本域任务队列的 Memory/Redis 实现选择 |
 | `EmbedWiring` | 嵌入渠道运行时装配（消费会话域端口） |
 | `ImRuntimeWiring` | IM 渠道运行时叶节点装配（入站闸门/出站格式化器） |
 | `KnowledgeRedisWiring` | 知识域进度/索引队列与锁的 Redis 实现选择 |
 | `KnowledgeProcessWiring` | 入库主链路阶段装配（取文本/分块/索引/收口） |
 | `McpWiring` | MCP 服务与工具发现装配（客户端与协议实现在本域） |
 | `McpOAuthWiring` | MCP OAuth 授权链装配 |
-| `MemoryTaskQueueWiring` | 记忆抽取队列的实现选择 |
 | `QaWiring` | chat 管线装配：17 个插件类与管线端口适配器都是本域内部类型 |
 | `StorageUrlWiringConfig` | 存储 URL 签名策略（策略与 provider 面都在本域） |
 | `WikiRedisWiring` | wiki 队列与分布式锁的 Redis 实现选择 |

@@ -44,7 +44,7 @@ import org.springframework.stereotype.Component;
  * {@code KnowledgeRedisWiring} 同一开关）。不用 {@code REDIS_ADDR} 非空判断：
  * 只把 Redis 用于 IM/embed 等其它面的部署会被误判成分布式，卡住的知识行**永不复位**
  * （前端永远转圈，HousekeepingService 只判 failed 不重投）。同理数据源同步日志按
- * {@code datasource.redis-enabled} 判断——三个开关各管各的任务基础设施。</p>
+ * {@code jobrunr.background-job-server.enabled} 判断——知识 Redis 面与 JobRunr worker 各管各的任务基础设施。</p>
  *
  * <p>判死仍需谨慎：知识 Redis 面装配时另一副本可能仍在处理同一知识，启动钩子无法区分
  * 孤儿与积压——那是 HousekeepingService 的职责（检查 span 活动与真队列）。</p>
@@ -77,25 +77,25 @@ public class StartupTaskRecovery {
     private final KnowledgeRecycleService recycleService;
     /** 知识 Redis 面是否装配（= {@code KnowledgeRedisWiring} 的同一开关）。 */
     private final boolean knowledgeRedisEnabled;
-    /** 数据源任务队列是否装配 Redis 版（= {@code DataSourceTaskQueueWiring} 的同一开关）。 */
-    private final boolean datasourceRedisEnabled;
+    /** JobRunr worker 是否启用（数据源任务已迁 outbox，worker 开启即视为分布式执行）。 */
+    private final boolean datasourceDistributed;
 
     public StartupTaskRecovery(SyncLogRepository syncLogRepository,
             KnowledgeStartupRecovery knowledgeRecovery,
             KnowledgeRecycleService recycleService,
             @Value("${knowledge.redis-enabled:false}") boolean knowledgeRedisEnabled,
-            @Value("${datasource.redis-enabled:false}") boolean datasourceRedisEnabled) {
+            @Value("${jobrunr.background-job-server.enabled:false}") boolean datasourceDistributed) {
         this.syncLogRepository = syncLogRepository;
         this.knowledgeRecovery = knowledgeRecovery;
         this.recycleService = recycleService;
         this.knowledgeRedisEnabled = knowledgeRedisEnabled;
-        this.datasourceRedisEnabled = datasourceRedisEnabled;
+        this.datasourceDistributed = datasourceDistributed;
     }
 
     @EventListener(ApplicationReadyEvent.class)
     @IgnoreTenant(purpose = "启动恢复：跨租户重置 pending 任务")
     public void resetPendingTasks() {
-        resetPendingTasks(knowledgeRedisEnabled, datasourceRedisEnabled);
+        resetPendingTasks(knowledgeRedisEnabled, datasourceDistributed);
     }
 
     /** 测试便捷重载：两面同值（生产路径走 {@link #resetPendingTasks()} 的注入开关）。 */
@@ -108,7 +108,7 @@ public class StartupTaskRecovery {
  *
  * @param knowledgeDistributed 知识 Redis 面已装配（{@code knowledge.redis-enabled}）——
  * 此时另一副本可能仍在处理同一知识，启动钩子不敢判死
- * @param syncDistributed 数据源同步队列已装配 Redis 版（{@code datasource.redis-enabled}）
+ * @param syncDistributed 数据源任务由 JobRunr worker 分布式执行（{@code jobrunr.background-job-server.enabled}）
  */
     void resetPendingTasks(boolean knowledgeDistributed, boolean syncDistributed) {
         try {

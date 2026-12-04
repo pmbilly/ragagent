@@ -26,10 +26,6 @@
       "reason": "用法说明生成：纯 LLM HTTP 调用"
     },
     {
-      "prefix": "backend/framework/src/main/java/com/ragagent/framework/task/",
-      "reason": "任务队列内核：租户随 payload 传递，由提交方负责上下文"
-    },
-    {
       "prefix": "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/",
       "reason": "检索引擎并发：JdbcTemplate/外部引擎不经过租户拦截器，租户由检索参数携带"
     },
@@ -48,10 +44,6 @@
     {
       "prefix": "backend/app/src/main/java/com/ragagent/knowledge/service/HousekeepingService.java",
       "reason": "sweepLoop→runSweep 内 TenantSystemScope 系统清扫"
-    },
-    {
-      "prefix": "backend/app/src/main/java/com/ragagent/knowledge/wiki/repository/ingest/InProcessWikiIngestTaskQueue.java",
-      "reason": "wiki 任务 handler 入口 WikiBatchExecutor.enterTenantScope(payload.tenantId)"
     },
     {
       "prefix": "backend/app/src/main/java/com/ragagent/knowledge/wiki/repository/ingest/InProcessWikiInflightLimiter.java",
@@ -96,6 +88,14 @@
     {
       "prefix": "backend/framework/src/main/java/com/ragagent/framework/stream/StreamStopWatcher.java",
       "reason": "停流监视：Redis 轮询 + 取消回调"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/config/JobOutboxRelay.java",
+      "reason": "outbox 中继：drain 内用 TenantSystemScope 跨租户扫描，提交点不携带业务租户"
+    },
+    {
+      "prefix": "backend/app/src/main/java/com/ragagent/knowledge/wiki/repository/ingest/WikiIngestOutboxHandler.java",
+      "reason": "超时看门狗只中断执行线程，不访问业务库"
     }
   ],
   "methods": [
@@ -185,16 +185,6 @@
       "reason": "worker 出队后由 ImQaRunner.executeQARequest 设 IM 身份与租户"
     },
     {
-      "file": "backend/app/src/main/java/com/ragagent/datasource/task/InProcessDataSourceSyncTaskQueue.java",
-      "method": "enqueue",
-      "reason": "任务体 DataSourceSyncTaskHandler.handle 按 payload.tenantId 进 TenantScope"
-    },
-    {
-      "file": "backend/app/src/main/java/com/ragagent/datasource/task/InProcessDataSourceSyncTaskQueue.java",
-      "method": "runOnce",
-      "reason": "任务体 DataSourceSyncTaskHandler.handle 按 payload.tenantId 进 TenantScope"
-    },
-    {
       "file": "backend/app/src/main/java/com/ragagent/datasource/task/Scheduler.java",
       "method": "addEntryLocked",
       "reason": "triggerSync 内 TenantSystemScope（跨租户调度通道）"
@@ -203,6 +193,11 @@
       "file": "backend/app/src/main/java/com/ragagent/session/qa/SteerFollowUpRunner.java",
       "method": "run",
       "reason": "execution.execute → QaTurnExecutor → QaAsyncTurnRunner.start 内 TenantScope.run"
+    },
+    {
+      "file": "backend/app/src/main/java/com/ragagent/datasource/task/DataSourceSyncOutboxHandler.java",
+      "method": "handle",
+      "reason": "超时看门狗只中断执行线程，不访问业务库"
     }
   ]
 }

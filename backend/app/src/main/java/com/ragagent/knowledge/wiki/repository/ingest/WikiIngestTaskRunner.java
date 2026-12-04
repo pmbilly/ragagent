@@ -16,8 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 
 /**
- * wiki 任务的<b>执行与归档公共逻辑</b>（{@link InProcessWikiIngestTaskQueue} 与
- * {@link RedisWikiIngestTaskQueue} 共用）。
+ * wiki 任务的<b>执行与归档公共逻辑</b>（outbox/JobRunr 的 {@code WikiIngestOutboxHandler} 使用）。
  *
  * <p>本类只承载"传输无关"的部分：载荷解析、handler 分派（含 Langfuse 任务 span）、
  * 死信归档、任务级终态失败后的槽位收尾、重试延迟公式。

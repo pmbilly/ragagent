@@ -308,6 +308,8 @@ class ArchitectureRulesTest {
     static final Map<String, String> JDBC_BASELINE = Map.ofEntries(
             Map.entry("com.ragagent.framework.task.JobOutboxWriter",
                     "事务性 outbox 写入（与业务同事务；PG/H2 同一 SQL）"),
+            Map.entry("com.ragagent.framework.task.JobOutboxRepository",
+                    "outbox relay 的跨租户扫描/状态收口（SystemScope）"),
             Map.entry("com.ragagent.framework.persistence.DatabaseDialects", "方言探测（收敛点）"),
             Map.entry("com.ragagent.framework.persistence.TenantAwareDataSource",
                     "PG 专有 SQL（app.tenant_id 的 set_config 绑定/清理，连接借出/归还钩子）"),

@@ -178,7 +178,7 @@ jobrunr:
   job-scheduler:
     enabled: true
   background-job-server:
-    enabled: ${JOBRUNR_WORKER_ENABLED:false}
+    enabled: ${JOBRUNR_WORKER_ENABLED:true}
   dashboard:
     enabled: ${JOBRUNR_DASHBOARD_ENABLED:false}
   jobs:

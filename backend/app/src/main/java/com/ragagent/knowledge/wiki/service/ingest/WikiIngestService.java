@@ -20,7 +20,6 @@ import com.ragagent.knowledge.wiki.domain.page.WikiSlugLock;
 import com.ragagent.knowledge.wiki.repository.TaskDeadLetterRepository;
 import com.ragagent.knowledge.wiki.repository.TaskPendingOpsRepository;
 import com.ragagent.knowledge.wiki.repository.ingest.InProcessWikiInflightLimiter;
-import com.ragagent.knowledge.wiki.repository.ingest.InProcessWikiIngestTaskQueue;
 import com.ragagent.knowledge.wiki.repository.ingest.WikiDeletedTombstoneStore;
 import com.ragagent.knowledge.wiki.repository.ingest.WikiInflightLimiter;
 import com.ragagent.knowledge.wiki.repository.ingest.WikiIngestTaskHandler;
@@ -57,7 +56,7 @@ import org.springframework.stereotype.Service;
  *
  * <h2>三处结构性替换</h2>
  * <ol>
- *   <li><b>任务队列 → 进程内虚拟线程队列</b>（{@link InProcessWikiIngestTaskQueue}）：
+ *   <li><b>任务队列 → outbox + JobRunr</b>（{@code JobOutboxWikiIngestQueue}）：
  *       与 {@code KnowledgeProcessWorker} 同模式。延迟、TaskID 合并、
  *       重试预算与超时语义保留；多副本下的协调缺失见该实现注释。</li>
  *   <li><b>Redis → 可插拔端口</b>：{@link WikiSlugLock}（已有）、
@@ -244,12 +243,11 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     /**
      * 任务队列是否为「重启即丢」的进程内实现。
      *
-     * <p>供 {@link WikiPendingOpReplayer} 作启动重放判据：只有队列不持久
-     * （{@link InProcessWikiIngestTaskQueue}）时才需要重放数据库里的孤儿 op；
-     * 换成持久化队列后队列自带重投，重放反而是多余的重复触发。</p>
+     * <p>队列已统一为 outbox + JobRunr（持久化、至少一次），孤儿 op 由队列自身重投；
+     * 启动重放不再需要，固定返回 false。</p>
      */
     public boolean isQueueInProcess() {
-        return taskQueue.getIfAvailable() instanceof InProcessWikiIngestTaskQueue;
+        return false;
     }
 
     /**
@@ -285,7 +283,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
      * 按任务类型分派。
      *
      * <p>队列（
-     * {@link InProcessWikiIngestTaskQueue}）在投递时自己做同样的分派；
+     * outbox/JobRunr 的 handler）在投递/执行时自己做同样的分派；
      * 本方法保留为显式的分派入口，供手工投递（测试、运维重放）使用。</p>
      *
      * @param taskType    {@link WikiIngestTask#TYPE_WIKI_INGEST} 或 {@code _FINALIZE}

@@ -66,7 +66,7 @@ import org.springframework.stereotype.Service;
  * <ol>
  *   <li>任务对象没有可读的"当前第几次尝试"，因此统计日志里不输出 retry 字段。</li>
  *   <li>{@code langfuse.InjectTracing}（HTTP 入口侧的 trace 注入）未接入；
- *       任务侧观测见 {@code InProcessWikiIngestTaskQueue}。</li>
+ *       任务侧观测见 {@code WikiIngestOutboxHandler}。</li>
  * </ol>
  */
 @Service

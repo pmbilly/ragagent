@@ -61,10 +61,6 @@
       "kind": "domain-internal",
       "why": "MCP OAuth 授权链装配：授权流程与存储在本域"
     },
-    "com.ragagent.memory.runtime.MemoryTaskQueueWiring": {
-      "kind": "domain-internal",
-      "why": "记忆抽取队列的实现选择"
-    },
     "com.ragagent.storage.fileserve.StorageUrlWiringConfig": {
       "kind": "domain-internal",
       "why": "存储 URL 签名策略装配：策略与 provider 面都在本域"
@@ -84,10 +80,6 @@
     "com.ragagent.session.qa.config.QaWiring": {
       "kind": "domain-internal",
       "why": "chat 管线装配：17 个插件类与管线端口适配器都是本域内部类型，上移会把域内实现拉进组合根"
-    },
-    "com.ragagent.datasource.config.DataSourceTaskQueueWiring": {
-      "kind": "domain-internal",
-      "why": "本域任务队列的 Memory/Redis 实现选择"
     },
     "com.ragagent.knowledge.config.KnowledgeProcessWiring": {
       "kind": "domain-internal",

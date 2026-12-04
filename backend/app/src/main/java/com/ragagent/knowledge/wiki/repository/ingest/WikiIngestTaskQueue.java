@@ -5,10 +5,8 @@ import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestTask;
 /**
  * wiki 后台任务的投递端口。
  *
- * <p><b>为什么是端口</b>：当前传输实现是<b>进程内虚拟线程队列</b>
- * （{@link InProcessWikiIngestTaskQueue}），与 {@code KnowledgeProcessWorker} 同一取舍
- * （见 {@code docs/known-issues/00-foundation.md}）。端口把"投递语义"与"传输实现"分开，
- * 将来接 Redis / MQ 时只需换一个实现。</p>
+ * <p><b>为什么是端口</b>：当前实现是 outbox + JobRunr（{@code JobOutboxWikiIngestQueue}），
+ * 端口把"投递语义"与"传输实现"分开。</p>
  *
  * <p><b>必须保留的语义</b>（这些是 wiki ingest 正确性的一部分，不是实现细节）：</p>
  * <ol>
@@ -16,8 +14,8 @@ import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestTask;
  *   <li><b>TaskID 合并</b>：带 {@code TaskID} 的任务在已有一个同 id 的任务排队/运行时，
  *       第二次入队<b>不产生新任务</b>。finalize 调度靠它把窗口内的多次触发合并成一次
  *       索引重建；cap 重试与 stale 重检也靠它防惊群。</li>
- *   <li><b>重试预算</b>（{@code MaxRetry}）与<b>重试延迟策略</b>：见
- *       {@link InProcessWikiIngestTaskQueue#retryDelaySeconds}。</li>
+ *   <li><b>重试预算</b>（{@code MaxRetry}）与<b>重试延迟策略</b>：由 JobRunr 重试预算与
+ *       {@code WikiIngestTaskRunner.retryDelaySeconds} 保留。</li>
  *   <li><b>超时</b>（{@code Timeout}）：60 分钟（ingest）/ 30 分钟（finalize）。</li>
  * </ol>
  */

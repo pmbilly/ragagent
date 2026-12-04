@@ -380,7 +380,7 @@
 | `:framework` | `com.ragagent.framework.security` | 平台安全面：加密（AES）、SSRF 守卫/白名单、输入与日志净化、IP 分类、用户名查找。 |
 | `:framework` | `com.ragagent.framework.storage.config` | 存储启动期环境快照与上传上限：framework 侧消费（llm 图片解析兜底、URL 抓取限额）与 app 侧装配共用。 |
 | `:framework` | `com.ragagent.framework.stream` | 共享流类型（会话/控制器与模型运行时共用）：流管理器、流事件批次、跨进程回放载荷。 |
-| `:framework` | `com.ragagent.framework.task` | 平台任务面：Redis 任务队列核心（RedisTaskQueueCore）、 Redis 重试执行循环（RedisRetryingTaskQueue）、进程内执行队列 （InProcessTaskQ |
+| `:framework` | `com.ragagent.framework.task` | 平台任务面：事务性 outbox（JobOutboxWriter / JobOutboxRepository）、 JobRunr worker 的分派口（OutboxTaskHandler）与公共契约（TaskQueue）。 |
 | `:framework` | `com.ragagent.framework.tenant` | 多租户与访问控制（基础设施）：请求级租户上下文（TenantContext 及其跨线程作用域）、租户角色、租户配置读取面、API Key 作用域。 |
 | `:framework` | `com.ragagent.framework.text` | 平台文本与标记卫生面（原 text + html 两包合并）：契约文本原语、繁简转换、 请求语言解析、HTML→Markdown 转换、实体表与转义、路径/文件名/无效字符清洗、 退化检测与码点序比较。 |
 | `:framework` | `com.ragagent.framework.tracing` | 观测技术面：Langfuse/OTLP 适配与 trace 载体注入。 |
