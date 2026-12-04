@@ -113,7 +113,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest req) {
         Locale locale = localeResolver.resolve(req);
         List<String> lines = new ArrayList<>();
-        ex.getAllValidationResults().forEach(r ->
+        ex.getParameterValidationResults().forEach(r ->
                 r.getResolvableErrors().forEach(err -> {
                     String msg = constraintMessage(err.getDefaultMessage(), locale);
                     lines.add(msg.matches("^[a-z][A-Za-z0-9_]*: .*") ? msg : extractField(err) + ": " + msg);

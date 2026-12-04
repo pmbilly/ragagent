@@ -8340,7 +8340,7 @@ export interface components {
             identityRejected?: string;
         };
         /**
-         * @description åå»ºç§æ·è¯·æ±ï¼ä¸å¡å­æ®µä¹å¤ï¼retrieverEngines / *Config / credentials ä¸ºä»»æ JSON éç½®å¼
+         * @description 创建租户请求；业务字段之外，retrieverEngines / *Config / credentials 为任意 JSON 配置值
          * @default null
          */
         CreateTenantRequest: {
@@ -8360,7 +8360,7 @@ export interface components {
             memoryConfig?: unknown;
         };
         /**
-         * @description åå»ºç§æ·ååºï¼*Config / retrieverEngines / credentials ä¸ºä»»æ JSON éç½®å¼
+         * @description 创建租户响应；*Config / retrieverEngines / credentials 为任意 JSON 配置值
          * @default null
          */
         TenantCreateRespVo: {
@@ -8692,7 +8692,7 @@ export interface components {
             expiresAtUnix?: number;
         };
         /**
-         * @description å­å¨å¼æè¿éæ§æ£æµï¼provider ä¹å¤çé®ä¸ºå¯¹åºå¼æçéç½®å¯¹è±¡
+         * @description 存储引擎连通性检测；provider 之外的键为对应引擎的配置对象
          * @default null
          */
         StorageEngineCheckRequest: {

@@ -974,7 +974,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 | 任务 | 状态 | 提交 SHA | 实际验证 | 遗留/偏差 |
 |---|---|---|---|---|
 | BM-0 基线冻结 | 已完成 |  | `mvn -B clean verify` 绿（app 4723 / framework 241 / model-runtime 299 / retrieval 158 / agent-engine 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过 | 见 D-06～D-08 |
-| BM-1 Boot 3.5.16 | 未开始 |  |  |  |
+| BM-1 Boot 3.5.16 | 已完成 |  | `mvn -B clean verify` 绿（4723 / 241 / 299 / 158 / 168）；62 守卫；前端 861；真 PG IT 41/0/0/0；冒烟通过；版本守卫红态探针有效 | 2 处已确认契约差异：JSON 列号 4→1、OpenAPI 3 处中文描述修正 |
 | BM-2 17 域模型 | 未开始 |  |  |  |
 | BM-3 公开面与依赖台账 | 未开始 |  |  |  |
 | BM-4 favorite 样板 | 未开始 |  |  |  |
@@ -991,13 +991,13 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 
 | 范围 | BM-0 run/failure/error/skipped | BM-1 | BM-7 | 差异解释 |
 |---|---|---|---|---|
-| framework | 241 / 0 / 0 / 0 |  |  |  |
-| model-runtime | 299 / 0 / 0 / 1 |  |  | 跳过为 `RemoteApiChatTest.liveRemoteApiChat`（无 provider key，白名单） |
-| retrieval-engine | 158 / 0 / 0 / 0 |  |  |  |
-| agent-engine | 168 / 0 / 0 / 0 |  |  |  |
-| app | 4723 / 0 / 0 / 1 |  |  | 无 PG 环境时 `SchemaBaselineContractTest` 条件跳过；PG 运行 4723 / 0 / 0 / 0 |
-| 真 PG IT | failsafe 41 / 0 / 0 / 0 |  |  | 报告门槛 20 + 9，零跳过 |
-| 前端 | 861 / 0 |  |  | type-check、check:api、build 同批通过 |
+| framework | 241 / 0 / 0 / 0 | 241 / 0 / 0 / 0 |  |  |
+| model-runtime | 299 / 0 / 0 / 1 | 299 / 0 / 0 / 1 |  | 跳过为 `RemoteApiChatTest.liveRemoteApiChat`（无 provider key，白名单） |
+| retrieval-engine | 158 / 0 / 0 / 0 | 158 / 0 / 0 / 0 |  |  |
+| agent-engine | 168 / 0 / 0 / 0 | 168 / 0 / 0 / 0 |  |  |
+| app | 4723 / 0 / 0 / 1 | 4723 / 0 / 0 / 1 |  | 无 PG 环境时 `SchemaBaselineContractTest` 条件跳过；PG 运行 4723 / 0 / 0 / 0 |
+| 真 PG IT | failsafe 41 / 0 / 0 / 0 | 41 / 0 / 0 / 0 |  | 报告门槛 20 + 9，零跳过 |
+| 前端 | 861 / 0 | 861 / 0 |  | type-check、check:api、build 同批通过 |
 
 ### 14.3 依赖变化登记
 
@@ -1034,6 +1034,17 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 - 冒烟：`/health=200`、`/v3/api-docs=404`、`/scalar=404`。
 - Docker：`ragagent-server:ci` 构建通过；镜像内 `/app/app.jar` 与 `/app/build/generated-migrations/V1__baseline.sql` 均存在，`VERSION=boot35-modulith`。
 - 证据目录：`build/assessment/boot-modulith/baseline/`（已 gitignore，不提交）。
+
+### 14.6 BM-1 升级证据（2026-12-04）
+
+- 依赖实测：Boot 3.5.16、Spring Framework 6.2.19、Jackson 2.21.4、JUnit Platform 1.12.2、Flyway 11.7.2、H2 2.3.232、jakarta.servlet-api 6.0.0；springdoc 2.8.17、MyBatis-Plus 3.5.17 未变。
+- 主码兼容点：`GlobalExceptionHandler` 的 `getAllValidationResults()` 在 Spring 6.2 标记 removal，改 `getParameterValidationResults()`；framework 主码 `-Werror` 下编译通过。
+- 全量：`mvn -B clean verify` 绿（4723 / 241 / 299 / 158 / 168；62 守卫）；前端 861/0 且 `check:api` 逐字一致；真 PG IT 41/0/0/0；冒烟 `/health=200`、文档 404/404；版本守卫红态探针（3.5→3.4）非零退出，恢复后绿。
+- 已确认契约差异：
+  1. `mb-apc-put-badjson.json` 的 Jackson 非法 JSON 诊断 `column: 4 → 1`；错误码、message、语义不变。
+  2. OpenAPI 三处中文 description 由历史双重编码乱码修正为正确中文；语义比对路径/schema 零变化；同步重生成 `frontend/packages/api-client/src/schema.d.ts`（仅 3 行注释）。
+- 未变项：`@MockBean` 两处仅 deprecation warning（测试编译不启用 `-Werror`），不在 BM-1 混入替换。
+- 证据目录：`build/assessment/boot-modulith/boot-3.5.16/`（已 gitignore，不提交）。
 
 ---
 
