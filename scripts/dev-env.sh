@@ -83,6 +83,12 @@ export LANGFUSE_SECRET_KEY="${LANGFUSE_SECRET_KEY:-$(env_value LANGFUSE_SECRET_K
 export LANGFUSE_ENVIRONMENT="${LANGFUSE_ENVIRONMENT:-$(env_value LANGFUSE_ENVIRONMENT)}"
 export LANGFUSE_DEBUG="${LANGFUSE_DEBUG:-$(env_value LANGFUSE_DEBUG)}"   # true 时打导出成功日志
 
+# 知识图谱（Neo4j，可选）：未配置 = 图谱页提示未启用；启用后连不上 = 启动失败。
+export NEO4J_ENABLE="${NEO4J_ENABLE:-$(env_value NEO4J_ENABLE)}"
+export NEO4J_URI="${NEO4J_URI:-$(env_value NEO4J_URI)}"
+export NEO4J_USERNAME="${NEO4J_USERNAME:-$(env_value NEO4J_USERNAME)}"
+export NEO4J_PASSWORD="${NEO4J_PASSWORD:-$(env_value NEO4J_PASSWORD)}"
+
 # 注：指令型技能自 B57 起**入库**（skills 表，平台级），宿主技能目录
 # （ragagent.skills.host-dirs / RAGAGENT_SKILLS_HOST_DIRS）已退役，不再注入。
 
