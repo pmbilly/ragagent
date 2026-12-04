@@ -4,7 +4,8 @@
 # 2026-09-30 增：包结构守卫（环 / 分层棘轮，scripts/check-package-cycles.py）。
 # 2026-10-02 增（B10）：架构规则随测试套件跑（boot/src/test/.../arch/ArchitectureRulesTest.java（B165 迁入）：
 #   禁裸 getenv / 属性类必须被 @ConfigurationPropertiesScan 覆盖 / 配置类不得双装配 /
-#   install* 只许装配层调用）——后端 job 的 `mvn -B verify` 即闸门；包级规则仍归上面的 guards job。
+#   install* 只许装配层调用）——后端 job 的 `mvn -B verify` 即闸门；包级规则与 62 项守卫
+#   由 app 的 process-test-classes 统一触发，不再单设重复的 guards job。
 # 真实驱动 IT（Milvus/Elasticsearch，-Pit + Testcontainers）不设 CI job：按拍板改为本地按需执行，
 # 命令见 docs/24-测试体系与质量门禁.md §24.7。
 name: CI
@@ -27,15 +28,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  guards:
-    name: 包结构守卫（环 / 分层棘轮）
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-      # 守卫跑**同一份** scripts/run-guards.sh：本地 `bash scripts/run-guards.sh` 即 CI 同口径。
-      # 本地手敲守卫容易漏开关（如 check-json-key-case 的 --strict 默认只报告）⇒ 本地绿而 CI 红。
-      - name: 守卫（单一入口：scripts/run-guards.sh；条数以实际输出为准，本地同口径）
-        run: bash scripts/run-guards.sh
   backend:
     name: 后端 build + test + spotless
     runs-on: ubuntu-24.04
