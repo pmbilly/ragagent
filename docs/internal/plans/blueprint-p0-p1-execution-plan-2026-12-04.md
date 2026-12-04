@@ -511,7 +511,7 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | P0 终验 | 完成 | — | 2026-12-05 `mvn -B clean verify`：app 4732/0/0/1、framework 242、model-runtime 299（跳1）、retrieval 158、agent 168；守 63；前端 861 + 全检查 + build；冒烟 `/health=200`、文档 404 | 真 PG IT 41 未变（P0-1 跳过） |
 | P1-5a/b | 完成 | `651e893b7` | 依赖树 net.devh 零残留、grpc 全 1.66.0；OTLP 金样 sha256 切换前后逐字节一致（LEN 431）；`OtlpHttpExporterTest` 5/5、`DocReaderClientTest` 5/5；full verify 243/299(跳1)/158/168/4732(跳1)，63 守卫，冒烟绿 | OTel proto 选 1.3.2-alpha（protobuf 3.x 线）而非最新 1.7.0-alpha（protobuf 4.x，与仓内 3.25.5 冲突）；starter 删除后需显式 4 个 grpc 依赖，不能裸删 |
 | P1-2 JR-0 | 完成 | `d6d9f9f82` | 27 个相关类定性、入队点、映射与风险落盘 `jobrunr-migration-2026-12-04.md` | JR-1 前置：同事务入队 spike、建表/租户登记、Jackson 版本 |
-| P1-2 JR-1 | 完成 | `2bcc2fca9`、`517c69e8a` | JobRunr 9.0.1 + V3 5 系统表（S 类）+ V4 outbox；H2 同事务回滚/提交 3/3；真 PG `JobRunrStorageIT` 绿（app 角色 enqueue）；63 表/守卫同步 | **OSS 无 Spring 事务集成**（Pro 功能）→ 用户拍板 A：outbox + JobRunr；relay/队列切换进 JR-2 |
+| P1-2 JR-1 | 完成 | `2bcc2fca9`、`517c69e8a`、`5bb0ab24a` | JobRunr 9.0.1 + V3 5 系统表（S 类）+ V4 outbox；full verify app 4735/63 守卫；app failsafe 42/0/0/0（含 JobRunrStorageIT）；`SchemaBaselineContractTest` 63 表 0 mismatch；H2 同事务 3/3 | **OSS 无 Spring 事务集成**（Pro 功能）→ 用户拍板 A：outbox + JobRunr；relay/队列切换进 JR-2 |
 | P1-2 JR-2~4 | 未开始 | | | 待做：outbox relay、五个队列 handler 切换、删 Redis 队列族与替身下沉、dashboard/SystemController |
 | P1-3 M-0 | 完成（退回自研） | docs 待提交 | `docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`：2.2.0 legacy 支持 2025-11-25；OAuth 注入/池化可；**逐跳 SSRF 与 cancelled 不支持** | 按 D26 退回自研；M-3 改为自研缺口小批，不引入 mcp-core |
 | P1-3 M-1/M-2/M-4 | 未开始 | | | M-1 cancelled、M-2 fail-open 删除、M-4 Nimbus |
@@ -522,8 +522,8 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 
 | 范围 | PRE 基线 | 本批各任务后 | 差异解释 |
 |---|---|---|---|
-| framework / model-runtime / retrieval-engine / agent-engine / app | 242 / 299(跳1) / 158 / 168 / 4730(跳1) | 242 / 299(跳1) / 158 / 168 / **4732(跳1)** | +2：ArchUnit 后缀规则（P0-2d）、`DomainCodeMessagesTest` en_US 等价（P0-3） |
-| failsafe（真 PG IT） | 41 | 41（P0-1 跳过） | P0-1 未做，不增 |
+| framework / model-runtime / retrieval-engine / agent-engine / app | 242 / 299(跳1) / 158 / 168 / 4730(跳1) | 243 / 299(跳1) / 158 / 168 / **4735(跳1)** | framework +1（OTLP 金样）；app +5（ArchUnit 规则、en_US 等价、outbox 3）；JobRunr 存储 IT 进 failsafe |
+| failsafe（真 PG IT） | 41 | **42**（+JobRunrStorageIT；P0-1 跳过） | P0-1 未做；JR-1 存储契约新增 1 |
 | 守卫 | 62 | 63（P0-4 +1） | `check-map-budget`；README checks 目录 54→55 |
 | 前端 | 861 | 861（type-check / check:api / check-i18n / scan-i18n-gaps / build 全绿） | P0 不动前端契约 |
 
