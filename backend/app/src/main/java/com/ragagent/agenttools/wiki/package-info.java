@@ -3,4 +3,5 @@
  * 内容重写与路由解析（{@code WikiContentRewrite} / {@code WikiRouteResolver} / {@code WikiScope}）+
  * 页面与索引视图类型（{@code *View} / {@code *Result}）。
  */
+@org.springframework.modulith.NamedInterface("runtime")
 package com.ragagent.agenttools.wiki;

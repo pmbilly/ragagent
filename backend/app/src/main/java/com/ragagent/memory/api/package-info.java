@@ -3,4 +3,5 @@
  *
  * <p>依赖 {@code contract}、{@code memory}；入口 {@link com.ragagent.memory.api.MemoryAccess}。</p>
  */
+@org.springframework.modulith.NamedInterface("api")
 package com.ragagent.memory.api;

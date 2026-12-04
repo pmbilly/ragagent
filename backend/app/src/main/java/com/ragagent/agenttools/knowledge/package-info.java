@@ -4,4 +4,5 @@
  * 与检索排序 / 输出格式化协作者。跨族共享的接缝（{@code DocChunkAssembler} / {@code SearchAuth} /
  * {@code SearchTarget}）留在根包。
  */
+@org.springframework.modulith.NamedInterface("runtime")
 package com.ragagent.agenttools.knowledge;
