@@ -7,8 +7,10 @@
   - 识别 new BizException(...) 与 BizException.<factory>(...)；
   - 形态分类 literal / concat / expression / constant / wrapper。
 
-用法：python3 scripts/tools/error-i18n-inventory.py [--check]
+用法：python3 scripts/tools/error-i18n-inventory.py [--check] [--allowlist [FILE]]
   --check  不写文件，只对账已存在清单与当前扫描是否一致（守卫可用）。
+  --allowlist [FILE]  expression 形态白名单（缺省 expression-allowlist.tsv）：
+            每条按 file+snippet 精确登记实例数；白名单外 expression 或同形新增实例即失败。
 """
 import argparse
 import re
@@ -19,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 BACKEND = ROOT / "backend"
 OUT = ROOT / "docs/internal/plans/error-i18n-baseline/inventory.tsv"
+ALLOWLIST = ROOT / "docs/internal/plans/error-i18n-baseline/expression-allowlist.tsv"
 
 CALL_RE = re.compile(
     r"new\s+BizException\s*\(|BizException\s*\.\s*"
@@ -119,10 +122,35 @@ def domain_of(module: str, path: Path) -> str:
     return module
 
 
+def load_allowlist(path: Path) -> dict[tuple[str, str], int]:
+    entries: dict[tuple[str, str], int] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3:
+            raise SystemExit(f"白名单行缺列（file\\tsnippet\\thits）：{line[:120]}")
+        key = (parts[0], " ".join(parts[1].split()))
+        hits = int(parts[2])
+        if key in entries:
+            raise SystemExit(f"白名单重复键：{key[0]} :: {key[1]}")
+        entries[key] = hits
+    return entries
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--allowlist", nargs="?", const=str(ALLOWLIST), default=None,
+                    help="expression 白名单（缺省 docs/.../expression-allowlist.tsv）")
     args = ap.parse_args()
+
+    allow = {}
+    if args.allowlist:
+        allow_path = Path(args.allowlist)
+        if not allow_path.is_absolute():
+            allow_path = ROOT / allow_path
+        allow = load_allowlist(allow_path)
 
     rows = []
     for module, f in scan_files():
@@ -145,12 +173,40 @@ def main() -> int:
 
     rows.sort(key=lambda r: (r["module"], r["domain"], r["file"], r["line"]))
     total = len(rows)
+    allowlisted = 0
+    problems: list[str] = []
+    if allow:
+        actual = Counter((r["file"], " ".join(r["snippet"].split()))
+                         for r in rows if r["form"] == "expression")
+        seen: Counter = Counter()
+        for r in rows:
+            if r["form"] != "expression":
+                continue
+            key = (r["file"], " ".join(r["snippet"].split()))
+            if key in allow and seen[key] < allow[key]:
+                seen[key] += 1
+                allowlisted += 1
+            else:
+                problems.append(f"未登记 expression：{r['file']}:{r['line']} :: {r['snippet']}")
+        for key, hits in allow.items():
+            got = actual.get(key, 0)
+            if got == 0:
+                problems.append(f"白名单条目失效（代码中已无此形态）：{key[0]} :: {key[1]}")
+            elif got < hits:
+                problems.append(f"白名单条目实例减少（{got}<{hits}）：{key[0]} :: {key[1]}")
+
     forms = Counter(r["form"] for r in rows)
+    if allow:
+        forms["expression"] = sum(1 for r in rows if r["form"] == "expression") - allowlisted
     domains = Counter(r["domain"] for r in rows)
 
     print(f"TOTAL={total}")
     print("FORMS=" + " ".join(f"{k}:{v}" for k, v in sorted(forms.items())))
+    if allow:
+        print(f"ALLOWLISTED={allowlisted}")
     print("DOMAINS=" + " ".join(f"{k}:{v}" for k, v in sorted(domains.items())))
+    for problem in problems:
+        print(f"[ALLOWLIST] {problem}", file=sys.stderr)
 
     tsv = "# module\tdomain\tfile\tline\tform\tsnippet\n" + "".join(
         f"{r['module']}\t{r['domain']}\t{r['file']}\t{r['line']}\t{r['form']}\t{r['snippet']}\n"
@@ -168,8 +224,11 @@ def main() -> int:
                   "若有前置提交改变基线，需重跑生成器并记录差值。")
             return 1
         print("✓ 清单与当前代码一致")
-        return 0
+        return 1 if problems else 0
 
+    if problems:
+        print("✗ 白名单校验失败，拒绝写清单", file=sys.stderr)
+        return 1
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(tsv, encoding="utf-8")
     print(f"✓ 写出 {OUT.relative_to(ROOT)}（{total} 行）")

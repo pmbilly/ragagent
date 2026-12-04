@@ -81,3 +81,13 @@ A～F 语义分类（方案 §5）不在 B0 一次性判定；各域批次迁移
 | 非 BizException 出口清单 | `error-outlets.md` |
 | 资源测试骨架 | `FrameworkMessagesStructureTest`、`AppMessagesStructureTest` + 16 个空 properties |
 | 偏离同步 | 蓝图 5.6-3、roadmap 3.4-1、3.6-4 |
+| expression 白名单（B15） | `expression-allowlist.tsv`（28 实例 / 25 条稳定签名） |
+| 翻译校对状态（B15） | `proofing-status.md`（工程完成 / 发布完成未达成） |
+
+## 7. B15 收尾状态
+
+- 旧设施清理已由 `79173b53c`（2026-11-28）完成，零残留；证据见 `proofing-status.md` §6。
+- 28 处 `expression` 均为**内层已注册业务码透传**，已按 `file + snippet + 精确实例数` 白名单登记；
+  门禁：`python3 scripts/tools/error-i18n-inventory.py --allowlist --check` → `expression:0`（白名单 28/28）。
+- 全量渲染、资源对称、占位符、显式 en-US 等价断言均由现有测试覆盖。
+- **发布完成未达成**：默认英文与 zh-CN 的人工校对尚未进行；其余语种为机器初稿，Agent 不作人工校对声明。

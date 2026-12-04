@@ -1,5 +1,6 @@
 package com.ragagent.config;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -46,5 +47,19 @@ class DomainCodeMessagesTest {
             }
         }
         assertTrue(codes.size() > 900, () -> "注册业务码数量异常：" + codes.size());
+    }
+
+    @Test
+    void explicitEnUsEqualsDefaultBundle() {
+        MessageSourceErrorRenderer renderer =
+                new MessageSourceErrorRenderer(ErrorI18nConfig.defaultErrorMessageSource());
+        Locale enUs = Locale.forLanguageTag("en-US");
+        for (int code : CodeCache.registeredCodes()) {
+            String byDefault = renderer.render(code, Locale.ROOT);
+            String explicit = renderer.render(code, enUs);
+            assertNotNull(byDefault, () -> code + " 默认英文为空");
+            assertEquals(byDefault, explicit,
+                    () -> code + " 显式 en-US 与默认 bundle 文案不一致");
+        }
     }
 }

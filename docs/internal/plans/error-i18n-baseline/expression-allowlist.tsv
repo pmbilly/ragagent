@@ -1,0 +1,27 @@
+# expression 形态白名单（B15）：file	snippet	hits	inner_code	reason
+# 每条都是内层已注册业务码的透传（err.code()/e.code()/参数 DomainCode），不是动态拼接；hits 是精确实例数，新增同形实例会红。
+backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	err.code(), 400, err.args()	2	AgentManagementCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/controller/account/AuthController.java	AppError.of(code, 500).withDetails(e.getMessage())	1	AuthCode / DomainCode 参数	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/controller/account/AuthController.java	AppError.of(reasonCode(result.reason()), AuthCode.LOGIN_INVALID_CREDENTIALS.httpStatus())	1	AuthCode / DomainCode 参数	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/controller/account/AuthController.java	code, 400, e.args()	1	AuthCode / DomainCode 参数	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/controller/account/AuthController.java	code, AuthCode.PASSWORD_POLICY_BASE.httpStatus()	1	AuthCode / DomainCode 参数	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/controller/account/AuthRequestValidator.java	AppError.of(code, 400).withDetails(details)	1	AuthCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantConfigurationService.java	AppError.of(code, 500).withDetails(e.getMessage())	1	TenantCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantManagementService.java	AppError.of(code, 500).withDetails("record not found")	1	TenantCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacException.java	code, 400	1	TenantCode（null 时 FrameworkCode）	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacException.java	code, 403	1	TenantCode（null 时 FrameworkCode）	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacException.java	code, 404	1	TenantCode（null 时 FrameworkCode）	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacException.java	code, 409	1	TenantCode（null 时 FrameworkCode）	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRequestValidator.java	AppError.of(code, 400).withDetails(details)	1	TenantCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	"password must be 8-32 characters and must contain uppercase and lowercase letters, numbers, and special characters".equals(policyError) ? SystemCode.PASSWORD_POLICY_COMPLEX : SystemCode.PASSWORD_POLICY_BASE, 400	1	SystemCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	code, status, args	1	ChannelCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	e.code(), 400, e.args()	1	ChannelCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	code, status, args	1	ChannelCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/datasource/service/DataSourceErrors.java	ds.code(), ds.code().httpStatus()	1	DataSourceCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	code, 400	2	InitializationCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/mcp/service/McpMetadataService.java	code, 500, String.valueOf(e.getMessage())	1	McpCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	AppError.of(fallback, 500).withDetails(err.getMessage())	1	MemoryCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	code, 500	1	SessionCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	code, 503	1	SessionCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	code, 400, args	1	StorageCode	内层已注册业务码透传
+backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	e.code(), 500, e.args()	2	WebSearchCode	内层已注册业务码透传
