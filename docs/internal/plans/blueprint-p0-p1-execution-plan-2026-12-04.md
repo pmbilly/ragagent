@@ -521,7 +521,7 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | P1-3 M-3 | 完成（自研缺口登记） | docs | `2026-12-05-mcp-self-developed-gaps.md`：cancelled 已做；list_changed/进度/结构化输出登记不做 | D26 退回自研后的收口 |
 | P1-3 M-4 | 完成（不适用） | docs 待提交 | `2026-12-05-nimbus-oidc-assessment.md`：auth OIDC code exchange/discovery 未实现、mcp 无 JWT/JWKS 校验 | 无可替换的 JOSE 流程；不引入 oauth2-oidc-sdk（D20） |
 | P1-4 | 完成 | docs 待提交 | 三 ADR 落盘 `p1-lock-cache-events-decisions-2026-12-04.md`；Caffeine 0 命中、afterCommit 2 处业务落点、无 Modulith events 工件 | 决策：不引 Redisson / 不立项两级缓存 / 暂不引入 events；重评条件已写 |
-| P1-1 ST-0（→门） | 完成（缓做） | docs 待提交 | §8 v2：触发条件①/②未触发、K5 代价成立；无 GO 信号，按推荐继续缓做 | 未创建依赖/未改会话/未动 auth_tokens；登记 D20 偏离 |
+| P1-1 ST-0（→门） | 完成（缓做） | docs 待提交 | §8 v2：触发条件①/②未触发、K5 代价成立；2026-12-05 拍板门书面关闭（未收到 GO），按既有拍板继续缓做 | 未创建依赖/未改会话/未动 auth_tokens；关闭记录见 `sa-token-migration-2026-11-22.md` §9 |
 
 ### 14.2 测试数量对账
 
@@ -569,4 +569,4 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | D18 | JobRunr dashboard 需要 admin 鉴权/frame-ancestors 适配；JR-4 拍板项默认“成本高则关闭+文档” | `jobrunr.dashboard.enabled=false`；worker 默认开启（`JOBRUNR_WORKER_ENABLED:true`） |
 | D19 | JR-3 的 InProcess 替身未下沉 testFixtures：五队列已无进程内实现，H2/单测以 mock 端口覆盖 | 直接删除替身（方案 JR-3 允许“实测可接受则删替身”）；JobRunr 只在真 PG IT/生产装配 |
 | D20 | M-4 Nimbus：当前 auth OIDC code exchange/discovery 未实现、MCP OAuth 无 JWT/JWKS 校验，无手写 JOSE 流程可收编 | 不引入 oauth2-oidc-sdk；重评条件见评估文档 |
-| D21 | P1-1 Sa-Token：ST-0 交付后无 GO 信号；触发条件①/②未触发、K5 代价成立 | 按推荐继续缓做并登记偏离；未做任何迁移代码，后续 GO 时继承 WP3a~3e |
+| D21 | P1-1 Sa-Token：ST-0 交付后无 GO 信号；触发条件①/②未触发、K5 代价成立 | 2026-12-05 拍板门书面关闭：维持缓做；未做任何迁移代码，后续 GO 时继承 WP3a~3e（见 `sa-token-migration-2026-11-22.md` §9） |
