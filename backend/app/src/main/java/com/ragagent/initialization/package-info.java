@@ -15,5 +15,6 @@
  *
  * <p>响应中的内层 snake 键（agent config jsonb 族）是跨包登记冻结边界，保持 snake。</p>
  */
-@org.springframework.modulith.ApplicationModule
+@org.springframework.modulith.ApplicationModule(
+        allowedDependencies = {"knowledge :: api", "storage :: api"})
 package com.ragagent.initialization;

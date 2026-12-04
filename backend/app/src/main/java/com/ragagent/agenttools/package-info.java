@@ -10,5 +10,6 @@
  * <p>方向固定为“实现面 → 运行面”：工具契约、注册表、schema 校验与执行预算在
  * {@code agent-engine} 的 {@code agent.tool} 面；本域只实现具体工具，不反向依赖运行面。</p>
  */
-@org.springframework.modulith.ApplicationModule
+@org.springframework.modulith.ApplicationModule(
+        allowedDependencies = {"auth :: api", "knowledge :: api", "websearch :: api"})
 package com.ragagent.agenttools;

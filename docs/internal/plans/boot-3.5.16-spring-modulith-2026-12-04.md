@@ -1033,7 +1033,7 @@ docs: 记录 Boot 3.5 与 Modulith 实施验收
 | BM-5B storage/auth | 已完成 |  | storage 空依赖 + api/support/fileserve；auth 依赖 audit/storage api；违例 2649→2404，storage/auth 目标剩余 0 | 无 |
 | BM-5C customer/channel/agentmanagement | 已完成 |  | 三域显式依赖声明；公开面前置后违例 2404→0，5C 声明后保持 0；62 守卫 | 为消除声明顺序耦合，28 个 Named Interface 先单独提交 |
 | BM-5D datasource/knowledge/memory/mcp | 已完成 |  | 四域显式依赖；McpWiring 等价移入 mcp.config 并同步装配点/包索引/域索引；违例保持 0；62 守卫 | 包索引/overview 的 package-info 计数同步 426→427 |
-| BM-5E agenttools/initialization | 未开始 |  |  |  |
+| BM-5E agenttools/initialization | 已完成 |  | agenttools 依赖 auth/knowledge/websearch api；initialization 依赖 knowledge/storage api；违例保持 0；62 守卫 | 无 |
 | BM-5F session | 未开始 |  |  |  |
 | BM-6 守卫对照 | 未开始 |  |  |  |
 | BM-7 最终验收 | 未开始 |  |  |  |
