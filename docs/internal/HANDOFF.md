@@ -23,6 +23,7 @@
 - **P3-1 D-06**：`backend/app/pom.xml` 的 `prune-generated-migrations` 由 `initialize` 改绑 `generate-resources`，消除 javadoc 分叉"重跑 prune、不重跑 sync"导致的目录丢失。验证：两次 `mvn -B clean verify` 结束后 `build/generated-migrations` 均含 V1~V6；verify 后直接 `ci-smoke` 通过、`run-guards.sh` 64 绿。
 - **红线顺带修复**：`836ad5aa3`（docs comments）改了 `V1__baseline.sql` 两行注释，Flyway checksum 由 -379391668 漂到 -2115991921，dev 库 validate 失败；已按 `b3cf132a1` 原文恢复（checksum 与 dev 库一致），单独提交 `56508c62a`（`fix(migrations)`）。
 - **P3-2 D-05**：`package-cycles.baseline.json` 4 组逐一复核——embedding/provider、rerank/provider、retrieval.engine/9 engines 为守卫 R9 头注已登记的插件模式内聚环；storage `api/fileserve/provider/service/support` 为单域内分层内聚，回边由 `StoragePaths`/`OpenedFile` 两个 `fileserve` 公开面共享类型造成，下沉到 api 会改 3 个外部域 15 处 import 与公开面归属，超出纯等价卫生范畴。结论：**解环 0 组 / 登记保留 4 组**，基线增补 `package_scc_justification`；红态探针（从基线移除 storage 组 → 守卫 `✗ 新增/变形`）有效。
+- **P3-3 D-09**：`check-domain-contracts.py --write` 把基线 `6→40` 条边（276 类）。方案预估新增 34 条，实测 **37 条**——3 条基线边已因 `wiki` 内嵌 `knowledge`、`system` 并入 `auth` 而消失（`knowledge→wiki`/`system→auth`/`wiki→knowledge`），40−3=37。档位：39 条 level-ok（目标 api/dto；`channel→storage`/`knowledge→storage`/`session→storage` 的 fileserve/support 是 storage 公开面）+ 1 条 intra-family。陈旧登记清理：上述 3 条整边 + `session→agentmanagement` 的 `SessionAgentQaService`。红态探针：临时造 `favorite→knowledge.service` import → `✗ 域间依赖方向违规` → 还原。
 
 ## 🚩 2026-12-05 P1-1 Sa-Token 执行（分支 `v0.12.5`）
 

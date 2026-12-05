@@ -60,44 +60,361 @@
     }
   },
   "edges": {
-    "knowledge→wiki": [
-      "ChunkExtractService",
-      "KnowledgeFinalizingStage",
-      "KnowledgeProcessWorker",
-      "QuestionGenerationService"
+    "agentmanagement→audit": [
+      "SkillController"
     ],
-    "session→agenttools": [
-      "AgentEngineAssembler",
-      "AgentToolBackends",
-      "AgentToolKbBackends",
-      "AgentToolWikiBackends",
-      "AgentWebPages",
-      "QaWiring"
+    "agentmanagement→knowledge": [
+      "AgentSuggestedQuestions",
+      "SuggestionScopeResolver"
+    ],
+    "agentmanagement→auth": [
+      "CustomAgentService"
+    ],
+    "agentmanagement→model": [
+      "CustomAgentModelReferenceProvider"
+    ],
+    "agenttools→knowledge": [
+      "DataAnalysisTool",
+      "DatabaseQueryTool",
+      "DocChunkAssembler",
+      "FaqSnippet",
+      "GetDocumentInfoTool",
+      "GrepChunksTool",
+      "KnowledgeSearchOutputFormatter",
+      "KnowledgeSearchRanking",
+      "KnowledgeSearchTool",
+      "ListKnowledgeChunksTool",
+      "QueryKnowledgeGraphTool",
+      "WikiContentRewrite",
+      "WikiFlagIssueTool",
+      "WikiReadIssueTool",
+      "WikiReadPageTool",
+      "WikiReadSourceDocTool",
+      "WikiReplaceTextTool",
+      "WikiRouteResolver",
+      "WikiScope",
+      "WikiSearchTool",
+      "WikiWritePageTool"
+    ],
+    "agenttools→auth": [
+      "WebSearchTool"
+    ],
+    "agenttools→websearch": [
+      "WebFetchTool",
+      "WebSearchTool"
+    ],
+    "auth→storage": [
+      "SystemController",
+      "TenantService",
+      "TenantStorageBackendAdapter"
+    ],
+    "auth→audit": [
+      "SystemAdminController",
+      "SystemAdminUserService",
+      "SystemSettingService",
+      "TenantAPIKeyController",
+      "TenantInvitationService",
+      "TenantMemberService"
+    ],
+    "channel→storage": [
+      "EmbedAuthFilter",
+      "EmbedInteractionController",
+      "ImFormat",
+      "ImOutboundFormatter",
+      "ImRuntimeWiring"
+    ],
+    "channel→agentmanagement": [
+      "Commands",
+      "EmbedChannelPublicController",
+      "EmbedChannelService",
+      "ImChannelLifecycleService",
+      "ImChannelService",
+      "ImCommandSet",
+      "ImExecutionModel",
+      "ImQaRequests",
+      "ImQaRunner",
+      "ImStreamPipeline",
+      "ImTurnOrchestrator"
+    ],
+    "channel→mcp": [
+      "EmbedInteractionController"
+    ],
+    "channel→customer": [
+      "EmbedChannelPresentation",
+      "EmbedChannelPublicController"
+    ],
+    "channel→knowledge": [
+      "EmbedChannelPublicController",
+      "EmbedChannelService",
+      "ImAttachmentPreparer",
+      "ImKnowledgeBridge",
+      "ImTurnOrchestrator"
+    ],
+    "channel→audit": [
+      "EmbedAuditWrites",
+      "EmbedChannelService",
+      "EmbedSsoSecretService"
+    ],
+    "customer→audit": [
+      "CustomerAdminService"
+    ],
+    "datasource→knowledge": [
+      "DataSourceController",
+      "DataSourceCredentialsController",
+      "DataSourceItemWriter",
+      "DataSourceService",
+      "DataSourceSyncContextLoader",
+      "KnowledgeBridge",
+      "KnowledgeTagAutoTagProvider",
+      "MapperKnowledgeBridge"
+    ],
+    "datasource→audit": [
+      "DataSourceService",
+      "DataSourceSyncAuditWriter",
+      "DataSourceSyncResultService"
+    ],
+    "initialization→knowledge": [
+      "InitializationConfigService",
+      "InitializationRequests",
+      "ModelConnectivityTestService",
+      "TextExtractionTestService"
+    ],
+    "initialization→storage": [
+      "InitializationConfigService"
+    ],
+    "knowledge→storage": [
+      "ExtractedImageStore",
+      "KnowledgeBaseBindingService",
+      "KnowledgeBaseController",
+      "KnowledgeBaseFileProxyController",
+      "KnowledgeFileController",
+      "KnowledgeFileService",
+      "LocalStorageService",
+      "StorageReferenceAdapter",
+      "TenantFileStorage"
+    ],
+    "knowledge→vectorstore": [
+      "VectorStoreReferenceAdapter"
+    ],
+    "knowledge→audit": [
+      "FaqBatchFieldUpdater",
+      "FaqEntryCommandService",
+      "KnowledgeBaseQueryService",
+      "KnowledgeTagService",
+      "WikiActivityRecorder",
+      "WikiIngestBatchHandler",
+      "WikiIngestRunner",
+      "WikiPageController"
+    ],
+    "knowledge→auth": [
+      "DocReaderAdminAdapter",
+      "FaqIndexWriter",
+      "KnowledgeBaseCommandService",
+      "KnowledgeMoveService",
+      "ParserEngineCatalog"
+    ],
+    "knowledge→model": [
+      "KnowledgeBaseModelReferenceProvider"
+    ],
+    "knowledge→websearch": [
+      "KnowledgeMaintenanceAdapter"
+    ],
+    "memory→auth": [
+      "MemoryCatalogService",
+      "MemoryConsolidationService",
+      "MemoryController",
+      "MemoryExtractionLlm",
+      "MemoryExtractionModelResolver",
+      "MemoryExtractionService",
+      "MemoryIndexStore",
+      "MemoryInsightService",
+      "MemoryItemStore",
+      "MemoryLexical",
+      "MemoryRecallSelector",
+      "MemoryRecallService",
+      "MemoryRender",
+      "MemoryScopeGate",
+      "MemoryService",
+      "MemoryText",
+      "MemoryTopicResolver",
+      "MemoryTopicStat",
+      "MemoryTrace",
+      "MemoryTranscriptReader",
+      "MemoryVectorService",
+      "MemoryVectorStore",
+      "MemoryWritePipeline"
+    ],
+    "memory→customer": [
+      "CustomerMemoryErasureAdapter",
+      "CustomerMemoryStatsAdapter"
+    ],
+    "session→channel": [
+      "EmbedSessionAdapter",
+      "EmbedSessionCatalogAdapter",
+      "KnowledgeQaController",
+      "Message",
+      "MessageAttachmentListTypeHandler",
+      "MessageController",
+      "MessageImageListTypeHandler",
+      "MessageMapper",
+      "MessageReferenceRewriter",
+      "MessageRepository",
+      "MessageService",
+      "MessageSuggestionPipeline",
+      "MessageSuggestionRespVo",
+      "MessageSuggestionResponse",
+      "MessageSuggestionService",
+      "MessageSuggestionSet",
+      "MessageSuggestionTracer",
+      "MessageViewMapper",
+      "ParsedRequest",
+      "PipelineViews",
+      "QaAsyncTurnRunner",
+      "QaAttachmentResolver",
+      "QaEntryRunner",
+      "QaRequestAssembler",
+      "QaRequestBinder",
+      "QaRequestParser",
+      "QaTurnFinalizer",
+      "QaTurnMessageWriter",
+      "Session",
+      "SessionController",
+      "SessionListItem",
+      "SessionListItemVo",
+      "SessionQaAdapter",
+      "SessionReadService",
+      "SessionRepository",
+      "SessionService",
+      "SessionViewMapper",
+      "SuggestionItemListTypeHandler",
+      "TemporaryDocumentPromptResolver",
+      "TemporaryDocumentService",
+      "UsedMemoryListTypeHandler"
     ],
     "session→memory": [
       "AgentEngineAssembler",
       "AgentToolBackends",
+      "MemoryUsedMemories",
+      "MessageRepository",
+      "MessageTranscriptAdapter",
+      "PluginMemoryAffinity",
+      "PluginMemoryRecall",
+      "PluginQueryUnderstand",
       "QaTurnFinalizer",
+      "QaWiring",
       "SessionAgentQaService"
+    ],
+    "session→knowledge": [
+      "AgentConfigAssembler",
+      "AgentEngineAssembler",
+      "AgentPromptKnowledge",
+      "AgentToolBackends",
+      "AgentToolDataBackends",
+      "AgentToolKbBackends",
+      "AgentToolWikiBackends",
+      "ChatHistoryKnowledgeService",
+      "ChatManage",
+      "ChatReferenceAssembler",
+      "ImageInfoCollector",
+      "MessageService",
+      "ParentChunkMerger",
+      "PipelineCommon",
+      "PipelineProgress",
+      "PluginDataAnalysis",
+      "PluginExtractEntity",
+      "PluginMerge",
+      "PluginQueryExpander",
+      "PluginRerank",
+      "PluginSearch",
+      "PluginSearchEntity",
+      "PluginSearchExecutor",
+      "PluginWikiBoost",
+      "QaAgentConfig",
+      "QaKbScope",
+      "QaMentionTagScope",
+      "QaModelSelection",
+      "QaSearchTargets",
+      "QaWiring",
+      "SessionKnowledgeQaService",
+      "SessionQaFallback",
+      "SessionQaResolution",
+      "SessionService",
+      "TemporaryDocumentController",
+      "TemporaryDocumentProcessor",
+      "TemporaryDocumentService",
+      "TurnInputSnapshot",
+      "TurnInputView"
+    ],
+    "session→storage": [
+      "AgentWebPages",
+      "AgentWebPagesFactory",
+      "ArtifactCollectorWiring",
+      "ArtifactVersions",
+      "KnowledgeQaController",
+      "MessageFileProxyController",
+      "MessageHistoryService",
+      "MessageReferenceRewriter",
+      "QaRequestAssembler",
+      "QaRequestParser",
+      "QaSseOrchestrator",
+      "SessionStreamController",
+      "StreamEventEmitter",
+      "TurnStreamPump"
     ],
     "session→agentmanagement": [
       "AgentConfigAssembler",
+      "AgentResolver",
       "MessageSuggestionService",
       "QaChatManageOverrides",
+      "QaKbScope",
+      "QaMentionTagScope",
+      "QaRequestAssembler",
       "QaRequestParser",
-      "SessionAgentQaService"
+      "SessionQaResolution"
     ],
-    "system→auth": [
-      "SystemAdminController",
-      "SystemAdminUserService",
-      "SystemSettingService"
+    "session→agenttools": [
+      "AgentEngineAssembler",
+      "AgentToolBackends",
+      "AgentToolDataBackends",
+      "AgentToolKbBackends",
+      "AgentToolWebBackends",
+      "AgentToolWikiBackends",
+      "AgentWebPages",
+      "EffectiveRetrievalConfig",
+      "PluginDataAnalysis",
+      "QaWiring"
     ],
-    "wiki→knowledge": [
-      "DefaultWikiChunkCleaner",
-      "DefaultWikiImageEnricher",
-      "DefaultWikiKnowledgeFinalizer",
-      "WikiIngestBatchHandler",
-      "WikiIngestCitePipeline"
+    "session→auth": [
+      "AgentToolWebBackends",
+      "MessageSearch",
+      "MessageService",
+      "PluginSearch",
+      "PluginSearchExecutor",
+      "QaWebSearchParams",
+      "QaWiring"
+    ],
+    "session→websearch": [
+      "AgentToolWebBackends",
+      "PluginSearch",
+      "PluginSearchExecutor",
+      "PluginWebFetch",
+      "QaWebSearchParams",
+      "QaWiring",
+      "SessionService"
+    ],
+    "session→customer": [
+      "CustomerActivityAdapter",
+      "CustomerSessionErasureAdapter"
+    ],
+    "session→mcp": [
+      "AgentStreamBridge"
+    ],
+    "websearch→auth": [
+      "WebSearchBackendsAdapter",
+      "WebSearchRunPort"
+    ],
+    "websearch→audit": [
+      "KnowledgeMaintenancePort"
     ]
   },
   "entity-imports": {
