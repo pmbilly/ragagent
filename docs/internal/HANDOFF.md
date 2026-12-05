@@ -22,6 +22,7 @@
 - `V6__drop_auth_tokens.sql`；实体/仓储/Mapper、schema 片段/RLS、TestSchema 与属主/分类基线 63→62；schema 守卫新增 `DROP TABLE` 解析。
 - OIDC state 密钥改 `RAGAGENT_AUTH_OIDC_STATE_SECRET`（`deploy/env.prod.example`/compose/.env.example 已更新）。
 - 执行记录与偏离 D22~D25：`sa-token-migration-2026-11-22.md` §10；终验见该节 §10.3。
+- **Embed SSO 回归修复**：历史匿名渠道切「可升级/必须登录」保存时 400 `SSO secret is required`——update 终局只有 `requireEnabledSecret`，而 create 才会自动生成；前端也没有先于保存的生成入口。修法：update 同口径 `ensureCreateSecret` 自动补密钥；前端保存前先轮换取得明文，并在无密钥时给显式「生成密钥」按钮。`EmbedContractTest` 新增回归 1 条。
 
 ## 🚩 2026-12-05 P1-4 决策批 + P1-1 ST-0（分支 `v0.12.4`）
 

@@ -458,7 +458,13 @@
                   <t-icon name="file-copy" />
                 </t-button>
               </template>
-              <t-popconfirm v-if="isAdmin" theme="warning" :content="rotateConfirmText"
+              <!-- 未生成时给显式入口：图标式「轮换」在无密钥渠道上语义不可见 -->
+              <t-button v-if="isAdmin && !hasSsoSecret" size="small" variant="outline" theme="primary"
+                :loading="rotatingSso" @click="generateSsoSecret(drawerChannel.id)">
+                <template #icon><t-icon name="add" /></template>
+                {{ $t('embedPublish.ssoSecretGenerate') }}
+              </t-button>
+              <t-popconfirm v-if="isAdmin && hasSsoSecret" theme="warning" :content="rotateConfirmText"
                 :confirm-btn="{ content: $t('embedPublish.ssoSecretRotate'), theme: 'danger' }"
                 :cancel-btn="{ content: $t('common.cancel') }"
                 @confirm="generateSsoSecret(drawerChannel.id)">
@@ -1128,6 +1134,13 @@ const saveForm = async () => {
       agentId: createAgentId.value,
     }
     if (editingId.value) {
+      // 历史匿名渠道切到「可升级/必须登录」：保存前先领一张 SSO 密钥。
+      // 服务端保存响应不回明文；先轮换可让本页立即显示/复制密钥，且保存不再 400。
+      if (form.value.authMode !== 'anonymous' && !hasSsoSecret.value) {
+        const rotated = await rotateSsoSecret(editingId.value)
+        ssoSecretPlain.value = rotated?.ssoSecret || ''
+        revealedSso.value = false
+      }
       const previousAgentId = drawerChannel.value?.agentId
       const res = await updateEmbedChannel(editingId.value, payload)
       MessagePlugin.success(t('embedPublish.updated'))

@@ -319,6 +319,9 @@ public class EmbedChannelService {
     /** update 的终局段：启用的身份模式必须有签名密钥；登录模式变化写审计。 */
     private void finalizeUpdate(long tenantId, EmbedChannelEntity ch, UpdateCommand cmd,
                                 String previousAuthMode) {
+        // 历史匿名渠道切到「可升级/必须登录」且尚无 SSO 密钥：与 create 同口径自动生成，
+        // 否则管理面没有先轮换再保存的入口（保存即 400 SSO secret is required）。
+        EmbedSsoSecretService.ensureCreateSecret(ch, secretCodec);
         EmbedSsoSecretService.requireEnabledSecret(ch);
         String normalizedBefore = ChannelAuthModes.normalize(previousAuthMode);
         String normalizedAfter = ChannelAuthModes.normalize(ch.getAuthMode());

@@ -706,6 +706,31 @@ class EmbedContractTest {
                 .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 200, "emb-pub-mcp-status.json");
     }
 
+    /**
+     * 回归：历史匿名渠道切到「可升级/必须登录」时必须自动补 SSO 密钥。
+     * 之前 update 只做 requireEnabledSecret → 保存 400；管理面又没有先于保存的生成入口。
+     */
+    @Test
+    void anonymousChannelSwitchingToIdentityModeProvisionsSsoSecret() throws Exception {
+        MvcResult created = mockMvc.perform(postJson("/api/admin/v1/agents/" + AG + "/embed-channels",
+                owner, "{\"name\":\"sso-auto\",\"allowedOrigins\":[\"https://a.example.com\"],"
+                        + "\"authMode\":\"anonymous\"}")).andReturn();
+        assertEquals(201, created.getResponse().getStatus(), raw(created));
+        String cid = jsonPath(created, "id");
+
+        MvcResult updated = mockMvc.perform(putJson("/api/admin/v1/embed-channels/" + cid, owner,
+                "{\"authMode\":\"upgradeable\",\"allowedOrigins\":[\"https://a.example.com\"]}"))
+                .andReturn();
+        assertEquals(200, updated.getResponse().getStatus(), raw(updated));
+        assertEquals("upgradeable", jsonPath(updated, "authMode"));
+        assertEquals(true, Boolean.parseBoolean(jsonPath(updated, "hasSsoSecret")), raw(updated));
+
+        MvcResult reveal = mockMvc.perform(post("/api/admin/v1/embed-channels/" + cid
+                + "/reveal-sso-secret", owner, "{}")).andReturn();
+        assertEquals(200, reveal.getResponse().getStatus(), raw(reveal));
+        assertTrue(jsonPath(reveal, "ssoSecret").startsWith("es_"), raw(reveal));
+    }
+
     // create-disabled / create-minimal 的 token（公开面 disabled/交换链要用）
     private String ptokenOff = "";
     private String ptokenMin = "";
