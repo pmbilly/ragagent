@@ -1,19 +1,15 @@
 package com.ragagent.auth.service.account;
 
 import com.ragagent.auth.api.UserPreferences;
-import com.ragagent.auth.domain.AuthToken;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.tenant.Membership;
 import com.ragagent.auth.dto.tenant.TenantRowView;
-import com.ragagent.auth.repository.AuthTokenRepository;
 import com.ragagent.auth.repository.UserRepository;
 import com.ragagent.auth.service.tenant.TenantMemberService;
 import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.framework.text.UnicodeText;
-import io.jsonwebtoken.Claims;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -35,23 +31,17 @@ public class UserSessionService {
 
     static final Logger log = LoggerFactory.getLogger(UserSessionService.class);
 
-    static final String TOKEN_TYPE_ACCESS = "access_token";
-    public static final String TOKEN_TYPE_REFRESH = "refresh_token";
-
-    private final JwtService jwtService;
-    private final AuthTokenRepository authTokenRepo;
+    private final UserTokenService tokens;
     private final UserRepository userRepo;
     private final TenantMemberService memberService;
     private final TenantService tenantService;
     private final LoginTenantResolver loginTenantResolver;
 
-    public UserSessionService(JwtService jwtService,
-                              AuthTokenRepository authTokenRepo,
+    public UserSessionService(UserTokenService tokens,
                               UserRepository userRepo,
                               TenantMemberService memberService,
                               TenantService tenantService) {
-        this.jwtService = jwtService;
-        this.authTokenRepo = authTokenRepo;
+        this.tokens = tokens;
         this.userRepo = userRepo;
         this.memberService = memberService;
         this.tenantService = tenantService;
@@ -68,23 +58,10 @@ public class UserSessionService {
      * @throws LogoutException message 为服务端错误原文，由调用方映射为响应
      */
     public void logout(String tokenString) {
-        String userId = userIdFromSignedToken(tokenString);
-        authTokenRepo.revokeByUserId(IdCodec.required(userId, "userId"));
-    }
-
-    /** 不做 claims 校验的解析：过期令牌也能解出 user_id。 */
-    private String userIdFromSignedToken(String tokenString) {
-        Claims claims;
-        try {
-            claims = jwtService.parseSignedAllowExpired(tokenString);
-        } catch (TokenValidationException e) {
+        String loginId = tokens.logout(tokenString);
+        if (loginId == null || loginId.isBlank()) {
             throw new LogoutException("invalid token");
         }
-        Object raw = claims.get("user_id");
-        if (!(raw instanceof String userId) || UnicodeText.trim(userId).isEmpty()) {
-            throw new LogoutException("invalid user ID in token");
-        }
-        return userId;
     }
 
     // ── refresh ──────────────────────────────────────────────────────────
@@ -98,28 +75,13 @@ public class UserSessionService {
      * @throws RefreshTokenException message 为服务端错误原文，由调用方映射为响应
      */
     public String[] refreshToken(String refreshTokenString) {
-        Claims claims;
+        String userId;
         try {
-            claims = jwtService.parseSigned(refreshTokenString);
-        } catch (TokenValidationException e) {
-            // parseSigned 内含 exp 校验：过期与签名错误走同一分支
-            throw new RefreshTokenException("invalid refresh token");
-        }
-        if (!JwtService.isRefreshTokenClaims(claims)) {
-            throw new RefreshTokenException("not a refresh token");
-        }
-        Object rawUserId = claims.get("user_id");
-        if (!(rawUserId instanceof String userId)) {
-            throw new RefreshTokenException("invalid user ID in token");
-        }
-
-        // 记录缺失与已吊销返回同一文案：避免调用方借此探测令牌是否曾经存在
-        AuthToken record = authTokenRepo.findByToken(refreshTokenString);
-        if (record == null || record.isIsRevoked()) {
+            userId = tokens.refreshLoginId(refreshTokenString);
+        } catch (UserTokenService.RefreshRevokedException e) {
             throw new RefreshTokenException("refresh token is revoked");
-        }
-        if (!TOKEN_TYPE_REFRESH.equals(record.getTokenType())) {
-            throw new RefreshTokenException("not a refresh token");
+        } catch (UserTokenService.InvalidRefreshTokenException e) {
+            throw new RefreshTokenException("invalid refresh token");
         }
 
         User u = getUserById(userId);
@@ -127,8 +89,8 @@ public class UserSessionService {
             throw new RefreshTokenException("record not found");
         }
 
-        // 吊销旧 refresh token（整行写回，updated_at 一并刷新）
-        authTokenRepo.revoke(record);
+        // 旧 refresh 一次性使用；轮换后同一串再放行即“已吊销”
+        tokens.revokeRefresh(refreshTokenString);
 
         // 按 last-active 偏好解析空间后签发
         return generateTokens(u);
@@ -203,42 +165,30 @@ public class UserSessionService {
             throw new SwitchTenantException("record last-active-tenant preference: " + e.getMessage(), e);
         }
 
-        String[] tokens;
+        String[] pair;
         try {
-            tokens = generateTokensForTenant(user, targetTenantId);
+            pair = generateTokensForTenant(user, targetTenantId);
         } catch (RuntimeException e) {
             throw new SwitchTenantException("generate tokens: " + e.getMessage(), e);
         }
 
         // 尽力吊销旧 refresh（失败只记日志，不拖垮切换）
         if (currentRefreshToken != null && !currentRefreshToken.isBlank()) {
-            try {
-                AuthToken record = authTokenRepo.findByToken(currentRefreshToken);
-                if (record != null) {
-                    authTokenRepo.revoke(record);
-                }
-            } catch (RuntimeException e) {
-                log.warn("Failed to revoke previous refresh token during tenant switch", e);
-            }
+            tokens.revokeRefreshQuietly(currentRefreshToken);
         }
 
         List<Membership> memberships = buildLoginMemberships(user, tenant);
         return new LoginResult(true, null, "Workspace switched", user, tenant, memberships,
-                tokens[0], tokens[1]);
+                pair[0], pair[1]);
     }
 
     // ── 令牌签发 ─────────────────────────────────────────────────────────
 
     /**
-     * 签发 access(24h)/refresh(7d) 并各插一条 auth_tokens（插入错误忽略，不使调用失败）。
+     * 签发 access(24h)/refresh(7d)：Sa-Token 双逻辑各建一条会话，不再落 auth_tokens。
      */
     public String[] generateTokensForTenant(User user, long activeTenantId) {
-        String accessToken = jwtService.generateAccessToken(user, activeTenantId);
-        String refreshToken = jwtService.generateRefreshToken(user);
-        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        insertToken(user.getId(), accessToken, TOKEN_TYPE_ACCESS, now.plusHours(24));
-        insertToken(user.getId(), refreshToken, TOKEN_TYPE_REFRESH, now.plusDays(7));
-        return new String[]{accessToken, refreshToken};
+        return tokens.issue(user, activeTenantId);
     }
 
     /** 按登录空间解析结果签发令牌对。 */
@@ -256,19 +206,6 @@ public class UserSessionService {
         return loginTenantResolver.resolve(user);
     }
 
-    private void insertToken(Long userId, String tokenValue, String tokenType, OffsetDateTime expiresAt) {
-        try {
-            AuthToken record = new AuthToken();
-            record.setUserId(userId);
-            record.setToken(tokenValue);
-            record.setTokenType(tokenType);
-            record.setExpiresAt(expiresAt);
-            authTokenRepo.insert(record);
-        } catch (RuntimeException e) {
-            // 落库失败不使登录失败
-            log.warn("Failed to persist {} (user={})", tokenType, userId, e);
-        }
-    }
 
     // ── membership 组装 ──────────────────────────────────────────────────
 

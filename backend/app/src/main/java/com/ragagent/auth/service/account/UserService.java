@@ -2,19 +2,16 @@ package com.ragagent.auth.service.account;
 
 import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.api.UserPreferences;
-import com.ragagent.auth.domain.AuthToken;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.account.LoginRequest;
 import com.ragagent.auth.dto.tenant.Membership;
 import com.ragagent.auth.dto.tenant.TenantRowView;
-import com.ragagent.auth.repository.AuthTokenRepository;
 import com.ragagent.auth.repository.UserRepository;
 import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.UserNameLookup;
 import com.ragagent.framework.tenant.TenantContext;
-import io.jsonwebtoken.Claims;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -41,28 +38,25 @@ public class UserService implements UserNameLookup {
     static final Logger log = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepo;
-    final AuthTokenRepository authTokenRepo;
     final TenantService tenantService;
     private final SystemSettingGateway settingService;
     private final UserRegistrationService registrationService;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     final UserSessionService sessionService;
-    private final JwtService jwtService;
+    private final UserTokenService tokens;
 
     public UserService(UserRepository userRepo,
-                       AuthTokenRepository authTokenRepo,
                        TenantService tenantService,
-                       JwtService jwtService,
+                       UserTokenService tokens,
                        SystemSettingGateway settingService,
                        UserRegistrationService registrationService,
                        UserSessionService sessionService) {
         this.userRepo = userRepo;
-        this.authTokenRepo = authTokenRepo;
         this.tenantService = tenantService;
         this.settingService = settingService;
         this.registrationService = registrationService;
         this.sessionService = sessionService;
-        this.jwtService = jwtService;
+        this.tokens = tokens;
     }
 
     // ── 登录 ─────────────────────────────────────────────────────────────
@@ -120,35 +114,14 @@ public class UserService implements UserNameLookup {
      * @throws TokenValidationException 任一校验失败（消息 = 锁定原文）
      */
     public ValidatedToken validateToken(String tokenString) {
-        Claims claims = jwtService.parseSigned(tokenString);
-
-        Object userIdClaim = claims.get("user_id");
-        if (!(userIdClaim instanceof String userId)) {
-            throw new TokenValidationException("invalid user ID in token");
-        }
-        if (JwtService.isRefreshTokenClaims(claims)) {
-            throw new TokenValidationException("refresh token cannot be used as access token");
-        }
-        if (JwtService.isSandboxTerminalTicketClaims(claims)) {
-            throw new TokenValidationException("terminal ticket cannot be used as access token");
-        }
-
-        AuthToken tokenRecord = authTokenRepo.findByToken(tokenString);
-        if (tokenRecord == null || tokenRecord.isIsRevoked()) {
-            throw new TokenValidationException("token is revoked");
-        }
-        if (UserSessionService.TOKEN_TYPE_REFRESH.equals(tokenRecord.getTokenType())) {
-            throw new TokenValidationException("refresh token cannot be used as access token");
-        }
-
-        User user = getUserById(userId);
+        UserTokenService.AccessToken access = tokens.validateAccess(tokenString);
+        User user = getUserById(access.loginId());
         if (user == null) {
-            // 用户记录不存在 → 同样抛 "record not found"
             throw new TokenValidationException("record not found");
         }
 
         long homeTenantId = user.getTenantId() == null ? 0 : user.getTenantId();
-        long activeTenantId = JwtService.tenantIdFromClaims(claims, homeTenantId);
+        long activeTenantId = access.activeTenantId() > 0 ? access.activeTenantId() : homeTenantId;
         return new ValidatedToken(user, activeTenantId);
     }
 
@@ -373,12 +346,12 @@ public class UserService implements UserNameLookup {
         revokeTokensByUserId(userId);
     }
 
-    /** 吊销该用户全部令牌：is_revoked=true，同时刷 updated_at。 */
+    /** 吊销该用户全部会话（Sa-Token access/refresh 双逻辑）。 */
     public void revokeTokensByUserId(String userId) {
         try {
-            authTokenRepo.revokeByUserId(IdCodec.required(userId, "userId"));
+            tokens.revokeAll(IdCodec.format(IdCodec.required(userId, "userId")), true);
         } catch (BizException e) {
-            // 非法 id 没有可吊销的令牌。
+            // 非法 id 没有可吊销的会话。
         }
     }
 

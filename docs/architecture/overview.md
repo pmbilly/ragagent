@@ -67,7 +67,7 @@ graph TD
 
 ## 装配点（`@Configuration`）
 
-全仓 26 个装配类，由 `scripts/checks/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/baselines/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
+全仓 27 个装配类，由 `scripts/checks/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/baselines/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
 
 **组合根（`:app/config`，12 个）**——跨模块 Bean 的唯一集中地：
 
@@ -86,10 +86,11 @@ graph TD
 | `RoutePolicyWiring` | 统一路由策略装配：381 条角色下限 + 98 条 API-Key 策略灌进同一个 RoutePolicyInterceptor |
 | `WebConfig` | Web 壳：Jackson / CORS / 请求 ID 过滤器与拦截器链（API Key 闸门、信封、RBAC、追踪） |
 
-**域内装配（`:app`，12 个）**——装配的是本域实现或本域数据，因此留在域内；上移会把域内类型拉进组合根：
+**域内装配（`:app`，13 个）**——装配的是本域实现或本域数据，因此留在域内；上移会把域内类型拉进组合根：
 
 | 装配点 | 负责什么 |
 |---|---|
+| `SaTokenWiring` | Sa-Token 运行时基座：Jackson 会话序列化模板 + Redis DAO |
 | `DataSourceWiring` | 数据源连接器注册（`ConnectorRegistry`），连接器实现全在本域 |
 | `EmbedWiring` | 嵌入渠道运行时装配（消费会话域端口） |
 | `ImRuntimeWiring` | IM 渠道运行时叶节点装配（入站闸门/出站格式化器） |

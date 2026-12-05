@@ -1,6 +1,10 @@
 {
   "note": "装配点清单（W1~W4）：每个 @Configuration 类必须在此登记。分类只有三种——composition-root（:boot 组合根，跨模块 Bean 的唯一集中地）、domain-internal（domains 域内装配：装配的是本域实现或本域数据，上移会把域内类型拉进组合根）、module-internal（能力模块自己的基建装配）。新增/删除装配类必须同时改本文件与 docs/architecture/overview.md「装配点」一节，否则 check-wiring-points.py 报红。",
   "points": {
+    "com.ragagent.auth.config.SaTokenWiring": {
+      "kind": "domain-internal",
+      "why": "Sa-Token 运行时基座：Jackson 会话序列化模板 + Redis DAO（域内会话基础设施，上移会把 Sa-Token 类型拉进组合根）"
+    },
     "com.ragagent.config.ConcurrentWiring": {
       "kind": "composition-root",
       "why": "并发原语装配：分布式锁与去重标记的统一端口（DistributedLock/RedisDistributedLock）"

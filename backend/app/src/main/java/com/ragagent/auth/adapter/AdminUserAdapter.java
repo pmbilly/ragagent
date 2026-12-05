@@ -8,9 +8,9 @@ import com.ragagent.auth.api.AuthUserErrors;
 import com.ragagent.auth.api.CreateUserResult;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.tenant.TenantRowView;
-import com.ragagent.auth.repository.AuthTokenRepository;
 import com.ragagent.auth.repository.UserRepository;
 import com.ragagent.auth.service.account.PasswordPolicy;
+import com.ragagent.auth.service.account.UserTokenService;
 import com.ragagent.auth.service.tenant.TenantMemberService;
 import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.framework.error.BizException;
@@ -55,17 +55,17 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
     static final String PASSWORD_SPECIAL_CHARS = "!@#$%^&*()_+-=[]{}|;:,.<>?";
 
     private final UserRepository userRepository;
-    private final AuthTokenRepository authTokenRepository;
+    private final UserTokenService tokens;
     private final TenantService tenantService;
     private final TenantMemberService memberService;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public AdminUserAdapter(UserRepository userRepository,
-                            AuthTokenRepository authTokenRepository,
+                            UserTokenService tokens,
                             TenantService tenantService,
                             TenantMemberService memberService) {
         this.userRepository = userRepository;
-        this.authTokenRepository = authTokenRepository;
+        this.tokens = tokens;
         this.tenantService = tenantService;
         this.memberService = memberService;
     }
@@ -192,7 +192,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
 
     private void revokeTokensByUserId(String userId) {
         try {
-            authTokenRepository.revokeActiveByUserId(IdCodec.required(userId, "user_id"));
+            tokens.revokeAll(IdCodec.format(IdCodec.required(userId, "user_id")), true);
         } catch (RuntimeException e) {
             log.warn("Failed to revoke tokens for user {}", userId, e);
         }

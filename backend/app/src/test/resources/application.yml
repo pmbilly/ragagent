@@ -4,6 +4,9 @@ spring:
   # StorageProvider 会先校验空库）。JR-2 需要用 JobRunr 的测试走真 PG IT 单独装配。
   autoconfigure:
     exclude:
+      # 单测不依赖 Redis：Sa-Token 的 Redis DAO 自动配置会让登录链在无 Redis 时不可用，
+      # 排除后 SaManager 回落进程内默认 DAO（refresh 吊销标记同样生效）。
+      - cn.dev33.satoken.dao.SaTokenDaoForRedisTemplate
       - org.jobrunr.spring.autoconfigure.JobRunrAutoConfiguration
       - org.jobrunr.spring.autoconfigure.storage.JobRunrInMemoryStorageAutoConfiguration
       - org.jobrunr.spring.autoconfigure.storage.JobRunrMongoDBStorageAutoConfiguration

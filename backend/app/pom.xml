@@ -176,7 +176,22 @@
       <artifactId>mysql-connector-j</artifactId>
     </dependency>
 
-    <!-- JWT -->
+    <!-- Sa-Token 会话：core + jackson 序列化 + Redis DAO（不用 starter，避免自动注册
+         请求上下文/CORS/firewall 三个 Servlet filter；鉴权链由本仓自持） -->
+    <dependency>
+      <groupId>cn.dev33</groupId>
+      <artifactId>sa-token-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>cn.dev33</groupId>
+      <artifactId>sa-token-jackson</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>cn.dev33</groupId>
+      <artifactId>sa-token-redis-jackson</artifactId>
+    </dependency>
+
+    <!-- JWT（迁移期仅余沙箱票据/客户身份断言/API principal test-token） -->
     <dependency>
       <groupId>io.jsonwebtoken</groupId>
       <artifactId>jjwt-api</artifactId>

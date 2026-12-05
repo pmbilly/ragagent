@@ -7,9 +7,9 @@ import com.ragagent.audit.api.AuditOutcome;
 import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
-import com.ragagent.auth.repository.AuthTokenRepository;
 import com.ragagent.auth.repository.TenantMemberRepository;
 import com.ragagent.auth.repository.UserRepository;
+import com.ragagent.auth.service.account.UserTokenService;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.persistence.IdCodec;
@@ -57,16 +57,16 @@ public class TenantMemberService {
 
     private final TenantMemberRepository memberRepo;
     private final UserRepository userRepo;
-    private final AuthTokenRepository tokenRepo;
+    private final UserTokenService tokens;
     private final AuditWritePort auditWriter;
 
     public TenantMemberService(TenantMemberRepository memberRepo,
                                UserRepository userRepo,
-                               AuthTokenRepository tokenRepo,
+                               UserTokenService tokens,
             AuditWritePort auditWriter) {
         this.memberRepo = memberRepo;
         this.userRepo = userRepo;
-        this.tokenRepo = tokenRepo;
+        this.tokens = tokens;
         this.auditWriter = auditWriter;
     }
 
@@ -293,7 +293,7 @@ public class TenantMemberService {
             log.warn("RemoveMember cleanup: failed to clear stale tenant pointers for user {} tenant {}", userId, tenantId, e);
         }
         try {
-            tokenRepo.revokeActiveByUserId(uid);
+            tokens.revokeAll(IdCodec.format(uid), true);
         } catch (RuntimeException e) {
             log.warn("RemoveMember cleanup: failed to revoke tokens for user {}", userId, e);
         }
