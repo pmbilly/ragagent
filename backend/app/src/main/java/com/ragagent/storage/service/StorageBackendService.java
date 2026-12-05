@@ -121,7 +121,7 @@ public class StorageBackendService {
         validateForProvider(configOf(b), b.getProvider());
     }
 
-    /** required 检查取固定序（golden 全部用单缺失字段钉住，顺序不进契约） */
+    /** required 检查取固定序（顺序不进契约） */
     public void validateForProvider(StorageConfig c, String provider) {
         String prefix = c.pathPrefix == null ? "" : c.pathPrefix.replace("\\", "/").trim();
         String cleanPrefix = clean(prefix);

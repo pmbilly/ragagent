@@ -50,7 +50,7 @@ public class ModelService implements ModelFactsReader  {
     /**
      * 跨域只读端口的实现（{@link ModelFactsReader}）：只回填调用侧需要的字段。
      *
-     * <p>空值归一为 {@code ""}（与消费方原先的 {@code p == null ? "" : p.getBaseUrl()} 一致；
+     * <p>空值归一为 {@code ""}（消费方按 {@code p == null ? "" : p.getBaseUrl()} 归一；
      * parameters 为 null 时也不会 NPE）。</p>
      */
     @Override

@@ -172,9 +172,9 @@ export async function refreshAccessTokenShared(
  * redirected; a second 401 after a successful refresh is surfaced to the
  * caller without wiping the newly minted session (axios does the same).
  *
- * <p>Embed 访客没有 JWT：给 {@link refreshEmbedToken} 时按"换会话票 + 重放一次"
- * 处理（票 30 分钟过期，页面开久了必然遇到）；不给则维持旧行为（直接上抛）。
- * JWT 平面与嵌入平面的刷新互不串门——嵌入访客既不会被跳登录页，也不会用到 JWT 刷新。</p>
+ * <p>Embed 访客没有平台会话令牌：给 {@link refreshEmbedToken} 时按"换会话票 + 重放一次"
+ * 处理（票 30 分钟过期，页面开久了必然遇到）；不给则直接上抛。
+ * 平台会话平面与嵌入平面的刷新互不串门——嵌入访客既不会被跳登录页，也不会用到平台会话刷新。</p>
  *
  * Returns undefined when a newer send or an abort superseded the replay.
  */

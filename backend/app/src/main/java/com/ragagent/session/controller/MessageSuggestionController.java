@@ -81,6 +81,6 @@ public class MessageSuggestionController {
             @PathVariable("sessionId") String sessionId,
             @RequestBody(required = false) SuggestionEventRequest request) {
         suggestionFacade.recordEvent(sessionId, request);
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 }

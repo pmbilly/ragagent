@@ -45,18 +45,7 @@ public final class SseContract {
     }
 
     /**
-     * **刻意的空实现**。
-     *
-     * <p>为什么是空操作（记录一个踩过的坑）：</p>
-     * <blockquote>
-     *   这现在是空操作，因为：(1) {@code handleComplete} 发出的 {@code complete} 事件
-     *   已经标志流结束；(2) 额外再发一个 {@code done:true} 的空 {@code answer} 事件会
-     *   引起前端问题（多个 done 事件会扰乱状态机）。
-     *   前端应当用 {@code complete} 这个 response_type 判断流已结束。
-     * </blockquote>
-     *
- * <p>保留这个具名方法而不是删掉调用点，让调用序列保持显式——
- * 将来完成信号的语义若有变化，这里有一个明确的落点。</p>
+     * 刻意的空实现：完成由 {@code complete} 事件标志；重复 {@code done} 会扰乱前端状态机。
      */
     public static void sendCompletionEvent(SseSink sink, String requestId) {
         // Intentionally empty（与 response 版同语义：完成由 complete 事件标志）

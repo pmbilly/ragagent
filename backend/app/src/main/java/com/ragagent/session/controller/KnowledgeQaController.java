@@ -186,14 +186,11 @@ public class KnowledgeQaController {
 
     // ── 请求体绑定（绑定错误文案逐字对齐） ───────────────────────────────
 
-    /** 空 body 语义与旧绑定一致（1001001012）。 */
+    /** 空 body 语义：1001001012，400。 */
     private static CreateKnowledgeQARequest requireQaBody(CreateKnowledgeQARequest request) {
         if (request == null) {
             throw new BizException(AppError.of(FrameworkCode.JSON_EMPTY_BODY, 400));
         }
         return request;
     }
-
-    // 曾有的 errorEventText（剥 BizException 取 appError().message()）已删除：
-    // 其前提被线上 A/B 推翻（W5γ5.12），现统一走 BizException.wireText，理由见上面的调用点注释。
 }

@@ -418,7 +418,7 @@ class TenantAPIKeyControllerTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
-        // 200 + 统一外壳（原先 204 空体）
+        // 200 + 统一外壳
         assertThat(result.getResponse().getContentAsString(StandardCharsets.UTF_8))
                 .isEqualTo("{\"code\":0,\"message\":\"ok\",\"data\":null}");
 

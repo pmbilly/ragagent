@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.MvcResult;
 /**
  * MCP 服务 HTTP 层的契约测试。
  *
- * <p>用 MockMvc 走完整过滤链（含登录签发的 JWT），因此角色可见性
+ * <p>用 MockMvc 走完整过滤链（含登录签发的 Sa-Token 会话），因此角色可见性
  * （Admin vs Viewer 的集成细节剥离）是端到端验证的，而不是只测 DTO。</p>
  *
  * <p>RBAC 拦截规则由 WebConfig 注册（本模块不动该文件），故这里不测 403 角色拒绝；

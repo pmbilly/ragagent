@@ -33,7 +33,7 @@ export function stripIncompleteCitationTag(content: string): string {
   return isCitationPrefix ? content.slice(0, start) : content
 }
 
-/** 同 `KnowledgeReferenceLike`：引用载荷一律 camelCase（工具面 2026-10-08 换锚）。 */
+/** 同 `KnowledgeReferenceLike`：引用载荷一律 camelCase。 */
 export type CitationKnowledgeRef = {
   id?: string
   knowledgeId?: string

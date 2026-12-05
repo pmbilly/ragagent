@@ -28,14 +28,12 @@ import org.junit.jupiter.api.Test;
  * Java 侧若图省事用继承或 {@code @JsonUnwrapped}，两个 {@code imPlatform} 会撞成重复键，
  * 或键序由 Jackson 内部规则决定——所以平铺 + 声明序，本测试逐键核对。</p>
  *
- * <h2>这条测试自己踩过的两个坑（都留档）</h2>
+ * <h2>键名与掩码正则的当前约束</h2>
  * <ol>
- *   <li>键名正则最初写成 {@code "([a-z_]+)"}，只匹配下划线命名——Jackson 因字段名带
- *       {@code is} 前缀而多吐出的驼峰重复键（{@code "pinned"}）**整个被正则过滤掉**，
- *       测试全绿而响应是错的。现在用驼峰感知的模式。</li>
- *   <li>同一个坑在**契约测试的掩码正则**里也有一份：`"([a-z_]+)":"<uuid>"` 在键名换成
- *       驼峰后匹配不到，时间戳/UUID 不再被掩码。session 域各契约测试的掩码键模式
- *       必须保持大小写感知（改键名时都要检查这一处）。</li>
+ *   <li>键名正则必须大小写感知：字段名带 {@code is} 前缀时，Jackson 可能输出驼峰键
+ *       （如 {@code "pinned"}），逐键核对不得漏掉。</li>
+ *   <li>session 域契约测试的掩码键模式也必须大小写感知，确保驼峰键名下的时间戳/UUID
+ *       仍被掩码。</li>
  * </ol>
  */
 class SessionJsonContractTest {

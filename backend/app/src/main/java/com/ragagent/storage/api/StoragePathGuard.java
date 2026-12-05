@@ -13,7 +13,7 @@ import java.util.List;
  * {@code storage.fileserve.LocalFileContentService.safePathUnderBase}
  * （{@code local://} 契约、错误抛 IOException → 404）。
  * 两支**各自保留**引用形态、落盘布局与错误通道——<b>不合并两支</b>，
- * 合并会造成大量 golden 重录而行为零收益。</p>
+ * 合并不改变行为。</p>
  *
  * <p>语义：unix 规则的路径 Clean（折叠多斜杠、消 {@code .}、解 {@code ..}）
  * 与 base 逃逸守卫。</p>

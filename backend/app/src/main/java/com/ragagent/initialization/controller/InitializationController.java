@@ -142,7 +142,7 @@ public class InitializationController {
         return ResponseEntity.ok(textTest.fabriText(request));
     }
 
-    /** 连通性预检的空体/缺 modelName 语义与旧绑定一致。 */
+    /** 连通性预检的空体/缺 modelName 语义。 */
     private static void requireTestBody(ModelTestRequest request) {
         if (request == null) {
             throw new BizException(AppError.of(FrameworkCode.JSON_EMPTY_BODY, 400));

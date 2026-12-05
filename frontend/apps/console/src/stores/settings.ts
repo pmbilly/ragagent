@@ -437,8 +437,7 @@ export const useSettingsStore = defineStore("settings", {
       }));
       return {
         // 标签的父 KB 只是归属提示、不是显式的整库选择。必须带上 tagScopes，
-        // 否则后端会把标签放大到该 KB 下的每个文档（键名需与 api/agent 的
-        // camel 契约一致，此前写成 snake 被静默丢弃）。
+        // 否则后端会把标签放大到该 KB 下的每个文档（键名需与 api/agent 的 camel 契约一致）。
         knowledgeBaseIds: selectedKBs.length > 0 ? selectedKBs : undefined,
         knowledgeIds: selectedFiles.length > 0 ? selectedFiles : undefined,
         tagScopes: tagScopes.length > 0 ? tagScopes : undefined,

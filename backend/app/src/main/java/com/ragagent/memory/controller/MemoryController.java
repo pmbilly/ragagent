@@ -239,7 +239,7 @@ public class MemoryController {
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.DELETE_FAILED);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /** 接受一条待确认的推断条目：200 + 裸条目。 */
@@ -266,7 +266,7 @@ public class MemoryController {
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.REJECT_FAILED);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /**
@@ -285,7 +285,7 @@ public class MemoryController {
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.CLEAR_FAILED);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 主题 ──
@@ -330,7 +330,7 @@ public class MemoryController {
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.TOPIC_DELETE_FAILED);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 文档亲和度 ──
@@ -359,7 +359,7 @@ public class MemoryController {
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.DOCUMENT_AFFINITY_DELETE_FAILED);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 导出 / 整理 ──
@@ -368,7 +368,7 @@ public class MemoryController {
      * 导出调用者的全部记忆。
      *
      * <h2>它是快照，不是一页</h2>
-     * <p>固定一页曾经被当作够用（理由是"那正好是一个工作区能配的最大容量"），
+     * <p>固定一页容量按工作区最大容量设定，
      * 但那不成立：{@code max_items} 只封顶活跃记忆，被取代与被归档的行无上限堆积，
      * 所以一个长期的仓库持有很多倍于容量的行，导出会悄悄只给出它的前缀。
      * 因此这里按 {@link #EXPORT_PAGE_SIZE} 走到 {@code pageItems.size() < EXPORT_PAGE_SIZE}

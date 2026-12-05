@@ -24,7 +24,7 @@ import java.util.function.Predicate;
  *
  * <h2>各引擎落地形态</h2>
  * <ul>
- *   <li>**elasticsearch**：v8 驱动（v7 已删除），建 driver → 包成
+ *   <li>**elasticsearch**：v8 驱动（v7 不支持），建 driver → 包成
  *       {@link KeywordsVectorHybridRetrieveEngineService}</li>
  *   <li>**postgres**：运行时实例由 app 装配以默认连接上的既有 JDBC 件承担
  *       （{@code PgVectorEngineRepository}）；本工厂只保留控制面规则与免检声明，

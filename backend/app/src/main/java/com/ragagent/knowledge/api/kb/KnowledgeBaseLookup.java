@@ -27,8 +27,7 @@ public interface KnowledgeBaseLookup {
     KnowledgeBaseView knowledgeBaseById(String kbId);
 
     /**
-     * 按 id 取知识库（<b>不过滤软删</b>，{@code LIMIT 1}）——给健康检查类调用方用，
-     * 与迁移前 {@code WikiLintService} 的行为逐字一致。
+     * 按 id 取知识库（<b>不过滤软删</b>，{@code LIMIT 1}）——给健康检查类调用方用。
      *
      * @return 视图；不存在返回 {@code null}
      */
@@ -44,8 +43,8 @@ public interface KnowledgeBaseLookup {
     /**
      * 知识条目是否**已不可用**：不存在 / 已软删 / 解析状态为删除中或已取消。
      *
-     * <p>仓储缺位（装配裁剪）时返回 {@code false}（保守地当作"还在"）；查询异常亦按迁移前的
-     * 语义处理（{@code true}）。wiki 侧的"墓碑表"判定不在此端口内（属 wiki 自己的存储）。</p>
+     * <p>仓储缺位（装配裁剪）时返回 {@code false}（保守地当作"还在"）；查询异常按 {@code true} 处理。
+     * wiki 侧的"墓碑表"判定不在此端口内（属 wiki 自己的存储）。</p>
      */
     boolean knowledgeGone(String knowledgeId);
 
@@ -53,8 +52,7 @@ public interface KnowledgeBaseLookup {
      * 知识条目是否**仍存活**：存在且未软删（{@code deleted_at IS NULL}，{@code LIMIT 1}）。
      *
      * <p>与 {@code #knowledgeGone(String)} 的区别：本方法<b>不</b>看解析状态
-     * （健康检查只关心"还在不在"），且仓储缺位时无法判定按 {@code false}（与迁移前的
-     * {@code WikiLintService.knowledgeExistsByIdOnly} 逐字一致）。</p>
+     * （健康检查只关心"还在不在"），且仓储缺位时无法判定按 {@code false}。</p>
      */
     boolean knowledgeExists(String knowledgeId);
 }

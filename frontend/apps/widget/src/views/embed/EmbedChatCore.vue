@@ -608,7 +608,7 @@ watch(
   display: flex;
   flex-direction: column;
   margin: 0 10px;
-  // 顶部留白比旧版更小：头像成为第一屏主角
+  // 顶部留白较小，让头像成为第一屏主角
   padding-top: clamp(16px, 8vh, 56px);
 
   &__greeting {

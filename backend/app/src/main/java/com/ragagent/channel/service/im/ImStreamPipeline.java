@@ -76,7 +76,7 @@ final class ImStreamPipeline {
         AgentLookup.AgentView agent = attach.agent();
         boolean useAgent = agent != null && ImQaRequests.isAgentMode(agent.configJson());
         // 能不能渲染 markdown 图片由**渠道适配器**决定（流式 sender 只是传输通道，
-        // 不是 Adapter；此前按 streamer 判能力恒为 false，飞书卡片被误降级成链接）
+        // 不是 Adapter；按 streamer 判能力恒为 false 会把飞书卡片降级成链接）
         boolean rendersImages = attach.adapter().rendersMarkdownImages();
 
         subscribeStreamEvents(eventBus, buf, done, complete, useAgent);

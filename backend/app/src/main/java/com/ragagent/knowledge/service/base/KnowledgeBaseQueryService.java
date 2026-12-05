@@ -29,7 +29,7 @@ import org.springframework.stereotype.Service;
 /**
  * KB 查询面：详情、列表、计数回填、移动目标与读侧访问判定。
  *
- * <p>隐藏 KB、{@code creator=mine/others}、分页/排序和计数口径与原实现逐字一致；
+ * <p>隐藏 KB、{@code creator=mine/others}、分页/排序和计数口径固定；
  * 不承担创建、更新、删除或绑定写入。</p>
  */
 @Service
@@ -95,7 +95,7 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
      * 跨域只读端口的实现（{@link KnowledgeBaseGateway}）。
      *
      * <p>只回填归属事实，**不**调用 {@code ensureDefaults}——那是本域内部语义（字段回填），
-     * 端口调用方（audit 的归属守卫、auth 的跨租户校验）不需要，保持与它们原先的裸查询等价。</p>
+     * 端口调用方（audit 的归属守卫、auth 的跨租户校验）不需要，保持裸查询语义。</p>
      */
     @Override
     public KnowledgeBaseFacts findFacts(String knowledgeBaseId) {
@@ -212,7 +212,7 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
     public List<KnowledgeBase> listKnowledgeBasesByTenantId(long tenantId) {
         List<KnowledgeBase> all = kbRepository.listActive();
         for (KnowledgeBase kb : all) {
-            // 对零值策略原样返回（capabilities 全假），见 W5sSharedAgentContractTest.kbListAgentBranch。
+            // 对零值策略原样返回（capabilities 全假），
             fillCountsForSharedList(kb);
         }
         return all;

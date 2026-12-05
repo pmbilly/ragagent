@@ -1325,8 +1325,7 @@ export function useChatStreamHandler(options: UseChatStreamHandlerOptions) {
       return
     }
 
-    // 业务错误帧：绝不能当正文渲染（此前 content 会直接进 fullContent，用户看到的是
-    // 一段"像回答的错误文案"，既没有失败态也没有原因提示）。
+    // 业务错误帧：绝不能当正文渲染，必须走失败态并展示原因。
     if (data.responseType === 'error') {
       const errorMsg = String(data.content || t('chat.processError'))
       const failedMessage = findLastMessage((item) => {

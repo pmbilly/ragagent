@@ -245,9 +245,9 @@ public class HybridSearchService implements HybridSearchPort {
             return null;
         }
 
-        // 分类：按 **每个 store 的返回列表** 分组保序（RRF 的 rank 是"店内名次"）——
-        // 此前先 addAll 成一个大列表，rank 退化成拼接位置，第二个 store 的本地第一名被
-        // 系统性降级，且结果随 groups 顺序漂移（交换 KB/store 顺序结果就变）。
+        // 分类：按 **每个 store 的返回列表** 分组保序（RRF 的 rank 是"店内名次"）；
+        // 不把不同 store 命中 addAll 成大列表，否则 rank 退化为拼接位置，
+        // 第二个 store 的本地第一名会被系统性降级，结果随 groups 顺序漂移。
         List<List<EngineTypes.IndexWithScore>> vectorStores = new ArrayList<>();
         List<List<EngineTypes.IndexWithScore>> keywordStores = new ArrayList<>();
         for (EngineTypes.RetrieveResult rr : results) {

@@ -110,7 +110,7 @@ public class DataSourceCredentialsController {
             throw BizException.of(DataSourceCode.CREDENTIALS_CLEAR_FAILED, 500,
                     String.valueOf(e.getMessage()));
         }
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     // ── 归属判定 ──

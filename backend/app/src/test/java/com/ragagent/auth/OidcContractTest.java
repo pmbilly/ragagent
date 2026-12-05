@@ -34,7 +34,7 @@ import org.springframework.test.web.servlet.MvcResult;
  *   （body=`<a href="<html 转义 Location>">Found</a>.\n\n`）。
  *
  * 合法 state 由测试经 OidcStateCodec 现签（与录制脚本的 python 锻造同密钥族：
- * 两侧都吃 JWT_SECRET；契约测试自签自验，响应内不含 state/nonce，故无掩码项）。
+ * 两侧都吃 RAGAGENT_AUTH_OIDC_STATE_SECRET；契约测试自签自验，响应内不含 state/nonce，故无掩码项）。
  * state/nonce 字母表为 base64url，query 携带无编码歧义。
  */
 @SpringBootTest

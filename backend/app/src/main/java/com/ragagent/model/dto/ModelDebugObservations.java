@@ -3,7 +3,7 @@ package com.ragagent.model.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * 调试观测（键序＝声明序，与旧 TreeMap 字母序一致）；未采集的键不输出。
+ * 调试观测（键序＝声明序）；未采集的键不输出。
  */
 public record ModelDebugObservations(
         @JsonInclude(JsonInclude.Include.NON_NULL) Integer answerCharacters,

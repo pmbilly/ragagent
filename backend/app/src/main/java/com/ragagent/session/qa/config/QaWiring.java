@@ -104,11 +104,6 @@ public class QaWiring {
         this.modelContextFactory = modelContextFactory;
     }
 
-    // ── conversation 配置 ────────────
-    // ConversationProperties 自 起由 @ConfigurationPropertiesScan 注册
-    // （yml conversation.* 真正绑定进实例），模板回填在其 @PostConstruct 完成；
-    // 此处的手工 @Bean 会让绑定面变成死键，已删除。
-
     // ── 11 seam 的生产 adapter ────────────────────────────────────────────────
 
     /** {@link ModelFactoryPort}：getChatModel/getRerankModel 的运行时工厂。 */

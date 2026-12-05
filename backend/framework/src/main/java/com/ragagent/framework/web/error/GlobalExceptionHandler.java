@@ -67,7 +67,7 @@ public class GlobalExceptionHandler {
 
 
     /**
-     * 缺少必填查询参数 → 400（此前落到「未捕获异常」分支，返回 500）。
+     * 缺少必填查询参数 → 400。
      *
      * <p>例：{@code /files/signed-url} 只认 camel 的 {@code filePath}，
      * 传 {@code file_path} 时应当明确告诉调用方参数缺失，而不是 500。</p>
@@ -181,7 +181,7 @@ public class GlobalExceptionHandler {
     /**
      * 请求体 Content-Type 不受支持（typed {@code @RequestBody} 需要 JSON）。
      *
-     * <p>此前落到 catch-all 返回 500；这是客户端错误，语义为 415。</p>
+     * <p>这是客户端错误，语义为 415。</p>
      */
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<Object> handleMediaTypeNotSupported(

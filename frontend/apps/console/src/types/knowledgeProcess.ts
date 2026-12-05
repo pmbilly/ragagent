@@ -3,18 +3,16 @@
  *
  * 键名统一 **camelCase**：这是本仓自有的 JSON 面（后端只把它存进
  * `knowledge.metadata.processOverrides`，再由解析管线按需读取），
- * 不适用 Go 期遗留的 snake 约定；守卫 `check-json-key-case.py --strict`
- * 也禁止在自有 JSON 面上新增 snake 键。
+ * 守卫 `check-json-key-case.py --strict` 也禁止新增 snake 键。
  *
- * 只保留**后端解析管线真正消费**的字段（见下），其余项已删除：
+ * 仅登记**后端解析管线真正消费**的字段（见下）：
  * - imageProcessingConfig.ocrEnabled → KnowledgeImageOcr
  * - questionGenerationConfig.enabled / questionCount → QuestionGenerationPolicy
  * - chunkingConfig.* → KnowledgeChunkWriter
  * - parserEngineRules → KnowledgeTextExtractor
  * - graphEnabled → KnowledgeFinalizingStage
  *
- * 兼容性：早期上传落库的旧数据是 snake 键且可能带已废弃字段，读侧保留兜底，
- * 写入一律用下面的 camel 字段。
+ * 兼容性：读侧接受 snake 键兜底，写入一律用下面的 camel 字段。
  */
 
 export interface ParserEngineRule {

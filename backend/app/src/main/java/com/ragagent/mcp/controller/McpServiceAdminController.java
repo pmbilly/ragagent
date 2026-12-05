@@ -335,7 +335,7 @@ public class McpServiceAdminController {
         }
         log.info("MCP service deleted successfully: {}", serviceId);
         // 同步完成的删除，无业务数据
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     // ── 连接测试 / 工具 / 资源 ────────────────────────────────────────────

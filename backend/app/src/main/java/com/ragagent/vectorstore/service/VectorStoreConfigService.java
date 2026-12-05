@@ -273,7 +273,7 @@ throw BizException.of(VectorStoreCode.ENV_DUPLICATE, 409);
 
     /**
      * 连通性测试：成功返回探测版本（可空），失败抛 BizException（各分支走业务码，
-     * handler 以**双前缀**形态输出——golden vs-test-byid-connrefused 钉住）。
+     * handler 以**双前缀**形态输出）。
      *
      * <p>探测体（9 个分支 + 各厂商驱动探针）在 {@code retrieval-engine}，
      * 经 {@link VectorStoreEngineCatalogPort} 调用；本方法保留为对外同名入口（行为与文案不变）。</p>

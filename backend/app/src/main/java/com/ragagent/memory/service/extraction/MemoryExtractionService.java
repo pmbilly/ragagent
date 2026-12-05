@@ -100,9 +100,8 @@ public class MemoryExtractionService implements MemoryExtractHandler {
     /**
      * 展示给抽取模型的已存记忆条数。
      *
-     * <p>把一切都展示出来是原来的行为，而它在任何规模的仓库上都活不下来：模型得同时记住
-     * 几十条互不相干的笔记，才能判断一句话是否更新了其中某条；提示词无界增长，
-     * 而且不相关的记忆会招来莫名其妙的更新与删除决定。</p>
+     * <p>只展示最相关的候选，避免提示词无界增长：模型无需同时记住几十条互不相干的笔记，
+     * 不相关记忆会招来莫名其妙的更新与删除决定。</p>
      */
     static final int EXTRACT_RELEVANT_CANDIDATES = 15;
     /** 展示给抽取调用的话题标签上限。 */

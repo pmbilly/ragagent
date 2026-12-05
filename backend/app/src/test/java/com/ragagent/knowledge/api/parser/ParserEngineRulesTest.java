@@ -13,7 +13,7 @@ class ParserEngineRulesTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    /** G1-k：resolve 已改纯 JDK 读面 ⇒ 夹具同步归一（顺带覆盖新读面）。 */
+    /** G1-k：resolve 使用纯 JDK 读面 ⇒ 夹具同步归一（覆盖当前读面）。 */
     private static Object rules(String json) {
         try {
             return com.ragagent.framework.jsonbind.JsonMappers.toJavaValue(MAPPER.readTree(json));

@@ -7,7 +7,7 @@ import com.ragagent.audit.api.KnowledgeBaseGateway;
  * 只读端口 {@link KnowledgeBaseGateway} 分列）。
  *
  * <p><b>为什么需要它</b>：websearch 的临时 KB 会话状态在会话删除时要清理
- * ——先删知识条目、再删知识库、最后删 Redis 键。此前 websearch 直连
+ * ——先删知识条目、再删知识库、最后删 Redis 键。websearch 不直连
  * {@code DocumentImportService} /
  * {@code KnowledgeBaseCommandService}（域命令服务 ✗）。本端口只暴露"删"两个动作，
  * 软删/级联/索引清理等语义归知识域实现。</p>

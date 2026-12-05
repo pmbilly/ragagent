@@ -35,11 +35,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * </ul>
  *
  * <p>场景顺序与录制脚本严格一致（顺序敏感：logout 放最后——它吊销 java-phase1 的
- * 全部 token；refresh 的 sleep 是为了让轮换出的 refresh_token 与旧值不同，
- * 与录制脚本一致——同秒 JWT 会逐字节相同，令牌撤销检查会变成
- * 堆序掷硬币，见 auth 手册 §7 坑 12）。</p>
+ * 全部 token；refresh 步骤在请求间留出间隔。令牌值纳入掩码，避免对动态值做逐字节比较）。</p>
  *
- * <p>掩码面：uuid / 时间戳 / JWT（access_token/refresh_token/token）/
+ * <p>掩码面：uuid / 时间戳 / 会话令牌（access_token/refresh_token/token）/
  * 数字 "id"（tenant-create 的 PG 序列值）/ "seq_id"（tag 序列）。</p>
  */
 @SpringBootTest
@@ -116,7 +114,7 @@ class W5aSundryRoutesContractTest {
                 "w5a-auth-refresh-garbage.json");
 
         String refreshToken = loginForRefresh("java-phase1@ragagent.test");
-        // 录制脚本同款：同秒 JWT 会逐字节相同（iat 秒级），sleep 保证轮换值不同
+        // 请求间留出间隔；令牌值纳入掩码，不做逐字节比较
         Thread.sleep(2100);
         assertGolden(postJson("/api/admin/v1/auth/refresh", null,
                 "{\"refreshToken\":\"" + refreshToken + "\"}"), 200,

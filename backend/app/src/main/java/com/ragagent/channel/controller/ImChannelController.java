@@ -206,7 +206,7 @@ public class ImChannelController {
         } catch (RuntimeException e) {
             throw BizException.of(ChannelCode.DELETE_CHANNEL_FAILED, 500);   // 泛型助手在 ApiResponse 返回位不可用 ⇒ 就地展开
         }
-        return ApiResponse.ok();   // 204 退役
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     /** 切换启用状态：任何失败都落 500 "failed to toggle channel"。 */

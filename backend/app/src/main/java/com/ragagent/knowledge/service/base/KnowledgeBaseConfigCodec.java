@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * KB 配置 jsonb → 契约配置类型的**解析边界**（承载原先挂在 4 个配置类型上的静态
+ * KB 配置 jsonb → 契约配置类型的**解析边界**（承载挂在 4 个配置类型上的静态
  * {@code from(JsonNode)} 工厂， 去 Jackson 时外移）。
  *
  * <p><b>为什么独立</b>：配置类型归 {@code knowledge/domain}（零依赖形状），而解析要 {@code JsonMappers}

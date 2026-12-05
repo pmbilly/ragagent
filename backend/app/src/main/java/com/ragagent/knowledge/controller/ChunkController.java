@@ -255,7 +255,7 @@ public class ChunkController {
         guard.requireOwnedChunkKbByChunk(chunkId);
         guard.requireKbAccess(guard.kbIdFromChunkParam(chunkId));
         chunkQuestion.deleteGeneratedQuestion(chunkId, questionId);
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     // ── 删除 ──
@@ -273,7 +273,7 @@ public class ChunkController {
             log.warn("Chunk delete failed", e);
             throw BizException.of(KnowledgeCode.CHUNK_DELETE_FAILED, 500);
         }
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     @DeleteMapping("/api/admin/v1/chunks/{knowledgeId}")
@@ -293,7 +293,7 @@ public class ChunkController {
             log.warn("Chunk delete-all failed", e);
             throw BizException.of(KnowledgeCode.CHUNK_DELETE_FAILED, 500);
         }
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     // ── 共用 ──

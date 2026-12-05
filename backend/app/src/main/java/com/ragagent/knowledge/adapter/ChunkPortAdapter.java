@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
  * {@link com.ragagent.knowledge.api.projection.ChunkProjectionAdapter#view}
  * /{@link com.ragagent.knowledge.api.projection.ChunkProjectionAdapter#viewAll}。
  *
- * <p>四个方法的过滤条件/降级姿态与迁移前的 wiki 侧实现<b>逐字一致</b>：
+ * <p>四个方法的过滤条件/降级姿态如下：
  * {@code textChunks} 来自 {@code WikiIngestBatchHandler}、{@code chunksByIds} 来自
  * {@code WikiIngestCitePipeline}、{@code deleteChunk} 来自 {@code DefaultWikiChunkCleaner}、
  * {@code enrichContentWithImageInfo} 来自 {@code DefaultWikiImageEnricher}。</p>

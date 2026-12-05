@@ -184,7 +184,7 @@ public class EmbedChannelManagementController {
         } catch (EmbedError e) {
             throw EmbedChannelPresentation.writeMgmtError(e);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /** 轮换发布令牌：200 + 含新 token 的行。 */
@@ -230,7 +230,7 @@ public class EmbedChannelManagementController {
         return value.asLong();
     }
 
-    /** 渠道 create/update 的空体语义与旧绑定一致（1001001012）。 */
+    /** 渠道 create/update 的空体语义：1001001012，400。 */
     private static void requireChannelBody(EmbedChannelRequest request) {
         if (request == null) {
             throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);

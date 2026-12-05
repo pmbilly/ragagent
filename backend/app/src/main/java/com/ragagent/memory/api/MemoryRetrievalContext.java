@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * 记忆检索上下文：给查询改写器用的背景/兴趣/文档词汇 + 背后条目视图。
  *
- * <p>定义在 {@code memory/api}，供跨域端口签名使用；条目改为 {@link MemoryItemView}。</p>
+ * <p>定义在 {@code memory/api}，供跨域端口签名使用；条目视图为 {@link MemoryItemView}。</p>
  *
  * @param background 这个人的一段紧凑描述，给查询改写器用
  * @param interests  他反复回来的那些主题
@@ -23,7 +23,7 @@ public record MemoryRetrievalContext(String background, List<String> interests,
      * 是否没有贡献。
      *
      * <p>注意判据<b>不含 items</b>：三个展示项都空就是"没有贡献"，哪怕条目列表非空
-     * （实际不会发生，但口径如此——与迁移前一致）。</p>
+     * （实际不会发生，但判据如此）。</p>
      */
     public boolean empty() {
         return (background == null || background.isEmpty())

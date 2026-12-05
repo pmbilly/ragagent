@@ -16,8 +16,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@link SuggestedQuestionQueryPort} 的 knowledge 实现：推荐问题所需的 chunk/KB/tag 查询。
  *
- * <p>只搬属主域语句：SQL 与旧 AgentQuestionMapper 逐字等价（含动态 OR、随机池与
- * 显式租户谓词）。ID 在端口边界用十进制字符串，进 Mapper 前经 {@code IdCodec} 转 long。</p>
+ * <p>属主域语句含动态 OR、随机池与显式租户谓词。ID 在端口边界用十进制字符串，进 Mapper 前经 {@code IdCodec} 转 long。</p>
  */
 @Component
 public class SuggestedQuestionQueryAdapter implements SuggestedQuestionQueryPort {
@@ -110,7 +109,7 @@ public class SuggestedQuestionQueryAdapter implements SuggestedQuestionQueryPort
         return out;
     }
 
-    /** 上层允许空串/非法 id（静默跳过）；与旧 repository 的 optional 口径一致。 */
+    /** 上层允许空串/非法 id（静默跳过）。 */
     private static List<Long> toLongIds(List<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();

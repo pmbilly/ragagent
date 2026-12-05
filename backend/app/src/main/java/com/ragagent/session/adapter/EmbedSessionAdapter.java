@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
  * 停止 {@link SessionStopService}、追问建议 {@link MessageSuggestionRequestService}
  * 的双面门面），不新增校验、不改错误口径——两个面语义恒一致。
  *
- * <p>原先逐参数回调控制器公共方法（api → controller 方向倒挂），本类改为经用例层。</p>
+ * <p>embed 面 → 用例层 → 存储单向依赖，不允许 api → controller 反向回调。</p>
  */
 @Component
 public class EmbedSessionAdapter implements EmbedSessionPort {

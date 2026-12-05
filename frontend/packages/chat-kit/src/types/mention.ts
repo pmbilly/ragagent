@@ -28,7 +28,7 @@ export interface MentionItem {
  *
  * 请求面（chat 的 `mentioned_items` 元素 / steer 的 `mentionedItems`）、消息对象的
  * `mentionedItems`、以及落库 jsonb 都是它——三处同形，本地乐观消息与历史加载不会
- * 因形状不同而渲染不一致（S3 收口前请求元素曾是下划线形状，见 HANDOFF §14.9l）。
+ * 因形状不同而渲染不一致；三处均使用 camelCase。
  */
 export interface MentionedItem {
   id: string;

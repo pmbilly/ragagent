@@ -6,23 +6,20 @@ import test from 'node:test'
 import { readSource, sourceRoots, srcRel } from '../testSupport/sourcePaths.ts'
 
 /**
- * 跨面对照守卫（源码扫描）——本仓反复栽在"写的人按一套键名、读的人按另一套"上
- * （HANDOFF §15.1.1 B19/B20 教训：静默失效，不报错）。
+ * 跨面对照守卫（源码扫描）：写入侧与读取侧必须使用同一套键名，
+ * 键名失配会静默失效，不报错。
  *
- * 本文件钉三类形态：
+ * 本文件钉四类形态：
  * ① 侧栏会话"乐观行"：写入侧（views 里 updataMenuChildren({...})）与读取侧
  *    （components/menu.vue 的 menuChildToSessionRow）必须用同一套 camel 键；
- *    曾写成 created_at/updated_at → 时间戳读成 undefined → 新会话落「更早」。
- *    （2026-10-03 点检实锤）
+ *    snake 时间键会读到 undefined，使新会话排到「更早」。
  * ② 表格死插槽：`<template #x>` 的名字必须等于同文件某个 `colKey: 'x'`，
- *    否则插槽永不生效、单元格回落原始值（曾出现 #created_at vs colKey 'createdAt'
- *    → 审计页时间列显示原始 UTC 字符串而不是格式化后的本地时间）。（同上）
- * ③ 知识面卡片视图模型的键一律 camel：Go 时代遗留的 original_file_name /
- *    display_name / error_message 属内部映射层键（接口给的是 fileName/errorMessage），
- *    写读两套命名会静默失效 —— 其中 error_message 全仓无人读，失败原因因此在
- *    卡片上不可见。（2026-10-04 收口，见 §15.1.1）
- * ④ api 面时间键 `*_at` 一律 camel：`api/auth` 曾读 user.created_at（接口给
- *    createdAt）→ 兜底把「注册时间」写成当前时刻；邀请行的 responded_at、
+ *    否则插槽永不生效、单元格回落原始值（审计页时间列会显示原始 UTC 字符串）。
+ * ③ 知识面卡片视图模型的键一律 camel：original_file_name /
+ *    display_name / error_message 只属内部映射层（接口给的是 fileName/errorMessage），
+ *    写读两套命名会静默失效，失败原因因此在卡片上不可见。
+ * ④ api 面时间键 `*_at` 一律 camel：user.created_at 应读 user.createdAt，
+ *    否则「注册时间」会被兜底写成当前时刻；邀请行的 responded_at、
  *    wiki 修订的 edited_at 同源。冻结/直出载荷按面白名单登记（见用例）。
  */
 const SRC = fileURLToPath(new URL('..', import.meta.url))
@@ -107,8 +104,8 @@ test('侧栏乐观会话行：写入侧必须提供读取侧要读的时间键�
 })
 
 test('知识库文件面：时间读侧必须用接口的 camel 键', () => {
-  // 2026-10-03 点检实锤：这几处读 created_at/updated_at（接口给的是 createdAt/updatedAt，
-  // 见 api/knowledge 的文件列表与 KB 详情接口）→ 时间恒为空/NaN、信息卡"创建时间"行永不显示。
+  // 这几处读侧必须使用 createdAt/updatedAt（接口形状见 api/knowledge 的文件列表与 KB 详情）；
+  // 读 snake 键会得到空值/NaN，信息卡"创建时间"行不显示。
   const targets = [
     'hooks/useKnowledgeBase.ts',
     'views/knowledge/components/DocumentCardView.vue',
@@ -137,13 +134,12 @@ test('表格插槽名必须等于同文件某个 colKey（防死插槽）', () =
 })
 
 test('知识面卡片视图模型：键一律 camel（防 snake 遗留回流）', () => {
-  // 2026-10-04 收口。这三个键只活在前端映射层（useKnowledgeBase 把接口项映射成卡片
+  // 这三个键只活在前端映射层（useKnowledgeBase 把接口项映射成卡片
   // 视图模型），接口下发的是 camel（fileName / errorMessage）：
   //   original_file_name → originalFileName（全名，供下载）
   //   display_name       → displayName（去扩展名，供卡片展示）
-  //   error_message      → errorMessage（失败原因；旧名全仓无人读写=死字段，
-  //                        紧凑模式时间线又不显示原因，于是卡片上永远看不到失败原因）
-  // 旧名一旦回流，读侧拿到的就是 undefined 且不报错，正是本仓反复踩的坑。
+  //   error_message      → errorMessage（失败原因；卡片依赖该字段展示错误）
+  // snake 键回流会让读侧拿到 undefined 且不报错。
   const legacy: Array<[string, string]> = [
     ['original_file_name', 'originalFileName'],
     ['display_name', 'displayName'],
@@ -179,11 +175,11 @@ test('知识面卡片视图模型：键一律 camel（防 snake 遗留回流）'
 })
 
 test('api 面时间键：`*_at` 一律 camel（防 snake 读到 undefined）', () => {
-  // 2026-10-04 续：api 层是线格式面，写 snake 时间键 = 读恒 undefined。
-  // 实锤过的四处：api/auth 的 user.created_at（兜底把「注册时间」写成当前时刻）、
-  // 邀请行的 created_at/responded_at、wiki 修订的 edited_at、InviteLookup.expires_at。
+  // api 层是线格式面，写 snake 时间键 = 读恒 undefined。
+  // 受约束的字段：api/auth 的 user.createdAt、邀请行的 createdAt/respondedAt、
+  // wiki 修订的 editedAt、InviteLookup.expiresAt。
   // 现有 python 守卫（check-fe-contract-keys.py）抓不到这类：created_at 在 SQL/DB
-  // 列名里到处都是，被判成「后端仍认 snake」而跳过 —— 本用例是它的补位。
+  // 列名里到处都是，会被判成合法 snake —— 本用例是它的补位。
   //
   // 白名单是「按面」而不是漏检，每条都要写明理由：
   const whitelist: Record<string, string> = {
@@ -215,12 +211,10 @@ test('api 面时间键：`*_at` 一律 camel（防 snake 读到 undefined）', (
 })
 
 test('信封读法：Java 后端是裸载荷，不得再按 Go 的 {success,data} 取数', () => {
-  // 2026-10-04 点检实锤：集成设置页读 `userResp.data.tenant`，而 /auth/me 的 tenant
-  // 在顶层（{user, tenant, memberships, …}）→ 恒 undefined → 整页抛
-  // 「加载 API 集成设置失败」；同页 agents 读 `resp.data`，而 /agents 返回
-  // {agents, disabledOwnAgentIds} → 选择器静默为空。
-  // 这两处读法随初始建仓从 Go 仓整份复制而来（Go 的响应是 {success,data} 包裹），
-  // 后端换 Java 后信封没了，读侧却没同步——与 ③④ 同族：**写侧换了形状，读侧没跟上**。
+  // /auth/me 的 tenant 在顶层（{user, tenant, memberships, …}），
+  // 按 `userResp.data.tenant` 读会恒 undefined 并抛「加载 API 集成设置失败」；
+  // /agents 返回 {agents, disabledOwnAgentIds}，按 `resp.data` 读会使选择器静默为空。
+  // 裸载荷端点不得按 {success,data} 信封取数。
   const page = readSource('views/integrations/ApiIntegrationSettings.vue')
   assert.doesNotMatch(
     page,
@@ -237,9 +231,9 @@ test('信封读法：Java 后端是裸载荷，不得再按 Go 的 {success,data
     '集成设置页：agents 列表须读 resp.agents（裸信封）')
   assert.match(page, /\?\.tenant\b/, '集成设置页：tenant 须从 /auth/me 顶层读取')
 
-  // 同族清剿（同日逐条实测端点形状）：这些消费点此前都按 Go 的 {success,data} 取数，
-  // Java 后端已改裸载荷 → 读到的恒 undefined，症状是「静默为空 / 误报失败 / 入口消失」。
-  // 每条都写明端点真实形状，防止有人照旧写法改回去。
+  // 这些消费点断言裸载荷形状，禁止 Go 的 {success,data} 解包写法；
+  // 按信封取数会读到 undefined，表现为「静默为空 / 误报失败 / 入口消失」。
+  // 每条都钉住端点真实形状。
   const barePayloadReads: Array<{ file: string; forbid: RegExp; shape: string }> = [
     {
       file: 'views/chat/index.vue',
@@ -294,8 +288,7 @@ test('信封读法：Java 后端是裸载荷，不得再按 Go 的 {success,data
 test('统一响应外壳只在 @ragagent/request 一处解包（api 层直返载荷、store 读裸载荷）', () => {
   // 后端 @ApiResult 路由的成功体统一 {code:0,message:"ok",data:…}
   // （约定见 docs/api-response-convention.md）；解包点**唯一** = 工作区包 request 的响应拦截器
-  // ⇒ api 层不再需要「裸载荷适配成 { data }」的补丁，消费端直接读载荷。
-  // 旧约定：「裸载荷 + 消费端要 { data } → 在 api 层 return { data: resp }」随外壳退役。
+  // ⇒ api 层直接返回载荷，消费端直接读载荷。
   const envelope = readFileSync(REQUEST_ENVELOPE, 'utf8')
   assert.match(envelope, /function isApiEnvelope\(/, '外壳判定必须在 @ragagent/request（唯一解包点）')
 
@@ -320,10 +313,8 @@ test('统一响应外壳只在 @ragagent/request 一处解包（api 层直返载
 })
 
 test('解析引擎规则两面：KB 配置面 camel / 覆盖与智能体面 snake（不得混读）', () => {
-  // 实锤：KB 配置 jsonb 键名已统一成 camel（V2 迁移 + 后端 ParserEngineRuleView），
-  // 但解析设置页仍按 snake 读 → 对 camel 数据 `undefined.some` 整页打崩（真机复现：
-  // 解析分区 select 数 0 + Unhandled Vue error）；写入侧也因键名不符被后端丢弃
-  // （库里出现 fileTypes: []）。
+  // KB 配置 jsonb 键名是 camel（ParserEngineRuleView），按 snake 读会对 camel 数据
+  // `undefined.some` 整页打崩；写入键名不符也会被后端丢弃（库里出现 fileTypes: []）。
   const parserSettings = readSource('views/knowledge/settings/KBParserSettings.vue')
   assert.doesNotMatch(
     parserSettings,
@@ -378,25 +369,16 @@ test('解析引擎规则两面：KB 配置面 camel / 覆盖与智能体面 snak
 })
 
 test('api 面 snake 记号棘轮：只许减不许增', () => {
-  // 2026-10-04 扩面冻结 → 同日逐条核实。
-  // 首轮扫描 api 面 40 处存量记号（32 个 file:token 键），先冻结成棘轮防新增；
-  // 本轮对后端逐个核实（DTO 字段名 / 显式 put 的键 / JsonNode 读取 / 实测接口）后：
-  //   · 13 键改 camel：偏好 lastActiveTenantId、oidcOnlyLogin，模型 isDefault，
-  //     MCP requireApproval，KB 摘要 creatorId/creatorName/chunkCount/knowledgeCount，
-  //     wiki 六键（pageCount/hasChildren/familiarCount/issueType/suspectedKnowledgeIds/reportedBy）
-  //     —— 其中 6 处有真实消费点（wiki 页数/问题标签/举报人、MCP 审核开关、偏好落库…）。
-  //   · 6 键删除（死字段）：agent reflection_enabled/sandbox_config_id/welcome_message/
-  //     suggested-questions 的 knowledge_base_ids、auth browser_search_instructions、UserInfo.knowledge_bases。
-  //   · 13 键保留为「已核实合法」（下方 BASELINE，每条写明判定依据）。
+  // BASELINE 逐条登记已核实的 snake 记号（依据含 DTO 字段名 / 显式 put 的键 /
+  // JsonNode 读取 / 实测接口），未登记的 snake 记号视为新增。
   // 口径：新增一处 snake 即红；清理一处后从 BASELINE 删除（只许减）；基线条目消失会报过期。
   const FACE_WHITELIST: Record<string, string> = {
     'api/chat/': 'SSE/事件载荷与本地游标（事件协议面）；B135b2 起事件面已全 camel，'
       + '本条目仅覆盖面内残留，规则见 HANDOFF §15.3',
     'api/system/index.ts': '系统设置 KV + 沙箱/任务引擎直出载荷（§15.2 纪律：冻结面不换；expires_at_unix 已于 B72 修 camel）',
   }
-  // —— 原「整文件白名单」api/model/modelUsage.ts 已删除（其理由「前后端一致」对任何线格式
-  //    键都成立 ⇒ 等于没有理由），改为逐键登记下方 10 条。该文件自此与其它 api 面同受
-  //    「新增 snake 即红」约束。
+  // api/model/modelUsage.ts 按逐键登记（见下方 10 条），与其它 api 面同受
+  // 「新增 snake 即红」约束。
   const BINDING_CODE_INTERNAL_MAP =
     '已核实：binding 码（值）在前端局部映射表里当键用——非线格式键（后端产出的是值，键面全 camel）'
   const BASELINE: Record<string, string> = {
@@ -473,8 +455,7 @@ test('api 面 snake 记号棘轮：只许减不许增', () => {
 })
 
 test('B72 回归钉：DRIFT 修复面不得回流 snake（chunk 编辑/FAQ 标签/上传回显/图谱提取/Ollama 列表）', () => {
-  // 2026-10-05 全量排查修掉的 9 条「前端读/写 snake、后端发/收 camel」失配。
-  // 后端 Jackson FAIL_ON_UNKNOWN=off，键名失配不报错、字段静默丢 —— 本用例钉住修复面防回流。
+  // 后端 Jackson FAIL_ON_UNKNOWN=off，键名失配不报错、字段静默丢 —— 本用例钉住 camel 面防回流。
   const forbid = (rel: string, re: RegExp, why: string) => {
     assert.doesNotMatch(readSource(rel), re, `${rel}: ${why}`)
   }
@@ -483,8 +464,7 @@ test('B72 回归钉：DRIFT 修复面不得回流 snake（chunk 编辑/FAQ 标�
   }
 
   // ① chunk 编辑面：UpdateChunkRequest = record(content, enabled, expectedRevision)，camel 绑定零注解；
-  //    ChunkResponse 下发 startAt/endAt/contentRevision。is_enabled/expected_revision 曾把启用开关
-  //    和乐观锁静默打失效；start_at/end_at 曾让合并预览的间隙检测恒不触发。
+  //    ChunkResponse 下发 startAt/endAt/contentRevision；snake 键会让启用开关、乐观锁和间隙检测失效。
   forbid('components/doc-content.vue', /\b(expected_revision|is_enabled|content_revision|start_at|end_at)\b/,
     'chunk 面一律 camel：expectedRevision/enabled/contentRevision/startAt/endAt')
   // ② FAQ 标签：KnowledgeTagResponse.seqId（camel record；对照 KbTagManageDrawer.vue 的读法）
@@ -532,10 +512,10 @@ test('B149 回归钉：1001006013 details 的键面（knowledgeBases）不得回
 })
 
 test('embed 用户气泡底色跟随渠道主题色（后台「外观展示」的 primaryColor）', () => {
-  // 需求（2026-10-10 点检）：embed 挂件里用户消息（.user_msg）的底色要用后台配置的主题色。
+  // embed 挂件里用户消息（.user_msg）的底色使用后台配置的主题色。
   // 链路：渠道 config.primaryColor → EmbedPage 落成 --embed-primary（内联 style 挂在 .embed-page
   // 根，自定义属性随子树继承，含 iframe/shadow 边界）→ 气泡侧必须 var(--embed-primary, 回落值)，
-  // 回落值 = 原写死的灰底，保证「未配置主题色」时行为与从前完全一致。
+  // 回落值为灰底，用于「未配置主题色」场景。
   const bubble = readSource('views/embed/EmbedUserMessage.vue')
   assert.match(
     bubble,

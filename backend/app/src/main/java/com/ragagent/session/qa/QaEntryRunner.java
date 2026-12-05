@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>HTTP 端点（{@code KnowledgeQaController}）与 embed 委托面
  * （{@code session.api.EmbedSessionAdapter}）共用本类，两个面语义恒一致；
- * 原先 embed 面直接回调控制器公共方法，方向倒挂（api → controller），已改经本入口。</p>
+ * embed 面 → 用例层 → 存储单向依赖，不允许 api → controller 反向回调。</p>
  *
  * <p>解析簇/执行簇（{@link QaRequestParser}/{@link QaTurnExecutor} 等）为本类协作者，
  * 由容器装配为单例——并发守卫（409）与 stop watcher 依赖单实例图。</p>

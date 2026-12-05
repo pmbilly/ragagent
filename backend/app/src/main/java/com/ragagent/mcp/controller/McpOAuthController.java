@@ -152,7 +152,7 @@ public class McpOAuthController {
     public ApiResponse<Void> revoke(@PathVariable("id") String serviceId) {
         flowService.revoke(serviceId);
         closeClient(serviceId);
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     // ── 5. 会话内 OAuth 挂起 / 取消 ─────────────────────────────────────
@@ -166,7 +166,7 @@ public class McpOAuthController {
             @PathVariable("pendingId") String pendingId,
             @RequestBody(required = false) ResolveRequest body) {
         flowService.resolveMcpOAuth(pendingId, body);
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     /**
@@ -175,7 +175,7 @@ public class McpOAuthController {
     @PostMapping("/api/admin/v1/agent/mcp-oauth-resolutions/{pendingId}/cancel")
     public ApiResponse<Void> cancelMcpOAuth(@PathVariable("pendingId") String pendingId) {
         flowService.cancelMcpOAuth(pendingId);
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     // ── 内部工具 ───────────────────────────────────────────────────────

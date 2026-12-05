@@ -264,8 +264,8 @@ public final class PluginChatCompletionStream implements Plugin {
      * 异常收束的统一出口：flush 尾帧 → **补终态答案帧**（done=true，幂等） → 关思考块。
      *
      * <p>A1：轮的生命周期挂在「答案 done」上（QaTurnExecutor 的 FINAL_ANSWER 处理器只在
-     * done 时完成消息并发 COMPLETE）。异常收束（队列关闭 / 空闲超时 / ERROR+done）原先
-     * 只 flush 不补终态 ⇒ assistant 停在未完成、SSE 永远轮询。</p>
+     * done 时完成消息并发 COMPLETE）。异常收束（队列关闭 / 空闲超时 / ERROR+done）
+     * 必须 flush 尾帧并补终态答案帧，否则 assistant 停在未完成、SSE 永远轮询。</p>
      */
     static void endStream(EventBusInterface eventBus, PipelineState chatManage,
                                   String thinkingId, String answerId,

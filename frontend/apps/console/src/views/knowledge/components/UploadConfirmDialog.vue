@@ -1096,7 +1096,7 @@ function applyOverridesToState(o?: KnowledgeProcessOverrides | null) {
   const graph = o.graphEnabled ?? (o as any).graph_enabled
   if (graph != null) s.graphEnabled = graph
 
-  // 只认 camel：旧数据里从未真正持久化过该键（后端此前不读）
+  // 只认 camel：extractConfig 由 camel 面写入。
   const ec = o.extractConfig
   if (ec) {
     if (ec.enabled != null) s.nodeExtractConfig.enabled = ec.enabled

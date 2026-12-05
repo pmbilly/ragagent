@@ -59,7 +59,7 @@ public class AgentFinalAnswerData {
         this.done = v;
     }
 
-    /** getter 也标注同名列：否则 Jackson 会把 isFallback() 拆成多余的 "fallback" 属性（实测踩过） */
+    /** getter 也标注同名列：否则 Jackson 会把 isFallback() 拆成多余的 "fallback" 属性。 */
     public boolean isFallback() {
         return isFallback;
     }

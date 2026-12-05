@@ -46,9 +46,7 @@ public class SsrfGuard {
     /**
  * 允许的 scheme。含 WebSocket 的两种形态：{@code wss}/{@code ws} 的风险与
  * {@code https}/{@code http} 等价（分别为加密/明文），且 **IM 长连接只能走 wss**
- * —— 此前只放行 http/https，导致飞书等平台的长连接 100% 建立失败
- * （实测：{@code SsrfException: invalid scheme: wss}，表现为
- * "渠道配好了但发消息没回复"）。白名单仍只放宽主机/IP，不放松 scheme。
+ * —— 只放行 http/https 会让飞书等平台的长连接 100% 建立失败。白名单仍只放宽主机/IP，不放松 scheme。
  */
     private static final Set<String> ALLOWED_SCHEMES = Set.of("http", "https", "ws", "wss");
 

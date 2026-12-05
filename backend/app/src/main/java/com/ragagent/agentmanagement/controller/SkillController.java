@@ -36,7 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>两个投影同源（{@link SkillCatalogService}）：选择器只给 name/description，
  * 管理面给版本、引用者与只读标记；同一控制器内按路径前缀区分。</p>
  *
- * <p><b>技能归属空间</b>（此前为平台级）：列出与编辑的对象是
+ * <p><b>技能归属空间</b>：列出与编辑的对象是
  * 「平台内置层（只读）+ 当前空间」；写入只作用于当前空间，平台内置行返回 403。</p>
  *
  * <p><b>路径沿用裁剪前的 {@code /api/v1/skills/catalog}</b>（当年是沙箱期技能目录），

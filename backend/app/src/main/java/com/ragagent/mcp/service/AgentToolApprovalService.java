@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
  *
  * <p>HTTP 端点（{@code AgentToolApprovalController}）与 embed 委托面
  * （{@code mcp.api.McpApprovalAdapter}）共用本类——两个面语义恒一致；
- * 原先 embed 面直接回调控制器，方向倒挂（api → controller），已改经本层。
+ * embed 面 → 用例层 → 存储单向依赖，不允许 api → controller 反向回调。
  * 真正的越权防线是 gate 内的 tenant/user 校验（fail-close）。</p>
  */
 @Service

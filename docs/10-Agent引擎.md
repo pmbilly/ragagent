@@ -51,7 +51,7 @@ flowchart TB
 
 ## 10.3 运行中转向（steer）与取消（引擎侧）
 
-转向：`SteerSink`（`:agent-engine` 的 `com.ragagent.agentengine.api`）是引擎的注入通道，null = 完全禁用。`SteerIntake.drainSteerMessages` 在**轮边界**（压缩后、下一次 LLM 调用前）与**收束边界**各 drain 一次：`persistSteerMessage` 先落库、成功才追加进消息列表（失败留待下次重试，避免模型看到没记录的文本），并发 `userMessageInjected` 事件。若终答收束时又排进新插话且轮次预算已用尽，允许"透支"最多 `MAX_STEER_OVERRUNS`(1) 轮继续跑——这就是 `allowSteerOverrun` 的用途。会话侧 `POST /api/v1/sessions/{sessionId}/steer` 与 `SteerSinkBridge` 的接入见 [§12](12-会话流式输出与SSE.md)。
+转向：`SteerSink`（`:agent-engine` 的 `com.ragagent.agentengine.api`）是引擎的注入通道，null = 完全禁用。`SteerIntake.drainSteerMessages` 在**轮边界**（压缩后、下一次 LLM 调用前）与**收束边界**各 drain 一次：`persistSteerMessage` 先落库、成功才追加进消息列表（失败留待下次重试，避免模型看到没记录的文本），并发 `userMessageInjected` 事件。若终答收束时又排进新插话且轮次预算已用尽，允许"透支"最多 `MAX_STEER_OVERRUNS`(1) 轮继续跑——这就是 `allowSteerOverrun` 的用途。会话侧 `POST /api/admin/v1/sessions/{sessionId}/steer` 与 `SteerSinkBridge` 的接入见 [§12](12-会话流式输出与SSE.md)。
 
 取消：`setCancellationSource(Supplier<String>)` 接探针，null = 存活、非 null = 错误原文。轮首取消时若已有工具调用结果，先用它们合成一次终答再抛 `AgentEngineException`（答案不白算）；LLM 调用中途取消则保留半截 `AgentStep` 直接退出循环。探针同样贯穿工具执行（`executeTool` 的 `ToolCancellation`）与审批等待（取消即投递取消决策）。
 

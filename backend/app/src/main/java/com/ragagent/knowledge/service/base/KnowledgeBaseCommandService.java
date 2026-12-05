@@ -82,8 +82,7 @@ public class KnowledgeBaseCommandService implements KnowledgeBaseProvisioner {
     /**
      * 跨域命令端口的实现（{@link KnowledgeBaseProvisioner}）：建聊天历史隐藏 KB。
      *
-     * <p>归属调整：实体构造原先发生在聊天历史配置端点（auth），现收回本域；
-     * 字段与描述逐字保持原样。</p>
+     * <p>实体构造在本域完成，字段与描述固定。</p>
      */
     @Override
     public String provisionChatHistoryKnowledgeBase(String embeddingModelId) {

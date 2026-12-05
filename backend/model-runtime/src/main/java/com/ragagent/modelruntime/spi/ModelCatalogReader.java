@@ -8,9 +8,9 @@ import java.util.Optional;
 /**
  * 模型目录读面（SPI）：跨域消费方按 id / 全量取"模型行"，不 import model 域实现。
  *
- * <p><b>为什么是端口</b>：mcp 的模型选用与运行时配置组装此前直连 model 域的
- * {@code ModelService}（域服务 ✗）并把 {@code Model} 实体当跨域视图传递（实体出域 ✗）。
- * 本端口把读路径收回属主域实现（{@code model/api/ModelCatalogAdapter}），
+ * <p><b>为什么是端口</b>：mcp 的模型选用与运行时配置组装不直连 model 域的
+ * {@code ModelService}（域服务 ✗），也不把 {@code Model} 实体当跨域视图传递（实体出域 ✗）。
+ * 读路径在属主域实现（{@code model/api/ModelCatalogAdapter}），
  * 调用方只 import 本端口与 {@code ModelRowView}。</p>
  *
  * <p>运行时的"模型行 → 各能力层配置"映射（{@code modelruntime.config.ModelRuntimeConfigs}）
@@ -21,7 +21,7 @@ public interface ModelCatalogReader {
     /** 活跃状态值（与 model 域 {@code ModelService.STATUS_ACTIVE} 一致）。 */
     String ACTIVE_STATUS = "active";
 
-    /** 全部模型行（顺序与迁移前 {@code ModelService.listModels()} 一致）。 */
+    /** 全部模型行（顺序由实现侧的 {@code ModelService.listModels()} 决定）。 */
     List<ModelRowView> listModels();
 
     /**

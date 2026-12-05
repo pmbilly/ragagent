@@ -1552,7 +1552,7 @@ let scrollHandler: (() => void) | null = null;
 
 onMounted(() => {
   if (props.autoFocus) void focusInput();
-  // Embed 渠道由宿主注入 agent/KB，勿拉取需 JWT 的平台资源
+  // Embed 渠道由宿主注入 agent/KB，勿拉取需会话令牌的平台资源
   if (props.embeddedMode) return;
 
   // 并行拉取；若 platform 已预取且缓存未过期则直接复用

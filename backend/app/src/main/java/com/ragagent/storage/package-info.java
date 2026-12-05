@@ -1,5 +1,5 @@
 /**
- * 存储后端域：存储后端配置与凭据（对外 {@code /api/v1/storage-backends}）与文件服务
+ * 存储后端域：存储后端配置与凭据（对外 {@code /api/admin/v1/storage-backends}）与文件服务
  * （传输、解析、文件解析器）。
  *
  * <p><b>种类</b>：集成适配<br>

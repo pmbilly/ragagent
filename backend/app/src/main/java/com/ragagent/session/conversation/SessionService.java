@@ -331,7 +331,7 @@ public class SessionService {
         return null;
     }
 
-    /** 批量删除的 id 解析：不可解析的脏 id 与不存在等价，静默跳过（保持旧语义）。 */
+    /** 批量删除的 id 解析：不可解析的脏 id 与不存在等价，静默跳过。 */
     private static List<Long> parseSessionIdsQuietly(List<String> ids) {
         List<Long> out = new ArrayList<>();
         for (String raw : ids) {
@@ -646,8 +646,7 @@ public class SessionService {
         final String requestId = TenantContext.currentRequestId();
         final String userId = TenantContext.currentUserId();
         Thread.ofVirtual().name("title-" + session.getId()).start(() -> {
-            // 第 3 参是 role（不是 requestId！）：此前误把 requestId 传成 role，
-            // 既让角色判定拿到未知串，又丢了 requestId。后台任务无角色 → null
+            // 第 3 参是 role（不是 requestId！）：后台任务无角色 → null
             // （读取方 fail-closed 默认 Viewer），requestId 走独立 setter。
             TenantContext.set(tenantId, null, null, false, userId, false);
             TenantContext.setRequestId(requestId);

@@ -77,12 +77,12 @@
 | `:app` | `com.ragagent.auth.dto.account` | 账户/认证 DTO。 |
 | `:app` | `com.ragagent.auth.dto.tenant` | 租户管理 DTO。 |
 | `:app` | `com.ragagent.auth.mapper` | 认证 · 映射：TenantInvitationMapper / TenantMemberMapper / UserMapper…。 |
-| `:app` | `com.ragagent.auth.repository` | 认证域仓储门面：会话令牌的查询、签发落库与吊销。 |
+| `:app` | `com.ragagent.auth.repository` | 认证域仓储门面：租户、成员、用户与邀请的持久化查询。 |
 | `:app` | `com.ragagent.auth.service` | 认证 · 服务：TenantInvitationService / TenantMemberService / TenantService…； |
-| `:app` | `com.ragagent.auth.service.account` | 账户服务：登录认证、JWT/OIDC、用户注册与会话。 |
+| `:app` | `com.ragagent.auth.service.account` | 账户服务：登录认证、Sa-Token 会话与 OIDC、用户注册。 |
 | `:app` | `com.ragagent.auth.service.prompt` | 提示词目录服务：模板目录读取。 |
 | `:app` | `com.ragagent.auth.service.tenant` | 租户服务：成员、邀请、配置与租户管理。 |
-| `:app` | `com.ragagent.auth.system` | 系统设置与管理员面：系统设置读写（/api/v1/system）与管理员操作 （/api/v1/system/admin）。 |
+| `:app` | `com.ragagent.auth.system` | 系统设置与管理员面：系统设置读写（/api/admin/v1/system）与管理员操作 （/api/admin/v1/system/admin）。 |
 | `:app` | `com.ragagent.auth.system.controller` | 系统 · HTTP 层：SystemAdminController / SystemController。 |
 | `:app` | `com.ragagent.auth.system.domain` | 系统 · 领域模型：SystemSetting。 |
 | `:app` | `com.ragagent.auth.system.dto` | 系统管理 · 传输形状：系统设置响应视图。 |
@@ -162,7 +162,7 @@
 | `:app` | `com.ragagent.favorite.mapper` | 收藏 · 映射：UserResourceFavoriteMapper。 |
 | `:app` | `com.ragagent.favorite.repository` | 收藏仓储门面：四键复合主键的查询、插入与删除。 |
 | `:app` | `com.ragagent.favorite.service` | 收藏 · 服务：UserResourceFavoriteService。 |
-| `:app` | `com.ragagent.initialization` | 初始化与能力自检域：/api/v1/initialization/* 的初始化配置、未保存模型的 连通性预检、文本抽取试验与语音识别（ASR）。 |
+| `:app` | `com.ragagent.initialization` | 初始化与能力自检域：/api/admin/v1/initialization/* 的初始化配置、未保存模型的 连通性预检、文本抽取试验与语音识别（ASR）。 |
 | `:app` | `com.ragagent.initialization.api` | initialization 域的对外契约：错误业务码（模块 004，与 system 共用）。 |
 | `:app` | `com.ragagent.initialization.controller` | initialization 的 @RestController 薄层：端点注解与委托，逻辑在 service 协作者 （com.ragagent.initialization.controller. |
 | `:app` | `com.ragagent.initialization.dto` | initialization 的模型视图投影（com.ragagent.initialization.dto.ModelViews）。 |
@@ -244,7 +244,7 @@
 | `:app` | `com.ragagent.knowledge.wiki.service.ingest.graph` | wiki 摄取·链接图面： WikiGraphCalculator——从页面/引用计算链接图（入链、出链、孤儿）。 |
 | `:app` | `com.ragagent.knowledge.wiki.service.ingest.support` | wiki 摄取 · 支撑：批上下文、去重工具与预览等无状态叶子类型 （WikiBatchContext、WikiCleanupScope、WikiIngestPreviews 等）。 |
 | `:app` | `com.ragagent.knowledge.wiki.service.page` | wiki **页面**面：页面服务（接口门面 + 实现）、文件夹/视图支撑、链接与 lint （com.ragagent.knowledge.wiki.service.page.WikiLinkify |
-| `:app` | `com.ragagent.mcp` | MCP 域：Model Context Protocol 的仓内实现——协议、OAuth（含回调与令牌存储）、 服务注册与调用面；对外 /api/v1/mcp-services。 |
+| `:app` | `com.ragagent.mcp` | MCP 域：Model Context Protocol 的仓内实现——协议、OAuth（含回调与令牌存储）、 服务注册与调用面；对外 /api/admin/v1/mcp-services。 |
 | `:app` | `com.ragagent.mcp.adapter` | MCP · 端口实现：McpToolRegistrationAdapter / McpApprovalAdapter。 |
 | `:app` | `com.ragagent.mcp.api` | 种类：集成适配 入口：MCP 审批与 OAuth 的事件载荷（com.ragagent.mcp.api.ToolApprovalRequiredData 等） 对外契约面：MCP 危险工具审批 / 会 |
 | `:app` | `com.ragagent.mcp.approval` | 工具审批域：审批门（Gate）、待审请求/决议消息、Redis pub/sub 适配与工具策略。 |
@@ -324,7 +324,7 @@
 | `:app` | `com.ragagent.session.repository` | 仓储门面层：把 mapper 的原子操作组合成领域可用的读写契约，并集中承载软删、全字段 UPDATE 与 PG/H2 方言分支。 |
 | `:app` | `com.ragagent.session.runtime` | 会话运行面：模型观测装饰入口与 span 门面。 |
 | `:app` | `com.ragagent.session.support` | 会话 · 支撑：MessageReferenceRewriter / PipelineViews。 |
-| `:app` | `com.ragagent.storage` | 存储后端域：存储后端配置与凭据（对外 /api/v1/storage-backends）与文件服务 （传输、解析、文件解析器）。 |
+| `:app` | `com.ragagent.storage` | 存储后端域：存储后端配置与凭据（对外 /api/admin/v1/storage-backends）与文件服务 （传输、解析、文件解析器）。 |
 | `:app` | `com.ragagent.storage.adapter` | 存储 · 端口实现：StorageBackendPortAdapter / ProviderFileStoreAdapter / GlobalFileServiceAdapter / ResourceCatalogAdapter。 |
 | `:app` | `com.ragagent.storage.api` | storage 域对外契约。 |
 | `:app` | `com.ragagent.storage.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
@@ -339,7 +339,7 @@
 | `:app` | `com.ragagent.storage.repository` | 存储后端与资源仓储门面：存储元数据与资源行的查询（JdbcClient 方言 SQL）。 |
 | `:app` | `com.ragagent.storage.service` | 存储 · 服务：ResourceCatalogService / StorageBackendService / DefaultStorageBackendProvisioner…。 |
 | `:app` | `com.ragagent.storage.support` | 存储域的支撑层：存储 URL 解析与重写——签名 URL、流式重写与文件服务解析 （原顶层包 storageurl， 并入）。 |
-| `:app` | `com.ragagent.vectorstore` | 向量库配置域：向量库类型目录与配置校验/持久化，对外 /api/v1/vector-stores。 |
+| `:app` | `com.ragagent.vectorstore` | 向量库配置域：向量库类型目录与配置校验/持久化，对外 /api/admin/v1/vector-stores。 |
 | `:app` | `com.ragagent.vectorstore.api` | vectorstore 域的对外契约：错误业务码。 |
 | `:app` | `com.ragagent.vectorstore.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
 | `:app` | `com.ragagent.vectorstore.config` | 向量存储 · 环境配置：EnvVectorStores 的读取与查询视图。 |
@@ -350,7 +350,7 @@
 | `:app` | `com.ragagent.vectorstore.mapper` | 向量库 · 映射：com.ragagent.vectorstore.mapper.VectorStoreMapper。 |
 | `:app` | `com.ragagent.vectorstore.repository` | 向量库仓储门面：VectorStoreMapper 显式 SQL 方法的收口点。 |
 | `:app` | `com.ragagent.vectorstore.service` | 向量库 · 服务：VectorStoreConfigService / VectorStoreLookupAdapter。 |
-| `:app` | `com.ragagent.websearch` | 联网搜索域：搜索 provider 目录与凭据（对外 /api/v1/web-search-providers）、 搜索执行与各家 provider 适配。 |
+| `:app` | `com.ragagent.websearch` | 联网搜索域：搜索 provider 目录与凭据（对外 /api/admin/v1/web-search-providers）、 搜索执行与各家 provider 适配。 |
 | `:app` | `com.ragagent.websearch.adapter` | 网页搜索 · 端口实现：WebSearchBackendsAdapter / WebSearchSupportAdapter。 |
 | `:app` | `com.ragagent.websearch.api` | websearch 域对外契约。 |
 | `:app` | `com.ragagent.websearch.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |

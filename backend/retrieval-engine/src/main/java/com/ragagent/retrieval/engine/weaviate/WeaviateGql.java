@@ -268,11 +268,10 @@ public final class WeaviateGql {
     /**
      * 拷贝分页：{@code (where, limit, offset)} + {@code _additional{id vectors{embedding}}}。
      *
-     * <p><b>与旧客户端的有意修正（见 known-issues）</b>：旧客户端用
-     * {@code where + limit + after}——服务端直接拒绝（{@code cursor api: invalid 'after'
+     * <p>查询口径：{@code where + limit + after} 会被服务端拒绝（{@code cursor api: invalid 'after'
      * parameter: where cannot be set with after and limit parameters}），且命名向量类下
-     * {@code _additional{vector}} 恒空。本仓改为 {@code where + limit + offset} +
-     * {@code vectors{embedding}}（服务端实测可用）。</p>
+     * {@code _additional{vector}} 恒空。因此使用 {@code where + limit + offset} +
+     * {@code vectors{embedding}}（服务端可用）。</p>
      */
     public static String copyPageQuery(String className, Where where, int limit, int offset) {
         List<String> args = new ArrayList<>();

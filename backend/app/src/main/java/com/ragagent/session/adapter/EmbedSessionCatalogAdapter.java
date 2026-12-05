@@ -82,7 +82,7 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
         try {
             sessionRepository.setOwnerId(IdCodec.required(sessionId, "session_id"), owner);
         } catch (RuntimeException e) {
-            // 失败仅记 warn 后继续（与迁移前 embedchannel 的内联 try/catch 同语义）
+            // 失败仅记 warn 后继续。
         }
     }
 

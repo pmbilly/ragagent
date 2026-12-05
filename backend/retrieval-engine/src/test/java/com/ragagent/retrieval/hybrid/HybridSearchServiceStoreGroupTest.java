@@ -71,7 +71,7 @@ class HybridSearchServiceStoreGroupTest {
         ownership = mock(TenantStoreOwnership.class);
         service = new HybridSearchService(knowledgeSource, modelFactsPort,
                 tenantService, embeddingPort, registry, ownership,
-                new RetrievalDriverProperties(null)); // 与改前一致：未配置驱动 → 有效引擎为空
+                new RetrievalDriverProperties(null)); // 未配置驱动 → 有效引擎为空
     }
 
     private KnowledgeBaseSearchFacts kb(String id, String vectorStoreId,

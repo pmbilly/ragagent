@@ -5,8 +5,7 @@ package com.ragagent.framework.storage.config;
  *
  * <p>存储的路径/类型解析是**纯静态工具**（{@code StoragePaths}、{@code TenantFileServiceResolver}），
  * 没有 Spring 装配点，故值由 {@code config.RuntimeSnapshotWiring} 启动期写入一次；
- * <b>只允许装配层调用 {@link #install}</b>。原始串在此集中保存，缺省/大小写归一仍留在各自读点，
- * 语义与改前逐字一致。</p>
+ * <b>只允许装配层调用 {@link #install}</b>。原始串在此集中保存，缺省/大小写归一仍留在各自读点。</p>
  *
  * <p><b>归属</b>：读点跨 storage（路径/类型/模式解析）与 llm（图片解析的本地根目录兜底），
  * 故落在最低层 {@code framework.storage.config}——留在域内 {@code storage.config} 会让 llm（能力层）

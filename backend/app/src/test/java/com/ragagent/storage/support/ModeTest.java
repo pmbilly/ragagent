@@ -78,7 +78,7 @@ class ModeTest {
         assertThat(Mode.resolve("public", null)).isEqualTo(Mode.PUBLIC);
     }
 
-    /** 没有 API Key 主体（JWT 会话）→ 不受该限制。 */
+    /** 没有 API Key 主体（Sa-Token 会话）→ 不受该限制。 */
     @Test
     void allowsPublicWithoutApiKeyPrincipal() {
         assertThat(Mode.resolve("public", null)).isEqualTo(Mode.PUBLIC);

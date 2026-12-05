@@ -36,7 +36,7 @@
 
 ## 11.3 MCP 集成
 
-`mcp` 域是 Model Context Protocol 的仓内实现（协议客户端、OAuth、服务与凭据管理、审批门），对外入口 `McpServiceController`（`/api/v1/mcp-services`）、`McpOAuthController`、`McpCredentialsController`、`AgentToolApprovalController`；对引擎的出口是契约端口 `McpToolRegistrationPort`（实现 `McpToolRegistrationAdapter`）与 `McpToolingGateway`。
+`mcp` 域是 Model Context Protocol 的仓内实现（协议客户端、OAuth、服务与凭据管理、审批门），对外入口 `McpServiceController`（`/api/admin/v1/mcp-services`）、`McpOAuthController`、`McpCredentialsController`、`AgentToolApprovalController`；对引擎的出口是契约端口 `McpToolRegistrationPort`（实现 `McpToolRegistrationAdapter`）与 `McpToolingGateway`。
 
 | 能力 | 端点 / 类 | 说明 |
 |---|---|---|
@@ -67,7 +67,7 @@ flowchart TB
 
 ## 11.4 高危工具人工审批
 
-**判定规则**：审批是**逐工具策略**而非全局开关——`mcp_tool_approvals` 表按 `(tenantId, serviceId, toolName)` 存 `requireApproval` 与 `enabled` 两个布尔位；经 `PUT /api/v1/mcp-services/{id}/tool-approvals/{toolName}` 设置、`GET /{id}/tool-approvals` 列举。只作用于 MCP 工具：`McpToolWrapper` 执行前问 `Gate.needsApproval`；策略查询失败一律 **fail-close**（仍要求审批；历史版本的 `RAGAGENT_AGENT_TOOL_APPROVAL_FAIL_OPEN` 环境开关已删除，不存在放行通道）。`enabled=false` 的工具直接返回"已禁用"结果。
+**判定规则**：审批是**逐工具策略**而非全局开关——`mcp_tool_approvals` 表按 `(tenantId, serviceId, toolName)` 存 `requireApproval` 与 `enabled` 两个布尔位；经 `PUT /api/admin/v1/mcp-services/{id}/tool-approvals/{toolName}` 设置、`GET /{id}/tool-approvals` 列举。只作用于 MCP 工具：`McpToolWrapper` 执行前问 `Gate.needsApproval`；策略查询失败一律 **fail-close**（仍要求审批；历史版本的 `RAGAGENT_AGENT_TOOL_APPROVAL_FAIL_OPEN` 环境开关已删除，不存在放行通道）。`enabled=false` 的工具直接返回"已禁用"结果。
 
 **等待机制**：需要审批时**先发事件再阻塞**——`Gate.requestAndWait`（`mcp/approval/Gate`）发 `toolApprovalRequired` 事件（SSE 可见），然后在 `CompletableFuture` 上阻塞等待，**不受 60s 工具超时限制**；默认等 10 分钟，`weknora.agent.tool-approval-timeout-seconds>0` 可覆盖。等待者只存在于发起实例内存；配置 Redis 时，打到任意副本的 Resolve 经频道 `weknora:mcp_approval:resolve` 广播（3s ack 窗口、1s→30s 指数退避重连）实现跨副本决议。
 
@@ -89,7 +89,7 @@ stateDiagram-v2
 
 | 流转 | 入口 | 语义 |
 |---|---|---|
-| 人工决议 | `POST /api/v1/agent/tool-approvals/{pendingId}`，body `{decision: "approve"|"reject", modified_args?, reason?}` | `approve` 可带修改后的参数（整棵重解析、不保留旧键）；权限 Viewer+，租户/主体不匹配 fail-close |
+| 人工决议 | `POST /api/admin/v1/agent/tool-approvals/{pendingId}`，body `{decision: "approve"|"reject", modified_args?, reason?}` | `approve` 可带修改后的参数（整棵重解析、不保留旧键）；权限 Viewer+，租户/主体不匹配 fail-close |
 | 幂等与冲突 | `ToolApprovalException.Kind` | 已决议 → 400 `ALREADY_RESOLVED`；不存在 → 404 `PENDING_NOT_FOUND`；租户/用户不匹配 → 拒绝 |
 | 结果事件 | `toolApprovalResolved` | 广播决议结果（`approved`/`reason`/`timedOut`/`contextCanceled`），失败只吞掉 |
 
@@ -97,7 +97,7 @@ stateDiagram-v2
 
 `mcp-server/` 是一个**独立于 Java 构建之外**的 Python 包（`ragagent-mcp` 1.1.1，依赖 `mcp>=2,<3` + `starlette`/`uvicorn`；根 `pom.xml` 的 7 个 `<module>` 不含它），把 RagAgent 的 REST API 封装成一个标准 MCP 服务器，供任意 MCP 客户端（如 IDE Agent）操作本平台。
 
-- **工具**：31 个 `@mcp.tool()`，覆盖租户（`create_tenant`/`list_tenants`）、知识库（建/列/查/删、共享库）、知识入库（文件/URL/文本三路 + 文本更新）、知识与分块（`list_knowledge`/`list_chunks`/`delete_chunk`）、模型注册、会话管理、`chat`/`agent_chat`（消费 `/api/v1/knowledge-chat`、`/api/v1/agent-chat` 的 SSE 流并拼装出完整答案）、agent 列表与 Wiki 三件（`wiki_search`/`wiki_read_page`/`wiki_index_view`）。
+- **工具**：31 个 `@mcp.tool()`，覆盖租户（`create_tenant`/`list_tenants`）、知识库（建/列/查/删、共享库）、知识入库（文件/URL/文本三路 + 文本更新）、知识与分块（`list_knowledge`/`list_chunks`/`delete_chunk`）、模型注册、会话管理、`chat`/`agent_chat`（消费 `/api/admin/v1/knowledge-chat`、`/api/admin/v1/agent-chat` 的 SSE 流并拼装出完整答案）、agent 列表与 Wiki 三件（`wiki_search`/`wiki_read_page`/`wiki_index_view`）。
 - **传输**：`--transport` 或 `MCP_TRANSPORT` 选 `stdio`（默认，本地 CLI 集成）/`sse`/`http`（Streamable HTTP）；网络传输必须设置共享令牌 `MCP_SERVER_AUTH_TOKEN`（ASGI 中间件校验）。
 - **对接方式**：环境变量 `RAGAGENT_BASE_URL`（指向平台 `/api/v1`）+ `RAGAGENT_API_KEY`；服务端只是 HTTP 客户端，不直接访问数据库——平台的认证、租户隔离与审批闸门原样生效。
 
@@ -114,7 +114,7 @@ stateDiagram-v2
 各自对应 `provider/` 下一个实现类（如 `BingProvider`、`ZhipuWebSearchProvider`）；按租户参数即时创建实例，
 未注册类型报 `web search provider type %s not registered`。凭据与配置两张表：`web_search_providers`
 （租户级行，`parameters` jsonb 经 `WebSearchParamsTypeHandler`）由 `WebSearchProviderController`
-（`/api/v1/web-search-providers`：`/types`、`/test`、CRUD、`/{id}/test`）管理，敏感字段走
+（`/api/admin/v1/web-search-providers`：`/types`、`/test`、CRUD、`/{id}/test`）管理，敏感字段走
 `WebSearchProviderCredentialsController` 子资源；租户列表排序 `created_at ASC`。
 
 **抓取器**（`fetch/`）：`Fetcher` 提供两个工厂——`newFetcher()`（Agent 工具用：markdown 输出、2MB 上限、

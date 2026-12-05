@@ -6,8 +6,7 @@ package com.ragagent.framework.web;
  * <p><b>文案是线上行为</b>：空 body 的 400 文案被契约金片逐字节钉住
  * （{@code *-empty-body.json}），改字面等于改线上响应。</p>
  *
- * <p><b>为什么集中</b>：此前 40 处调用点各自写 Jackson 原文，一旦 Jackson 升级/更名，
- * 行为会静默漂移且只能靠金片发现；判定与文案收敛到本类后，升级只需改一处。</p>
+ * <p>判定与文案收敛到本类，Jackson 升级/更名只需改一处，避免调用点各自写原文导致行为漂移。</p>
  */
 public final class JsonBodyErrors {
 

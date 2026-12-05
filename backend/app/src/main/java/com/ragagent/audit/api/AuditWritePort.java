@@ -6,12 +6,12 @@ package com.ragagent.audit.api;
  *
  * <p>实现留在 audit 侧（{@code api/AuditWriteAdapter}）——它把本端口的 JDK 记录映射成
  * {@code audit.domain.AuditLog} 再调 {@code AuditLogService#logBestEffort}
- * （**尽力而为**：写失败只记日志，不影响业务响应；语义与迁移前控制器直调逐字一致）。</p>
+ * （**尽力而为**：写失败只记日志，不影响业务响应）。</p>
  */
 public interface AuditWritePort {
 
     /**
-     * 一条审计记录（与迁移前调用方**实际设置过**的字段一一对应；其余列由实体默认值补空串）。
+     * 一条审计记录（字段与调用方实际设置的一一对应；其余列由实体默认值补空串）。
      *
      * @param tenantId     租户 id（调用方无上下文时传 0）
      * @param actorUserId  操作者用户 id（可空串）
@@ -30,6 +30,6 @@ public interface AuditWritePort {
             String outcome, String detailsJson) {
     }
 
-    /** 尽力而为写一条审计（实现内吞异常，与迁移前 {@code logBestEffort} 同语义）。 */
+    /** 尽力而为写一条审计（实现内吞异常，写失败只记日志）。 */
     void logBestEffort(AuditRecord record);
 }

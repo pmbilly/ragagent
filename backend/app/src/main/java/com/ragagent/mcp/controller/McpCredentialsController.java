@@ -125,7 +125,7 @@ throw BizException.of(McpCode.UNKNOWN_CREDENTIAL_FIELD, 400, LogSanitizer.saniti
             log.error("failed to clear credential, service_id={}, field={}", serviceId, field, e);
             throw BizException.of(McpCode.CREDENTIALS_CLEAR_FAILED, 500, rawMessage(e, errorRenderer));
         }
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     private static long requireTenant() {

@@ -47,7 +47,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * owner phase1test + 系统管理员 javasysadmin（invite_only 切换用）+
  * 固定 token 的 pending 分享邀请（角色 viewer）。
  *
- * 动态值两侧同掩码：uuid / 时间戳 / JWT / tenant_id 数字 / last_active_tenant_id /
+ * 动态值两侧同掩码：uuid / 时间戳 / 会话令牌 / tenant_id 数字 / last_active_tenant_id /
  * 租户对象的 "id" 数字（H2 自增序列与 PG serial 取值不同）。
  */
 @SpringBootTest

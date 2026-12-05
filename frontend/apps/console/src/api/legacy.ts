@@ -1,6 +1,4 @@
-// 旧版 {success,data,message} 外壳的兼容视图。
-// 后端 §2.1 已改为裸载荷；这些类型只服务尚未迁移调用点的适配函数，
-// data 的**形状**必须引用 @ragagent/api-client 生成类型，不得复制。
+// 旧版 {success,data,message} 外壳：仅服务尚未迁移的调用点；data 形状引用 @ragagent/api-client 生成类型。
 export type LegacySuccess<T> = {
   success: boolean
   data?: T

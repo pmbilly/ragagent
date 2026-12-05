@@ -199,7 +199,7 @@ const sendMsg = (value: string, modelId: string, mentionedItems: any[], imageFil
 
 async function createNewSession(value: string, modelId: string, mentionedItems: any[] = [], imageFiles: any[] = [], attachmentFiles: any[] = []) {
     // CreateSessionRequest 只收 title/description；知识库选择随 QA 请求下发，
-    // 此处曾拼 agent_config 整键被后端静默丢弃（Session 的 agent_config 列已改服务端自管）
+    // agent_config 列由服务端自管。
     try {
         const res: any = await createSessions({});
         // 裸对象：响应体即会话
@@ -218,8 +218,7 @@ async function createNewSession(value: string, modelId: string, mentionedItems: 
 const navigateToSession = async (sessionId: string, value: string, modelId: string, mentionedItems: any[], imageFiles: any[] = [], attachmentFiles: any[] = []) => {
     const now = new Date().toISOString();
     // 侧栏读者（menu.vue 的 menuChildToSessionRow）按 camel 键取时间戳：
-    // 这里若写 created_at/updated_at（snake），时间戳读成 undefined，
-    // 新会话会被分到「更早」（classifyDateBucket 的兜底分支）。2026-10-03 点检实录。
+    // snake 键会读到 undefined，新会话会被分到「更早」（classifyDateBucket 的兜底分支）。
     let obj = {
         title: t('createChat.newSessionTitle'),
         path: `chat/${sessionId}`,

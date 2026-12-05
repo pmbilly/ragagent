@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@link AgentLookup} 的 agentmanagement 侧实现：读路径（行查询 / 视图成形 / 推荐问题）都发生在属主域。
  *
- * <p>语义与迁移前调用方内联的实现逐一对齐：embedchannel 的 {@code ensureAgentOwned} / {@code tryAgent} /
+ * <p>语义：embedchannel 的 {@code ensureAgentOwned} / {@code tryAgent} /
  * {@code suggestedQuestions}（含"mapper 异常 ⇒ 视为未知"与"内建注册表兜底"两条）；im 的渠道列表
  * 可见性（{@link #hasAgentRow}：仅数据行存在，无内建兜底）与渠道列表（{@link #builtinAgentIds}）。</p>
  */

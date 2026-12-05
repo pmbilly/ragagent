@@ -18,13 +18,12 @@ import org.springframework.stereotype.Service;
  * 用户会话令牌：Sa-Token 双逻辑（access / refresh）的签发、校验与吊销。
  *
  * <p><b>号位</b>：access 用 {@code web} 逻辑（token 名 Authorization），
- * refresh 用 {@code web-refresh} 逻辑（独立会话空间）。两者互为不同 loginType，
- * 因此 refresh token 拿到 Bearer 通道天然校验失败——与迁移前“refresh 不能当
- * access 用”的语义一致。</p>
+ * refresh 用 {@code web-refresh} 逻辑（独立会话空间）；refresh 与 access 是不同
+ * loginType，Bearer 只接受 access。</p>
  *
- * <p><b>会话数据</b>：access 的 token-session 存 {@code userId/email/homeTenantId/
- * activeTenantId}；refresh 只存 {@code userId}。切换空间时新 access 携带目标
- * activeTenantId，等价迁移前 JWT 的 tenant_id claim。</p>
+ * <p><b>会话数据</b>：activeTenantId 存于 access token-session，access 另存
+ * {@code userId/email/homeTenantId}；refresh 只存 {@code userId}。切换空间时新 access
+ * 携带目标 activeTenantId。</p>
  *
  * <p><b>吊销</b>：登出/改密/成员移除吊销该用户全部 access 与 refresh 会话；
  * refresh 轮换额外写一条带 TTL 的“已吊销”标记，使旧 refresh 重放返回
@@ -197,7 +196,7 @@ public class UserTokenService {
 
     /**
      * 登出：接受 access 或 refresh（含已吊销的 refresh）。
-     * 行为与迁移前一致——吊销该用户全部会话。
+     * 吊销该用户全部会话。
      *
      * @return loginId；令牌完全无法识别时返回 null
      */

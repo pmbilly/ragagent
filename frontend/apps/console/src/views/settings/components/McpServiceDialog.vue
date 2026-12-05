@@ -436,8 +436,7 @@ const formData = ref({
   authConfig: {
     // Authentication strategy — wire values are the backend enum's lowercase
     // values (§1.7): '' (none) | 'api_key' (credential header) | 'oauth'.
-    // Legacy 'bearer' is normalised to 'api_key' on load. 不是 camel：后端
-    // 枚举取值就是 api_key（2026-10-03 缺陷：曾发 'apiKey' → 策略被静默清空）。
+    // 'bearer' is normalised to 'api_key' on load. 不是 camel：后端枚举取值就是 api_key。
     authType: '' as '' | 'api_key' | 'bearer' | 'oauth',
     // Only used in add-mode; in edit-mode the CredentialResource owns these.
     apiKey: '',
@@ -868,10 +867,9 @@ watch(
         // Credentials are owned by CredentialResource in edit mode, but reset
         // the local state too so a switch to add-mode starts clean.
         authConfig: {
-          // Legacy 'bearer' collapses into the unified 'api_key' strategy; ''
+          // 'bearer' collapses into the unified 'api_key' strategy; ''
           // (none) and the rest are preserved. Wire value is the backend enum's
-          // lowercase form (api_key) — camel 'apiKey' never comes back from the
-          // server (它会静默变 null，见 2026-10-03 缺陷实录).
+          // lowercase form (api_key); camel 'apiKey' 读回后为 null。
           authType: service.authConfig?.authType === 'bearer'
             ? 'api_key'
             : ((service.authConfig?.authType as '' | 'api_key' | 'oauth') || ''),

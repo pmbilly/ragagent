@@ -5,7 +5,7 @@ import java.util.function.Function;
 /**
  * 应用级 env 查找面。
  *
- * <p>此前各域已就位：存储（{@code StorageEnvLookup}）、检索（{@code RetrievalEnvLookup}）、
+ * <p>各域查找面已就位：存储（{@code StorageEnvLookup}）、检索（{@code RetrievalEnvLookup}）、
  * 以及启动期快照（{@code RuntimeSnapshotWiring} 装的语言/上传限额/AES/SSRF）。本类收编**剩余
  * 零散点**：它们散布在静态方法里（{@code Gate.pubsubChannel}、{@code OidcConfig.env}、
  * {@code OllamaService.getOllamaService}、{@code interpolateEnv} …），既不是某个域的族群，也没有

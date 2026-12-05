@@ -3,7 +3,7 @@ package com.ragagent.knowledge.api;
 /**
  * Wiki · 摄取入队端口（knowledge 入库收尾时触发）。
  *
- * <p><b>为什么是端口</b>：knowledge 处理完文档后要触发 wiki 摄取。此前 knowledge 直接注入
+ * <p><b>为什么是端口</b>：knowledge 处理完文档后要触发 wiki 摄取。knowledge 不直接注入
  * wiki 域的 {@code WikiIngestPort} 具体类，构成 {@code knowledge → wiki} 的实现类直连。</p>
  */
 public interface WikiIngestPort {

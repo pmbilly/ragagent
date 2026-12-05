@@ -40,9 +40,6 @@ import org.springframework.beans.factory.ObjectProvider;
  * 按 {@code allowedToolNames} 门控）、MCP 编排端口与按需目录、技能目录装载
  * （{@code DbSkillSource} + {@code SkillDisclosureLevels}，失败降级不阻断本轮）、提示词模板装载、
  * pinned mentions 组装、引擎构造与图片描述器接线。</p>
- *
- * <p>语义与迁移前 {@code AgentEngineAssembler.createAgentEngine} 的对应段逐条一致
- * （含失败降级与日志口径）。</p>
  */
 public class AgentEngineFactoryImpl implements AgentEngineFactory {
 
@@ -93,7 +90,7 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
             toolRegistry.registerTool(new TodoWriteTool());
         }
 
-        // 3) MCP：编排端口 + 按需目录（模式裁剪与空清单短路口径同迁移前）
+        // 3) MCP：编排端口 + 按需目录（按模式裁剪服务，空清单短路）
         McpToolSession mcpTooling = mcpTools.openSession(toolRegistry.port());
         toolRegistry.setMcpTooling(mcpTooling);
         String mcpMode = request.mcpSelectionMode() == null || request.mcpSelectionMode().isEmpty()
@@ -121,7 +118,7 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
                 log.info("Instructional skills enabled: {} skill(s) from DB catalog",
                         skillsManager.getAllMetadata() == null ? 0 : skillsManager.getAllMetadata().size());
             } catch (Exception e) {
-                // 降级：技能读取失败不阻断本轮对话（与宿主目录时代「目录打错字不 500」同口径）
+                // 降级：技能读取失败不阻断本轮对话。
                 skillsManager = null;
                 log.error("skills disabled for this run", e);
             }

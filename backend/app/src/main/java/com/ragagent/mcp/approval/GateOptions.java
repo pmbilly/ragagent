@@ -7,7 +7,7 @@ import java.util.UUID;
  * Gate 的装配参数。
  *
  * <p>超时来源：{@code toolApprovalTimeoutSeconds}（&gt; 0 生效，否则 10 分钟）。
- * 策略查询失败一律 <b>fail-close</b>（仍要求人工批准）；fail-open 环境开关已删除。</p>
+ * 策略查询失败一律 <b>fail-close</b>（仍要求人工批准）。</p>
  *
  * <p>{@code ackTimeout} 与 {@code instanceId} 均带默认值、不影响默认行为：
  * <ul>

@@ -126,7 +126,7 @@ public class Message {
 
     /**
      * 本轮所有 round 聚合的 token 用量。持久化是为了让历史读取在实时流消失后
-     * 仍能归因成本；用户消息与旧数据行为 null。
+     * 仍能归因成本；用户消息与存量数据行为 null。
      */
     @TableField(value = "usage", typeHandler = PgJsonTypeHandler.class)
     private TokenUsage usage;

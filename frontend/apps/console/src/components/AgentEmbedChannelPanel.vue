@@ -1136,7 +1136,7 @@ const saveForm = async () => {
       agentId: createAgentId.value,
     }
     if (editingId.value) {
-      // 历史匿名渠道切到「可升级/必须登录」：保存前先领一张 SSO 密钥。
+      // 匿名渠道切到「可升级/必须登录」：保存前先领一张 SSO 密钥。
       // 服务端保存响应不回明文；先轮换可让本页立即显示/复制密钥，且保存不再 400。
       if (form.value.authMode !== 'anonymous' && !hasSsoSecret.value) {
         const rotated = await rotateSsoSecret(editingId.value)

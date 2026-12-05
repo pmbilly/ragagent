@@ -243,7 +243,7 @@ public class AgentEngine {
         this.errorRenderer = errorRenderer;
     }
 
-    /** 内部诊断统一按英文渲染业务码；无 renderer 时沿用旧静态口径。 */
+    /** 内部诊断统一按英文渲染业务码；无 renderer 时沿用静态口径。 */
     String wireText(Throwable err) {
         return ErrorTexts.wireText(err, errorRenderer);
     }

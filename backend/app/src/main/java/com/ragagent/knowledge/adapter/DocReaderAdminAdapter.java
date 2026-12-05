@@ -12,8 +12,7 @@ import org.springframework.stereotype.Component;
  * {@link DocReaderAdminPort} 的 knowledge 侧实现：把管理面四件事转发给
  * {@link DocReaderClient} 与 {@link DocReaderProperties}。
  *
- * <p>配置视图的成形口径与迁移前 {@code SystemController} 的私有辅助方法逐字一致
- * （{@code addr} 原值去空白、{@code transport} 走 {@code transportOrDefault()}）。</p>
+ * <p>配置视图的成形口径：{@code addr} 原值去空白、{@code transport} 走 {@code transportOrDefault()}。</p>
  */
 @Component
 public class DocReaderAdminAdapter implements DocReaderAdminPort {

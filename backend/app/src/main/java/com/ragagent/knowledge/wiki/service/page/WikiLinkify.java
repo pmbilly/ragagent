@@ -358,7 +358,7 @@ public class WikiLinkify implements WikiCrossLinker {
      * 返回 slug 部分。{@code [[slug|display]]} → {@code "slug"}；
      * {@code [[slug]]} → trim 后的整段。空则返回 ""。
      *
-     * <p>注意：文档注释曾提到「含空白则视为不像真 slug」，但<b>代码里并没有这个判断</b>
+     * <p>注意：含空白不影响 slug 判定（代码里没有这个判断）
      * ——以代码行为为准。</p>
      */
     static String extractWikiSlug(String inner) {

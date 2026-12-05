@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
 /**
  * 记忆的召回装配：一轮对话「要往提示词里注入什么」。
  *
- * <p>对应 {@code MemoryService} 原来的「召回」段——{@code Recall} 本身
+ * <p>对应 {@code MemoryService} 的「召回」段——{@code Recall} 本身
  * 加上两个 trace 辅助（{@code finishSubjectLoadFailure} / {@code recallEmptyMeta}）
  * 与块内命中筛选 {@code residentItemsWithinBlock}。它**永不调用模型、永不返回错误**：
  * 记忆是增强，任何失败都必须退化成一个普通回答，而不是一次失败的请求。</p>

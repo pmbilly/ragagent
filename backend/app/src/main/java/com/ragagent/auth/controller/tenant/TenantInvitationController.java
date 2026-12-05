@@ -168,7 +168,7 @@ public class TenantInvitationController {
                         .withDetails(e.getMessage()));
             }
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /** POST /tenants/{id}/invite-links（Owner+，多用途共享链接；201 + 带 invite_url） */
@@ -240,7 +240,7 @@ public class TenantInvitationController {
         } catch (TenantRbacException e) {
             throw acceptDeclineError(e, "failed to decline invitation");
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /** POST /me/invitations/accept-by-token（已登录用户用共享链接 token 加入；幂等） */

@@ -14,8 +14,7 @@ import org.apache.ibatis.type.JdbcType;
 /**
  * {@code storage_backends.config} 的 jsonb ↔ {@link JsonNode} 映射。
  *
- * <p>读：原样 {@code getString} 后用宽松 mapper 解析（与旧 JDBC 仓储一致，不做 PG
- * 键序规范化模拟）；写：{@code setObject(..., Types.OTHER)} 交给服务端按 jsonb 强转。
+ * <p>读：原样 {@code getString} 后用宽松 mapper 解析（不做 PG 键序规范化模拟）；写：{@code setObject(..., Types.OTHER)} 交给服务端按 jsonb 强转。
  * 服务侧写入已先序列化为加密文本，INSERT/UPDATE 参数用
  * {@code JsonbRawStringTypeHandler}；本 handler 只承担结果映射。</p>
  */

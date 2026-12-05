@@ -34,8 +34,7 @@ public class TenantRepository {
     /**
      * 默认存储后端 id（{@code tenants.default_storage_backend_id}）。
      *
-     * <p>与旧 storage JDBC 语句语义一致：只看主键、不过滤软删（租户已删不影响存储后端
-     * 解析的历史行为）。</p>
+     * <p>只看主键、不过滤软删（租户已删不影响存储后端解析）。</p>
      */
     public String defaultStorageBackendId(long tenantId) {
         Tenant tenant = mapper.selectById(tenantId);
@@ -45,8 +44,7 @@ public class TenantRepository {
     /**
      * 默认后端引用计数（按主键唯一，返回值 0/1）。
      *
-     * <p>旧 SQL 是 {@code SELECT COUNT(*) FROM tenants WHERE id=? AND
-     * default_storage_backend_id=?}；按主键取行后在内存判定等价，且不再新增跨域 SQL。</p>
+     * <p>按主键取行后在内存判定等价，不新增跨域 SQL。</p>
      */
     public int countDefaultStorageBackend(long tenantId, long backendId) {
         Tenant tenant = mapper.selectById(tenantId);

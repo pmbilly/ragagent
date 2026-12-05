@@ -11,7 +11,7 @@
  *
  * 两面在 UI 里会互相搬运（上传确认对话框把 KB 配置搬进覆盖、再搬回 KB 配置），
  * 所以转换必须**显式**——直接透传会让「读侧按 snake 拿 camel 数据」崩掉
- * （实锤案例：KBParserSettings 对 camel 数据读 `rule.file_types.some` → 整页白屏）。
+ * （对 camel 数据读 `rule.file_types.some` 会整页白屏）。
  */
 
 export interface KbParserEngineRule {

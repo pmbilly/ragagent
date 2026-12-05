@@ -183,7 +183,7 @@ public class TenantAPIKeyController {
         } catch (TenantAPIKeyNotFoundException e) {
             throw BizException.of(AuthCode.AUTH_KEY_NOT_FOUND, 404);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 辅助 ──

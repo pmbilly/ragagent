@@ -29,7 +29,7 @@ public enum FrameworkCode implements DomainCode {
     SERVICE_UNAVAILABLE(1001001009),
     /** 超时。 */
     TIMEOUT(1001001010),
-    /** 400 参数校验失败（400 信封 headline；对外码与旧 handler 一致取 1000）。 */
+    /** 400 参数校验失败（400 信封 headline；对外码取 1000）。 */
     VALIDATION(1001001011),
     /** 请求体为空（@NonNullBody 拦截 / 空体解析）。 */
     REQUEST_BODY_EMPTY(1001001012),

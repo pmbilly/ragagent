@@ -683,7 +683,7 @@ class SystemContractTest {
         MvcResult queues = mockMvc.perform(get("/api/admin/v1/system/admin/runtime/queues")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, queues.getResponse().getStatus(), raw(queues));
-        // 期望是迁移前录的裸载荷 ⇒ 先把外壳取 data 再归一比较
+        // 当前响应是统一外壳 ⇒ 先取 data 再归一比较
         String body = ContractJson.semantic(ContractJson.payload(
                 QUEUE_TS.matcher(raw(queues)).replaceAll("\"timestamp\":\"<ts>\"")));
         assertEquals(ContractJson.semantic("{\"available\":false,\"upstreamConcurrency\":32,\"parseConcurrency\":32,"

@@ -820,8 +820,8 @@ const handleEdit = (agent: AgentWithUI) => {
   editorVisible.value = true
 }
 
-// canManageAgent mirrors the server-side OwnedAgentOrAdmin guard
-// (PR 5 #1303): the agent's creator may always edit / delete; otherwise
+// canManageAgent mirrors the server-side OwnedAgentOrAdmin guard:
+// the agent's creator may always edit / delete; otherwise
 // Admin+ is required. Built-in agents have createdBy="" → only Admin+
 // matches, which lines up with the "Admin can mutate tenant-owned
 // agents" rule. The server still enforces the same matrix on every
@@ -873,9 +873,8 @@ function showAgentBuiltinBadge(agent: { builtin?: boolean }): boolean {
 const showShareGroupHeaders = computed(() => true)
 
 // 同空间、非当前用户创建的 Agent 分组标题。
-// contributor / viewer 在本空间里对这些 Agent 没有写权限，所以打"仅查看"；
-// admin / owner 对整个空间都有编辑权限，"仅查看"反而误导，统一改成
-// "本空间 · 其他成员"——按所有权而非权限来标注。
+// contributor / viewer 用"仅查看"标签；admin / owner 用"本空间 · 其他成员"，
+// 按所有权而非权限标注。
 const tenantSectionLabelKey = computed(() =>
   authStore.hasRole('admin')
     ? 'agent.sections.tenantOthers'

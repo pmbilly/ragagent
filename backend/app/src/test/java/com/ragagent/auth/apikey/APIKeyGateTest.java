@@ -57,7 +57,7 @@ class APIKeyGateTest {
     }
 
     /**
-     * scope 为 null 表示 JWT 主体。
+     * scope 为 null 表示用户会话主体。
      *
      * @return 是否被放行（未进拦截器视为放行）
      */
@@ -92,7 +92,7 @@ class APIKeyGateTest {
 
     @Test
     void gateJwtPassesThrough() throws Exception {
-        // 无 scope = JWT 主体 → 永远放行，哪怕路由要求 full access
+        // 无 scope = 用户会话主体 → 永远放行，哪怕路由要求 full access
         assertThat(runGate(newTestAuthorizer(), null, "GET", "/api/open/v1/models")).isTrue();
     }
 
@@ -239,7 +239,7 @@ class APIKeyGateTest {
 
     @Test
     void allowFileServeApiKey() throws Exception {
-        // JWT 直通
+        // 会话用户直通
         assertThat(runAllowFileServe(null)).isTrue();
         // full access 直通
         assertThat(runAllowFileServe(new TenantAPIKeyScope(0L, "tenant", true, null, null))).isTrue();

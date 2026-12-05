@@ -2,20 +2,20 @@
 
 ## 17.1 认证通道总表
 
-全局认证入口是 `AuthFilter`（`backend/app/src/main/java/com/ragagent/auth/controller/filter/`，非 Spring bean，由 `backend/app/src/main/java/com/ragagent/config/WebConfig` 以 `FilterRegistrationBean` 注册，order=`HIGHEST_PRECEDENCE+20`，覆盖 `/*`）。通道顺序严格固定：OPTIONS 预检 → 路径穿越守卫（解码后出现 `..` 段一律 400）→ noAuthAPI 精确白名单 → API 文档（默认关）→ `/api/v1/embed/`（让路给 `EmbedAuthFilter`）→ `/api/v1/im/callback/`（平台签名在 handler 内做）→ `/r/` 能力 URL（短时令牌自证）→ 沙箱终端 WS（ticket 自鉴权）→ Bearer Sa-Token → `X-API-Key` → 401。未匹配 controller 的放行请求由 DispatcherServlet 返回 404。
+全局认证入口是 `AuthFilter`（`backend/app/src/main/java/com/ragagent/auth/controller/filter/`，非 Spring bean，由 `backend/app/src/main/java/com/ragagent/config/WebConfig` 以 `FilterRegistrationBean` 注册，order=`HIGHEST_PRECEDENCE+20`，覆盖 `/*`）。通道顺序严格固定：OPTIONS 预检 → 路径穿越守卫（解码后出现 `..` 段一律 400）→ noAuthAPI 精确白名单 → API 文档（默认关）→ `/api/v1/embed/`（让路给 `EmbedAuthFilter`）→ `/api/open/v1/im/callback/`（平台签名在 handler 内做）→ `/r/` 能力 URL（短时令牌自证）→ 沙箱终端 WS（ticket 自鉴权）→ Bearer Sa-Token → `X-API-Key` → 401。未匹配 controller 的放行请求由 DispatcherServlet 返回 404。
 
 | 通道 | 机制 | 凭据来源 | 校验点（真实类名） | 失败表现 |
 |---|---|---|---|---|
 | 用户会话 | `Authorization: Bearer`，Sa-Token access 24h、refresh 7d（双 StpLogic 独立会话空间） | Sa-Token Redis DAO（`REDIS_HOST`/`REDIS_PORT`，重启不掉登录） | `AuthFilter` 通道 2 → `UserTokenService.validateAccess`（refresh 误用/过期/登出即失效）→ `WsAuthService.authenticateBearerUser`（空间解析 → 成员判定 → 角色装配） | 401 `Unauthorized: invalid or expired token`（未登录为 `missing authentication`）；无可用空间 409 `TENANT_REQUIRED`；无成员关系 403 |
-| 注册 / 登录 | `POST /api/v1/auth/register`、`/login`（noAuth 白名单） | — | `AuthController`（`invite_only` 门 → 格式校验 → 消毒 → `PasswordPolicy`）→ `UserRegistrationService` | 400 参数/重复/密码策略；invite_only 模式注册 403 |
-| OIDC | 授权码流程：`/api/v1/auth/oidc/config`、`/url`、`/start`、`/callback` | OIDC Provider（`OidcConfig`） | `AuthOidcOps` + `OidcService`；各端点 URL 逐一过 `SsrfGuard` | 403（details 携带原因） |
+| 注册 / 登录 | `POST /api/admin/v1/auth/register`、`/login`（noAuth 白名单） | — | `AuthController`（`invite_only` 门 → 格式校验 → 消毒 → `PasswordPolicy`）→ `UserRegistrationService` | 400 参数/重复/密码策略；invite_only 模式注册 403 |
+| OIDC | 授权码流程：`/api/admin/v1/auth/oidc/config`、`/url`、`/callback` | OIDC Provider（`OidcConfig`） | `AuthOidcOps` + `OidcService`；各端点 URL 逐一过 `SsrfGuard` | 403（details 携带原因） |
 | 租户 API Key | `X-API-Key` | `tenant_api_keys` 表（明文 key 经 `CryptoService` AES-GCM 加密落库，认证按 hash 查找） | `AuthFilter` 通道 3 → `APIKeyAuthChannel.authenticate` → `TenantAPIKeyService` | 401 `Unauthorized: invalid API key`（不存在/撤销/过期刻意同一文案） |
-| 平台 API Key | `X-API-Key` + `X-Tenant-ID` | 同上（`scope_type=platform`） | 同上；缺 `X-Tenant-ID` 时仅 `APIKeyAuthChannel.isPlatformTenantOptionalApi`（`/api/v1/system/admin` 前缀精确匹配 + `POST /api/v1/tenants`）放行 | 409 `TENANT_REQUIRED` + `Workspace required: platform API keys must send X-Tenant-ID`；Key 与头指向不同空间 403 |
+| 平台 API Key | `X-API-Key` + `X-Tenant-ID` | 同上（`scope_type=platform`） | 同上；缺 `X-Tenant-ID` 时仅 `APIKeyAuthChannel.isPlatformTenantOptionalApi`（`/api/admin/v1/system/admin` 前缀精确匹配 + `POST /api/admin/v1/tenants`）放行 | 409 `TENANT_REQUIRED` + `Workspace required: platform API keys must send X-Tenant-ID`；Key 与头指向不同空间 403 |
 | 外部用户 | `X-API-Key` + `X-External-User-ID`（direct_header 模式）或 `X-External-User-Token`（signed_token 模式） | 租户配置 `APIPrincipalConfig`（HMAC 密钥加密落库） | `APIKeyAuthChannel.resolveApiPrincipal`；外部 token 为手写 HMAC-SHA256 校验：alg=HS256、aud 含 `weknora`、exp 必需且 TTL ≤ 24h、`tenant_id` 匹配；ID ≤ 128 码点且无控制字符 | 401 `missing/invalid external user id/token`；主体为 `api_external_user:<tenantId>:<sub>` |
 | Embed 发布票 / 换票 | `Authorization: Embed <token>`（query 与 `Bearer` 一律不算） | `em_` publish token（渠道表，加密落库）；换 `ems_` session token（Redis 键 `embed:session:<token>`，值 `渠道\|客户\|种类`，TTL 30 分钟）；客户身份断言 JWS（HS256，宿主后端签，`aud`=渠道 id，寿命 ≤5 分钟） | `EmbedAuthFilter`：渠道启用检查 → **登录模式**（required：客户/预览票放行，匿名票 403，渠道密钥只通 exchange/config）→ Origin 白名单（Origin 头优先回落 Referer，空清单全拒）→ 三段滑窗限流（换票豁免按 IP 桶）→ 租户存在性 → 会话门加**归属校验**（客户票只碰自己名下会话，匿名出示同一访客 id）；换票 `POST /api/v1/embed/{channelId}/exchange` 按 `EmbedAccessPolicy` 判定 | 400 `channel_id is required` / 401 `embed publish token is required` / 403 `origin not allowed`·`customer token required` / 429 限流文案 |
 
 | Embed 嵌入来源校验（L9） | nginx `auth_request` 子请求 `GET /api/v1/embed-frame-policy/{channelId}`（公开端点，始终 200 + 可空 `Content-Security-Policy: frame-ancestors` 头） | `EmbedFramePolicy`（allowedOrigins 派生） | 部署侧把 CSP 附加到 `/embed/` 静态响应；渠道不存在/允许所有时无头 |
-| IM 平台回调 | 平台自身签名 | IM 渠道配置 | `/api/v1/im/callback/` 前缀在 `AuthFilter` 整体让路，签名在 handler 内校验 | 按各平台语义 |
+| IM 平台回调 | 平台自身签名 | IM 渠道配置 | `/api/open/v1/im/callback/` 前缀在 `AuthFilter` 整体让路，签名在 handler 内校验 | 按各平台语义 |
 | `/r/{token}` 能力 URL | HMAC 短时令牌自证 | 签发方生成的一次性/短时 token | `FileProxyController`（`/r/{token}` 路由，无鉴权直入） | 404 / 过期 |
 
 > **反直觉**：注册不是"首位注册者成为租户 owner"——每个自助注册者（供应模式缺省 `create_personal`，服务端决定、不从请求读）都会创建自己的个人空间并成为**该空间的 owner**：`UserRegistrationService.register` 在同一事务里"建租户 → 建用户 → 写 Owner 成员行"三步，任一步失败整体回滚；`tenantless` 模式不建空间（`tenant_id` 落 SQL NULL）。
@@ -32,11 +32,11 @@ flowchart TD
     CORS --> RID["RequestIdFilter order=+10<br/>生成/透传 X-Request-ID"]
     RID --> CLN["APIKeyScopeCleanupFilter order=+15<br/>清 API Key 作用域 ThreadLocal"]
     CLN --> AUTH["AuthFilter order=+20<br/>三通道认证"]
-    AUTH -->|"Bearer Sa-Token"| JWT["UserTokenService.validateAccess<br/>+ WsAuthService 装配空间与角色"]
+    AUTH -->|"Bearer Sa-Token"| SESSION["UserTokenService.validateAccess<br/>+ WsAuthService 装配空间与角色"]
     AUTH -->|"X-API-Key"| AK["APIKeyAuthChannel<br/>租户/平台 Key + 作用域注入"]
     AUTH -->|"均未命中"| DENY401["401 Unauthorized"]
     AUTH -->|"embed /r/ im 回调<br/>白名单 沙箱WS"| BYP["绕过全局认证<br/>由各通道自行鉴权"]
-    JWT --> DS["DispatcherServlet"]
+    SESSION --> DS["DispatcherServlet"]
     AK --> DS
     BYP --> DS
     DS --> I1["ApiResultInterceptor order=-100<br/>响应外壳打标"]
@@ -108,13 +108,13 @@ sequenceDiagram
 唯一判定式：`TenantRole.hasPermission(required)` ⇔ 当前角色 level ≥ 路由下限 level。
 
 - **规则矩阵**：规则矩阵集中在 `RbacRoutePolicies`。全量路由对照见 `docs/architecture/route-policy-map.md`（`scripts/checks/check-route-policy.py --map` 生成，勿手改）：573 条路由 / 381 条规则；受保护 337，公开或自服务 157，open 默认拒绝 79；另有 API-Key 规则 98 条。守卫 `scripts/checks/check-route-policy.py` 保证每条控制器路由命中规则或登记基线，并清理"幽灵规则"。
-- **`RbacInterceptor` 判定顺序**（`preHandle`）：① `/api/v1/tenants/{id}/**` 的 URL 租户必须等于活动租户（空/非正整数 400、上下文无租户 401 fail-closed、不匹配 403；先于 API-Key 短路，防止换 URL id 跨空间读写）；② API-Key 主体短路（角色阶梯不适用于机器主体）；③ 命中规则按 level 判定，`orSystemAdmin` 规则系统管理员可绕过、`sysAdminOnly` 规则只认 `isSystemAdmin`；④ 真实控制器方法未命中任何规则 → 403 `Forbidden: no route policy`（默认拒绝只对 `/api/v1/**`）；⑤ `weknora.tenant.enable-rbac=false`（滚动窗口）只打 `[rbac]` WARN 放行；⑥ HEAD 未命中按 GET 规则兜底，防绕过。拒绝写一条 durable 审计 `rbac.access_denied`（服务内 1 分钟滑动窗口去重，审计失败不把 403 变 500）。
+- **`RbacInterceptor` 判定顺序**（`preHandle`）：① `/api/admin/v1/tenants/{id}/**` 的 URL 租户必须等于活动租户（空/非正整数 400、上下文无租户 401 fail-closed、不匹配 403；先于 API-Key 短路，防止换 URL id 跨空间读写）；② API-Key 主体短路（角色阶梯不适用于机器主体）；③ 命中规则按 level 判定，`orSystemAdmin` 规则系统管理员可绕过、`sysAdminOnly` 规则只认 `isSystemAdmin`；④ 真实控制器方法未命中任何规则 → 403 `Forbidden: no route policy`（admin / open / visitor 三组路由一律默认拒绝）；⑤ `weknora.tenant.enable-rbac=false`（滚动窗口）只打 `[rbac]` WARN 放行；⑥ HEAD 未命中按 GET 规则兜底，防绕过。拒绝写一条 durable 审计 `rbac.access_denied`（服务内 1 分钟滑动窗口去重，审计失败不把 403 变 500）。
 - **角色只是下限**——路由通过后控制器/服务里还有第二层：
   1. **所有权**：只能改自己创建的 Agent/知识库/会话，同空间 `owner`/`admin` 例外；
-  2. **API Key 范围**：`APIKeyGateInterceptor`（default-deny，策略表 `APIKeyRoutePolicies.registerGin` 共 290 条）按路由查 `TenantAPIKeyScope` 的 `fullAccess` / `knowledgeBaseIds` 白名单（知识库控制器读 `APIKeyScopeContext` 二次校验）/ `capabilities`；
+  2. **API Key 范围**：`RoutePolicyInterceptor` 的 API Key 能力判定（default-deny，策略表 `APIKeyRoutePolicies` 按 `registerGin` 登记）按路由查 `TenantAPIKeyScope` 的 `fullAccess` / `knowledgeBaseIds` 白名单（知识库控制器读 `APIKeyScopeContext` 二次校验）/ `capabilities`；
   3. **渠道签名**：IM 回调、Embed 访客按渠道凭据校验，不看租户角色。
 - **系统管理员 `is_system_admin`**：`users` 表上的**平台级**布尔标记（默认 false），不是空间角色——在 `orSystemAdmin`/`sysAdminOnly` 规则上生效、可跨空间，但不自动获得空间内所有权语义；晋升/撤销由系统管理面写入并审计（`system.admin_promoted` / `system.admin_revoked`）。
-- **成员邀请**：`TenantInvitationService` 签发 32 字节 token（base64url 43 字符），TTL 缺省 7 天；状态机 `pending/accepted/declined/revoked/expired`；被邀请人经 `POST /api/v1/auth/register-by-invite` 注册入空间；邀请与角色变更全程写审计（`rbac.invitation_*`、`rbac.member_*`）。
+- **成员邀请**：`TenantInvitationService` 签发 32 字节 token（base64url 43 字符），TTL 缺省 7 天；状态机 `pending/accepted/declined/revoked/expired`；被邀请人经 `POST /api/admin/v1/auth/register-by-invite` 注册入空间；邀请与角色变更全程写审计（`rbac.invitation_*`、`rbac.member_*`）。
 
 
 ---

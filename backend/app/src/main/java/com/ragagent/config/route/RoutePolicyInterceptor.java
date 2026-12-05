@@ -313,7 +313,7 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
 
     /**
      * 对租户资源路径（{@code .../tenants/{id}/**}，三组同语义）强制 URL 里的租户
-     * == 调用方活动租户。admin／open 目标模板与原 /api/v1/tenants/ 逐字一致：
+     * == 调用方活动租户。admin／open 目标模板与 /api/v1/tenants/ 一致：
      * 同错误码、平台 Key 例外、租户上下文要求。
      */
     private boolean checkPathTenantMatch(HttpServletRequest request, HttpServletResponse response)

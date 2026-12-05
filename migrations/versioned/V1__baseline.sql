@@ -7,7 +7,7 @@
 -- =============================================================================
 -- 00_extensions.sql —— 新 V1 的扩展基线
 -- =============================================================================
--- 新库不再需要 uuid-ossp：代理键由应用侧雪花算法（MyBatis-Plus ASSIGN_ID）生成。
+-- 不启用 uuid-ossp：代理键由应用侧 ASSIGN_ID 生成。
 -- 部署镜像自带 vector / pgroonga / pg_trgm 的二进制，这里只声明依赖。
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pgroonga;
@@ -685,7 +685,7 @@ CREATE INDEX idx_temporary_documents_status ON public.temporary_documents (statu
 CREATE INDEX idx_temporary_documents_expires ON public.temporary_documents (expires_at);
 
 -- ── Wiki ──────────────────────────────────────────────────────────────────
--- folder_id / parent_id 用 0 表示“根/无文件夹”，沿用旧 schema 的空串哨兵语义。
+-- folder_id / parent_id 用 0 表示“根/无文件夹”。
 CREATE TABLE public.wiki_folders (
     id bigint NOT NULL,
     tenant_id bigint NOT NULL,

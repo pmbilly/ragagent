@@ -51,15 +51,14 @@ import org.springframework.stereotype.Service;
  *
  * <p><b>分工</b>：包级结构（包间环 / 分层 / 域依赖 {@code config}）由
  * {@code scripts/checks/check-package-cycles.py}（CI 的 guards job，带基线棘轮）守；本类守
- * <b>代码级</b>规则——脚本表达不了、而这几轮真实踩过坑的：</p>
+ * <b>代码级</b>规则——脚本表达不了的：</p>
  *
  * <ol>
  *   <li><b>裸读环境变量</b>：裸 {@code System.getenv} 已从 149 处全仓清零，四类落点
  *       （{@code @ConfigurationProperties} / 域查找面 / 启动期值快照 / 全局查找面 + 启动钩子）
  *       已定型；本规则防止回流。</li>
  *   <li><b>{@code @ConfigurationProperties} 类必须被 {@code @ConfigurationPropertiesScan}
- *       名单覆盖</b>：漏一处的表现是<b>静默</b>的——不报错，只是值永远是默认值
- *       （反复踩过：新属性类放进未扫描的包）。</li>
+ *       名单覆盖</b>：漏一处的表现是<b>静默</b>的——不报错，只是值永远是默认值。</li>
  *   <li><b>配置类不得同时是 {@code @Component}/{@code @Service}</b>：属性绑定 + 组件扫描
  *       双装配，语义含糊。</li>
  *   <li><b>{@code install*} 只许装配层调用</b>：查找面/快照类的 {@code install} 是启动期
@@ -1196,9 +1195,7 @@ class ArchitectureRulesTest {
     /**
      * A22（零容忍）：session.service 的 QA 解析/降级协作者不得耦合宿主
      * {@code SessionKnowledgeQaService}——不持有其字段/构造器/方法参数，不调用其方法
-     * （含静态回引），不构造宿主。第一批拆出的协作者曾整体持有宿主（4 个 {@code service}
-     * 字段 + {@code new SessionQaResolution(this)} + {@code QaChatManageOverrides} 的静态回引），
-     * 2026-11-29 第二批已改为窄端口装配；本规则防回潮。
+     * （含静态回引），不构造宿主；协作者只通过窄端口引用宿主能力。
      *
      * <p>目标清单是<b>显式列表</b>而非模式匹配：类改名或消失时存在性断言先红，
      * 不允许空扫变绿。宿主上的公开数据形状（{@code SearchTargetView}/

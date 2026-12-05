@@ -1143,16 +1143,15 @@ const buildSubmitData = () => {
     language: formData.value.asrConfig?.language || ''
   }
 
-  // storage_backend_id is authoritative. Keep provider projection for old clients
-  // and for rolling upgrades where a node has not picked up the new schema yet.
+  // storage_backend_id is authoritative; provider projection is retained for compatibility.
   if (formData.value.storageBackendId) {
     data.storageBackendId = formData.value.storageBackendId
   }
-  // 存储提供方改为字符串字段；storage_config / storage_provider_config 已退役
+  // storageProvider 使用字符串字段。
   data.storageProvider = resolvedStorageProvider()
 
-  // 添加知识图谱配置 — now synced via indexingStrategy.graphEnabled
-  // extractConfig is sent below along with indexing_strategy
+  // 知识图谱配置经 indexingStrategy.graphEnabled 同步
+  // extractConfig 随 indexing_strategy 一并发送
 
   // 添加问题生成配置
   if (formData.value.questionGenerationConfig?.enabled) {

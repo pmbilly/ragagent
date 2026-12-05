@@ -112,7 +112,7 @@ public final class McpCatalog {
     static final int MAX_MCP_DEFINITION_CHARS = 256 * 1024;
 
     /**
-     * 保持 per-tool 描述前缀曾承载的信任边界：
+     * 保持 per-tool 描述前缀承载的信任边界：
      * 目录结果里的每个工具名、描述和 schema 都是远端服务器写的<b>不可信数据</b>。
      * 发现比工具结果更早到达模型，没有这个标记，被投毒的服务器能单靠元数据把指令
      * 走私进上下文。它跟着数据走而不是跟工具定义走——历史压缩会把它落在很远的后面。

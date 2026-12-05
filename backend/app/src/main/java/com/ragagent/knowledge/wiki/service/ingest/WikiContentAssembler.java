@@ -48,7 +48,7 @@ final class WikiContentAssembler {
             return true;
         }
         // 不存在 / 软删 / 解析中取消或删除中 → 判定"已消失"；仓储缺位时保守地当作"还在"。
-        // 判定细节（含异常姿态）整体在 knowledge 侧端口内，与迁移前逐字一致。
+        // 判定细节（含异常姿态）整体在 knowledge 侧端口内。
         return kbLookup.knowledgeGone(knowledgeId);
     }
 

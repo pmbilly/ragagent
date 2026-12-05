@@ -53,8 +53,7 @@ test('keeps untruncated totals when the listed collections are capped', () => {
 
 test('recognizes only the dedicated model-in-use code with a valid payload', () => {
   // 真实形态：响应拦截器把错误体**摊平**到顶层（`{status, message, code, data}`）。
-  // 旧夹具用的 `{error:{code,details}}` 嵌套形态是 axios 残留 —— 它让 B229 那条
-  // "用量弹窗永不出现"的 bug 长期常绿（测试照着实现写，两边一起错）。
+  // 夹具按摊平后的顶层字段构造。
   const conflict = modelInUseErrorFromRequest({
     status: 400,
     message: 'model is used by 3 resource(s)',

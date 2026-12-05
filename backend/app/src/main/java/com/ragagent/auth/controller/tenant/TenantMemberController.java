@@ -125,7 +125,7 @@ public class TenantMemberController {
                 }
             }
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /** DELETE /tenants/{id}/members/{userId}（Owner+，软删；ErrLastOwner → 409） */
@@ -150,7 +150,7 @@ public class TenantMemberController {
                 }
             }
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /** POST /tenants/{id}/leave（Viewer+，自助退出；ErrMembershipNotFound → 404 专属文案） */
@@ -172,7 +172,7 @@ public class TenantMemberController {
                 }
             }
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 共享辅助（成员/邀请两组共用） ──────────────────────────────────────

@@ -13,8 +13,7 @@ import org.springframework.stereotype.Component;
  * {@link ModelReferenceProvider} 的 knowledge 实现：知识库的模型绑定。
  *
  * <p>读取属主域自己的 {@code knowledge_bases}；租户范围优先由 TenantLine 注入（生产），
- * H2/测试（tenant-line=off）再由本类按 {@code tenantId} 过滤兜底。排序与旧 SQL
- * {@code ORDER BY name ASC, id ASC} 一致。</p>
+ * H2/测试（tenant-line=off）再由本类按 {@code tenantId} 过滤兜底。排序为 {@code ORDER BY name ASC, id ASC}。</p>
  */
 @Component
 public class KnowledgeBaseModelReferenceProvider implements ModelReferenceProvider {

@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@link SessionQaPort} 的会话域实现：消息落库与会话读取逐字转发；
  * 两条 QA 管线先把 L1 载荷**逐字段**搬到运行容器 {@code QaRequestAssembler.QaRequest}
- * （其余字段保持容器默认值——与装配面原先直建容器的行为一致），再分发。
+ * （其余字段保持容器默认值），再分发。
  */
 @Component
 public class SessionQaAdapter implements SessionQaPort {

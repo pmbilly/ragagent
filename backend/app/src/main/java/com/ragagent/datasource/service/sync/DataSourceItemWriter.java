@@ -306,7 +306,7 @@ public final class DataSourceItemWriter {
      * <p>只在父项<b>确实存在于知识库之后</b>才跑（刚重建成功、或经重复哈希确认还在），
      * 这样一次真正失败的父写入绝不会毁掉已有的子项。仍在源端的子项由
      * {@code SubtreeKeep} 保住——即便这一轮没能重新灌入（例如附件下载瞬时失败），
-     * 它此前同步好的副本也不会丢。</p>
+     * 它已同步的副本也不会丢。</p>
      */
     void sweepStaleSubtree(DataSource ds, FetchedItem item) {
         if (!item.isReplacesSubtree() || item.getExternalId() == null || item.getExternalId().isEmpty()) {

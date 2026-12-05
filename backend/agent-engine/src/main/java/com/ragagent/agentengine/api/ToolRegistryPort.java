@@ -15,7 +15,7 @@ import java.util.List;
  */
 public interface ToolRegistryPort {
 
-    /** 按名取工具；无则 null（等价于原来 catch {@code ToolNotFoundException} 后返回 null）。 */
+    /** 按名取工具；无则 null。 */
     AgentTool get(String name);
 
     /** 当前工具快照（顺序不保证）。 */

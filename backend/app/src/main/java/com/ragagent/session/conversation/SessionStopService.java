@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
  *
  * <p>HTTP 端点（{@code SessionController}）与 embed 委托面
  * （{@code session.api.EmbedSessionAdapter}）共用本类——两个面语义恒一致；
- * 原先 embed 面直接回调控制器，方向倒挂（api → controller），已改经本层。</p>
+ * embed 面 → 用例层 → 存储单向依赖，不允许 api → controller 反向回调。</p>
  *
  * <p>错误统一以 {@link BizException} + 业务码抛出（400/401/403/404/500），
  * 由边界按请求语言渲染；文案按 {@code SessionCode} 取，不在本类拼接。

@@ -18,7 +18,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * （{@code accessKeyId}/{@code bucketName}/{@code pathPrefix}…），因为本投影的唯一消费者是
  * 「落一行 {@code storage_backends}」，而行的读写两侧认的就是这套 camel
  * （读侧 {@code StorageBackendService.configOf/serializeConfig} 忽略未知键——
- * 此前输出 snake 会被<b>静默丢弃</b>）。引擎面（snake，各 provider 段命名
+ * 输出 snake 会被<b>静默丢弃</b>）。引擎面（snake，各 provider 段命名
  * 还不统一）由 {@code StorageFileResolver.renameConfigKeys} 单点派生，本类不再管。</p>
  *
  * <p>省略规则：空串整键省略，假值整键省略；键序＝下列

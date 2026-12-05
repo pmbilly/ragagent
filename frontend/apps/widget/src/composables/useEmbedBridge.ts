@@ -238,8 +238,7 @@ export function useEmbedBridge(channelId: Ref<string>) {
       // > 宿主页面声明的语言（<html lang>，widget 脚本经 ?hostLocale= 传入）
       // > 浏览器语言。
       // 两条派生路径都**不写持久值**：渠道改了默认语言或被设回「跟随浏览器/宿主」时，
-      // 必须立刻对所有人生效；旧实现把渠道默认语言写进 localStorage，之后
-      // `resolveInitialEmbedLocale()` 永远先读它 → 「跟随」永久失效。
+      // 必须立刻对所有人生效。
       if (!hostLocalePinned) {
         if (res.defaultLocale) {
           applyDerivedEmbedLocale(res.defaultLocale, activeLocale)

@@ -47,7 +47,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  *       状态码、关键字段序。</li>
  * </ol>
  *
- * <p>走完整过滤链（含登录签发的 JWT），所以租户/角色是端到端生效的，而不是靠 mock。
+ * <p>走完整过滤链（含登录签发的 Sa-Token 会话），所以租户/角色是端到端生效的，而不是靠 mock。
  * RBAC 的<b>角色下限</b>规则由主会话在 WebConfig 注册（本模块不动该文件），因此这里不测
  * "Viewer 访问 Admin 端点"之类；控制器内部的所有权判定用真实身份覆盖。</p>
  *

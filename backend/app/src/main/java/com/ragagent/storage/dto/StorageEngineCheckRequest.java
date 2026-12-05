@@ -34,7 +34,7 @@ public class StorageEngineCheckRequest {
         engineConfigs.put(name, value);
     }
 
-    /** 取指定引擎的配置对象；缺失或非对象 → null（与旧解析一致）。 */
+    /** 取指定引擎的配置对象；缺失或非对象 → null。 */
     @JsonIgnore
     @SuppressWarnings("unchecked")
     public Map<String, Object> configOf(String engine) {

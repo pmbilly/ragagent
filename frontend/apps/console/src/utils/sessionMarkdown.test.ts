@@ -45,7 +45,7 @@ test('buildSessionMarkdown exports visible conversation content without internal
         content: 'Done. <kb doc="notes.md" chunk_id="1" />',
         knowledgeReferences: [
           { knowledgeTitle: 'Notes', knowledgeSource: 'https://example.com/notes' },
-          // 历史 jsonb 行里的库内键名（过渡期兼容读取）——与上一条去重后只留一行
+          // 重复引用项 —— 与上一条去重后只留一行
           { knowledgeTitle: 'Notes', knowledgeSource: 'https://example.com/notes' },
         ],
       },

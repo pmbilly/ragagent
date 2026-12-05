@@ -103,7 +103,7 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
     /** 单条声明：校验稳定键/类型/重复后 UPSERT；未应用返回 false。 */
     private boolean applyEntry(Map<String, Object> e, int index, Set<String> seenKeys,
             Set<String> yamlCodes) {
-        // YAML 同时接受 code 与旧 id 键；两者都以稳定自然键语义参与对账。
+        // YAML 同时接受 code 与 id 键；两者都以稳定自然键语义参与对账。
         String code = str(e.get("code"));
         if (code.isEmpty()) {
             code = str(e.get("id"));

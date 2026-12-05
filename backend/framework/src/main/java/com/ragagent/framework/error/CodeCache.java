@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 业务码全局注册表：域配置类启动时把 {@link DomainCode} 枚举注册进来，
  * 重复数字码 / 非法模块段 / 非法系统号在启动即失败（fail-fast）。
  *
- * <p>模块号按蓝图统一分配（001～022、030～033），见蓝图 roadmap 3.3；
+ * <p>模块号固定分配（001～022、030～033）；
  * 序号只增不复用，废弃码保留枚举并标 deprecated，防止新场景复用旧语义。</p>
  *
  * <p>本类只做**结构校验与唯一性**，不管文案（资源完整性由资源测试保证）。</p>
@@ -21,7 +21,7 @@ public final class CodeCache {
     /** 系统号固定 001。 */
     private static final String SYSTEM_SEGMENT = "001";
 
-    /** 允许的模块段（蓝图 roadmap 3.3：001～022 业务模块 + 030～033 第二阶段）。 */
+    /** 允许的模块段（001～022 业务模块 + 030～033 第二阶段）。 */
     private static final Set<Integer> ALLOWED_MODULES = Set.of(
             1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
             30, 31, 32, 33);

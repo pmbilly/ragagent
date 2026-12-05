@@ -177,9 +177,8 @@ export async function getStorageEngineConfig(): Promise<{ data: StorageEngineCon
   return { data: resp }
 }
 
-// 注：KV 存储引擎配置的**写入**面随 StorageEngineSettings.vue 一起退役——
-// 提供者凭据/连通性/默认走 storage-backends 行；读面（getStorageEngineConfig）仍由
-// 编辑器资源 store 使用，故保留。
+// 注：KV 存储引擎配置的写入面不再提供；提供者凭据/连通性/默认走 storage-backends 行。
+// 读面（getStorageEngineConfig）仍由编辑器资源 store 使用。
 
 export function getStorageEngineStatus(): Promise<GetStorageEngineStatusResponse> {
   return get('/api/admin/v1/storage/engine-status')

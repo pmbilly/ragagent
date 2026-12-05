@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>env store（__env_* 前缀）是**路径判定先于存在性**：PUT/DELETE 对任何 __env_*
  * id 一律 400 readonly（即使该 id 不存在）；GET /test 则先查 env 表 → 404。
- * 本部署 RETRIEVE_DRIVER 未配置 → env 列表恒空（部署状态，golden 钉住）。</p>
+ * 本部署 RETRIEVE_DRIVER 未配置 → env 列表恒空（部署状态）。</p>
  *
  * <p><b>响应形态（统一外壳 {@code {code,message,data}}，见 docs/api/README.md）</b>：
  * 成功体一律外壳（列表/对象进 {@code data}；创建返 201，删除返 200 + 外壳，不用 204）；

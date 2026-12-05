@@ -166,7 +166,7 @@
                     <TenantInfo />
                   </div>
 
-                  <!-- 成员管理 (#1303 PR 3) -->
+                  <!-- 成员管理 -->
                   <div v-if="currentSection === 'members'" class="section">
                     <TenantMembers />
                   </div>
@@ -217,9 +217,6 @@ import MemorySettings from './MemorySettings.vue'
 import MemoryWorkspaceSettings from './MemoryWorkspaceSettings.vue'
 import VectorStoreSettings from './VectorStoreSettings.vue'
 import ParserEngineSettings from './ParserEngineSettings.vue'
-// 渲染的是**存储后端**管理页（原代码用同名别名 import 了 StorageBackendSettings，
-// 使真正的 StorageEngineSettings.vue 成了不可达孤儿——该页是 Go 期
-// KV 引擎配置，已被后端行（含凭据 + 连通性测试 + 设默认）取代，故删除孤儿并正名。
 import StorageBackendSettings from './StorageBackendSettings.vue'
 import TenantMembers from './TenantMembers.vue'
 import TenantCustomers from './TenantCustomers.vue'
@@ -382,9 +379,8 @@ const navItems = computed(() => {
     { key: 'customers', icon: 'user-vip', label: t('customerAdmin.title') },
     ...integrationItems,
   ]
-  // currentTenantRole 为空表示「membership 还没加载」—— 比起渲染整套
-  // viewer 入口然后角色一返回又消失，先卡住不渲染更稳，跟原先 members
-  // 入口的策略一致。
+  // currentTenantRole 为空表示 membership 尚未加载：先返回空列表，
+  // 避免渲染整套 viewer 入口后角色返回又消失。
   if (!authStore.currentTenantRole && !authStore.canAccessAllTenants) {
     return [] as NavItem[]
   }

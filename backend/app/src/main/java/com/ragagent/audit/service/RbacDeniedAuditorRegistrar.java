@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * {@code config/WebConfig} 直接 {@code new} 出来（不是 Spring bean），拿不到依赖注入；
  * 所以这里提供进程级装配点 {@link com.ragagent.framework.web.DeniedAuditorRegistry#setDeniedAuditor}。</p>
  *
- * <p>背景：此前 RBAC 拒绝只记日志、不落库，本注册器补上落库一环。</p>
+ * <p>背景：RBAC 拒绝除记日志外还落库。</p>
  *
  * <p>关停时把钩子复位成空操作（多 Spring 上下文并存的测试环境里，
  * 陈旧的钩子会指向已关闭的上下文）。</p>

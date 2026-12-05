@@ -15,7 +15,7 @@ data:<json>
 
 }）由 {@code SseSink} 实现承载
  * （{@code EmitterSseSink} 与字节实测见 {@code EmitterFrameBytesTest}）；本类只负责序列化
- * 与写出口的统一。HTML 转义随全局 mapper（迁移前曾局部特批，蓝图 5.6.6 已移除）。</p>
+ * 与写出口的统一。HTML 转义由全局 mapper 处理。</p>
  */
 @Component
 public class JsonSseFrameSink implements SseFrameSink {

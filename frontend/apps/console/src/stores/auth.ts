@@ -42,8 +42,8 @@ export const useAuthStore = defineStore('auth', () => {
   const allTenants = ref<TenantInfo[]>([])
   // memberships lists every tenant the user can authenticate into,
   // along with their role in each. Populated from /auth/login response.
-  // v1 deployments will typically have length 1; the field is wired now
-  // so PR 3 can render a tenant-switcher UI without a store migration.
+  // v1 deployments will typically have length 1; the field drives the
+  // tenant-switcher UI.
   const memberships = ref<MembershipInfo[]>([])
   const isLiteMode = ref(false)
   // pendingInvitationCount is the number of pending tenant invitations
@@ -125,8 +125,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   // currentTenantRole returns the user's role in the active tenant
   // (defaulting to '' when memberships have not been loaded). Used by
-  // role-aware UI gating; PR 2 wires backend enforcement, PR 3 uses
-  // this for menu/button visibility.
+  // role-aware UI gating for menu/button visibility.
   //
   // It MUST read effectiveTenantId, not tenant.value.id. tenant.value is
   // the user's home tenant (set once on login from /auth/me's tenant

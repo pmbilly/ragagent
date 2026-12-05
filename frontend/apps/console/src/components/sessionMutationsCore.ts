@@ -7,10 +7,6 @@
  *   <li><b>删除会话 / 清空消息</b> → <b>204 无响应体</b>：成功与否由 HTTP 状态保证
  *       （非 2xx 已在 HTTP 层 reject），返回值一律不检查。</li>
  * </ul>
- *
- * <p>历史缺陷（2026-10-03 点检实锤）：删除会话曾套用"对象校验"，204 空体被抛错
- * ⇒ 服务端已删除、界面却提示"删除失败"且不从列表移除，用户重试再撞 404。
- * 回归测试见 {@code sessionMutationsCore.test.ts}。</p>
  */
 
 export interface SessionMutationPatch {

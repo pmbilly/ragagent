@@ -92,7 +92,7 @@ public class Session {
  * <ol>
  * <li>Jackson：字段 {@code isPinned} 的隐式属性名是 "isPinned"，而 getter
  * {@code isPinned()} 的隐式名是 "pinned"——两者对不上就会**各生成一个属性**，
- * JSON 里同时冒出两个键（真实踩过）。字段名与 getter 名在这里一致，只有
+ * JSON 里同时冒出两个键。字段名与 getter 名在这里一致，只有
  * {@code pinned} 一个键（布尔字段不带 {@code is} 前缀，读写一致）。</li>
  * <li>MyBatis-Plus 的 lambda：{@code Session::isPinned} 按 PropertyNamer 推成
  * "pinned"，要能对上实体字段名才找得到列映射。</li>

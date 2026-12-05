@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>轮的生命周期挂在「答案 done」上——{@code QaTurnExecutor} 的 FINAL_ANSWER 处理器只在
  * {@code done=true} 时完成 assistant 消息并发 COMPLETE。异常收束（生产者关闭 / 空闲超时 /
- * ERROR+done）原先只 flush 不补终态 ⇒ assistant 停在未完成、SSE 永远轮询。</p>
+ * ERROR+done）必须补 done=true 终态，避免 assistant 停在未完成、SSE 永远轮询。</p>
  */
 class PluginChatCompletionStreamTerminalTest {
 

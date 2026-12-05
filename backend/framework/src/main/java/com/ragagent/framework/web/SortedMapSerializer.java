@@ -48,12 +48,8 @@ public class SortedMapSerializer extends JsonSerializer<Map<String, Object>> {
     public static final Comparator<String> KEY_BYTE_ORDER = ByteKeyOrder.COMPARATOR;
 
     /**
-     * 让「空 map 被 {@code @JsonInclude(NON_EMPTY)} 省略」继续生效。
-     *
-     * <p>踩坑：{@code JsonSerializer.isEmpty} 的默认实现<b>只看 {@code value == null}</b>——
-     * 一旦字段挂上自定义序列化器，Jackson 就不再调用 {@code MapSerializer.isEmpty} 去判"空容器"，
-     * 于是「空则省略」语义会退化成"空 map 也输出 {@code {}}"。
-     * 由 {@code StreamResponseBuilderTest.omitsEmptyDataMap} 钉住。</p>
+     * 覆写 {@code isEmpty}，使 {@code @JsonInclude(NON_EMPTY)} 对自定义序列化器仍生效
+     * （默认只看 {@code null}）。
      */
     @Override
     public boolean isEmpty(SerializerProvider provider, Map<String, Object> value) {

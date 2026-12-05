@@ -158,7 +158,7 @@ public class KnowledgeBaseController {
             throw BizException.of(KnowledgeCode.KB_DELETE_FORBIDDEN, 403);
         }
         kbCommandService.deleteKnowledgeBase(id);
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     @PutMapping("/{id}/pin")

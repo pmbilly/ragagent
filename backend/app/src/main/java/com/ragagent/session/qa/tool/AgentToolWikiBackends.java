@@ -71,7 +71,7 @@ final class AgentToolWikiBackends {
             public PageView createPage(PageView page, String editSource) {
                 WikiPageView entity = toEntity(page);
                 // 工具经 PageView.copy() 会带来旧 ID，必须在接缝处清掉——
-                // 新建路径语义是"由 service 生成新 UUID"，否则与旧页撞主键。
+                // 新建路径语义是"由 service 生成新 UUID"，否则与既有页撞主键。
                 entity.setId(null);
                 return toPageView(wikiPagePort.createPage(entity, editSource));
             }

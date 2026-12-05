@@ -1775,7 +1775,7 @@ const copyAgentId = async () => {
   await copyWithToast(editorAgent.value?.id, 'common.copied');
 };
 
-// 旧入口把技能沙箱拆成独立 tab；合并后仍接受 section=sandbox。
+// 兼容 section=sandbox 查询别名。
 const AGENT_EDITOR_SECTION_ALIASES: Record<string, string> = {
   sandbox: 'skills',
 };
@@ -3343,9 +3343,6 @@ watch(agentMode, (val, _oldVal) => {
 //   - 从"有"变"无"：**不再**自动擦工具，依赖不满足时由 `availableTools` 灰显
 //     + 运行时工具注册器过滤。`allowedTools` 代表用户意图，只应在用户显式操作
 //     （切 agentType / 切 agentMode / 手勾工具）时变更。
-// 历史背景：旧版本在 KB 能力消失时会擦除 KB/Wiki 工具，导致用户切换
-// `kbSelectionMode` 到 "selected"、但尚未勾具体 KB 的过渡期里静默丢失工具，
-// 对默认工具全是 wiki_* 的内置"维基问答"智能体尤为致命。
 watch(hasKnowledgeBase, (hasKB, oldHasKB) => {
   // 如果当前在检索策略页面但没有知识库能力了，切换到基础设置
   if (!hasKB && currentSection.value === 'retrieval') {
@@ -4387,7 +4384,7 @@ const handleSave = async () => {
   saving.value = true;
   try {
     if (editorMode.value === 'create') {
-      // 外壳已在 request.ts 解包 ⇒ 这里拿到的就是 agent 本体（此前是 {success,data} 外壳）
+      // 外壳已在 request.ts 解包 ⇒ 这里拿到的就是 agent 本体
       const created = (await createAgent(payload)) as CustomAgent | undefined;
       if (!created?.id) {
         throw new Error(t('agent.messages.saveFailed'));

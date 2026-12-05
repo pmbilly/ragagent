@@ -9,7 +9,7 @@ import java.util.List;
  * knowledge/agentmanagement，也不能直查对方表；由属主域实现本端口，返回已经算好
  * 绑定标签的引用，model 只做聚合与截断。</p>
  *
- * <p>契约：只返回 bindings 非空的引用；顺序按 {@code name ASC, id ASC}（与旧 SQL 一致）；
+ * <p>契约：只返回 bindings 非空的引用；顺序按 {@code name ASC, id ASC}；
  * 入参 tenantId 由调用方给当前租户，实现方可再用 {@code TenantContext} 兜底。</p>
  */
 public interface ModelReferenceProvider {
@@ -24,7 +24,7 @@ public interface ModelReferenceProvider {
 
     List<Reference> references(long tenantId, String modelId);
 
-    /** 一条引用：稳定 id、展示名、绑定标签（顺序固定，与旧错误 details 一致）。 */
+    /** 一条引用：稳定 id、展示名、绑定标签（顺序固定）。 */
     record Reference(String id, String name, List<String> bindings) {
         public Reference {
             bindings = List.copyOf(bindings);

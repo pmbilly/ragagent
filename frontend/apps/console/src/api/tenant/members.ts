@@ -99,8 +99,8 @@ export async function fetchAllTenantMembers(tenantId: string): Promise<TenantMem
  * Backend: POST /api/admin/v1/tenants/:id/members (Owner+).
  *
  * Returns 404 when the email does not match any registered user — the
- * caller should ask the invitee to register first. PR 3 does not yet
- * support email-based invites for users who don't have an account.
+ * caller should ask the invitee to register first; email-based invites
+ * require an existing account.
  */
 export async function addMember(
   tenantId: string,

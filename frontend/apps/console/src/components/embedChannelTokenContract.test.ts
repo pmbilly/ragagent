@@ -6,9 +6,8 @@ import { fileURLToPath } from 'node:url'
 
 // 回归守卫：渠道发布密钥（publishToken）在**列表刷新**后不能丢。
 // 授权边界：列表行与 PUT 响应都不带 token，只有详情/创建/轮换带（api/embed 顶部注释）。
-// 因此面板必须把「本会话见过的 token」记住并在每次 load() 之后贴回——
-// 旧实现直接 `allChannels.value = res || []`，保存（PUT → load）后嵌入代码立刻
-// 退化成 `<!-- 加载渠道密钥失败，请关闭后重新打开该渠道。 -->`（真机复现）。
+// 因此面板必须把「本会话见过的 token」记住并在每次 load() 之后贴回；
+// 否则保存（PUT → load）后嵌入代码会退化成渠道密钥加载失败。
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..')
 

@@ -9,9 +9,8 @@ import test from 'node:test'
  * 后端线上值（`@JsonValue`，契约 §1.7「枚举输出小写字符串」）：
  * `""`（none）/ `api_key` / `bearer` / `oauth` —— **不是 camel**。
  *
- * 2026-10-03 点检实锤（本守卫的由来）：前端曾发 `'apiKey'` → 后端 `fromValue`
- * 匹配不到就返回 null → 鉴权策略被静默写成空、凭据改以默认头 `X-API-Key` 发出，
- * 用户"配了 API Key 却不生效"。后端侧配套：`McpAuthType.parseStrict`（写侧未知值 400）
+ * 取值必须逐字匹配枚举：`'apiKey'` 之类 camel 写法无法被后端 `fromValue` 识别，
+ * 会导致鉴权策略静默为空。后端侧配套：`McpAuthType.parseStrict`（写侧未知值 400）
  * 与 `McpAuthTypeTest`。
  */
 const dialog = readSource('views/settings/components/McpServiceDialog.vue')

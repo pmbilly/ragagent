@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
  *
  * <p>实现委托 {@link ImChannelRuntime}（运行态属主唯一）；本类只做 Spring 生命周期钩子
  * 与对外入口，不承载消息处理与 QA 编排（那些在 {@link ImTurnOrchestrator}）。
- * 钩子必须留在 Spring bean 上——历史上搬去非 bean 协作者曾静默失效。</p>
+ * 钩子必须留在 Spring bean 上，否则会静默失效。</p>
  */
 @Service
 public class ImChannelLifecycleService implements AgentChannelCleaner {

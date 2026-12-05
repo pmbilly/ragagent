@@ -107,7 +107,7 @@ public class SessionController {
     /**
      * **已带形态的业务错误**
      * （BizException，比如渠道筛选的 {@code "error code: 1002, error message: …"}）
-     * 必须原样透传——二次包装会把前缀叠两层（真实踩过，golden 抓到）。
+     * 必须原样透传——二次包装会把前缀叠两层。
      */
     private static BizException toInternal(RuntimeException e) {
         if (e instanceof BizException biz) {
@@ -259,7 +259,7 @@ public class SessionController {
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /**
@@ -271,7 +271,7 @@ public class SessionController {
             @RequestBody @Valid BatchDeleteSessionsRequest req) {
         if (Boolean.TRUE.equals(req.deleteAll())) {
             sessionService.deleteAllSessions();
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
         }
 
         if (req.ids() == null || req.ids().isEmpty()) {
@@ -300,7 +300,7 @@ public class SessionController {
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 清空消息 ──
@@ -323,7 +323,7 @@ public class SessionController {
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 置顶 ──
@@ -510,6 +510,6 @@ public class SessionController {
             @RequestBody(required = false) StopSessionRequest request) {
         // 校验与 stop 事件写入在 SessionStopService（HTTP 与 embed 委托面共用）
         sessionStopService.stopSession(sessionId, request);
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 }

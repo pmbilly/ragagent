@@ -5,7 +5,7 @@ export interface SessionExportAttachment {
 }
 
 /**
- * 引用元素是检索域的 `SearchResult`：字段一律 camelCase（工具面 2026-10-08 换锚）。
+ * 引用元素是检索域的 `SearchResult`：字段一律 camelCase。
  */
 export interface SessionExportReference {
   knowledgeTitle?: string

@@ -131,12 +131,10 @@ final class WeaviateSearcher {
     /**
      * 命中解析：向量取 certainty、关键词恒 1.0。
      *
-     * <p><b>对旧客户端行为的有意修正（见 known-issues）</b>：Weaviate 1.28.4 把 BM25 的
-     * {@code _additional.score} 编码成<b>字符串</b>（{@code "0.48952064"}），旧客户端的
-     * float64 类型断言因此恒失败 → 关键词结果分数**恒 0.0**（其"keywords → 1.0"分支是死代码；
-     * 对真服务端实测：{@code score="0.48952064" type=string isFloat64=false}）。本仓按代码意图修正为
-     * "存在 score 值即 1.0"（与 Qdrant/Doris 驱动的关键词分数一致），并把字符串形态的数字
-     * 也解析进 certainty（服务端版本差异的容错）。</p>
+     * <p>命中口径：Weaviate 1.28.4 把 BM25 的 {@code _additional.score} 编码成<b>字符串</b>
+     * （{@code "0.48952064"}），float64 断言失败会让关键词分数恒 0.0；因此按
+     * "存在 score 值即 1.0" 处理（与 Qdrant/Doris 驱动的关键词分数一致），字符串形态数字
+     * 也解析进 certainty。</p>
      */
     static List<IndexWithScore> parseItems(JsonNode items, int matchType) {
         List<IndexWithScore> results = new ArrayList<>();

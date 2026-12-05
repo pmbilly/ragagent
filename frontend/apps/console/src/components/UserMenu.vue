@@ -167,11 +167,8 @@
                 <t-icon name="home" size="9px" />
               </span>
             </div>
-            <!-- 两行布局：第一行是 tenant 名（拿满剩余宽度，避免被徽标截断
-                 — 之前 home + 当前 两个徽标在同一行时，长 tenant 名直接
-                 被压成省略号）；第二行 role（带角色图标） + 「当前」徽标。
-                 home 徽标已挪到 tenant 名首字母 avatar 角落，不再在 meta
-                 行额外占位，避免徽标列宽不齐。 -->
+            <!-- 两行布局：第一行是 tenant 名（拿满剩余宽度），第二行是 role（带角色图标）
+                 与「当前」徽标；home 徽标叠在 tenant 名首字母 avatar 角落，不在 meta 行占位。 -->
             <div class="tenant-submenu-item-info">
               <span class="tenant-submenu-item-name">{{ tenantDisplayName(m) }}</span>
               <div class="tenant-submenu-item-meta">
@@ -351,10 +348,10 @@ const onTenantCreated = async (newTenant: TenantInfo) => {
 //
 // Same hover-driven submenu pattern; data comes from
 // authStore.memberships (refreshed from /auth/me when the submenu opens and
-// after membership-changing actions). PR 4 of #1303 relaxed the X-Tenant-ID
-// gate (X-Tenant-ID parsing in WebConfig/AuthController) to accept active membership rows, so flipping
-// authStore.selectedTenantId here is enough — the next page reload re-issues
-// every request with the new header and the server resolves the role server-side.
+// after membership-changing actions). X-Tenant-ID accepts active membership rows,
+// so flipping authStore.selectedTenantId here is enough — the next page reload
+// re-issues every request with the new header and the server resolves the role
+// server-side.
 type Membership = {
   tenantId: string
   tenantName?: string
@@ -397,12 +394,7 @@ const switchToTenant = (m: Membership) => {
     closeAll()
     return
   }
-  // 始终把激活空间写进 selectedTenantId，让 request.ts 永远附 X-Tenant-ID。
-  // 历史实现里「切回 home 就清 override」会让请求落回 JWT 编码的空间，
-  // 而 JWT 在 last_active != home 的会话里恰好是 peer 空间（见
-  // userService.resolveLoginTenantID），结果切回 home 反而原地不动。
-  // 服务端持久化偏好仍然按 home/peer 区分：home 时清空 last_active，
-  // 让下次干净重登能正确回到 home。
+  // 始终写 selectedTenantId 以保证 X-Tenant-ID；home 时由服务端清 last_active。
   const home = homeTenantId.value
   const switchingToHome = home !== null && sameId(home, m.tenantId)
   authStore.setSelectedTenant(idOf(m.tenantId), tenantDisplayName(m))
@@ -545,12 +537,8 @@ const loadUserInfo = async () => {
         avatar: user.avatar || ''
       }
       // 同时更新 authStore 中的用户信息，确保包含 canAccessAllTenants /
-      // isSystemAdmin 等所有字段。MUST 走 userInfoFromApi 工厂——历史
-      // 上这里手写字段白名单，每加一个 user 字段都要在 5 个 setUser 调用
-      // 点同步，isSystemAdmin 就因为漏了这一处导致进入 platform 后
-      // user.value 的字段被 mount 时的 loadUserInfo 静默覆盖回 undefined
-      // （同时污染 localStorage），系统管理入口在 hover 工作空间触发
-      // refreshFromAuthMe 后才出现。新增字段请只改 userInfoFromApi。
+      // isSystemAdmin 等所有字段。MUST 走 userInfoFromApi 工厂；
+      // 新增字段请只改 userInfoFromApi，避免多处 setUser 写字段白名单。
       authStore.setUser(userInfoFromApi(user))
       // 如果返回了空间信息，也更新空间信息；tenantless 用户（/auth/me
       // 无 tenant）必须显式清空，否则会残留上一账号/上一会话的空间快照。
@@ -1188,7 +1176,7 @@ onUnmounted(() => {
   }
 
   // 第二行：role + 徽标，以 inline 形式排在一起。徽标缩到次级位置，
-  // 让第一行的 tenant 名拿满宽度（之前长名字会被徽标挤成省略号）。
+  // 让第一行的 tenant 名拿满宽度。
   .tenant-submenu-item-meta {
     display: flex;
     align-items: center;
@@ -1222,7 +1210,7 @@ onUnmounted(() => {
     color: var(--td-text-color-secondary);
   }
 
-  // Home 标识改为叠在 avatar 右下角的小 dot，不在 meta 行额外占位，让
+  // Home 标识叠在 avatar 右下角的小 dot，不在 meta 行额外占位，让
   // 各行徽标列宽对齐；用户切到非 home tenant 时这个小 icon 仍能一眼指
   // 出「我的主空间在哪一行」。
   .tenant-submenu-item-avatar {

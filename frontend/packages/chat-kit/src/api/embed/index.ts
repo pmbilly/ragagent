@@ -217,12 +217,12 @@ export async function revealSsoSecret(channelId: string) {
   )
 }
 
-/** 立即吊销旧 SSO 密钥（密钥泄露等场景要马上切断宿主旧实现）。 */
+/** 立即吊销上一 SSO 密钥（密钥泄露等场景要立即切断访问）。 */
 export async function revokeSsoSecretPrev(channelId: string) {
   return post<{ revoked: boolean }>(`/api/admin/v1/embed-channels/${channelId}/revoke-sso-secret-prev`, {})
 }
 
-/** Short-lived session token for management UI preview (JWT auth, no publish token needed). */
+/** Short-lived session token for management UI preview (Sa-Token session auth, no publish token needed). */
 export async function getEmbedChannelStats(channelId: string) {
   return get<EmbedChannelStats>(
     `/api/admin/v1/embed-channels/${channelId}/stats`,
@@ -861,7 +861,7 @@ export function buildSecureServerJavaExample(channelId: string, opts?: { baseUrl
   const base = safeBaseUrl(opts?.baseUrl)
   return [
     `// Spring Boot — 渠道密钥与 SSO 密钥只放服务端配置；页面永远拿不到长期凭据。`,
-    `// 依赖：io.jsonwebtoken:jjwt-api / jjwt-impl / jjwt-jackson（0.12.x）。`,
+    `// 身份断言可用任一 HS256 JWS 库签发；RagAgent 侧按 framework.jsonbind.Hs256Jws 校验。`,
     `@RestController`,
     `public class EmbedTokenController {`,
     ``,

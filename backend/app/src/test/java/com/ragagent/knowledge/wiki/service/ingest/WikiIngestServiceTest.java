@@ -58,7 +58,7 @@ class WikiIngestServiceTest {
 
     /**
      * 端口缺位替身：{@code knowledgeGone} 默认返回 false（不判死），
-     * 等价于迁移前 {@code ObjectProvider<KnowledgeMapper>} 缺位时的保守语义。
+     * 对应仓储缺位时保守地当作"还在"的语义。
      */
     private static final KnowledgeBaseLookup ABSENT_KB_LOOKUP =
             org.mockito.Mockito.mock(KnowledgeBaseLookup.class);

@@ -2506,9 +2506,7 @@ const renderMarkdownContent = (content: unknown): string => {
   return renderAgentMarkdown(content, sanitizeForDisplay);
 };
 
-// 尾部渐隐（.stream-fade-tail）只该表示「字还在往外打」。原先用 isSegmentDone（整轮是否
-// 结束）当开关，工具调用前那段话打完、停住等工具时仍一直半透明——后半句看不清。改成
-// 「当前活动段 + 打字机还没追上」才渐隐，字打完后立刻变实心。
+// 渐隐仅表示正在打字，当前活动段未打完时才启用。
 const isAnswerStillRevealing = computed(
   () =>
     !isSegmentDone.value

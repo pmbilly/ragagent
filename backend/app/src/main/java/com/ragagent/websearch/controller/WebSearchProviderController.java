@@ -179,7 +179,7 @@ public class WebSearchProviderController {
             log.warn("Failed to delete web search provider {}", id, e);
             throw BizException.of(WebSearchCode.DELETE_FAILED, 500);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── POST /{id}/test（Admin+）：已存 provider 连通性 ─────────────────
@@ -287,7 +287,7 @@ public class WebSearchProviderController {
         return params == null ? new WebSearchProviderParams() : params;
     }
 
-    /** 缺省字符串（与旧绑定的 {@code asText("")} 同义）。 */
+    /** 缺省字符串（默认空串）。 */
     static String text(String value) {
         return value == null ? "" : value;
     }

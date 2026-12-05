@@ -90,7 +90,7 @@ public class KnowledgeFileController {
         guards.resolveKnowledgeByGuard(safeId, true);
         String imageInfo = req.imageInfo() == null ? "" : req.imageInfo();
         fileService.updateImageInfo(safeId, safeChunkId, imageInfo);
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     private String requireKnowledgeId(String id) {

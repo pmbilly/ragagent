@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * {@link KnowledgeBaseLookup} 的 knowledge 侧实现。
  *
  * <p>全部行读取经 {@link KnowledgeBaseRepository} / {@link KnowledgeRepository}：
- * 过滤条件与迁移前的 wiki 侧直查逐字一致（软删过滤、{@code LIMIT 1}、解析状态判定）。
+ * 过滤条件为软删过滤、{@code LIMIT 1}、解析状态判定。
  * 装配裁剪下缺 mapper 时上下文会整体启动失败，不再由本类静默降级。</p>
  */
 @Component

@@ -135,7 +135,7 @@ public class KnowledgeTagController {
         List<String> excludeUUIDs = tagService.resolveExcludeUUIDs(kbId, excludeIds);
 
         tagService.deleteTag(tagId, forceFlag, contentOnlyFlag, excludeUUIDs);
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
 

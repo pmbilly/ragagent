@@ -189,7 +189,7 @@ public class AgentController {
         }
     }
 
-    /** 缺省字符串（与旧绑定的 {@code asText("")} 同义）。 */
+    /** 缺省字符串（默认空串）。 */
     private static String text(String value) {
         return value == null ? "" : value;
     }

@@ -3,9 +3,8 @@ package com.ragagent.session.qa;
 /**
  * 一轮问答内 assistant 行的唯一写入监视器。
  *
- * <p>此前同一行消息由三处用不同监视器保护（事件桥的内部锁、最终答复回调的
- * {@code synchronized (am)}、快答时间线的 {@code synchronized (msg)}）——互不排斥，
- * 并发写仍可能交错。现在三者共用本轮 {@link #monitor()}。</p>
+ * <p>事件桥、最终答复回调与快答时间线共用本轮 {@link #monitor()}；
+ * 同一行消息的所有写入进入同一临界区，避免并发交错。</p>
  */
 public final class TurnMessageGate {
 

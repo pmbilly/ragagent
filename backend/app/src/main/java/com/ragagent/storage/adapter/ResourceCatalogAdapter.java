@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@link ResourceCatalogPort} 的存储域实现：把目录服务的解析与绑定映射成最小视图。
  *
- * <p>解析口径与调用方原先直连目录服务时一致：引用不可解析 ⇒ {@link Optional#empty()}；
+ * <p>解析口径：引用不可解析 ⇒ {@link Optional#empty()}；
  * 绑定动作逐字转发（服务内部"资源不存在则忽略"的语义保持不变）。</p>
  */
 @Component

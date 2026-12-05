@@ -16,7 +16,7 @@ public interface TenantStorageBackendPort {
     /**
      * 默认后端引用计数：{@code tenants.default_storage_backend_id = backendId} 的租户数。
      *
-     * <p>按主键唯一，返回值只会是 0 或 1；保留计数形态与旧 SQL 语义一致。</p>
+     * <p>按主键唯一，返回值只会是 0 或 1；保留计数形态。</p>
      */
     int countDefaultBackend(long tenantId, long backendId);
 

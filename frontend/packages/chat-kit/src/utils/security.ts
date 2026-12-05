@@ -448,7 +448,7 @@ const PROTECTED_FILE_RETRY_COOLDOWN_MS = 5000;
  * 用于避免在 URL 中暴露 token。
  */
 /**
- * 清除失败重试冷却记录。在流式结束等场景调用，让此前因文件尚未生成而 404
+ * 清除失败重试冷却记录。在流式结束等场景调用，让因文件尚未生成而 404
  * 的图片可以立即重新尝试加载，而无需等待冷却窗口结束。
  */
 export function clearProtectedFileFailureCache(): void {

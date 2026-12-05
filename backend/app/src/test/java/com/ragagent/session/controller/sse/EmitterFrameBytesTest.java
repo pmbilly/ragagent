@@ -17,11 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
- * SseEmitter 实际产出帧字节的回归钉（迁移前探针）。
+ * SseEmitter 实际产出帧字节的回归钉。
  *
  * <p>用途：钉住 Spring 对 {@code event("message").data(json)} 的逐字节形态——
  * 与既定金片骨架 {@code event:message\ndata:<json>\n\n}（冒号后无空格）比对，
- * 决定 SseEmitter 迁移是否需要重锚金片（蓝图 5.6.6 授权 spec 级差异）。</p>
+ * 确保 SseEmitter 响应与既定金片骨架一致。</p>
  */
 class EmitterFrameBytesTest {
 

@@ -236,7 +236,7 @@ export type PlaceholdersResponse = {
 }
 
 // 获取占位符定义（后端统一外壳 {code,message,data} ⇒ 解包在 utils/request.ts 一处完成，
-// api 层直接返回载荷；此前的 { data: resp } 手工适配已退役）
+// api 层直接返回载荷）
 export function getPlaceholders() {
   return get<PlaceholdersResponse>('/api/admin/v1/agents/placeholders');
 }

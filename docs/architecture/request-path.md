@@ -104,7 +104,7 @@ backend/app/src/main/java/com/ragagent/session/qa/config/QaWiring.java
 
 | 关键字 | 含义 |
 |---|---|
-| `[capabilities]` | 起服能力摘要（检索 / JWT / 存储 / Redis / 流管理器） |
+| `[capabilities]` | 起服能力摘要（检索 / `tokens=sa-token` / 存储 / Redis / 流管理器） |
 | `[PIPELINE] stage=...` | 管线阶段推进 |
 | `[Agent]` | Agent 循环：开始、轮次、取消、工具 |
 | `[Agent][Round-N]` | 某一轮的上下文/工具/裁剪 |

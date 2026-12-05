@@ -366,7 +366,7 @@ public class WikiPageController {
         }
 
         activity.recordManualWikiActivity(page, "manual_delete");
-        return ResponseEntity.ok(ApiResponse.ok());   // 204 退役（空体与「外壳恒存在」冲突）
+        return ResponseEntity.ok(ApiResponse.ok());   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 修订历史 ──

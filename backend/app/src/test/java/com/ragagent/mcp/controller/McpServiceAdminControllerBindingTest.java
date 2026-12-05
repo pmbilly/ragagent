@@ -8,7 +8,7 @@ import com.ragagent.framework.web.DynamicJsonBody;
 import com.ragagent.mcp.api.McpCode;
 import org.junit.jupiter.api.Test;
 
-/** updateMCPService 的请求体形态 400 文案钉子（原先 0 金片覆盖）。 */
+/** updateMCPService 的请求体形态 400 文案钉子。 */
 class McpServiceAdminControllerBindingTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();

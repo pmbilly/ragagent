@@ -256,7 +256,7 @@ throw BizException.of(McpCode.SHARED_REFRESH_ADMIN_REQUIRED, 403);
             throw BizException.of(McpCode.TOOL_POLICY_LIST_FAILED, 500);
         }
         // 策略写入是无业务数据的受理回执
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 
     // ── 工具方法 ─────────────────────────────────────────────────────────

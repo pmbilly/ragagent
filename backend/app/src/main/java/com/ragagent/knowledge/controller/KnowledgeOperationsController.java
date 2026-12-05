@@ -192,7 +192,7 @@ public class KnowledgeOperationsController {
         }
         guards.batchAccessChecks(authorizedKbId);
         tagBatchService.updateTagBatch(authorizedKbId, req.updates());
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 批量删除 / 重析 ──────────────────────────────────────────────────

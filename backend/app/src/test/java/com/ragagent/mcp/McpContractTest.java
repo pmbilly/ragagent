@@ -57,8 +57,8 @@ class McpContractTest {
     private static final Pattern TS_PATTERN = Pattern.compile(
             "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})");
     /**
-     * 掩码按键名匹配：**键改名必须同步这个正则**，否则夹具里会混进随机 UUID
-     * （踩过：att-get 的 sessionId 混进过夹具）。这里覆盖 id 与 serviceId（换锚后的现行拼写）。
+     * 掩码按键名匹配：**键改名必须同步这个正则**，否则夹具里会混进随机 UUID。
+     * 这里覆盖 id 与 serviceId（现行拼写）。
      */
     private static final Pattern UUID_KEY_PATTERN = Pattern.compile(
             "\"(id|service_id|serviceId)\":\"[1-9][0-9]*\"");

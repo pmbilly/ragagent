@@ -23,7 +23,7 @@ final class RbacRules {
      *
      * <p>后三者是不同语义，别混：{@code orSystemAdmin} 是"租户角色达标**或**系统管理员"（放行条件），
      * {@code sysAdminOnly} 是"必须是系统管理员"（限定条件）。用前者表达后者会把租户 Owner 也放进来。
-     * （注记：{@code crossTenant} 随空间分享裁撤已无规则置位，判定分支已移除。）</p>
+     * （{@code crossTenant} 无规则置位，判定分支不存在。）</p>
      */
     record Rule(String method, String pattern, TenantRole minRole, boolean orSystemAdmin,
                 boolean sysAdminOnly, boolean crossTenant) {

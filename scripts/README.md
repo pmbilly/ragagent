@@ -22,20 +22,20 @@
 
 生成物在 `docs/architecture/`、`migrations/versioned/` 等；生成器自身不是守卫入口，除 `--check` 项外不写进 `run-guards.sh`。
 
-## 3. 基线/登记 JSON `baselines/`（37）
+## 3. 基线/登记 JSON `baselines/`（38）
 
 - `*.baseline.json`：棘轮基线，只许通过所属脚本的 `--write` 收紧，禁止手改。
 - 其余是登记表：`bean-inventory`、`capability-kinds`、`sql-table-ownership`、`tenant-table-classification`、`schema-exceptions`、`api-route-migration` 等；由对应守卫读取。
 
-## 4. 开发/运维脚本 `dev/`（14 个 sh + 3 个 py）
+## 4. 开发/运维脚本 `dev/`（12 个 sh + 3 个 py）
 
 - 环境与起服：`dev-env.sh`（公共变量）、`dev-up.sh`、`java-server-up.sh`、`java-server-down.sh`、`db-reset-dev.sh`、`token.sh`。
 - 质量/验收：`fast-check.sh`、`ci-smoke.sh`、`acceptance.sh`、`doctor.sh`、`dev-stale-check.sh`、`attachment-vision-check.sh`。
 - CI 辅助：`ci-log-annotate.py`、`test-summary.py`、`verify-pg-tenant-isolation-reports.py`。
 
-## 5. 一次性/分析工具 `tools/`（14）
+## 5. 一次性/分析工具 `tools/`（16）
 
-`migrate-domain`、`normalize-blank-lines`、`restyle-embeds`、`pkg-audit`、`complexity-report`、`method-length-report`、`route-recon`、`ocr-server`、`stub-llm-server`、`stub-ollama-server`、`audit-golden-refresh`、`audit-contract-fixtures.sh`、`fix-javadoc-links`、`refactor-harness.sh`。
+`migrate-domain`、`normalize-blank-lines`、`restyle-embeds`、`pkg-audit`、`complexity-report`、`method-length-report`、`route-recon`、`ocr-server`、`stub-llm-server`、`stub-ollama-server`、`audit-golden-refresh`、`audit-contract-fixtures.sh`、`fix-javadoc-links`、`refactor-harness.sh`、`error-i18n-inventory.py`、`map-triage-report.py`。
 
 这些不进 `run-guards.sh`；一次性任务完成后应删除或归档。
 

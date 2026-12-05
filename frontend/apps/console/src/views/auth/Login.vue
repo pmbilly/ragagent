@@ -425,10 +425,7 @@ onBeforeUnmount(() => {
 })
 
 const persistLoginResponse = async (response: any, skipRedirect = false) => {
-  // Backend renamed `tenant` to `activeTenant` and added `memberships`
-  // when tenant-level RBAC landed (issue #1303). The two are otherwise
-  // identical — `activeTenant` is the tenant whose ID is encoded in the
-  // JWT, defaulting to the user's home tenant on a fresh login.
+  // activeTenant = 当前空间；tenant 为历史别名。用户主空间取 response.user.tenantId。
   const activeTenant = response.activeTenant || response.tenant
   if (response.user && response.token) {
     // user.tenantId must be the user's HOME tenant (the immutable row

@@ -23,7 +23,7 @@ export type KnowledgeReferenceLike = {
  * 归一单条引用，供 UI 侧统一消费。
  *
  * SSE `references` 事件的引用载荷（`data.references` 与 `knowledgeReferences`）
- * 一律 camelCase（工具面 2026-10-08 换锚；不再保留 snake 兼容分支）。
+ * 一律 camelCase。
  */
 export function normalizeKnowledgeReference(raw: Record<string, any> | null | undefined): KnowledgeReferenceLike {
   if (!raw) return {}
@@ -290,7 +290,7 @@ function mergeWebReferences(refs: KnowledgeReferenceLike[]): KnowledgeReferenceL
 export function buildReferenceSections(
   refs: KnowledgeReferenceLike[] | null | undefined,
 ): ReferenceDrawerSection[] {
-  // 归一：SSE 重建段与缓存直通载荷均为 camelCase（工具面 2026-10-08 换锚）
+  // 归一：SSE 重建段与缓存直通载荷均为 camelCase
   const list = Array.isArray(refs)
     ? refs.map((r) => normalizeKnowledgeReference(r as Record<string, any>)).filter(Boolean)
     : []

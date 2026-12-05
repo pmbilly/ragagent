@@ -169,7 +169,7 @@ const selectTenant = (tenantId: string) => {
   // 找到选中的空间信息
   const selectedTenant = tenants.value.find(t => sameId(t.id, tenantId))
 
-  // 始终写入 override，让 request.ts 永远附 X-Tenant-ID 覆盖 JWT；不要因为
+  // 始终写入 override，让 request.ts 永远附 X-Tenant-ID 覆盖会话令牌；不要因为
   // 切到 home 就清空（详见 UserMenu.switchToTenant 同名注释）。服务端持久化
   // 偏好仍然区分对待——切到 home 时清 last_active，让下次干净重登回到 home。
   const switchingToHome = sameId(tenantId, defaultTenantId.value)

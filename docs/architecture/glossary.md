@@ -50,8 +50,8 @@
 
 | 术语 | 含义 | 代码落点 |
 |---|---|---|
-| **package-info** | 每个包的设计说明，共 422 份，是事实上的架构文档 | 各包 `package-info.java`；索引见 `architecture/packages.md` |
-| **守卫 / guard** | `scripts/run-guards.sh` 里的 62 条架构/契约检查 | `scripts/` |
+| **package-info** | 每个包的设计说明，共 427 份，是事实上的架构文档 | 各包 `package-info.java`；索引见 `architecture/packages.md` |
+| **守卫 / guard** | `scripts/run-guards.sh` 里的 64 条架构/契约检查 | `scripts/` |
 | **棘轮 / ratchet** | 只许减不许增的基线（大文件、域间边、命名口径等） | `scripts/*.baseline.json` |
 | **契约 / contract** | 跨模块公开 API、SPI 与不可变载荷；纯 JDK | 各模块 `api/` 与 `framework.{error,event,json,text,pagination,vocabulary}` |
 | **端口 / port** | 业务域消费能力的接口；实现由组合根注入 | 各模块 `api/*Port.java` |

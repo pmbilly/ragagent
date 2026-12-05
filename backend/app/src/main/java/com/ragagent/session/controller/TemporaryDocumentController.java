@@ -220,7 +220,7 @@ throw BizException.of(SessionCode.TEMP_BODY_TOO_LARGE, 400);
             throw BizException.of(SessionCode.TEMP_ATTACHMENT_RETRIEVE_FAILED, 500);
         }
         // filetransport.Serve 语义：头用 servlet setHeader 原样写——
-        // Spring/Tomcat 的 Content-Type 处理会规范化 "charset=" 前的空格（golden 实测差异）
+        // Spring/Tomcat 的 Content-Type 处理会规范化 "charset=" 前的空格
         String fileName = opened.fileName();
         ContentTypeByFilename.Record safe =
                 ContentTypeByFilename.safe(fileName);
@@ -250,7 +250,7 @@ throw BizException.of(SessionCode.TEMP_BODY_TOO_LARGE, 400);
             throw toInternal(e);
         }
         temporaryDocuments.delete(currentTenantId(), sid, attachmentId);
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 辅助 ──────────────────────────────

@@ -684,8 +684,7 @@ const roleSelectPopupProps = {
 // Static role-permissions matrix. The keys reference i18n strings under
 // `tenantMember.permissions.*` so each locale can rephrase per culture.
 // Keep this aligned with the design-doc §4.3 matrix and the actual
-// PR 2 enforcement; if a permission moves between roles, update both
-// sides in the same PR.
+// role enforcement; if a permission moves between roles, update both sides.
 type RolePerm = { key: string; has: boolean }
 const roleMatrixOrder: TenantRole[] = ['owner', 'admin', 'contributor', 'viewer']
 const roleMatrix: Record<TenantRole, RolePerm[]> = {
@@ -1424,7 +1423,7 @@ async function onRoleChange(row: TenantMember, newRole: string) {
 
 // 原地 popconfirm 替代 DialogPlugin 模态确认：与"共享资源删除"等其它列表内
 // 的删除入口风格统一，避免一个简单的二次确认打断成员管理表格的浏览节奏。
-// 错误分支保持与旧实现一致（409 last-owner / 404 not-found / 兜底）。
+// 错误分支按 409 last-owner / 404 not-found / 兜底处理。
 async function removeRow(row: TenantMember) {
   try {
     const resp = await removeMember(activeTenantId.value, row.userId)
@@ -1730,8 +1729,7 @@ watch(
     padding-bottom: 12px;
   }
 
-  /* 角色列：下拉收缩到内容宽度，不再撑满整格。原先 100% 在窄角色
-     名（如"Owner"）下显得空荡且与其他列对不齐。 */
+  /* 角色列：单元格用 flex 居中，下拉占满列宽。 */
   &:deep(.role-cell) {
     display: flex;
     align-items: center;

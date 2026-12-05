@@ -1136,8 +1136,7 @@ async function load() {
       loadAgents(),
     ])
     // /auth/me 是裸信封：{user, tenant, memberships, ...}（tenant 在顶层）。
-    // 曾按 Go 时代的 {success, data:{...}} 读 `.data.tenant` → 恒 undefined →
-    // 整页直接抛「加载 API 集成设置失败」。
+    // 按 `.data.tenant` 读会恒 undefined，整页会抛「加载 API 集成设置失败」。
     const tenant = (userResp as any)?.tenant
     if (!tenant?.id) {
       throw new Error(t('integrations.api.loadFailed'))
@@ -1675,11 +1674,10 @@ async function runPlayground() {
       )
     }
     playground.session_status = 'success'
-    // 后端自 B183（全仓 API 外壳化）起，`POST /api/open/v1/sessions` 返回 `{code,message,data:{id,…}}`
-    //（金片 `session-create.json` + `SessionController` 的 `@ApiResult` 可证）。
-    // 旧注释「不再有 {data,success} 信封」描述的是外壳化**之前**的形态 ⇒ 直读 `sessionPayload.id`
-    // 恒 undefined ⇒ 演练必然停在第一步（报 playgroundMissingSessionId），而失败文案分支恰好能读到
-    // 外壳的 message，所以报错看起来"正常"，更难发现。两种形状都吃：外壳优先、裸对象兜底。
+    // `POST /api/open/v1/sessions` 返回 `{code,message,data:{id,…}}`
+    //（金片 `session-create.json` + `SessionController` 的 `@ApiResult`）。
+    // 直读 `sessionPayload.id` 在外壳形状下恒 undefined，演练会停在第一步；
+    // 两种形状都吃：外壳优先、裸对象兜底。
     // raw-fetch-ok: 本页是「请求演练」，刻意用裸 fetch 模拟**外部调用方**的真实视角
     //（要原样展示收到的请求/响应）；响应仍必须自己解包 —— 见 unwrapEnvelope。
     const sessionEnvelope: any = unwrapEnvelope(sessionPayload)

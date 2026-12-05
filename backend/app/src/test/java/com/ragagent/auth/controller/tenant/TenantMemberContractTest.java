@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * 逐字一致（成员列表的 email/username 是响应字段，不是掩码）。</p>
  *
  * <p>录制顺序影响状态：涉及状态的用例在单个 @Test 内按录制顺序串完线性路径
- * （@BeforeEach 重播种）。掩码：UUID / 时间戳 / 邀请 id / JWT / invite_url /
+ * （@BeforeEach 重播种）。掩码：UUID / 时间戳 / 邀请 id / 会话令牌 / invite_url /
  * expires_at_unix。</p>
  *
  * <p><b>已知不录</b>：API-Key 直加成功（201）的 invited_by 依赖
@@ -70,7 +70,7 @@ class TenantMemberContractTest {
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
 
-    /** 掩码用（含 expires_at_unix / 裸数字邀请 id / invite_url / JWT） */
+    /** 掩码用（含 expires_at_unix / 裸数字邀请 id / invite_url / 会话令牌） */
     private static final Pattern UUID_VALUE = Pattern.compile(
             "\"([a-zA-Z_]+)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
     /** 新 V1 的数字对象 ID（旧 golden 记作 <uuid>）：只掩码 ID 字段，不动 tenantId 等数字。 */
@@ -455,7 +455,7 @@ class TenantMemberContractTest {
         assertEquals(200, e.getResponse().getStatus(), raw(e));
         GoldenContract.check("mb-inv-list-empty.json", raw(e));
 
-        // 与录制态一致：B 先经 API 直加成员 → 登录（JWT 带租户 10002）→ 成员行被 SQL 删掉
+        // 与录制态一致：B 先经 API 直加成员 → 登录（会话令牌带租户 10002）→ 成员行被 SQL 删掉
         // —— 这种 token 访问 /me/invitations 时 auth 中间件 403（有租户上下文但无成员关系）；
         // 而"从未是成员"的 B 登录解析为 tenantless，/me 是 tenant-optional 会 200 空列表。
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) "
@@ -610,7 +610,7 @@ class TenantMemberContractTest {
 
     // ════════════════ 6) 共享邀请链接 ════════════════
 
-    /** 建链（含 owner 角色 JWT 可建）→ Owner/Viewer 列表的 invite_url 差异 → token 接受幂等。 */
+    /** 建链（含 owner 角色会话令牌可建）→ Owner/Viewer 列表的 invite_url 差异 → token 接受幂等。 */
     @Test
     void shareLinkLifecycleMatchesGo() throws Exception {
         MvcResult cl = mockMvc.perform(jsonBody(post("/api/admin/v1/tenants/10002/invite-links"), owner,
@@ -859,8 +859,8 @@ class TenantMemberContractTest {
 
 
     /**
-     * 两侧同掩码：UUID / 时间戳 / 邀请 id / JWT / invite_url / expires_at_unix。
-     * 顺序刻意：先 invite_url（内含 token=，避免被其它规则撕开）、再 JWT。
+     * 两侧同掩码：UUID / 时间戳 / 邀请 id / 会话令牌 / invite_url / expires_at_unix。
+     * 顺序刻意：先 invite_url（内含 token=，避免被其它规则撕开）、再会话令牌。
      */
     private static String mask(String s) {
         // PR4 语义比较入口：键序/转义归一后再掩码

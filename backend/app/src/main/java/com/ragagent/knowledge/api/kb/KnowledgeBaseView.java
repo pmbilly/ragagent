@@ -7,8 +7,8 @@ import java.time.OffsetDateTime;
  * 知识库只读视图（由 {@code KnowledgeBaseLookup} 内嵌类型提升为顶层类型，
  * 便于 wiki 侧 20+ 调用点直接 import）。
  *
- * <p><b>为什么可写</b>：本视图是 DTO——{@code knowledge} 侧适配器要填充、测试夹具要构造
- * （它们原先直接 new 实体再 set）。业务调用方（wiki 等）应当<b>只读</b>使用。</p>
+ * <p><b>为什么可写</b>：本视图是 DTO，knowledge 侧适配器填充、测试夹具构造；
+ * 业务调用方（wiki 等）应当<b>只读</b>使用。</p>
  */
 public final class KnowledgeBaseView {
 

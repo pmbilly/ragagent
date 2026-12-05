@@ -285,20 +285,15 @@ const goToParserSettings = () => {
 
 // Permission control: check if current user owns this KB or has edit/manage permission
 //
-// "Owner" here is "the original creator of this KB" (PR 5 introduced
-// CreatorID). The previous version compared kb.tenantId to the active
-// tenant id, which only answers "is this KB inside our tenant" — that
-// is true even for a Viewer in someone else's tenant, so the gate
-// silently bypassed every role check below. Now we require an explicit
-// creator match, and the role-aware fallbacks below decide whether a
+// "Owner" here is "the creator of this KB" (creatorId). An explicit
+// creator match plus the role-aware fallbacks below decide whether a
 // non-creator may edit / manage.
 const isOwner = computed(() => {
   if (!kbInfo.value) return false;
   const creatorId = (kbInfo.value as any).creatorId || '';
   const userId = authStore.user?.id || '';
-  // creatorId may be empty for legacy KBs created before PR 5; treat
-  // those as tenant-owned so the role gate applies (Admin+ can manage,
-  // Viewer cannot).
+  // creatorId 为空的数据按空间共有处理，角色门槛仍然生效（Admin+ 可管理，
+  // Viewer 不可）。
   if (!creatorId) return false;
   return creatorId === userId;
 });
@@ -399,8 +394,8 @@ async function probeTraceAvailable(item: KnowledgeCard) {
   traceProbeInflight.add(id);
   try {
     const res: any = await getKnowledgeSpans(id);
-    // /knowledge/{id}/spans 是裸载荷（无 {success,data} 信封）；旧读法恒 false，
-    // 于是「查看处理轨迹」入口被静默隐藏。
+    // /knowledge/{id}/spans 是裸载荷（无 {success,data} 信封）；
+    // 按信封字段读取会把「查看处理轨迹」入口静默隐藏。
     traceAvailableById[id] = knowledgeSpansPayloadHasTrace(res);
   } catch {
     traceAvailableById[id] = false;
@@ -528,7 +523,7 @@ const confirmBatchReparse = async () => {
   try {
     await batchReparseKnowledge(kbId.value, ids);
     // 后端契约同删除：**202 + {reparseCount,taskId}**，响应体无 success 键（金片 kg-batch-reparse.json 可证）；
-    // 「受理成功」由 2xx + code 0 表达，其余 reject ⇒ 走 catch。旧 `res?.success` 恒 falsy ⇒ 每次重解析都误报失败。
+    // 「受理成功」由 2xx + code 0 表达，其余 reject ⇒ 走 catch；读 `res?.success` 会误报失败。
     MessagePlugin.success(t('knowledgeBase.batchReparseSuccess', { count: ids.length }));
     applyOptimisticBatchReparse(ids);
     clearSelection();
@@ -886,7 +881,7 @@ const handleFolderRename = async ({ from, to }: { from: string; to: string }) =>
   try {
     const res: any = await renameKnowledgeFolder(kbId.value, from, to);
     // POST 返回 FolderMoveResponse{folderPath, movedCount}（camel、裸载荷）；
-    // 旧读法恒 0 → 成功也弹「重命名失败」。
+    // 按信封字段读取会拿到 0，成功也会弹「重命名失败」。
     const movedCount = res?.movedCount ?? 0;
     if (movedCount === 0) {
       MessagePlugin.warning(t('knowledgeBase.folderTree.renameFailed'));
@@ -1824,10 +1819,10 @@ const executeUrlImport = async (
       detail: { kbId: targetKbId },
     }));
     // 与上传同型：后端 201 + 裸 KnowledgeResponse ⇒ 「已受理」由 2xx 表达，失败一律 reject
-    // ⇒ 走下方 catch（那里的 error.code 才带 duplicate_url）。旧多条件兜底只是恰好有效。
+    // ⇒ 走下方 catch（那里的 error.code 才带 duplicate_url）。
     MessagePlugin.success(t('knowledgeBase.urlImportSuccess'));
   } catch (error: any) {
-    // 同上：码是数字 1001010205（KnowledgeCode.KNOWLEDGE_DUPLICATE_URL），旧字符串比较恒 false。
+    // 同上：码是数字 1001010205（KnowledgeCode.KNOWLEDGE_DUPLICATE_URL），须按数字比较。
     let errorMessage = error?.message || t('knowledgeBase.urlImportFailed');
     if (error?.code === KNOWLEDGE_DUPLICATE_URL_CODE) {
       errorMessage = t('knowledgeBase.urlExists');
@@ -2188,8 +2183,7 @@ const deleteKnowledgeDocuments = async (
     if (!isActive()) return;
     // 后端删除契约是**异步受理**：202 + `{taskId}`（单删）/ `{count,taskId}`（批删），
     // 响应体**没有 success 键** —— 「成功」由 2xx + code 0 表达，其余都会 reject ⇒ 走下方 catch。
-    // 旧写法 `if (!res?.success)` 是同步契约的残留 ⇒ 请求已受理也误报「删除失败」，
-    // 而文档其实已删（刷新即消失）—— 与 AgentList/VectorStoreSettings 同族，那两处已按同一判据修过。
+    // 读 `res?.success` 会把已受理的删除误报为失败。
     submitted = true;
     MessagePlugin.info(t('knowledgeBase.deleteSubmitted'));
     if (batch) {

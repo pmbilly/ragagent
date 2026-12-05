@@ -8,10 +8,8 @@ import org.springframework.core.env.Environment;
 /**
  * 向量库 env 族的查找面装配。
  *
- * <p>原先调用方自传 {@code System::getenv}；改为由 Spring {@code Environment} 支撑——
- * 同一批键名（{@code OPENSEARCH_ADDR} / {@code QDRANT_HOST} / {@code MILVUS_ADDRESS} …）
- * 照旧解析（系统环境变量本就是 Environment 的一个 property source），但因此可被
- * 测试属性/命令行参数覆盖，且「读环境变量」这件事收敛到单一入口。</p>
+ * <p>env 键名（{@code OPENSEARCH_ADDR} / {@code QDRANT_HOST} / {@code MILVUS_ADDRESS} …）
+ * 由 Spring {@code Environment} 统一解析，可被属性或命令行参数覆盖。</p>
  */
 @Configuration
 public class EnvLookupWiring {

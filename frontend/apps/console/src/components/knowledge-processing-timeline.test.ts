@@ -28,7 +28,7 @@ test('counts skipped stages in the completed stage total', () => {
 })
 
 test('parser rule summary reads camelCase fileTypes from stored processOverrides', () => {
-  // 实锤：落库是 `fileTypes`（ParserEngineRule 契约），读到 snake `file_types`
+  // 落库是 `fileTypes`（ParserEngineRule 契约）；读到 snake `file_types`
   // 时每条规则都渲染成 `→builtin`，且当前文件类型匹配不到。
   const formatter = source.slice(
     source.indexOf('function formatParserRulesForCurrentFile'),

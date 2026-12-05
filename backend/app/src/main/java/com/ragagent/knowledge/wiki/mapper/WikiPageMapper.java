@@ -64,8 +64,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      * 带乐观锁更新的写入列集。
      *
      * <p>刻意走显式列映射（而非按实体零值省略字段的更新）以便清空字段也能落库：
-     * 零值字段会被跳过，"清空 summary" 曾经静默不生效。列集覆盖
-     * UpdatePage 会改的每一列，因此不需要补一次 UpdateMeta。</p>
+     * 零值字段会被跳过，因此显式列集覆盖 UpdatePage 会改的每一列，不需要补一次 UpdateMeta。</p>
      *
      * <p>失败（0 行）时调用方负责把 version 还原，保证调用方看不到"没落库却涨了版本"。</p>
      */

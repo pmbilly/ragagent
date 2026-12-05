@@ -38,9 +38,8 @@
             </template>
             <deepThink :deepSession="session" v-if="session.showThink && !session.isAgentMode"></deepThink>
         </div>
-        <!-- 失败原因落在气泡里：此前错误只弹数秒 toast（agent 模式正文走事件流渲染，
-             error 只写进了 message.content），刷新/回头就什么都看不到。
-             消息级错误块：agent/非 agent 模式都显示（见 useChatStreamHandler 的 error 分支）。 -->
+        <!-- 失败原因落在气泡里，避免刷新/回头看不到；消息级错误块在 agent/非 agent 模式都显示
+             （见 useChatStreamHandler 的 error 分支）。 -->
         <div v-if="errorText" class="error-wrapper">
             <t-icon name="error-circle" class="error-icon" />
             <div class="error-body">

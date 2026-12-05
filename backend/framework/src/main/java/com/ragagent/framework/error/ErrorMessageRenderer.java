@@ -26,7 +26,7 @@ public interface ErrorMessageRenderer {
     /**
      * 用户侧 SSE 出口：沿 cause 链寻找最近的 BizException，保留
      * {@code error code: N, error message: M} 前缀，只本地化 M。
-     * 非 BizException 的链上最深非空 message 原样返回（与旧静态 wireText 同口径）。
+     * 非 BizException 的链上最深非空 message 原样返回。
      */
     String wireText(Throwable err, Locale locale);
 }

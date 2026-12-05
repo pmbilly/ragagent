@@ -310,19 +310,19 @@ app	initialization	backend/app/src/main/java/com/ragagent/initialization/service
 app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationRequests.java	34	of	InitializationCode.LLM_MODEL_ID_REQUIRED, 400
 app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	70	of	InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400
 app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	140	of	InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	170	of	InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	234	of	InitializationCode.VLM_MODEL_NAME_BASE_URL_REQUIRED, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	242	of	InitializationCode.COS_CONFIG_REQUIRED, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	247	of	InitializationCode.MINIO_CONFIG_REQUIRED, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	250	of	InitializationCode.INVALID_STORAGE_TYPE, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	255	of	InitializationCode.IMAGE_UPLOAD_FAILED, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	259	of	InitializationCode.IMAGE_ONLY, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	262	of	InitializationCode.IMAGE_TOO_LARGE, 400, String.valueOf(maxSizeMB)
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	269	of	InitializationCode.CHUNK_SIZE_PARSE_FAILED, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	278	of	InitializationCode.CHUNK_OVERLAP_PARSE_FAILED, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	302	of	InitializationCode.IMAGE_READ_FAILED, 400
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	426	of	InitializationCode.MODEL_FETCH_FAILED, 400, String.valueOf(e.getMessage())
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	451	of	InitializationCode.SSRF_BLOCKED, 400, label, String.valueOf(e.getMessage()), SsrfGuard.hostOf(url)
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	169	of	InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	232	of	InitializationCode.VLM_MODEL_NAME_BASE_URL_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	240	of	InitializationCode.COS_CONFIG_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	245	of	InitializationCode.MINIO_CONFIG_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	248	of	InitializationCode.INVALID_STORAGE_TYPE, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	253	of	InitializationCode.IMAGE_UPLOAD_FAILED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	257	of	InitializationCode.IMAGE_ONLY, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	260	of	InitializationCode.IMAGE_TOO_LARGE, 400, String.valueOf(maxSizeMB)
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	267	of	InitializationCode.CHUNK_SIZE_PARSE_FAILED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	276	of	InitializationCode.CHUNK_OVERLAP_PARSE_FAILED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	300	of	InitializationCode.IMAGE_READ_FAILED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	424	of	InitializationCode.MODEL_FETCH_FAILED, 400, String.valueOf(e.getMessage())
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	449	of	InitializationCode.SSRF_BLOCKED, 400, label, String.valueOf(e.getMessage()), SsrfGuard.hostOf(url)
 app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	61	of	InitializationCode.TEXT_EXTRACT_PARAMS_INVALID, 400
 app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	64	of	InitializationCode.TEXT_CONTENT_REQUIRED, 400
 app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	67	of	InitializationCode.TEXT_TOO_LONG, 400, "5000"
@@ -484,9 +484,9 @@ app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/Know
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseBindingService.java	99	of	KnowledgeCode.VECTOR_STORE_VERIFY_FAILED, 500
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseBindingService.java	178	of	KnowledgeCode.WORKSPACE_CONTEXT_MISSING, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseBindingService.java	189	of	KnowledgeCode.STORAGE_BACKEND_UNAVAILABLE, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseCommandService.java	198	of	KnowledgeCode.INDEXING_STRATEGY_REQUIRED, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseCommandService.java	218	of	KnowledgeCode.KB_NOT_FOUND, 404
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseCommandService.java	235	of	KnowledgeCode.KB_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseCommandService.java	197	of	KnowledgeCode.INDEXING_STRATEGY_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseCommandService.java	217	of	KnowledgeCode.KB_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseCommandService.java	234	of	KnowledgeCode.KB_NOT_FOUND, 404
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseCompatibility.java	20	of	KnowledgeCode.KB_INCOMPATIBLE_TYPE, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseCompatibility.java	24	of	KnowledgeCode.KB_INCOMPATIBLE_EMBEDDING, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/base/KnowledgeBaseCompatibility.java	27	of	KnowledgeCode.MOVE_MODE_INVALID, 400, mode
@@ -1010,24 +1010,24 @@ app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.ja
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	88	of	SessionCode.QA_ATTACHMENT_DECODE_FAILED, 400, String.valueOf(i)
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	92	of	SessionCode.QA_ATTACHMENT_TOO_LARGE, 400, String.valueOf(i), String.valueOf(maxFileBytes)
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	97	of	SessionCode.QA_ATTACHMENT_TOTAL_TOO_LARGE, 400, String.valueOf(maxTotalBytes)
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	83	of	SessionCode.SESSION_ID_INVALID, 400
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	90	of	SessionCode.QA_QUERY_REQUIRED, 400
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	101	of	SessionCode.RESOURCE_MODE_FORBIDDEN, 403
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	104	of	SessionCode.RESOURCE_MODE_INVALID, 400, resourceUrls == null ? "" : resourceUrls
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	114	of	SessionCode.QA_SUGGESTION_ATTRIBUTION_INVALID, 400
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	128	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	136	of	SessionCode.QA_SHARED_AGENT_NOT_FOUND, 404
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	186	of	SessionCode.QA_IMAGE_UPLOAD_DISABLED, 400
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	197	of	SessionCode.QA_IMAGE_DECODE_FAILED, 400
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	200	of	SessionCode.QA_IMAGE_EMPTY, 400
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	203	of	SessionCode.QA_IMAGE_TOO_LARGE, 400, String.valueOf(QaAttachmentPolicy.maxFileBytes())
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	210	of	SessionCode.QA_IMAGE_SAVE_FAILED, 500
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	236	of	SessionCode.QA_ATTACHMENT_DECODE_FAILED, 400, String.valueOf(i)
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	245	of	SessionCode.QA_ATTACHMENT_INVALID, 400, String.valueOf(i)
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	248	of	SessionCode.QA_ATTACHMENT_INVALID, 400, String.valueOf(i)
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	272	of	SessionCode.QA_ATTACHMENT_NOT_FOUND, 400, LogSanitizer.sanitize(id)
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	282	of	SessionCode.QA_FILE_TYPE_UNSUPPORTED, 400, ext
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	306	of	SessionCode.QA_TAG_SCOPE_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	82	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	89	of	SessionCode.QA_QUERY_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	100	of	SessionCode.RESOURCE_MODE_FORBIDDEN, 403
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	103	of	SessionCode.RESOURCE_MODE_INVALID, 400, resourceUrls == null ? "" : resourceUrls
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	113	of	SessionCode.QA_SUGGESTION_ATTRIBUTION_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	127	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	135	of	SessionCode.QA_SHARED_AGENT_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	185	of	SessionCode.QA_IMAGE_UPLOAD_DISABLED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	196	of	SessionCode.QA_IMAGE_DECODE_FAILED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	199	of	SessionCode.QA_IMAGE_EMPTY, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	202	of	SessionCode.QA_IMAGE_TOO_LARGE, 400, String.valueOf(QaAttachmentPolicy.maxFileBytes())
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	209	of	SessionCode.QA_IMAGE_SAVE_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	235	of	SessionCode.QA_ATTACHMENT_DECODE_FAILED, 400, String.valueOf(i)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	244	of	SessionCode.QA_ATTACHMENT_INVALID, 400, String.valueOf(i)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	247	of	SessionCode.QA_ATTACHMENT_INVALID, 400, String.valueOf(i)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	271	of	SessionCode.QA_ATTACHMENT_NOT_FOUND, 400, LogSanitizer.sanitize(id)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	281	of	SessionCode.QA_FILE_TYPE_UNSUPPORTED, 400, ext
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	305	of	SessionCode.QA_TAG_SCOPE_REQUIRED, 400
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	125	of	SessionCode.TURN_ALREADY_RUNNING, 409
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	127	of	SessionCode.TURN_PUBLISH_FAILED, 503
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	241	of	SessionCode.TURN_ALREADY_RUNNING, 409
@@ -1116,7 +1116,7 @@ framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/N
 framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/NonNullRequestBodyAdvice.java	49	of	AppError.of(FrameworkCode.VALIDATION, 400) .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_EMPTY))
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/assembly/LlmChatClients.java	50	of	ModelRuntimeCode.CHAT_CONFIG_REQUIRED, 400
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/assembly/LlmChatClients.java	56	of	ModelRuntimeCode.CHAT_SOURCE_UNSUPPORTED, 400, config.getSource()
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/assembly/ModelRuntimeConfigs.java	46	of	ModelRuntimeCode.MODEL_NIL, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/assembly/ModelRuntimeConfigs.java	44	of	ModelRuntimeCode.MODEL_NIL, 400
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/provider/AliyunProvider.java	37	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Aliyun DashScope"
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/provider/AliyunProvider.java	40	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/provider/AnthropicProvider.java	30	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Anthropic provider"

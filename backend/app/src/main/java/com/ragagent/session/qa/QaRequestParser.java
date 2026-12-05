@@ -65,8 +65,7 @@ public final class QaRequestParser {
             FileResolverFactory fileResolverFactory) {
         this.sessionService = sessionService;
         this.temporaryDocuments = temporaryDocuments;
-        // 两个端口按 ObjectProvider 取（缺 bean 时 Rewriter 按未装配分支降级，
-        // 与控制器原先的手工装配语义一致）
+        // 两个端口按 ObjectProvider 取（缺 bean 时 Rewriter 按未装配分支降级）
         this.fileService = fileServiceProvider.getIfAvailable();
         this.storageBackendResolver = storageBackendResolverProvider.getIfAvailable();
         this.fileResolverFactory = fileResolverFactory;

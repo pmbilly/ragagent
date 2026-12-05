@@ -173,7 +173,7 @@ class TenantAPIKeyDomainTest {
 
     @Test
     void guardsAreNoOpForNonApiKeyCallers() {
-        // 没有 API Key 主体（JWT 会话）→ 三个守卫都是 no-op
+        // 没有 API Key 主体（用户会话）→ 三个守卫都是 no-op
         TenantAPIKeyScope.authorizeKnowledgeBases(List.of("kb-1"));
         TenantAPIKeyScope.authorizeKnowledgeTargets(List.of("kb-1"), List.of("doc-1"));
         TenantAPIKeyScope.authorizeOptionalTagIds(List.of("tag-1"));

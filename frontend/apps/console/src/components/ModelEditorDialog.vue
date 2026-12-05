@@ -1406,11 +1406,8 @@ const checkRemoteAPI = async () => {
 
     remoteChecked.value = true
     remoteAvailable.value = result.available || false
-    // 之前这里把 backend 的错误 message 只丢到 console.debug，用户只能
-    // 看到通用的 "连接失败" toast，根本看不出是 401 / 404 / 模型不存在
-    // 还是别的什么。改成：成功时用 i18n 通用提示；失败时直接展示后端
-    // 给到的具体原因（已经在后端 classifyConnectionError 中包了一层
-    // 易读的中文 hint + 原始 SDK 报错），方便排查。
+    // 成功时用 i18n 通用提示；失败时优先展示后端具体原因
+    // （classifyConnectionError 给出易读的中文 hint + 原始 SDK 报错），便于排查 401 / 404 / 模型不存在等情况。
     if (result.available) {
       remoteMessage.value = t('model.editor.connectionSuccess')
       MessagePlugin.success(remoteMessage.value)
@@ -1822,8 +1819,6 @@ const handleCancel = () => {
 
 // API 测试区域 — 弱卡片化：用浅底 + dashed 边把"操作 + 反馈"框成一块，
 // 让用户视觉上把它当成一个独立的"动作单元"，而不是又一个普通字段。
-// （历史样式保留：仅当某个分支仍以 inline 方式渲染测试块时使用；当前 RemoteAPI
-// 测试已上移到 SettingDrawer footer-left 槽，主流程不再走这块。）
 .api-test-section {
   display: flex;
   align-items: center;

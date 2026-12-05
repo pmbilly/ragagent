@@ -8,11 +8,10 @@ import com.ragagent.framework.tenant.APIKeyScopeType;
 /**
  * 实体 → 响应投影。
  *
- * <p>响应记录 {@link TenantAPIKeyResponse} 已下沉 {@code :common}（纯载荷 ✓，见
- * {@code docs/phase4-module-boundaries-plan.md}），而映射需要实体 {@link TenantAPIKey}
- * ⇒ 映射留在属主模块，避免 {@code :common → domains} 反向边 ✗。</p>
+ * <p>响应记录 {@link TenantAPIKeyResponse} 是 {@code :common} 的纯载荷，而映射需要实体
+ * {@link TenantAPIKey} ⇒ 映射留在属主模块，避免 {@code :common → domains} 反向边 ✗。</p>
  *
- * <p>语义与原先的 {@code TenantAPIKeyResponse.from} <b>逐字一致</b>：null 入参返回零值投影
+ * <p>语义：null 入参返回零值投影
  * （字符串 {@code ""}、{@code scopeType} <b>不归一</b>、{@code capabilities} 保持 null ✓）。</p>
  */
 public final class TenantAPIKeyProjections {

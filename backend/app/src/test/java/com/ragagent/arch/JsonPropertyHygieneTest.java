@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  *   <li>注解的键 = 该成员的隐式属性名（Jackson 规则）；</li>
  *   <li>Jackson <b>本来就会自动探测</b>该成员——record 分量 / {@code public} 字段 / 有 {@code public}
  *       访问器（{@code getX}/{@code isX}/{@code setX} 或同名 fluent 方法）。否则删掉注解会让属性直接
- *       消失（实测踩过：{@code CreateTenantRequest} 的包级私有字段 → 请求体 400
+ *       消失（{@code CreateTenantRequest} 的包级私有字段对应请求体 400
  *       「field 'name' is required」）。</li>
  * </ol>
  *

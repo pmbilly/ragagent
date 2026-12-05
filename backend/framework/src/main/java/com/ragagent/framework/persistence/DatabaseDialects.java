@@ -12,10 +12,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 数据库方言判定。
  *
  * <p>不少仓储在 SQL 里对 PostgreSQL 与其它库走不同分支（如 {@code ->>} JSON 取值、
- * {@code ON CONFLICT}、位运算写法）。此前每个类各自写一遍"连一次库、取
- * {@code DatabaseMetaData.getDatabaseProductName()}、判断是否 postgres"的探测逻辑，
- * 全仓重复了十几处。本类把它收敛成一处：判定时机与语义不变（构造期探测一次），
- * 读代码时也不用再逐个实现去确认"它到底怎么判的"。</p>
+ * {@code ON CONFLICT}、位运算写法）。探测逻辑集中在本类：构造期探测一次，
+ * 调用方无需各自重复"连一次库、取 {@code DatabaseMetaData.getDatabaseProductName()}、
+ * 判断是否 postgres"。</p>
  */
 public final class DatabaseDialects {
 
@@ -59,7 +58,7 @@ public final class DatabaseDialects {
             String product = connection.getMetaData().getDatabaseProductName();
             return product != null && product.toLowerCase(Locale.ROOT).contains("postgres");
         } catch (SQLException e) {
-            // 失败按非 PG 分支走是既有语义；这里集中告警一次，替代此前各副本散落的日志
+            // 失败按非 PG 分支走；这里集中告警一次。
             log.warn("database product detection failed, assuming non-postgres", e);
             return false;
         }

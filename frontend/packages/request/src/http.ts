@@ -15,7 +15,7 @@ export interface AuthRefreshMessages {
 /**
  * 由应用注入的易变来源。
  *
- * 包内不感知登录态从哪来（console 用 JWT、widget 用 Embed 票）、文案怎么翻译、
+ * 包内不感知登录态从哪来（console 用 Sa-Token 会话、widget 用 Embed 票）、文案怎么翻译、
  * 刷新走哪条链路——这些随应用变化，构造时传进来。
  */
 export interface HttpClientOptions {
@@ -104,7 +104,7 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
       const isEmbedAuth = typeof existingAuth === 'string' && existingAuth.startsWith('Embed ')
       const isEmbedPath = typeof config.url === 'string' && config.url.includes('/api/v1/embed/')
 
-      // 嵌入渠道用 Embed token；本地 JWT 不得覆盖它（否则嵌入调试页会 401）
+      // 嵌入渠道用 Embed token；本地会话令牌不得覆盖它（否则嵌入调试页会 401）
       if (!isEmbedAuth) {
         const token = getToken()
         if (token) {
@@ -195,7 +195,7 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
         return Promise.reject(withHttpStatus({ status, message: msg || t('error.invalidCredentials') }, status))
       }
 
-      // 嵌入页：无 JWT 可刷，直接拒绝，勿走刷新 → /login
+      // 嵌入页：无本地会话令牌可刷，直接拒绝，勿走刷新 → /login
       if (error.response.status === 401 && isEmbedPage()) {
         const { status, data } = error.response
         const msg = typeof data === 'object'

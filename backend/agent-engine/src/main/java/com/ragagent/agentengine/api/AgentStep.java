@@ -105,7 +105,7 @@ public class AgentStep {
      * 把本步所有工具调用的观察结果摊平，供向后兼容使用。
      *
      * <p>{@code @JsonIgnore}——不加的话 Jackson 会把这个 getter 当属性写进 jsonb，
-     * 回读直接抛 {@code UnrecognizedPropertyException}（历史上复发率最高的坑）。</p>
+     * 回读直接抛 {@code UnrecognizedPropertyException}。</p>
      */
     public List<String> getObservations() {
         List<String> observations = new ArrayList<>();

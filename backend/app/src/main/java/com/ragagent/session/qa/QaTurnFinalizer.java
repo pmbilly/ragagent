@@ -149,9 +149,8 @@ public final class QaTurnFinalizer {
      * KB 索引 / 追问建议 / 记忆蒸馏。
      *
      * <p>A2：收尾可能被多处并发触发（STOP watcher / HTTP 消费 / runner finally）。
-     * ① 输家（已被别的路径提交过）直接返回——原先每处都排一遍下游，会重复建 knowledge
-     * 并产生孤立产物；② 提交本身失败时短路——原先只 warning 后照样启动下游，
-     * "消息未完成、索引已建"的孤立产物仍然存在。</p>
+     * ① 输家（已被别的路径提交过）直接返回，避免重复建 knowledge 与孤立产物；
+     * ② 提交本身失败时短路，避免"消息未完成、索引已建"的孤立产物。</p>
      */
     public void completeAssistantMessage(Message assistantMessage, String userQuery,
             String userMessageId, Long tenantId) {

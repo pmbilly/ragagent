@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 调试请求预览（只含非密字段）。键序＝声明序（与旧 TreeMap 字母序一致）；
+ * 调试请求预览（只含非密字段）。键序＝声明序；
  * 未给出的可选字段不输出。
  */
 public record ModelDebugRequestPreview(

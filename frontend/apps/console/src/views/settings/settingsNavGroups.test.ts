@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 /**
- * 设置页菜单的「入口可达性」守卫（2026-10-04 实锤后补）。
+ * 设置页菜单的「入口可达性」守卫。
  *
  * 背景：设置页的可见性由**两处**共同决定，二者缺一即为「静默无入口」——
  *   ① 权限集合 `config/settingsAccess.ts` 的 SYSTEM_ADMIN_SETTINGS_SECTIONS

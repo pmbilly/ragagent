@@ -82,6 +82,6 @@ public class ModelCredentialsController {
         } catch (ModelNotFoundException e) {
             throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
         }
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 }

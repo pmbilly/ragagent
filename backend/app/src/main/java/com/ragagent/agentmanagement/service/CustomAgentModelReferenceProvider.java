@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@link ModelReferenceProvider} 的 agentmanagement 实现：智能体配置的模型绑定。
  *
- * <p>配置树键名是 Java 字段名（camel），与旧 {@code ModelService.agentBindings} 一致。
+ * <p>配置树键名是 Java 字段名（camel）。
  * 排序按 {@code name ASC, id ASC}，不沿用 Mapper 的 created_at 序。</p>
  */
 @Component

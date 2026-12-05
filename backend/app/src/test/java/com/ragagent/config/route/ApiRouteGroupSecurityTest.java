@@ -21,11 +21,11 @@ import org.springframework.web.method.HandlerMethod;
  * REST 三组安全边界负向测试（REST 三组 API 实施方案 WP2C）。
  *
  * <p>直接驱动 {@link RoutePolicyInterceptor} 与 {@link AuthFilter} 的分派逻辑，
- * 锁死迁移期与迁移后的组间主体越权路径：</p>
+ * 锁死组间主体越权路径：</p>
  *
  * <ul>
  *   <li>API-Key（含 full-access）访问 admin 组 → 403；</li>
- *   <li>后台 JWT 访问 open 组 → default-deny（不被当成 Key 放行）；</li>
+ *   <li>后台会话令牌访问 open 组 → default-deny（不被当成 Key 放行）；</li>
  *   <li>open 组无策略/错误能力 → default-deny，显式登记的策略放行；</li>
  *   <li>URL 租户匹配对 admin／open 模板同语义；</li>
  *   <li>匿名白名单只按登记的 method+path 生效；Embed 绕过只对访客面生效。</li>

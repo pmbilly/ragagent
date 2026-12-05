@@ -110,8 +110,7 @@
           <template v-for="(kb, index) in filteredKnowledgeBases" :key="kb.id">
             <!-- 我创建的：第一张「我创建」非置顶卡片前打标题，统一展示
                  不管上方是否存在「已置顶」段。与「本空间 · 仅查看」同样
-                 仅在 contributor 视图下出现——admin/owner 视图原本就没有
-                 任何分段标题，单独冒一个反而失衡。 -->
+                 仅在 contributor 视图下出现；admin/owner 视图不展示任何分段标题。 -->
             <div v-if="showShareGroupHeaders
               && kb.isMine
               && isMyKb(kb as KB)
@@ -773,7 +772,7 @@ const fetchList = (force = false) => {
     })
 }
 
-// 兼容旧链接：空间分享裁撤后 scope 只剩伪 scope；历史的 "shared" 或
+// 兼容旧链接：scope 只剩伪 scope；链接里的 "shared" 或
 // 残留的空间 ID 一律归一到 "all"，避免落进空视图。
 watch(spaceSelection, (val) => {
   if (val && !['all', 'mine', 'favorites', 'recents'].includes(val)) {
@@ -851,18 +850,14 @@ const handleSettings = (kb: KB) => {
 // canManageKBCard mirrors KnowledgeBase.vue's `canManage`, gating the
 // destructive items of the per-card menu — Settings, Delete — so a
 // Viewer cannot click into them for a KB they don't own. The server
-// still rejects the call (PR 5 guards every such mutation with
-// OwnedKBOrAdmin) but the UI shouldn't surface buttons the user has
-// no authority to use.
+// also rejects those mutations (OwnedKBOrAdmin), but the UI shouldn't
+// surface buttons the user has no authority to use.
 //
-// The pin item is intentionally NOT gated by this predicate any more:
-// pin state is per (user, kb) as of migration 000050 and the backend
-// route only requires KB read access, so anyone who can see the card
-// should be able to pin it for themselves.
+// The pin item is intentionally NOT gated by this predicate: pin state
+// is per (user, kb) and the backend route only requires KB read access,
+// so anyone who can see the card can pin it for themselves.
 //
-// Legacy KBs created before PR 5 have an empty creatorId; treat
-// those as tenant-owned (Admin+ may manage) so existing KBs aren't
-// suddenly unmanageable for everyone.
+// creatorId 为空的数据按空间共有处理（Admin+ 可管理）。
 function canManageKBCard(kb: KB): boolean {
   const userId = authStore.user?.id || ''
   if (kb.creatorId && userId && kb.creatorId === userId) return true
@@ -875,8 +870,7 @@ function canDuplicateKBCard(kb: any): boolean {
 
 // isMyKb 仅用于卡片右下角徽章在「我创建」与「同空间其他成员创建」之间切换。
 // 与 canManageKBCard 不同：管理权限有 admin 兜底，徽章纯粹按创建者匹配。
-// creatorId 为空（PR 5 RBAC 迁移之前的老 KB）一律按 tenant 处理——避免把
-// 全空间共有的旧 KB 错误地都标成「我创建」。
+// creatorId 为空时按非本人创建处理，避免把空间共有数据标成「我创建」。
 function isMyKb(kb: { creatorId?: string }): boolean {
   const userId = authStore.user?.id || ''
   return !!(kb.creatorId && userId && kb.creatorId === userId)

@@ -224,7 +224,7 @@ public final class Registry implements ModelContext {
         return sources.chunkHandle(id);
     }
 
-    /** 只替换此前已注册的持久 source ID。 */
+    /** 只替换已注册的持久 source ID。 */
     public String compactKnownText(String text) {
         String encoded = resources.encodeText(text);
         return sources.compactKnownText(encoded);

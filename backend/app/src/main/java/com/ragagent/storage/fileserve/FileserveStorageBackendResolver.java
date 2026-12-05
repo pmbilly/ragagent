@@ -9,14 +9,13 @@ import java.io.IOException;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code com.ragagent.storage.support.StorageBackendResolver} 的生产实现（A3-3 接线）。
+ * {@code com.ragagent.storage.support.StorageBackendResolver} 的生产实现。
  *
- * <p>此前该端口<b>没有实现</b>：HTTP 面的三处调用点（{@code SessionStreamController} /
- * {@code KnowledgeQaController} / {@code MessageController}）都按
- * {@code ObjectProvider<StorageBackendResolver>} 注入，拿到空 → 重写器一路走
- * "解析不出 HTTP URL → 引用原样保留"的降级分支。本 bean 把它接到
+ * <p>HTTP 面的三处调用点（{@code SessionStreamController} /
+ * {@code KnowledgeQaController} / {@code MessageController}）按
+ * {@code ObjectProvider<StorageBackendResolver>} 注入；本 bean 把它接到
  * {@link StorageFileResolver}（fileserve 的运行时解析器，含 backend 优先 / legacy alias /
- * 环境回落 / resource 装饰四段语义），于是配了云后端的租户引用能换成真预签名 URL。</p>
+ * 环境回落 / resource 装饰四段语义），配了云后端的租户引用能换成真预签名 URL。</p>
  *
  * <p>解析失败的处置刻意<b>不回传错误</b>：{@code Resolved} 只有服务位，
  * 而 {@code FileServiceResolver} 在拿到 null 时会打 WARN 并回落进程级默认服务

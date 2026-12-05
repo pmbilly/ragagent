@@ -70,7 +70,7 @@
 <details open>
 <summary><b>平台与治理</b></summary>
 
-- **多租户**：JWT 登录 + API Key 双通道，租户成员、邀请与角色权限（RBAC）
+- **多租户**：Sa-Token 双逻辑会话 + API Key 双通道，租户成员、邀请与角色权限（RBAC）
 - **审计**：三条独立游标流，只追加写入
 - **工具审批**：高危工具的人工闸门（申请 / 通过 / 拒绝）
 - **文件与存储**：本地 / 对象存储后端、文件代理与预签名访问
@@ -125,7 +125,7 @@ POST（SSE）                                     ← 前端 / 任意 HTTP 客�
 | 层 | 选型 |
 |---|---|
 | 语言与框架 | JDK 21（虚拟线程用于管线并发与工具并行）· Spring Boot 3.5 |
-| 数据访问 | MyBatis-Plus + 手写 SQL/仓储门面 · Flyway V1 基线（57 应用表 · bigint 代理键 · timestamptz · RLS）+ V2~V4 增量（5 张 JobRunr 系统表 + 事务性 outbox） |
+| 数据访问 | MyBatis-Plus + XML/仓储门面 · Flyway V1 基线（57 应用表 · bigint 代理键 · timestamptz · RLS）+ V2~V6 增量（归属列收窄、5 张 JobRunr 系统表、事务性 outbox、延迟投递列、V6 DROP `auth_tokens`） |
 | 数据库 | PostgreSQL 17 + pgvector（默认以 PGroonga 提供检索能力）· Redis 7（事件流、限流、跨实例协调） |
 | 检索引擎 | pgvector · Elasticsearch · OpenSearch · Milvus · Qdrant · Weaviate · 腾讯 VectorDB · Doris · SQLite |
 | 模型接入 | 26 家 LLM 提供商 · Embedding / 重排客户端族 · Ollama 本地模型 |
@@ -139,7 +139,7 @@ POST（SSE）                                     ← 前端 / 任意 HTTP 客�
 **前置**：JDK 21、Docker、Node 22+。
 
 ```bash
-# 1) 配置：dev 端口 8083、检索驱动 postgres、固定 JWT 密钥都在这里
+# 1) 配置：dev 端口 8083、检索驱动 postgres、OIDC state / Sa-Token 相关配置都在这里
 cp .env.example .env
 
 # 2) 配模型（**首次问答必需**）：复制样例，并在 .env 里补 LLM_BASE_URL / LLM_API_KEY
@@ -170,14 +170,14 @@ bash scripts/dev/doctor.sh
 bash scripts/dev/dev-up.sh              # 加 --with-frontend 连同前端一起起
 ```
 
-起服日志会打印一行 `[capabilities]`（检索 / JWT 密钥来源 / 存储目录 / Redis / 流管理器）；检索关闭或 JWT 随机生成会另起 WARN。
+起服日志会打印一行 `[capabilities]`（检索 / `tokens=sa-token` / 存储目录 / Redis / 流管理器）；检索引擎为空或未注册时会另起 WARN。
 
 完整的文档索引（新人路径 / 维护者路径）见 [`docs/README.md`](docs/README.md)；深度阅读见《[详细技术文档](docs/详细技术文档.md)》——按章拆分在 `docs/` 下的 30 份（模型层 / 检索引擎 / 问答与入库管线 / Agent / 渠道 / 安全 / 配置总表 / 部署基线 / 扩展点总表）。
 
 首次使用先注册账号（自助注册会创建你自己的个人空间，你是该空间的 owner）：
 
 ```bash
-curl -s -X POST http://localhost:8083/api/v1/auth/register \
+curl -s -X POST http://localhost:8083/api/admin/v1/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"username":"demo","email":"demo@example.com","password":"Passw0rd!"}'
 ```
@@ -218,11 +218,11 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 ## API 概览
 
 - **风格**：REST + JSON（键一律 camelCase），流式接口走 SSE
-- **认证**：`Authorization: Bearer <JWT>`；服务间/脚本可用 API Key
+- **认证**：`Authorization: Bearer <Sa-Token access>`；服务间/脚本可用 API Key
 - **响应外壳**：统一 `{ "code": …, "message": …, "data": … }`，错误码与可空字段显式声明
 - **API 文档**：默认关闭；本地 `SPRINGDOC_ENABLED=true bash scripts/dev/java-server-up.sh` 后访问 `http://localhost:8083/scalar`（Scalar UI，生产保持 false）
 
-三组前缀：`/api/admin/v1`（控制台 JWT）、`/api/open/v1`（API Key / MCP 集成）、
+三组前缀：`/api/admin/v1`（控制台会话）、`/api/open/v1`（API Key / MCP 集成）、
 `/api/v1`（访客/挂件与基础设施）。同一能力可双挂（如知识库、模型、会话；控制器方法相同）。
 
 | 资源 | 前缀 |
@@ -269,10 +269,10 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 Agent/自动化请先读 [`AGENTS.md`](AGENTS.md)；日常与全量的命令口径如下。
 
 ```bash
-# 日常快检（约 4 分钟；跳过 @SpringBootTest 与 @Tag("slow")，含 63 守卫）
+# 日常快检（约 4 分钟；跳过 @SpringBootTest 与 @Tag("slow")，含 64 守卫）
 bash scripts/dev/fast-check.sh
 
-# 后端全量闸门（PR/发布前；全部 4,732 条 app 测试 + 63 守卫 + javadoc）
+# 后端全量闸门（PR/发布前；全部 app 测试 + 64 守卫 + javadoc）
 mvn -B clean verify
 
 # 定向测试（迭代用；单模块构建前需先 `mvn -B -DskipTests install`，否则跨模块夹具解析不到）
@@ -291,7 +291,7 @@ cd frontend && npm run type-check && npm test
 - **架构规则**：模块依赖矩阵、契约层纯度、禁止裸读环境变量、禁止双装配与分层倒挂等，均由 ArchUnit + 脚本守卫在 CI 强制
 - **测试**：5,500+ 条用例；Redis / 外部驱动等环境相关用例可跳过，但跳过项需登记理由（覆盖的消失是累积性的）
 - **集成测试**：Milvus / Elasticsearch 驱动的 `*IT` 用 Testcontainers 自起真实容器，**本地按需执行**（`-Pit`），不进 CI 常态
-- **CI**：四个 job —— 后端（真实 PostgreSQL + Redis + 全量测试 + 63 守卫）· 镜像构建与迁移自检 · 前端 · PG 租户隔离 IT
+- **CI**：四个 job —— 后端（真实 PostgreSQL + Redis + 全量测试 + 64 守卫）· 镜像构建与迁移自检 · 前端 · PG 租户隔离 IT
 
 **参与贡献**
 

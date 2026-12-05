@@ -15,7 +15,7 @@ Wiki 域（`backend/app/src/main/java/com/ragagent/knowledge/wiki/`）是**知�
 | `issue/` | `WikiLintIssue` / `WikiLintReport`；实体 `WikiPageIssue`（`wiki_page_issues`） | 巡检问题与 lint 报告 |
 | `ingest/` | `WikiIngestTask` / `WikiIngestPayload` | 任务载荷与 finalize 变更行、超时常量 |
 
-**控制面**：`WikiPageController` 挂 `/api/v1/knowledgebase/{kbId}/wiki`，21 个端点——页面 CRUD（`pages`、`pages/{*slug}`）、修订（`revisions/{*slug}`、`revert`）、文件夹（`folders`）、移动（`move-page`）、索引（`index`）、链接图（`graph`）、统计（`stats`）、搜索（`search`）、链接重建（`rebuild-links`）、巡检（`lint`、`auto-fix`）、问题（`issues`、`issues/{issueId}/status`）。归属校验由 `WikiKbAccessGuard` 承担。
+**控制面**：`WikiPageController` 挂 `/api/admin/v1/knowledgebase/{kbId}/wiki`，21 个端点——页面 CRUD（`pages`、`pages/{*slug}`）、修订（`revisions/{*slug}`、`revert`）、文件夹（`folders`）、移动（`move-page`）、索引（`index`）、链接图（`graph`）、统计（`stats`）、搜索（`search`）、链接重建（`rebuild-links`）、巡检（`lint`、`auto-fix`）、问题（`issues`、`issues/{issueId}/status`）。归属校验由 `WikiKbAccessGuard` 承担。
 
 **摄取管线**：文档入库收尾（`KnowledgeFinalizingStage`）把 wiki 作为一个富化子任务交接，入队三条件：KB 索引策略 `isWikiEnabled()`、有分块、合成模型可解析（`wikiConfig.synthesisModelId` 优先，回落 KB 的 `summaryModelId`）——缺模型时绝不入队，否则批次反复重试而子任务槽被占住，文档永远停在 `finalizing`。
 

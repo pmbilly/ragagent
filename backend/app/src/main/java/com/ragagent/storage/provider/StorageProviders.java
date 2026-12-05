@@ -119,7 +119,7 @@ public final class StorageProviders {
         return BY_KEY.get(p);
     }
 
-    /** 未登记 provider 抛与旧工厂一致的文案。 */
+    /** 未登记 provider 抛固定文案。 */
     public static Descriptor require(String provider) {
         Descriptor d = find(provider);
         if (d == null) {
@@ -129,7 +129,7 @@ public final class StorageProviders {
         return d;
     }
 
-    /** 校验/端点/探测面：未登记 provider 走 generic（与旧 switch 的 default 一致）。 */
+    /** 校验/端点/探测面：未登记 provider 走 generic。 */
     public static Descriptor forValidation(String provider) {
         Descriptor d = find(provider);
         return d == null ? GENERIC : d;

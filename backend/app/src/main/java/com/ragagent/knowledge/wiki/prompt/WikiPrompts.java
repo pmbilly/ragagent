@@ -95,7 +95,7 @@ You are a wiki editor. Given the following document content, create a structured
 Output the SUMMARY line first, then the Markdown content. Do not include any other preamble.""";
 
     /**
-     * <p>单次 LLM 调用同时抽取 entities 与 concepts，返回带 {@code "entities"} / {@code "concepts"} 两个数组的 JSON 对象。取代原先分开的单项抽取 prompt。</p>
+     * <p>单次 LLM 调用同时抽取 entities 与 concepts，返回带 {@code "entities"} / {@code "concepts"} 两个数组的 JSON 对象。</p>
      */
     public static final String WIKI_KNOWLEDGE_EXTRACT_PROMPT = """
 You are a knowledge extraction system. Analyze the following document and extract all significant entities AND key concepts.

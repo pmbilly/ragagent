@@ -1342,7 +1342,7 @@ function formatParserRulesForCurrentFile(
   rules: Array<{ fileTypes?: string[]; file_types?: string[]; engine?: string }>,
 ): string {
   // 落库键是 camelCase `fileTypes`（KnowledgeProcessOverrides 的显式契约）；
-  // 旧的 snake 分支只留给可能的历史 metadata 行。
+  // snake 分支仅用于兼容 metadata 中的同类键。
   const fileTypesOf = (rule: { fileTypes?: string[]; file_types?: string[] }) =>
     rule.fileTypes ?? rule.file_types ?? []
   const currentType = currentKnowledgeFileType.value
@@ -1384,8 +1384,8 @@ const processConfigLines = computed<string[]>(() => {
     lines.push(`${t(k('parser'))}: ${formatParserRulesForCurrentFile(rules)}`)
   }
 
-  // 多模态与 ASR 已从覆盖载荷移除（无解析管线消费）；历史 metadata 里可能残留，
-  // 时间线不再展示这两项，避免"配了没生效"的误导。
+  // 时间线只展示解析管线消费的覆盖项；metadata 中未消费的键不展示，
+  // 避免"配了没生效"的误导。
 
   const qg = o.questionGenerationConfig
   if (qg?.enabled != null) {

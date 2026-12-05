@@ -74,7 +74,7 @@ final class ElasticsearchV8IndexWriter {
 
     /**
      * bulk 响应逐项检视（照 OpenSearch 的 inspectBulkResponse）：HTTP 200 +
-     * {@code errors:true} 是"部分失败"——此前只查状态码，mapping 冲突等单文档失败
+     * {@code errors:true} 是"部分失败"——检查 errors:true 的部分失败，mapping 冲突等单文档失败
      * 静默丢数据且无日志。部分失败视为批量失败（与 OpenSearch 语义一致）。
      */
     void inspectBulkResponse(String body) throws Exception {

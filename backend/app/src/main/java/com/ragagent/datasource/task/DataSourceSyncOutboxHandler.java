@@ -46,7 +46,7 @@ public class DataSourceSyncOutboxHandler implements OutboxTaskHandler {
         try {
             payload = DataSourceSyncPayload.fromJson(queued.payload());
         } catch (RuntimeException e) {
-            // 载荷坏掉是确定性失败：重试无意义，丢弃（与旧队列一致）
+            // 载荷坏掉是确定性失败：重试无意义，丢弃
             log.error("[DataSourceSync] undecodable payload", e);
             return;
         }

@@ -38,16 +38,13 @@ export type UserInfo = Omit<components['schemas']['UserInfoResponse'], 'tenantId
 /**
  * 把后端返回的 user JSON 规范化成前端 UserInfo。
  *
- * 历史上有 4 处独立的 setUser 调用（Login、autoSetup、token rehydrate、
- * /auth/me 主动 refresh）各自手写字段白名单，每加一个 user 字段都要在
- * 4 处同步——否则该字段就被悄悄过滤掉。isSystemAdmin 上线时就因为
- * 漏拷一处而看不到「系统管理」入口；这个工厂存在的目的就是杜绝同类
- * 漏拷再发生。**新增 user 字段请只改这里**。
+ * 所有 setUser 调用统一走这个工厂，避免多处手写字段白名单漏拷。
+ * **新增 user 字段请只改这里**。
  *
  * fallbackTenantId 是 tenantId 缺失时的兜底来源——
  *   - autoSetup 响应顶层有 tenant.id，但 user 对象上没有 tenantId
  *   - /auth/me 偶发只返回 user 不带 tenant 时也走兜底
- * 调用方按需传入；不传则保持空字符串（与历史行为一致）。
+ * 调用方按需传入；不传则保持空字符串。
  *
  * 字段读取统一走 `=== true` 而不是 `|| false`，对偶发非 boolean
  * 类型（后端某天传 1/0 或字符串）做严格收敛，避免把 truthy 字符串
@@ -81,16 +78,14 @@ export function userInfoFromApi(
   }
 }
 
-// 空间信息接口：真源在 `api/tenant`（两处曾各定义一份，id 还一个 string 一个 number）。
-// 这里只 re-export，保持 auth 侧既有 import 路径可用。
+// 空间信息接口真源在 `api/tenant`；这里只 re-export，保持 auth 侧既有 import 路径可用。
 export type { TenantInfo }
 
 // 知识库信息接口
 export type KnowledgeBaseInfo = Omit<components['schemas']['KnowledgeBaseResponse'], 'tenantId'> & {
   tenantId: string
-  // creator_id is the user id of whoever originally created the KB.
-  // Set by PR 5 of the multi-tenant RBAC series; nullable for legacy
-  // KBs created before that migration backfilled the column.
+  // creatorId is the user id of whoever created the KB; nullable for
+  // legacy KB data.
 } & Required<Pick<components['schemas']['KnowledgeBaseResponse'], 'createdAt' | 'description' | 'id' | 'name' | 'updatedAt'>>
 
 // 模型信息接口

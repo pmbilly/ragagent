@@ -15,8 +15,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * 追问建议的**双面门面**：HTTP 端点与 embed 委托面共用的绑定、消毒与错误映射，
- * 收口在 {@link MessageSuggestionService} 用例之上——两个面语义恒一致
- * （原先 embed 面直接回调控制器，方向倒挂（api → controller），已改经本层）。
+ * 收口在 {@link MessageSuggestionService} 用例之上——两个面语义恒一致；
+ * embed 面 → 用例层 → 存储单向依赖，不允许 api → controller 反向回调。
  *
  * <h2>writeError 的子串映射（顺序有语义，金片钉死）</h2>
  * <ul>

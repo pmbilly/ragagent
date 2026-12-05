@@ -75,7 +75,7 @@ public class WebSearchProviderCredentialsController {
             throw BizException.of(WebSearchCode.CREDENTIALS_CLEAR_FAILED, 500,
                     String.valueOf(e.getMessage()));
         }
-        return ApiResponse.ok();   // 204 退役（HttpStatus.NO_CONTENT 形态）
+        return ApiResponse.ok();   // 200 + 外壳（HttpStatus.NO_CONTENT 形态）
     }
 
     // ── 内部 ───────────────────────────────────────────────────────────

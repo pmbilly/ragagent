@@ -160,7 +160,7 @@ throw BizException.of(ModelCode.SSRF_BLOCKED, 400, "Base URL");
             throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
         }
         log.info("Model deleted successfully, ID: {}", id);
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /** 模型提供方列表（Viewer+）；{@code modelType} 支持的取值由 ModelProviderCatalog 映射。 */

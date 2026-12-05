@@ -8,9 +8,7 @@ import java.util.List;
  *
  * <p>三条链路（agent / session 快答 / session fallback）各自决定"选哪些段"，
  * 但"怎么拼"只在这里定义：分节连接规则、源数据段尾巴、协议段接入、右侧裁剪。
- * 此前这四条规则在四处各写一份（{@code AgentPrompts.renderSystemPromptSections}、
- * {@code PipelineCommon}、{@code ReferencesSupport}、{@code SessionQaFallback}），
- * 改一处漏一处就出现口径漂移。</p>
+ * 规则只在本类定义，三条链路各自决定"选哪些段"，避免口径漂移。</p>
  *
  * <p><b>字节即契约</b>：这里的拼接结果直接进模型输入，由实录（{@code AgentPromptGolden*}）逐字节钉住；
  * 任何改动都会在实录上立刻变红，属显式契约变更。</p>

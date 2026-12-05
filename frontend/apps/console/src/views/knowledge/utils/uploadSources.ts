@@ -52,8 +52,7 @@ export function filterUploadFiles(
       }
     }
 
-    // 音视频不再单独拦：是否可上传由后端引擎清单（supportedFileTypes）决定，
-    // 之前这里硬编码丢弃视频且不提示，用户选完文件界面毫无反应。
+    // 音视频是否可上传由后端引擎清单（supportedFileTypes）决定。
 
     if (kbFileTypeVerification(file, multiFile, dynamicTypes)) {
       skippedCount++

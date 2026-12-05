@@ -17,7 +17,7 @@
 ### 1. 配置与起服
 
 ```bash
-cp .env.example .env          # dev 默认值：8083 / postgres 检索 / 固定 JWT 密钥
+cp .env.example .env          # dev 默认值：8083 / postgres 检索 / OIDC state 随机兜底密钥
 mkdir -p config && cp deploy/builtin_models.yaml.example config/builtin_models.yaml   # 模型声明，见下
 bash scripts/dev/doctor.sh        # 体检：缺什么会直接给修复命令
 bash scripts/dev/dev-up.sh        # 基础设施 + 后端；或按 README 四条命令手动起
@@ -57,7 +57,7 @@ cd frontend && npm ci && npm run dev                                    # http:/
 ### 3. 注册并跑一轮问答
 
 ```bash
-curl -s -X POST http://localhost:8083/api/v1/auth/register \
+curl -s -X POST http://localhost:8083/api/admin/v1/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"username":"demo","email":"demo@example.com","password":"Passw0rd!"}'
 ```
@@ -75,7 +75,7 @@ curl -s -X POST http://localhost:8083/api/v1/auth/register \
 
 ```bash
 TOKEN=$(bash scripts/dev/token.sh 8083)
-curl -s -H "Authorization: Bearer ${TOKEN}" http://localhost:8083/api/v1/system/info
+curl -s -H "Authorization: Bearer ${TOKEN}" http://localhost:8083/api/admin/v1/system/info
 ```
 
 `system/info` 会回 `vectorStoreEngine` / `keywordIndexEngine`，可作为"检索是否真的开着"的第二个证据。
@@ -112,7 +112,7 @@ curl -s -H "Authorization: Bearer ${TOKEN}" http://localhost:8083/api/v1/system/
 # 定向测试（迭代期；单模块构建前先 `mvn -B -DskipTests install`）
 mvn -B -pl app test -Dtest='com.ragagent.session.*'
 
-# 批末全量闸门（必跑：格式 + javadoc + 48 守卫 + 全量测试）
+# 批末全量闸门（必跑：格式 + javadoc + 64 守卫 + 全量测试）
 mvn -B verify
 
 # 守卫（与 CI 同一份入口）
@@ -136,7 +136,7 @@ cd frontend && npm run type-check && npm test
 |---|---|---|
 | 前端所有 `/api` 请求失败/空响应 | 后端不在 8083，或没起 | `bash scripts/dev/doctor.sh`；看 `VITE_DEV_PROXY_TARGET` |
 | 问答有文字但没有知识库引用 | `RETRIEVE_DRIVER` 为空 / 引擎未注册 | `.env` 设 `RETRIEVE_DRIVER=postgres`，重启后端 |
-| 重启后所有人掉登录 | Redis 不可达，Sa-Token 回落进程内 DAO | 修 `REDIS_HOST`/`REDIS_PORT` 并重启 |
+| 启动即报 Redis 不可用 | Sa-Token Redis DAO 缺省 fail-fast，不静默回落进程内会话 | 修 `REDIS_HOST`/`REDIS_PORT`；灰度排障才显式设 `RAGAGENT_AUTH_SA_TOKEN_REDIS_REQUIRED=false` |
 | 上传时报 500 / 原始文件丢失 | 存储目录不可写，或指向 `/tmp` | 设 `LOCAL_STORAGE_BASE_DIR` 到持久目录 |
 | Redis `NOAUTH` / `invalid password` | `.env` 的 `REDIS_PASSWORD` 与服务端不一致 | 本仓 dev Redis 无密码：注释掉该行；有密码则两边一致 |
 | 端口 8083 被占用 | 旧后端还在跑 | `bash scripts/dev/java-server-down.sh --stop` |
@@ -156,7 +156,7 @@ cd frontend && npm run type-check && npm test
 | `bash scripts/dev/doctor.sh` | 起服前体检（工具链 / .env / 端口 / Redis 认证 / 存储） |
 | `bash scripts/dev/dev-up.sh` | 基础设施 + 后端；`--with-frontend` 连前端一起起 |
 | `bash scripts/dev/java-server-up.sh` / `-down.sh` | 起/停后端（日志 `/tmp/ragagent-java-server.log`） |
-| `bash scripts/dev/token.sh 8083` | 取测试账号 JWT |
+| `bash scripts/dev/token.sh 8083` | 取测试账号 Sa-Token 会话令牌 |
 | `mvn -B -pl app test -Dtest='com.ragagent.session.*'` | 定向测试 |
 | `mvn -B verify` | 全量闸门（格式 + javadoc + 守卫 + 全量测试） |
 | `bash scripts/run-guards.sh` | 64 条架构/契约守卫 |

@@ -34,7 +34,7 @@ export async function waitForKnowledgeDeletion(
       const response = await fetchRows(ids.slice(start, start + 50));
       if (!isActive()) return 'cancelled';
       // 载荷不合法时不能当作"已删除"的证据：空集可能是 [] 或 null，
-      // 其余非数组形态（信封残留、字段改名后的旧形状）一律视为不可信。
+      // 其余非数组形态（含信封残留）一律视为不可信。
       if (response != null && !Array.isArray(response)) {
         throw new Error('Invalid knowledge deletion status response');
       }

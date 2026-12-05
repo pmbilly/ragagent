@@ -27,11 +27,11 @@
    - 记录页面生成的**回调地址**。
 
 2. **在平台侧填回调地址**（仅 webhook 类渠道；长连接/长轮询渠道平台不需要回调地址）
-   - 形如：`https://<你的域名>/api/v1/im/callback/{channelId}`
+   - 形如：`https://<你的域名>/api/open/v1/im/callback/{channelId}`
    - 平台会分别以 GET（校验）与 POST（消息）请求该地址。
 
 3. **开启渠道**
-   - 渠道列表里切换启用状态（`/api/v1/im-channels/{id}/toggle`）。
+   - 渠道列表里切换启用状态（`/api/admin/v1/im-channels/{id}/toggle`）。
    - 未启用的渠道不会接收/回复消息。
 
 4. **验证**
@@ -47,8 +47,8 @@
 
 ## 回调与安全
 
-- 回调路径固定为 `/api/v1/im/callback/{channelId}`，**不套统一 `{code,message,data}` 外壳**——平台要求什么 ACK 就返回什么，避免第三方重试。
-- 回调请求按渠道凭据校验（签名/Token/Encrypt Key 等），不依赖租户 JWT。
+- 回调路径固定为 `/api/open/v1/im/callback/{channelId}`，**不套统一 `{code,message,data}` 外壳**——平台要求什么 ACK 就返回什么，避免第三方重试。
+- 回调请求按渠道凭据校验（签名/Token/Encrypt Key 等），不依赖用户会话令牌。
 - 出站请求（回复、拉取用户信息、下载媒体）过 SSRF 守卫；自建/内网回调地址需要加入白名单。
 - 渠道凭据加密存储；页面上不应回显完整 secret。
 

@@ -14,7 +14,7 @@ package com.ragagent.framework.tenant;
  * （树形收取经 {@code JsonMappers.toJsonNode}）。
  *
  * <p>语义：租户不存在或该配置为空时返回 {@code null}（调用方各自兜底默认值）；
- * 读取异常由调用方按原有 try/catch 处理（与迁移前一致）。</p>
+ * 读取异常由调用方按 try/catch 处理。</p>
  */
 public interface TenantConfigLookup {
 

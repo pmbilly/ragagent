@@ -14,8 +14,8 @@ package com.ragagent.datasource.connector.feishu.core;
  *   <li>{@code openBaseUrl} 是 <b>Open Platform API</b> 的 origin（连接器真正发请求的地方）；</li>
  *   <li>{@code webBaseUrl} 是<b>终端用户应用</b>的 origin（拼给用户看的链接，如 wiki 节点 URL）。</li>
  * </ul>
- * <p>{@code webBaseUrl} 这一组是<b>终端用户应用</b>的 host，别与 API host 混用——
- * {@code LARK.WikiURL} 曾经错误地漏出飞书 host，这是一个已修复的真实缺陷。</p>
+ * <p>{@code webBaseUrl} 这一组是<b>终端用户应用</b>的 host，只用于拼用户可见链接，
+ * 别与 API host 混用。</p>
  *
  * <p><b>这是内部类型</b>：只进出飞书 API 与连接器内部，从不落 jsonb、从不进 HTTP 响应，
  * 所以不需要 JSON 契约注解。</p>

@@ -33,8 +33,7 @@ public interface StorageBackendPort {
      *
      * <p>⚠️ <b>与 storage 域自用的 {@code findLegacyAlias} 刻意不同</b>：后者**不过滤
      * {@code deleted_at}**（storage 侧注释明示"刻意保留，别顺手修好"）。本方法保留知识域
-     * 迁移前的语义（过滤未删行、无 ORDER BY 但有 LIMIT 1）；**两侧语义差异是既有事实，
-     * 未在本刀合并**（如需统一须单独拍板）。</p>
+     * 过滤未删行、无 ORDER BY 但有 LIMIT 1；**两侧语义差异是既有事实**（如需统一须单独拍板）。</p>
      */
     StorageBackendView findActiveLegacyAliasByProvider(long tenantId, String provider);
 }

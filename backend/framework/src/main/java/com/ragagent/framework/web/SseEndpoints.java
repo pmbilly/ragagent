@@ -8,7 +8,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  *
  * <p><b>设头时机是硬约束</b>：四头必须在所有前置校验<b>之后</b>、首帧之前设置——
  * 一旦 {@code Content-Type: text/event-stream} 先落，前置校验失败就再也退不回
- * 普通 400/404 JSON（蓝图 5.6 原文警示；实测教训：先设头会让 BizException 逃逸
+ * 普通 400/404 JSON（先设头会让 BizException 逃逸
  * 异常解析器，MockMvc 直接 ServletException）。</p>
  */
 public final class SseEndpoints {

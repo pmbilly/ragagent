@@ -3,9 +3,8 @@ package com.ragagent.framework.storage.config;
 /**
  * 上传大小限额（环境变量 {@code MAX_FILE_SIZE_MB}，缺省 50，非法值回落缺省）——**纯规则**。
  *
- * <p>为什么在 common：这条规则被本地存储服务（knowledge 的文件上传）与 model 的调试端点共用。
- * 原先它作为静态方法挂在 {@code knowledge.storage.LocalStorageService} 上，导致 model 为了两个
- * 纯规则方法反向 import 知识域（{@code knowledge ⇄ model} 环的一半）。纯规则/配置放最底层。</p>
+ * <p>这条规则被本地存储服务（knowledge 的文件上传）与 model 的调试端点共用，
+ * 因此放在最底层 common，不让 model 反向 import 知识域。</p>
  */
 public final class UploadLimits {
 

@@ -43,15 +43,14 @@ import org.slf4j.LoggerFactory;
  *       （缺失则 0.0）。</li>
  * </ul>
  *
- * <h2>实现差异（两处有意修正）</h2>
+ * <h2>实现口径</h2>
  * <ol>
- *   <li><b>修正</b>：{@code BatchUpdateChunkEnabledStatus}/{@code BatchUpdateChunkTagID} 用
- *       <b>PATCH merge</b>（PUT 整对象替换——实测会清掉未提供的
- *       属性<b>与向量</b>，是真实数据丢失缺陷）；错误语义不变：逐对象失败只记日志不冒泡。</li>
- *   <li><b>修正</b>：{@code CopyIndices} 的分页用 {@code where + limit + offset} 且取
- *       {@code _additional{vectors{embedding}}}（旧客户端的 {@code where + limit + after}——服务端
- *       直接拒绝 "where cannot be set with after and limit parameters"，且命名向量类下
- *       {@code _additional{vector}} 恒空 → 旧拷贝路径在本仓服务端版本上必失败）。</li>
+ *   <li><b>PATCH merge</b>：{@code BatchUpdateChunkEnabledStatus}/{@code BatchUpdateChunkTagID} 用
+ *       PATCH merge；PUT 整对象替换会清掉未提供的属性<b>与向量</b>（数据丢失风险）；
+ *       逐对象失败只记日志不冒泡。</li>
+ *   <li><b>分页</b>：{@code CopyIndices} 用 {@code where + limit + offset} 且取
+ *       {@code _additional{vectors{embedding}}}；服务端拒绝 "where cannot be set with after and limit
+ *       parameters"，且命名向量类下 {@code _additional{vector}} 恒空。</li>
  *   <li>批量创建走 REST（per-object 错误在 BatchSave 里记 WARN）。</li>
  *   <li>{@code grpc_address} 不参与本实现（REST 无 gRPC 面）；地址策略与配置字段保持不变。</li>
  * </ol>

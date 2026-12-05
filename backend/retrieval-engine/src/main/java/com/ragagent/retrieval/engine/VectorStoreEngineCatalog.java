@@ -72,7 +72,7 @@ public class VectorStoreEngineCatalog implements VectorStoreEngineCatalogPort, V
     /**
      * 连通性测试：成功返回探测版本（可空），
      * 失败抛 AppError（各分支均为 code 1000，
-     * handler 以**双前缀**形态输出——golden vs-test-byid-connrefused 钉住）。
+     * handler 以**双前缀**形态输出）。
      */
     @Override
     public String probe(String engineType, ConnectionConfig config) {

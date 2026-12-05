@@ -51,7 +51,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>失败只 WARN 不阻塞启动。此处写下的
  * "Task interrupted due to application restart" 文案即 {@code KnowledgeRecycleService}
- * 重启文案映射的消费对象——此前该映射只读不写、错误码永不可产生。</p>
+ * 重启文案映射的消费对象——该映射只读不写时错误码永不可产生。</p>
  */
 @Component
 public class StartupTaskRecovery {

@@ -176,10 +176,9 @@ public class WebConfig implements WebMvcConfigurer {
                 .order(0);
 
         registry.addInterceptor(routePolicyInterceptor).addPathPatterns(routePolicyPatterns());
-        // 漂移修复补的 pattern：chunks/messages/faq/knowledge-chat/agent-chat/
-        // knowledge-search 六个前缀的 addRule 早已存在（chunks 读组、faq/import/progress、
-        // chat 三入口），但拦截器此前不覆盖这些前缀 → 规则空转。im 的 engine 级回调
-        // 路由（/api/v1/im/callback/**）刻意不在清单：注册在 Auth 之前、无 RBAC。
+        // chunks/messages/faq/knowledge-chat/agent-chat/knowledge-search 六个前缀
+        // 在 addRule 中已有规则（chunks 读组、faq/import/progress、chat 三入口），拦截器覆盖这些前缀。
+        // im 的 engine 级回调路由（/api/v1/im/callback/**）刻意不在清单：注册在 Auth 之前、无 RBAC。
 
         // langfuse 请求级 trace。链序 Auth → langfuse → Audit。order=10 排在门禁之后：
         // 被 RBAC/API-Key 拒绝的请求不产生 trace（langfuse 在 Auth 的下游）。

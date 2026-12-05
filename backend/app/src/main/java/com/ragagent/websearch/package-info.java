@@ -1,5 +1,5 @@
 /**
- * 联网搜索域：搜索 provider 目录与凭据（对外 {@code /api/v1/web-search-providers}）、
+ * 联网搜索域：搜索 provider 目录与凭据（对外 {@code /api/admin/v1/web-search-providers}）、
  * 搜索执行与各家 provider 适配。
  *
  * <p><b>种类</b>：集成适配<br>

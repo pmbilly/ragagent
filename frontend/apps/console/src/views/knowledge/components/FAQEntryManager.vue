@@ -2366,8 +2366,8 @@ const handleImport = async () => {
       mode: importState.mode,
     })
 
-    // POST .../faq/entries 返回 FaqTaskStartResponse{taskId}（裸载荷）；旧读法恒 undefined
-    // → 导入进度条永不出现。
+    // POST .../faq/entries 返回 FaqTaskStartResponse{taskId}（裸载荷）；
+    // 按信封字段读取会拿到 undefined，导入进度条不会出现。
     const taskId = res?.taskId
     if (taskId) {
       importState.taskId = taskId
@@ -2387,7 +2387,7 @@ const handleImport = async () => {
       importState.preview = []
       importState.importing = false
     } else {
-      // 如果没有返回任务ID，可能是旧版本API，使用同步方式
+      // 未返回任务 ID 时走同步方式
       MessagePlugin.success(t('knowledgeEditor.faqImport.importSuccess'))
       importVisible.value = false
       await loadEntries()

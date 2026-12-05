@@ -11,7 +11,6 @@ interface ConfirmDeleteOptions {
 
 /**
  * 统一的删除确认交互，基于 TDesign DialogPlugin.confirm。
- * 取代散落在各处的 window.confirm / t-popconfirm / 自定义 Dialog 写法。
  */
 export function useConfirmDelete() {
   const { t } = useI18n()

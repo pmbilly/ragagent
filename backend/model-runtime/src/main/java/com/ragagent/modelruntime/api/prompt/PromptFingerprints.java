@@ -13,14 +13,11 @@ import java.util.List;
 /**
  * 提示词前缀指纹与缓存 key（纯函数族）。
  *
- * <p><b>拆分</b>：原先这三个纯函数住在 {@code model-runtime} 的
- * {@code adapter.provider.chat.PromptCache} 里，与 provider 相关的账目/策略方法同处一类——
- * 而它们只依赖契约形状与 Jackson（无 provider 词汇），业务域（wiki 摄取）需要它却只能穿透到
- * 模型运行时实现面。现按"纯函数归技术面"拆到这里；{@code PromptCache} 同名方法改为委托，
- * 内部调用方零改动。</p>
+ * <p>三个纯函数只依赖契约形状与 Jackson（无 provider 词汇），放在技术面供业务域（wiki 摄取）与
+ * 模型运行时共用；{@code PromptCache} 的同名方法委托到这里。</p>
  *
  * <p><b>序列化契约对字节敏感</b>：指纹对序列化字节敏感（字段序由各 DTO 的注解钉住），
- * 故本类的键序与消息体序列化方式与拆分前逐字一致。</p>
+ * 键序与消息体序列化方式必须稳定。</p>
  */
 public final class PromptFingerprints {
 

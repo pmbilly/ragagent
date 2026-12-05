@@ -511,7 +511,7 @@ const onProviderTypeChange = () => {
 const loadProviderEntities = async () => {
   try {
     const response = await listWebSearchProviders()
-    // 拆掉 Go 遗留壳后，载荷本身就是数组；旧形态（{data,success:true}）也容忍，便于灰度。
+    // 载荷可能是数组，也可能是 {data} 包裹，兼容两种形状。
     const list = Array.isArray(response) ? response : (response as { data?: unknown } | null)?.data
     if (Array.isArray(list)) {
       providerEntities.value = list
@@ -648,7 +648,7 @@ const testConnection = async () => {
     if (editingProvider.value && !data.parameters.apiKey) {
       const res = await testWebSearchProvider(editingProvider.value.id!)
       // 后端测试连接结果在响应体内：成功 {connected:true}；后端**无 success 键**
-      //（控制器注释里的 success:false 是旧 Go 形态残留）⇒ 旧判据恒 falsy，真实可用配置一律被判失败。
+      //（控制器注释里的 success:false 不代表当前响应）⇒ 按 success 判定会误判失败。
       ok = !!res?.connected
       if (res?.connected) {
         MessagePlugin.success(t('webSearchSettings.toasts.testSuccess'))
@@ -658,7 +658,7 @@ const testConnection = async () => {
     } else {
       const res = await testWebSearchProvider(undefined, data)
       // 后端测试连接结果在响应体内：成功 {connected:true}；后端**无 success 键**
-      //（控制器注释里的 success:false 是旧 Go 形态残留）⇒ 旧判据恒 falsy，真实可用配置一律被判失败。
+      //（控制器注释里的 success:false 不代表当前响应）⇒ 按 success 判定会误判失败。
       ok = !!res?.connected
       if (res?.connected) {
         MessagePlugin.success(t('webSearchSettings.toasts.testSuccess'))
@@ -905,7 +905,7 @@ onMounted(async () => {
 }
 .provider-card--baidu .provider-card__badge {
   // 百度官方主色（搜索框 du 标识那个蓝），#2932E1。低饱和版用 12% alpha
-  // 浅底，跟其他 provider 一致。之前误填红色（混淆了百度地图等子产品）。
+  // 浅底，跟其他 provider 一致。
   background: rgba(41, 50, 225, 0.12);
   color: #2932E1;
 }

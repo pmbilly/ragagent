@@ -218,7 +218,7 @@ public class EmbedInteractionController {
         }
         // webhook_url 为空直接返回；golden 渠道未配 webhook → no-op。
         // 无响应体的受理回执 → 204（不回 {"success":true}）
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /** MCP OAuth 授权 URL（委托 McpOAuthController）。 */

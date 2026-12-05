@@ -144,8 +144,7 @@ public final class ModelConnectivityTestService {
         boolean available;
         String message;
         try {
-            // 凭据口径统一由工厂面决定（取 row 的 appId/appSecret，后者内部解密）——
-            // 原先此处按 provider 分支：只对 lkeap/volcengine 解 appSecret，且 appId 恒空。
+            // 凭据由模型工厂统一处理：取 row 的 appId/appSecret，appSecret 在工厂内部解密。
             var reranker = modelRuntime.rerankerFor(ModelViews.rowView(model));
             var results = reranker.rerank("ping", List.of("pong"));
             int count = results == null ? 0 : results.size();
@@ -186,8 +185,7 @@ public final class ModelConnectivityTestService {
         } catch (AsrTranscriber.AsrCreateException e) {
             return new ModelAvailabilityResponse(false, "创建ASR实例失败: " + e.getMessage());
         } catch (AsrTranscriber.AsrTranscribeException e) {
-            // 上游只要返回错误就是**不可用**：曾经把未命中白名单的错误当“端点可达”报成功，
-            // 于是 400「Model not exist.」被显示成“连接成功”，实际解析必然失败。
+            // 上游返回错误即不可用，错误按下方分支归类为失败原因。
             String errMsg = e.getMessage() == null ? "" : e.getMessage();
             String lower = errMsg.toLowerCase(Locale.ROOT);
             available = false;

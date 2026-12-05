@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
  * {@link DocReaderParsePort} 的 knowledge 侧实现：把解析请求转发给
  * {@link DocReaderClient}，并把域内解析结果映射成契约视图。
  *
- * <p>映射口径与迁移前调用方直接消费 {@code ParseResult} 一致：{@code markdown}/{@code imageCount}
+ * <p>映射口径：{@code markdown}/{@code imageCount}
  * 原样透传；{@code imageRefs} 为 null 时给空列表（调用方对两者同判）。</p>
  */
 @Component

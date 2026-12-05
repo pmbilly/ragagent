@@ -86,7 +86,7 @@ final class ChatManageFactory {
         cm.setWebFetchTopN(webSearchParams.resolveWebFetchTopN(req));
     }
 
-    /** 摘要配置的唯一构造点（原先在 service 里逐字段灌装）。 */
+    /** 摘要配置的唯一构造点。 */
     static SummaryConfig summaryConfig(ConversationProperties cfg) {
         SummaryConfig summaryConfig = new SummaryConfig();
         summaryConfig.setPrompt(cfg.getSummaryPrompt());

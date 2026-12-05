@@ -12,7 +12,7 @@ import java.util.List;
  * 顺序错、少条、混维、{@code index} 重复都会**静默写错向量**，比直接报错危险得多。
  * OpenAI 族响应带 {@code data[].index}，必须按 index 归位；其余 provider 至少校验条数与维度。</p>
  *
- * <p>错误文案与历史上的最小 OpenAI 兼容客户端逐字一致，便于调用方与测试沿用。</p>
+ * <p>错误文案保持稳定，便于调用方与测试沿用。</p>
  */
 public final class EmbeddingVectors {
 

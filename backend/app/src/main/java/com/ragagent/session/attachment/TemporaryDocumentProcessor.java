@@ -142,7 +142,7 @@ final class TemporaryDocumentProcessor {
                 content = new String(data, StandardCharsets.UTF_8);
                 metadata = Map.of("parser", "plain_text");
                 // 空列表写入 jsonb 的是 4 字节 "null" 字面量（不是 SQL NULL，
-                // golden 实测读回渲染 null）——H2 列 NOT NULL，必须写字符串 "null"
+                // 读回渲染 null）——H2 列 NOT NULL，必须写字符串 "null"
                 imageRefs = "null";
             } else if (AUDIO_FORMAT_EXTENSIONS.contains(extNoDot)) {
                 // 音频：ASR 转写

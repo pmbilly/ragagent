@@ -30,7 +30,7 @@ import org.springframework.stereotype.Service;
  *
  * <p>HTTP 端点（{@code MessageController}）与 embed 委托面
  * （{@code session.api.EmbedSessionAdapter}）共用本类——两个面语义恒一致；
- * 原先 embed 面直接回调控制器，方向倒挂（api → controller），已改经本层。</p>
+ * embed 面 → 用例层 → 存储单向依赖，不允许 api → controller 反向回调。</p>
  *
  * <p>语义门槛（金片钉死，逐字保留）：{@code limit} 非整数**容错**回落 20（不是 400）；
  * {@code beforeTime} 解析失败 → 400 固定中文文案；{@code resourceUrls} 非法 →
@@ -102,7 +102,7 @@ public class MessageHistoryService {
         }
 
         // 消息字段级重写在会话侧（MessageReferenceRewriter）：URL 重写内核在 storage，编排在 session，
-        // 依赖方向保持「会话 → 存储」单向（原先 message 重写放在 storage 会反向依赖 session）。
+        // 依赖方向保持「会话 → 存储」单向；消息引用重写留在本层，避免 storage 反向依赖 session。
         return new MessageReferenceRewriter(rewriter).rewriteMessagesResponse(messages);
     }
 

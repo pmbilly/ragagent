@@ -9,8 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * {@code DOCREADER_TRANSPORT} → {@code docreader.transport}（Spring 松散绑定）。</p>
  *
  * <p>字段是 {@code String} 原始值（不绑 host/port/枚举）：地址解析与兜底
- * （{@code localhost:50051}）、传输名归一（小写、缺省 {@code grpc}）都留在既有读点，
- * 语义与改前逐字一致。</p>
+ * （{@code localhost:50051}）、传输名归一（小写、缺省 {@code grpc}）都留在既有读点。</p>
  */
 @ConfigurationProperties(prefix = "docreader")
 public record DocReaderProperties(String addr, String transport) {

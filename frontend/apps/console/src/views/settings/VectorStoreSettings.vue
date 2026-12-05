@@ -295,7 +295,7 @@
           <section v-if="selectedType?.indexFields?.length" class="setting-drawer__section">
             <h4 class="setting-drawer__section-title">{{ t('vectorStoreSettings.advancedIndexConfig') }}</h4>
 
-            <!-- 折叠/展开开关：保留之前的可选展示行为，但样式更轻量 -->
+            <!-- 折叠/展开开关：高级索引配置可按需收起 -->
             <button
               type="button"
               class="advanced-toggle"
@@ -728,8 +728,6 @@ const onDrawerTest = async () => {
       connectionConfig: { ...form.value.connectionConfig },
     }
     // 统一外壳由 request.ts 解包 ⇒ 走通即成功、失败一律 reject。
-    // （此前读 res.success / res.error —— 后端从未返回过这两个键 ⇒ 成功分支永远不亮，
-    //  是本次顺带修掉的存量缺陷。）
     await testVectorStoreRaw(data)
     lastTestOk.value = true
     MessagePlugin.success(t('vectorStoreSettings.toasts.testSuccess'))
@@ -1109,7 +1107,7 @@ onMounted(async () => {
   gap: 8px;
 }
 
-// ---- inline alert（替代之前的 .immutable-notice 大块横幅） ----
+// ---- inline alert ----
 .inline-alert {
   display: flex;
   align-items: center;

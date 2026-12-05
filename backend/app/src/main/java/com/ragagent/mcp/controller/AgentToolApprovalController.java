@@ -40,6 +40,6 @@ public class AgentToolApprovalController {
                                                     @RequestBody(required = false) ResolveToolApprovalRequest body) {
         service.resolveToolApproval(pendingId, body);
         // 无业务数据的受理回执（不再返回 {"success":true}）
-        return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
+        return ApiResponse.ok();   // 200 + 外壳
     }
 }

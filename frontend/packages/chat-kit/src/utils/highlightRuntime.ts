@@ -1,11 +1,7 @@
 /**
  * highlight.js 的按需加载入口。
  *
- * 它原先在 `markdownEnhancements` / `mermaidShared` 里被静态 import，于是跟着聊天分块
- * 一起进首屏（生产 351 KB gzip），而代码高亮其实只在这轮回答里出现 ``` 围栏时才需要。
- *
- * 现在改成动态 import：未就绪时代码块按纯文本渲染（可读、可复制），加载完成后再调用
- * `highlightCodeBlocksInContainer` 就地补色，不触发重排。
+ * highlight.js 按需动态加载，未就绪时代码块按纯文本渲染，加载完成后就地补色。
  */
 
 type Hljs = typeof import('highlight.js').default

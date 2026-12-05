@@ -89,9 +89,8 @@ final class HybridFusionService {
     /**
  * RRF 融合：vW/(k+vRank) + kW/(k+kRank)，rank 1-indexed，**每个 store 列表各自算名次**。
  *
- * <p>：rank 是"店内名次"——各 store 各自保序。此前调用方把同类型的多个 store 命中先
- * {@code addAll} 成一个大列表，rank 退化成"拼接位置"，第二个 store 的本地第一名会被
- * 系统性降级，且结果随 store 顺序漂移。</p>
+ * <p>rank 是"店内名次"——各 store 各自保序，不做跨 store 的 addAll，避免 rank 退化为拼接位置、
+ * 第二个 store 的本地第一名被系统性降级或随 store 顺序漂移。</p>
  */
     static List<EngineTypes.IndexWithScore> fuseWithRRF(
             List<List<EngineTypes.IndexWithScore>> vectorStores,

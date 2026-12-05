@@ -13,7 +13,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
  * 有<b>启动期即可触发</b>的（{@code StartupTaskRecovery.distributed()} 决定 Lite/分布式分支、
  * {@code BuiltinModelsReconciler} 是启动 runner、API-Key 引导、Gate 的 pubsub 频道），
  * 而 {@code @Configuration} 的实例化顺序在 Spring 里不保证——晚装一步就会**静默**读不到部署配置。
- * 本钩子在<b>所有 bean 实例化之前</b>执行，从机制上消除该风险（检索域已踩过一次同类风险）。</p>
+ * 本钩子在<b>所有 bean 实例化之前</b>执行，从机制上消除该风险。</p>
  *
  * <p>用最低优先级：让 Boot 自带的配置数据装配（application.yml / 命令行 / {@code SPRING_APPLICATION_JSON}）
  * 先进 Environment；装的又是查找函数而非值，读时实时取值，不存在陈旧快照。</p>

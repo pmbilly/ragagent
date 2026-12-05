@@ -1172,8 +1172,6 @@ const getChunkClass = (index: number) => {
   return index % 2 !== 0 ? 'chunk-odd' : 'chunk-even';
 };
 
-// 获取Chunk元数据（char_count/tokenCount 曾是死读：ChunkResponse 无这两个字段，已删）
-
 // 生成的问题类型
 interface GeneratedQuestion {
   id: string;
@@ -2261,8 +2259,7 @@ const handleChunkPageChange = (pageInfo: { current: number }) => {
 </template>
 <style scoped lang="less">
 /* 分块正文里的音视频播放器：与聊天侧保持一致的观感。
-   注意：模板里没有 .doc-content 根节点，选择器不能挂在它下面，否则整段样式不生效
-   （曾导致"加载中"以 inline 文本出现在播放器右侧而不是遮罩）。 */
+   注意：模板里没有 .doc-content 根节点，选择器不能挂在它下面，否则整段样式不生效。 */
 :deep(.chunk-video-shell) {
   position: relative;
   display: block;
@@ -3441,7 +3438,7 @@ const handleChunkPageChange = (pageInfo: { current: number }) => {
   color: var(--td-text-color-primary);
 }
 
-// 保留旧样式作为兼容（已被chunk-item替代）
+// 兼容样式：保留给仍使用该结构的节点
 .content {
   word-break: break-word;
   padding: 4px;

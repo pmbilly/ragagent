@@ -53,9 +53,9 @@
 
 ## 12.4 会话的其他能力
 
-- **建议问题**：`MessageSuggestionController`（`POST/GET /api/v1/sessions/{sessionId}/messages/{messageId}/suggestions`、`POST .../suggestion-events`）。追问建议在主流程结束后异步发起——依据 assistant 行 `execution_context` 里的 `AgentConfigSnapshot`（配置哈希 + 建议开关）判断是否生成；集合进入 generating 态返回 202。
-- **附件与图片**：内联 base64 图片（需 agent `imageUploadEnabled`，SSRF 防护先清空客户端 url/caption）与 `attachmentUploads`（每请求最多 5 个、单文件 100MB、总量 100MB）在 `QaRequestParser` 解析；预上传附件走 `TemporaryDocumentController`（`POST/GET/DELETE /api/v1/sessions/{sessionId}/attachments...`，含 preview）。
-- **消息文件代理**：`MessageFileProxyController` 的 `GET /api/v1/sessions/{id}/messages/{messageId}/files` 经 `FileProxyPort` 代理消息产物文件。
+- **建议问题**：`MessageSuggestionController`（`POST/GET /api/admin/v1/sessions/{sessionId}/messages/{messageId}/suggestions`、`POST .../suggestion-events`）。追问建议在主流程结束后异步发起——依据 assistant 行 `execution_context` 里的 `AgentConfigSnapshot`（配置哈希 + 建议开关）判断是否生成；集合进入 generating 态返回 202。
+- **附件与图片**：内联 base64 图片（需 agent `imageUploadEnabled`，SSRF 防护先清空客户端 url/caption）与 `attachmentUploads`（每请求最多 5 个、单文件 100MB、总量 100MB）在 `QaRequestParser` 解析；预上传附件走 `TemporaryDocumentController`（`POST/GET/DELETE /api/admin/v1/sessions/{sessionId}/attachments...`，含 preview）。
+- **消息文件代理**：`MessageFileProxyController` 的 `GET /api/admin/v1/sessions/{id}/messages/{messageId}/files` 经 `FileProxyPort` 代理消息产物文件。
 - **标题生成**：会话 `title` 为空时 `SessionService.generateTitleAsync` 起虚拟线程异步生成，完成后发 `EVENT_SESSION_TITLE` 事件（经 `AgentStreamBridge` 变成 `sessionTitle` 帧）；首轮推流泵会为它多等 3 秒，避免标题帧永远到不了客户端。
 
 > **边界**：`SseContract.sendCompletionEvent` 是刻意的空实现——完成信号由 `complete` 帧承载，再补一个 `done=true` 的空 `answer` 帧会扰乱前端状态机；`Content-Type` 由 Spring SSE 渲染器写为 `text/event-stream;charset=utf-8`，`Cache-Control: no-cache` 保持不变。

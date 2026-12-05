@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * agents CRUD 的响应体（具体类型试点）。
  *
- * <p>此前由 {@link AgentResponses#agent} 手工装配 {@code LinkedHashMap}，形状靠测试兜底；
+ * <p>由 {@link AgentResponses#agent} 手工装配 {@code LinkedHashMap}，形状靠测试兜底；
  * 改成 record 后字段与类型在编译期可见，序列化顺序仍由 {@link JsonPropertyOrder} 钉死，
  * 与手搓 Map 时期逐字节一致。</p>
  *

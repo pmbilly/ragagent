@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 /**
- * 源码扫描守卫（B228）：**裸 fetch 必须自己补解包，或显式标记豁免**。
+ * 源码扫描守卫：**裸 fetch 必须自己补解包，或显式标记豁免**。
  *
  * ## 为什么需要它
  *
@@ -13,11 +13,11 @@ import test from 'node:test'
  * FormData 上传、SSE 流、二进制下载、独立发布物、以及刻意模拟外部视角的"请求演练"。
  *
  * 这些调用点**必须自己补解包** —— 否则拿到的是外壳，读 `.id` / `.launcherIcon` 恒 `undefined`，
- * 而且**不报错**，只是"没数据"。本仓已因此踩过三次（同一个坑换了三个地方）：
- *   · widget 浮标图标（B226）· API 集成页请求演练卡在第一步（B227）· initialization 多模态（潜伏）
+ * 而且**不报错**，只是"没数据"。以下调用点必须自行解包：
+ *   · widget 浮标图标 · API 集成页请求演练 · initialization 多模态
  *
  * 所以：**新增裸 fetch 时，要么调 `unwrapEnvelope`，要么写一行 `raw-fetch-ok: <理由>`**。
- * 两者都没有 ⇒ 这条测试当场变红。（红态已实测验证，见 B228 的批次记录。）
+ * 两者都没有 ⇒ 这条测试当场变红。
  *
  * ## 边界
  *

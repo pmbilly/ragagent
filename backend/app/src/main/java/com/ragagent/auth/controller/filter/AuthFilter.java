@@ -289,7 +289,7 @@ public class AuthFilter extends OncePerRequestFilter {
         WsAuthService.writeJson(response, body);
     }
 
-    /** API-Key 契约结果的边界写出（与 Channel 原实现逐字一致）。 */
+    /** API-Key 契约结果的边界写出。 */
     private static void writeJson(HttpServletResponse response, int status, String body)
             throws IOException {
         response.setStatus(status);

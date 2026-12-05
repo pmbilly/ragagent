@@ -378,7 +378,7 @@ CREATE INDEX idx_temporary_documents_status ON public.temporary_documents (statu
 CREATE INDEX idx_temporary_documents_expires ON public.temporary_documents (expires_at);
 
 -- ── Wiki ──────────────────────────────────────────────────────────────────
--- folder_id / parent_id 用 0 表示“根/无文件夹”，沿用旧 schema 的空串哨兵语义。
+-- folder_id / parent_id 用 0 表示“根/无文件夹”。
 CREATE TABLE public.wiki_folders (
     id bigint NOT NULL,
     tenant_id bigint NOT NULL,

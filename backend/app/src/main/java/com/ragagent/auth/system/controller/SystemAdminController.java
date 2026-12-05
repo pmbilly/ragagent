@@ -217,7 +217,7 @@ public class SystemAdminController {
                 "target_email", user.getEmail(),
                 "target_username", user.getUsername(),
                 "sessions_revoked", true));
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     /** 创建用户请求（username 2-50 字符；password 缺省/为 null 时服务端生成）。 */
@@ -314,7 +314,7 @@ public class SystemAdminController {
             throw BizException.of(SystemCode.KEY_NOT_FOUND, 404);
         }
         emitAPIKeyAudit(AuditAction.SYSTEM_API_KEY_REVOKED, id, List.of());
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
 
@@ -373,7 +373,7 @@ public class SystemAdminController {
     @DeleteMapping("/settings/{key}")
     public ApiResponse<Void> resetSetting(@PathVariable("key") String key) {
         settings.reset(key);
-        return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
+        return ApiResponse.ok();   // 200 + 外壳（空体与「外壳恒存在」冲突）
     }
 
     // ── 运行时队列（JobRunr） ─────────────────────────────────────────────

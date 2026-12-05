@@ -19,9 +19,9 @@
 
 每个受保护路由声明一个最低角色（`viewer` / `contributor` / `admin` / `owner`），例如：
 
-- `GET /api/v1/agents` → `viewer`
-- `POST /api/v1/agents` → `contributor`
-- `POST /api/v1/agents/{id}/im-channels` → `admin`
+- `GET /api/admin/v1/agents` → `viewer`
+- `POST /api/admin/v1/agents` → `contributor`
+- `POST /api/admin/v1/agents/{id}/im-channels` → `admin`
 - 登录、注册、OIDC 回调等 → `public`
 
 完整清单以 [`architecture/route-policy-map.md`](architecture/route-policy-map.md) 为准；该文件由控制器注解与规则表生成，不要手改。
@@ -38,7 +38,7 @@
 
 ## API Key 授权
 
-API Key 是独立于用户 JWT 的机器身份，认证头为 `X-API-Key`。
+API Key 是独立于用户 Sa-Token 会话的机器身份，认证头为 `X-API-Key`。
 
 | 维度 | 取值 | 说明 |
 |---|---|---|

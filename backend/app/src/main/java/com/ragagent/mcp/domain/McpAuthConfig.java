@@ -49,7 +49,7 @@ public class McpAuthConfig {
      *
      * @JsonIgnore 是**必须的**：Java 的 isXxx 会被 Jackson
      * 当属性序列化成 "oauth":true，落库后再回读就抛 UnrecognizedPropertyException，
-     * 导致整个 auth_config 列不可用（其他实体的 isAborted / isMultimodalEnabled 踩过同一个坑）。
+     * 导致整个 auth_config 列不可用（其他实体的 isAborted / isMultimodalEnabled 同理）。
      */
     @JsonIgnore
     public boolean isOAuth() {

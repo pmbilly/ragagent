@@ -15,7 +15,7 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
  * 别的持有者重建时，原持有者的 close 不会删掉新持有者的锁。</p>
  *
  * <p>续期：{@code EXPIRE key ttl}（长任务防锁过期；不校验 token——续期只延寿命，
- * 即使锁已易主也只是把别人的锁续长，与旧 RedisWikiFinalizeLock 的续期语义一致）。</p>
+ * 即使锁已易主也只是把别人的锁续长）。</p>
  */
 public class RedisDistributedLock implements DistributedLock {
 

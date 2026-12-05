@@ -109,7 +109,7 @@ class DataSourceHttpContractTest {
      *
      * <p>⚠️ <b>运行时不用这个端口</b>：stub 起在临时端口（{@link #stubFeedUrl}），
      * 比对前把它替换回这个录制值。固定端口会让"本机恰好有别的进程占着 18099"
-     * 变成整类 red（真实踩过：全量跑时上一个手工 stub 还在），而这条端点要验的是
+     * 变成整类 red，而这条端点要验的是
      * 契约、不是端口。</p>
      */
     private static final String RECORDED_FEED_URL = "http://127.0.0.1:18099/feed.xml";

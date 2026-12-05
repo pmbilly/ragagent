@@ -16,13 +16,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 「模型行 → 各能力运行时配置」的映射（原散在 5 个能力层配置类里的 {@code fromModel} 静态工厂）。
+ * 「模型行 → 各能力运行时配置」的映射（{@code fromModel} 静态工厂集中在本域）。
  *
- * <p><b>为什么集中到本域</b>：映射的输入是模型行载荷（{@code ModelRowView}），输出才是能力层配置。
- * 原先工厂写在配置类上，等于让 embedding/rerank/llm/retrieval 反向 import {@code model.domain}
- * （{@code embedding ⇄ model}、{@code llm ⇄ model}、{@code model ⇄ rerank}、{@code model ⇄ retrieval} 四条环的成因）。
- * 配置类字段本就是普通值，不带实体；映射搬到这里后，依赖方向回到"调用方（本域或上层）→ 能力层配置"。
- * 映射体逐字搬移，行为不变。</p>
+ * <p>映射的输入是模型行载荷（{@code ModelRowView}），输出才是能力层配置。
+ * 依赖方向为"调用方（本域或上层）→ 能力层配置"，
+ * embedding/rerank/llm/retrieval 不反向 import {@code model.domain}。</p>
  */
 public final class ModelRuntimeConfigs {
 

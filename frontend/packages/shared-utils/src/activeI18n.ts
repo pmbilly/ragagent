@@ -32,7 +32,7 @@ export function tText(key: string, params?: TranslateParams): string {
   return params ? activeI18n.global.t(key, params) : activeI18n.global.t(key)
 }
 
-/** 当前语言（请求头、下载文件名等场景）；未注册时沿用历史取值顺序。 */
+/** 当前语言（请求头、下载文件名等场景）；未注册时按降级顺序取值。 */
 export function activeLocale(): string {
   const locale = activeI18n?.global.locale
   if (typeof locale === 'string') return locale

@@ -81,8 +81,7 @@ export default function (knowledgeBaseId?: string) {
         fileName: displayName,
         folderPath: item.folderPath || '',
         // 时间不在此预格式化：接口给的是 camel（updatedAt/createdAt，ISO UTC），
-        // 卡片/列表各自按本地时区格式化。曾按旧的 snake 键读（恒 undefined）
-        // → new Date(undefined) 产出 "NaN-NaN-NaN …"（2026-10-03 点检修复）。
+        // 卡片/列表各自按本地时区格式化；snake 键会读到 undefined。
         isMore: false,
         fileType: fileTypeSource ? String(fileTypeSource).toLocaleUpperCase() : '',
       }
@@ -143,7 +142,7 @@ export default function (knowledgeBaseId?: string) {
       })
       .catch((err: any) => {
         // 错误体经拦截器摊平到顶层（{status,message,code,data}）：读 err.message / err.code。
-        // 旧读法 err.error?.code（嵌套）恒 undefined ⇒ 重复文件提示从未生效（B229）。
+        // 嵌套 err.error?.code 读法在这里恒 undefined。
         const errorMessage = err.message || t('knowledgeBase.uploadFailed');
         MessagePlugin.error(err.code === 1001010204 ? t('knowledgeBase.fileExists') : errorMessage);
         uploadInput.value.value = "";

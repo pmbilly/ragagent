@@ -121,7 +121,7 @@ final class WikiPageViewService {
             group.setNextCursor(next);
             groups.add(group);
         }
-        // intro 原先存在 indexPage.Summary 上而 indexPage.Content 里是 intro + 目录 markdown。
+        // intro 的落点在 indexPage.Content（intro + 目录 markdown）。
         // 目录从 wiki_pages 里搬走之后，content 列只剩 intro。为那些改版后还没重新
         // 摄取的 KB 回落到 Summary，保证响应永不为空。
         String intro = indexPage.getContent();

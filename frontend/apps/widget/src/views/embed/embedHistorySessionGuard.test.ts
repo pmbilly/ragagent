@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { EMBED_MESSAGES, SUPPORTED_LOCALES } from '../../i18n/index.ts'
 
 // 回归守卫：embed 历史会话（懒创建 + 抽屉）。
-// 两条实锤约束：
+// 两条约束：
 //   ① 会话必须**懒创建**——打开即建空会话会让 sessions 表随访客数线性膨胀；
 //      发送首条消息前才落库（useEmbedBridge.ensureSession 由 sendMsg 触发）。
 //   ② 抽屉分区复用首页同一套纯函数（sessionGrouping），且五个语言的文案齐全

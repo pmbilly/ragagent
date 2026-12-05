@@ -4,13 +4,12 @@ package com.ragagent.framework.persistence;
  * SQL {@code LIKE} 参数转义：把 {@code \} {@code %} {@code _} 变成字面量（PG 的 LIKE 默认
  * {@code ESCAPE} 就是反斜杠，故拼 {@code "%" + escape(kw) + "%"} 后 {@code %} 不再退化成"匹配一切"）。
  *
- * <p><b>为什么集中到一处</b>：此前本仓库有**三份逐字相同**的私有实现——
+ * <p>转义实现只在本类，调用方一律 {@code LikeEscapes.escape(...)}：
  * {@code auth/service/TenantService}、{@code session/repository/SessionRepository}
  * （并被 {@code session/repository/MessageRepository} 借用）、{@code knowledge/repository/KnowledgeRepository}
- * （由检索查询搬入）。三份完全一样却各自演化，属"同一政策多副本"的经典坏味道 ⇒ 合一，
- * 由本类承载；调用方一律 {@code LikeEscapes.escape(...)}。</p>
+ * 共用同一口径。</p>
  *
- * <p><b>契约</b>：{@code value} 必须非 {@code null}（与三处调用点一致——它们直接调 {@code replace}）；
+ * <p><b>契约</b>：{@code value} 必须非 {@code null}（调用点直接调 {@code replace}）；
  * 出参仍是"可直接拼进 LIKE 模式串"的裸转义文本。</p>
  */
 public final class LikeEscapes {
