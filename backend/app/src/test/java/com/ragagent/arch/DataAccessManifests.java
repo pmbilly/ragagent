@@ -296,6 +296,9 @@ final class DataAccessManifests {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setNamespaceAware(false);
             factory.setIgnoringComments(true);
+            // Mapper 的 DOCTYPE 指向 mybatis.org：不联外网也能解析（CI/断网环境不因 DTD 漂红）
+            factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+            factory.setFeature("http://xml.org/sax/features/validation", false);
             Document doc = factory.newDocumentBuilder()
                     .parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
             Element root = doc.getDocumentElement();

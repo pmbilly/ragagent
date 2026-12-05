@@ -19,12 +19,12 @@ import javax.crypto.spec.SecretKeySpec;
  * JWT 库对 HS256 强制密钥 ≥ 256 bit；本类只服务这一条固定算法链，不做算法协商
  * （header.alg 非 HS256 一律拒绝），因此不存在 alg confusion 面。</p>
  *
- * <p><b>序列化</b>：用不注册任何 module 的 Jackson mapper——仓内 {@code JsonMappers}
+ * <p><b>序列化</b>：用 {@link JsonMappers#plain()}——仓内 {@code JsonMappers.lenient()}
  * 会把 Long 按 ID 形态转字符串，而 JWT 的 exp/iat/nbf 必须是数字。</p>
  */
 public final class Hs256Jws {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMappers.plain();
 
     private Hs256Jws() {
     }

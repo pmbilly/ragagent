@@ -91,14 +91,14 @@ public class WsAuthService {
                 }
             };
         }
-        return authenticateJwtUser(request, response, new ValidatedToken(user, jwtTenantId));
+        return authenticateBearerUser(request, response, new ValidatedToken(user, jwtTenantId));
     }
 
     /**
      * JWT 用户认证装配。
      * 返回 true 表示可继续链路；false 表示响应已写入。
      */
-    boolean authenticateJwtUser(HttpServletRequest request, HttpServletResponse response,
+    boolean authenticateBearerUser(HttpServletRequest request, HttpServletResponse response,
                                 ValidatedToken vt) throws IOException {
         User user = vt.user();
         long homeTenantId = user.getTenantId() == null ? 0 : user.getTenantId();

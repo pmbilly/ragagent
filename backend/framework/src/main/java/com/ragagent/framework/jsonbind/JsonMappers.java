@@ -45,6 +45,16 @@ public final class JsonMappers {
     }
 
     /**
+     * 无 module 的裸 mapper：只给标准线格式 codec 用（如 JWS 的 header/payload）。
+     *
+     * <p>不能复用 {@link #lenient()}——它把 {@code Long} 按 ID 形态输出字符串，
+     * 而 JWT 的 exp/iat/nbf 必须是数字。</p>
+     */
+    public static JsonMapper plain() {
+        return JsonMapper.builder().build();
+    }
+
+    /**
      * 契约载荷所需的全部 Module：{@link ContractJsonModule} + 各模块经
      * {@code META-INF/services} 贡献的模块（模型面等）。
      *

@@ -164,7 +164,7 @@ public class AuthFilter extends OncePerRequestFilter {
             String token = authHeader.substring("Bearer ".length());
             try {
                 ValidatedToken vt = userService.validateToken(token);
-                if (wsAuthSupport.authenticateJwtUser(request, response, vt)) {
+                if (wsAuthSupport.authenticateBearerUser(request, response, vt)) {
                     chain.doFilter(request, response);
                 }
                 return;

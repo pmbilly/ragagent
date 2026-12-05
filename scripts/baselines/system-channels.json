@@ -30,26 +30,6 @@
       "purpose": "占位摘要启动迁移"
     },
     {
-      "method": "com.ragagent.auth.repository.AuthTokenRepository#findByToken",
-      "purpose": "refresh/登出按 token 定位"
-    },
-    {
-      "method": "com.ragagent.auth.repository.AuthTokenRepository#insert",
-      "purpose": "签发 refresh token"
-    },
-    {
-      "method": "com.ragagent.auth.repository.AuthTokenRepository#revoke",
-      "purpose": "单条 token 吊销"
-    },
-    {
-      "method": "com.ragagent.auth.repository.AuthTokenRepository#revokeActiveByUserId",
-      "purpose": "按用户吊销活跃 token"
-    },
-    {
-      "method": "com.ragagent.auth.repository.AuthTokenRepository#revokeByUserId",
-      "purpose": "按用户吊销全部 token"
-    },
-    {
       "method": "com.ragagent.auth.repository.TenantInvitationRepository#listByInvitee",
       "purpose": "邀请收件箱跨空间读取"
     },
