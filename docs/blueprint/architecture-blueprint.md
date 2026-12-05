@@ -547,7 +547,7 @@ spike 中可复用的结论保留：model-runtime 流终态是两帧 done，先�
 
 ## 11.1 验收对账（§7 八条）
 
-**当日基线**（2026-12-05，分支 `v0.12.6` 起点）：`mvn -B clean verify` BUILD SUCCESS，app 4707/0/0/1、framework 236、model-runtime 299（跳 1）、retrieval-engine 158、agent-engine 168；`scripts/run-guards.sh` 64 守卫全绿；真 PG IT failsafe 44/0/0/0 + 租户报告硬门槛 20+9；前端 861 + type-check + check:api + build；`ci-smoke` 绿。
+**当日基线**（2026-12-05，分支 `v0.12.6` 起点）：`mvn -B clean verify` BUILD SUCCESS，app 4707/0/0/1、framework 236、model-runtime 299（跳 1）、retrieval-engine 158、agent-engine 168；`scripts/run-guards.sh` 64 守卫全绿；真 PG IT failsafe 44/0/0/0 + 租户报告硬门槛 20+9；前端 861 + type-check + check:api + build；`ci-smoke` 绿。**P3 卫生批完成后（同日）**：app **4712/0/0/1**（+5 = P3-6 三条 + P3-7 两条），其余模块与 64 守卫不变；前端 864（P3-8/P3-9 各 +1）。
 
 | # | 终态 | 证据要点 |
 |---|---|---|
@@ -598,9 +598,9 @@ D1~D27 一张终态表（“达成”=按原选落地；“修订”=经用户�
 
 **ADR-B（修订验收 #8，#7 附带）**：Playwright 界面 e2e 不建（用户拍板 2026-12-04）。一阶段验收判据改为：API 冒烟（`ci-smoke`）+ 真 PG IT（failsafe 44 + 租户报告硬门槛 20+9）+ 检索离线基准记录。修订理由：录制对象（旧系统）已不存在，原文判据失效；用户已裁决。P0-1（检索回归门禁固化）同步跳过，离线 benchmark 保留。
 
-**ADR-C：pnpm 翻案，回归蓝图选型**（2026-12-05 用户拍板）：5.9 原选 pnpm；FS-S0 落 npm workspaces 属无正式裁决的漂移。本批 P3-11 迁回 pnpm（锁文件/补丁机制/CI/Dockerfile 同步），完成后偏离清零，本 ADR 退化为回归记录并回填执行 SHA。
+**ADR-C：pnpm 翻案，回归蓝图选型**（2026-12-05 用户拍板）：5.9 原选 pnpm；FS-S0 落 npm workspaces 属无正式裁决的漂移。本批 P3-11 迁回 pnpm（锁文件/补丁机制/CI/Dockerfile 同步），完成后偏离清零，本 ADR 退化为回归记录并回填执行 SHA。**执行（2026-12-05，`6a5030816`）：pnpm 10.28.2；fs 门禁 + 864 tests + check:api + build 全绿；严格模式暴露的未声明依赖已按「补声明」修复；`package-lock.json`/`patch-package` 清零。**
 
-**ADR-D：MapStruct 全量翻案，回归蓝图选型**（2026-12-05 用户拍板）：5.9/D14 原选 MapStruct（与 furnace 一致）。本批 P3-12 把 12 目录 30 类 1,845 行手写装配全量迁 `@Mapper`；验收红线=VO 不变⇒金片/OpenAPI 零漂移。完成后偏离清零并回填执行 SHA。
+**ADR-D：MapStruct 全量翻案，回归蓝图选型**（2026-12-05 用户拍板）：5.9/D14 原选 MapStruct（与 furnace 一致）。本批 P3-12 把 12 目录 30 类 1,845 行手写装配全量迁 `@Mapper`；验收红线=VO 不变⇒金片/OpenAPI 零漂移。完成后偏离清零并回填执行 SHA。**执行（2026-12-05，`e5ada9036`）：计数修正——30 个 `*.java` 中 12 个是 `package-info`，实际 18 类 / 1,797 行；迁 14 类，4 类按特殊形态登记排除（`AuditLogAssembler`/`FaqExportAssembler`/`StorageEngineAssembler`/`TenantInvitationBoxVos`）。`unmappedTargetPolicy=ERROR` 编译零未映射；全量 verify app 4712/0/0/1、64 守卫；金片/OpenAPI/schema.d.ts 零 diff。**
 
 **ADR-E：自研分布式锁代 Redisson**（引用 `docs/internal/plans/p1-lock-cache-events-decisions-2026-12-04.md` ADR-LK-0，重评条件在案）。
 

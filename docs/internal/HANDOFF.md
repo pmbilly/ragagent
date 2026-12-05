@@ -16,7 +16,7 @@
 
 ## 🚩 2026-12-05 第一阶段关账 + P3 卫生批（分支 `v0.12.6`）
 
-**状态**：进行中。方案：`docs/internal/plans/stage1-closeout-and-p3-hygiene-2026-12-05.md`。
+**状态**：收官（P3 全部完成；分支本地提交，**未推送**）。方案：`docs/internal/plans/stage1-closeout-and-p3-hygiene-2026-12-05.md`。
 
 - **P0 基线**：`mvn -B clean verify` app 4707/0/0/1 · framework 236 · model-runtime 299（跳 1）· retrieval 158 · agent 168；64 守卫；前端 type-check 通过。与方案 F-11 完全一致。
 - **DOC-1**（`fbb9bd006`）：蓝图追加 §11 第一阶段终态（§7 八条对账 + D1~D27 终态表 + ADR-A~M + 偏离汇总 + 二阶段指针），并加 4 处 dated 内嵌标注；方案文档同 commit 入库。
@@ -33,6 +33,7 @@
 - **P3-10 wrapperFiles**：17 条逐文件复核：文件均存在、仍含 Wrapper 手写 `tenant` 条件，计数与 `TenantConditionManifestTest` 一致，无删除项；基线增补 `wrapperFilesReview` 复核注记（只加注记，不增条目）。红态探针：临时给已存在的 favorite Repository 造 1 条假登记 → 测试红（“Repository 租户条件计数与基线不一致”）→ 还原。
 - **P3-11 pnpm 翻案**：`packageManager: pnpm@10.28.2`；`pnpm import` 在 `pnpm-workspace.yaml` 就位后重跑，workspace importers 保留原锁版本（tdesign 1.19.2 未漂）。删除 `package-lock.json`、`patch-package` 依赖与 postinstall；补丁改 `pnpm patch`/`patch-commit`，生成 `patches/tdesign-vue-next@1.19.2.patch` + `pnpm-workspace.yaml.patchedDependencies`。严格模式暴露未声明依赖，按「补声明」修复：`@ragagent/api-client`（chat-kit/console）、`@vue/compiler-sfc`（console/chat-kit）、`@xmldom/xmldom`/`typescript`/`vite`（chat-kit dev）、`@intlify/core-base`（console）、`katex`（chat-kit/widget）、根 `typescript@~5.9.3` 对齐 openapi-typescript peer。门禁：`pnpm install --frozen-lockfile` / type-check / 864 tests / check:api / build / check-i18n / scan-i18n-gaps 全绿；dev 5173/5174 冒烟（console 200、embed.html 200、代理 401）；前端镜像本地构建通过。**AGENTS.md 前端命令行未在本提交同步**：工作区存在非本批的未提交 AGENTS「代码规范」改动，避免混入归属不明内容，待其落定后随同提交。
 - **P3-12 MapStruct 翻案**：根 pom + app pom 引入 `org.mapstruct:mapstruct` / `mapstruct-processor` **1.6.3**（processor `provided`，仅 app）。**方案 F-14 计数修正**：12 个 assembler 目录的 30 个 `*.java` 里 12 个是 `package-info`，实际手写装配类 **18 个 / 1,797 行**（非 30 类 / 1,845 行）。迁 **14 个** `@Mapper`：agentmanagement / auth / channel / favorite / knowledge×4 / memory / model / session / storage / vectorstore / websearch；统一 `@Mapper(unmappedTargetPolicy = ERROR)`（编译期零未映射），列表/分页壳与多签名保留 `default`/`static` 方法，ID 边界经 `@Named` IdCodec 方法（Favorite.resourceId、Auth UserInfo/Membership.tenantId、FaqEntry.id）。**排除 4 个**：`AuditLogAssembler`（actorDisplayName 需外部批量解析且双签名，16 键 record 构造保留手写）、`FaqExportAssembler`（字节 → ResponseEntity，非映射）、`StorageEngineAssembler`（探活/状态编排 + 多源参数）、`TenantInvitationBoxVos`（VO 持有者/工厂，无映射方法）。验收：`mvn -B clean verify` **app 4712/0/0/1**（较 F-11 +5 = P3-6 三条 + P3-7 两条）、framework 236、model-runtime 299（跳 1）、retrieval 158、agent 168；**64 守卫**；金片/OpenAPI 快照/schema.d.ts 零 diff。
+- **终验（2026-12-05）**：独立 `run-guards.sh` 64 绿；真 PG IT `surefire 4712/0/0/0 + failsafe 44/0/0/0`，`verify-pg-tenant-isolation-reports.py` 20+9 全 PASS；`ci-smoke` `/health=200`、`/v3/api-docs` 与 `/scalar` 404；前端 864 + type-check + check:api + build + check-i18n + scan-i18n-gaps 全绿；前端镜像 `ragagent-ui:pnpm-smoke` 144MB。**AGENTS.md 前端命令行未同步**：工作区仍有非本批的「代码规范」未提交改动，保持原样未纳入本批任何提交。
 
 ## 🚩 2026-12-05 P1-1 Sa-Token 执行（分支 `v0.12.5`）
 

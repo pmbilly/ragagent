@@ -347,17 +347,18 @@ cd frontend && pnpm run type-check && pnpm test && pnpm run check:api && pnpm ru
 
 | 任务 | 状态 | 提交 SHA | 实际验证 | 遗留/偏差 |
 |---|---|---|---|---|
-| P0 基线 | | | | |
-| DOC-1 蓝图终态章 | | | | |
-| P3-1 D-06 | | | | |
-| P3-2 D-05 | | | | |
-| P3-3 D-09 | | | | |
-| P3-4 AgentEngine | | | | |
-| P3-5 ES 仓库 | | | | |
-| P3-6 chunks 404 | | | | |
-| P3-7 审计展示名 | | | | |
-| P3-8 avatar | | | | |
-| P3-9 路由前缀 | | | | |
-| P3-10 wrapperFiles | | | | |
-| P3-11 pnpm 翻案 | | | | |
-| P3-12 MapStruct 翻案 | | | | |
+| P0 基线 | 完成 | —（分支起点 `b3cf132a1`+2 文档提交） | app 4707/0/0/1 · framework 236 · model-runtime 299（跳 1）· retrieval 158 · agent 168；64 守卫；前端 type-check；与 F-11 一致 | 分支 `v0.12.6` 已存在且领先 b3cf132a1 两个注释清理提交 |
+| DOC-1 蓝图终态章 | 完成 | `fbb9bd006` | §11 新章 + 4 处内嵌；doc-truth/reference/known-gaps 绿 | 无 |
+| P3-1 D-06 | 完成 | `9aa0e4fbc` | 两次 `clean verify` 后目录均含 V1~V6；verify 后直接 `ci-smoke` 绿、64 守卫 | **顺带修复红线**：`836ad5aa3` 改 V1 注释致 checksum 漂移，恢复提交 `56508c62a` |
+| P3-2 D-05 | 完成 | `d0803b2d2` | SCC 4=4；解环 0 / 登记 4；`package_scc_justification` 增补；探针红 | 全部为允许内聚环（3 插件模式 + 1 storage 域内分层） |
+| P3-3 D-09 | 完成 | `ecb9746c0` | 基线 6→40 边；新增 37（方案 34 为漏减 3 条已消失边）；陈旧 3 整边 + 1 类清理；探针红 | 3 条基线边随 wiki/system 并入消失 |
+| P3-4 AgentEngine | 完成 | `fe26cd5bd` | 558 行构成表；最大簇 127 行、移出后 ~431 行；登记不拆 | 无 |
+| P3-5 ES 仓库 | 完成 | `72e5fd3c5` | 482 行构成表；最大簇 108 行、移出后 ~374；登记不拆 | 无 |
+| P3-6 chunks 404 | 完成 | `ecfdf957c` | dev 库 agent 消息 refs=[] 复现；桥接层单测 14/14；相关契约 116/116；embed 金片既有覆盖 | 前端无需改（`resolveCitationChunkId` 已按 chunkId 契约） |
+| P3-7 审计展示名 | 完成 | `4de8f5795` | Audit 21/21；审计契约 63/63；前端 861；OpenAPI 仅 +`actorDisplayName` | 改为 D25 端口反转（audit.api 声明 / auth 实现）以破 audit⇄auth 环；顺带修 TenantMembers snake/camel |
+| P3-8 avatar | 完成 | `29255461f` | 前端 862 + type-check + build | 后端 /viewer 与类型已带 avatar，方案 F-10 过时 |
+| P3-9 路由前缀 | 完成 | `2ce83e45a` | 前端 864 + type-check + build；dev `/console` 与 `/platform` 均 200 | 核心改名早前批次已完成；本批只补兼容层 |
+| P3-10 wrapperFiles | 完成 | `921da8b77` | 17 条保留；TenantConditionManifestTest 5/5；探针红 | 无删除项；补复核注记 |
+| P3-11 pnpm 翻案 | 完成 | `6a5030816` | frozen install / type-check / 864 tests / check:api / build / i18n / scan 全绿；dev 5173/5174 冒烟；Docker 前端镜像构建通过 | AGENTS.md 前端命令行待用户并发改动落定后同步 |
+| P3-12 MapStruct 翻案 | 完成 | `e5ada9036` | 14 类迁 `@Mapper`；4 类特殊形态排除；verify app 4712/0/0/1、64 守卫；金片/OpenAPI 零 diff | **F-14 计数修正**：30 个 `*.java` 含 12 个 package-info，实际 18 类 / 1,797 行 |
+| 终验矩阵 | 完成 | 本行所在 docs commit | `mvn -B clean verify` app 4712/0/0/1 · framework 236 · model-runtime 299（跳 1）· retrieval 158 · agent 168；独立 `run-guards.sh` 64 绿；真 PG IT surefire 4712/0/0/0 + failsafe 44/0/0/0，租户报告 20+9 PASS；`ci-smoke` `/health=200`、文档 404；前端 864 + type-check + check:api + build + check-i18n + scan-i18n-gaps；前端镜像构建通过（144MB） | 测试 +5 已解释（P3-6 三条 + P3-7 两条）；金片/OpenAPI/schema.d.ts 零 diff；AGENTS.md 用户并发改动未纳入本批提交 |
