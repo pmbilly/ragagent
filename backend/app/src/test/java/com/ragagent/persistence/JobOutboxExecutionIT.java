@@ -70,14 +70,19 @@ class JobOutboxExecutionIT {
                     .withJobRequest(new OutboxJobRequest(outboxId, 910003L, "probe", "{}", 0)));
 
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
-            while (!stub.executed.get() && System.nanoTime() < deadline) {
+            boolean sent = false;
+            while (System.nanoTime() < deadline) {
+                // 收口（markSent）发生在 handler 返回之后：两个状态都要等，避免竞态误报
+                if (stub.executed.get() && "sent".equals(admin.queryForObject(
+                        "SELECT status FROM job_outbox WHERE id = ?", String.class, outboxId))) {
+                    sent = true;
+                    break;
+                }
                 Thread.sleep(50);
             }
             assertThat(stub.executed.get()).as("worker 执行了 handler").isTrue();
             assertThat(stub.tenantId.get()).isEqualTo(910003L);
-            assertThat(admin.queryForObject(
-                    "SELECT status FROM job_outbox WHERE id = ?", String.class, outboxId))
-                    .isEqualTo("sent");
+            assertThat(sent).as("outbox 收口为 sent").isTrue();
         } finally {
             JobRunr.destroy();
             admin.update("DELETE FROM job_outbox WHERE id = ?", outboxId);
