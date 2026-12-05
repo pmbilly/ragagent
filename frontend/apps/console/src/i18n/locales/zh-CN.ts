@@ -4047,6 +4047,7 @@ export default {
     deployAfterSaveHint: '保存渠道后，可在此复制渠道密钥与嵌入代码。',
     widgetTokenNote: '浮窗脚本需包含渠道密钥；iframe 会在加载时自动完成凭证交换。',
     secureTokenNote: '页面不再包含发布 Token，而是指向你后端的取令牌接口（data-token-endpoint）。你的后端用发布 Token 换取 30 分钟的短时令牌返回给页面，浮窗会在到期前自动刷新。',
+    secureTokenNoteAnonymous: '匿名模式下「安全取票」仍可用：页面不携带发布 Token，由宿主后端换取匿名短时票；访客仍是匿名。',
     tabServerNode: 'Node.js',
     tabServerPage: '宿主页面 JS',
     tabServerJava: 'Java',

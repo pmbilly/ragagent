@@ -355,7 +355,9 @@
               </div>
             </div>
             <p v-if="credMode === 'secure'" class="snippet-note snippet-note--ok">
-              {{ $t('embedPublish.secureTokenNote') }}
+              {{ identityModeSelected
+                ? $t('embedPublish.secureTokenNote')
+                : $t('embedPublish.secureTokenNoteAnonymous') }}
             </p>
 
             <div v-if="credMode === 'public'" class="embed-token-warning" role="note">

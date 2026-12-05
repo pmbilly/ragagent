@@ -2248,6 +2248,7 @@ export default {
     deployAfterSaveHint: 'หลังบันทึก คุณสามารถคัดลอก channel key และโค้ดฝังได้ที่นี่',
     widgetTokenNote: 'สคริปต์ Widget ต้องรวม channel key; การฝัง iframe จะแลกเปลี่ยนข้อมูลรับรองโดยอัตโนมัติเมื่อโหลด',
     secureTokenNote: 'หน้าไม่ถือ publish token อีกต่อไป; ชี้ไปยังเอนด์พอยต์ token บนแบ็กเอนด์ของคุณ (data-token-endpoint) แบ็กเอนด์ของคุณแลกเปลี่ยน publish token เป็น token อายุสั้น 30 นาทีและส่งกลับไปยังหน้า; widget จะรีเฟรชโดยอัตโนมัติก่อนหมดอายุ',
+    secureTokenNoteAnonymous: 'การออกตั๋วแบบปลอดภัยใช้ได้ในโหมดไม่ระบุตัวตนเช่นกัน: หน้าเว็บไม่พา publish token; แบ็กเอนด์ของคุณแลกเป็น session token แบบไม่ระบุตัวตนอายุสั้น ผู้เยี่ยมชมยังคงไม่ระบุตัวตน',
     tabServerNode: 'Node.js',
     tabServerPage: 'JS ของหน้าเว็บหลัก',
     tabServerJava: 'Java',

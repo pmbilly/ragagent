@@ -2248,6 +2248,7 @@ export default {
     deployAfterSaveHint: 'After saving, you can copy the channel key and embed code here.',
     widgetTokenNote: 'Widget scripts must include the channel key; iframe embeds exchange credentials automatically on load.',
     secureTokenNote: 'The page no longer carries the publish token; it points at a token endpoint on your backend (data-token-endpoint). Your backend exchanges the publish token for a 30-minute short-lived token and returns it to the page; the widget auto-refreshes before expiry.',
+    secureTokenNoteAnonymous: 'Secure mint works in anonymous mode too: the page never carries the publish token; your backend exchanges it for a short-lived anonymous session token. Visitors stay anonymous.',
     tabServerNode: 'Node.js',
     tabServerPage: 'Host page JS',
     tabServerJava: 'Java',

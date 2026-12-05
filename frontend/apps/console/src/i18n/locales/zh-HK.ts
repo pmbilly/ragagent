@@ -2248,6 +2248,7 @@ export default {
     deployAfterSaveHint: '儲存後，即可在此複製頻道金鑰與嵌入程式碼。',
     widgetTokenNote: 'Widget 腳本必須包含頻道金鑰；iframe 嵌入會在載入時自動交換認證。',
     secureTokenNote: '頁面不再攜帶發布權杖；它改為指向你後端的權杖端點（data-token-endpoint）。你的後端以發布權杖交換 30 分鐘的短期權杖並回傳頁面；Widget 會在到期前自動更新。',
+    secureTokenNoteAnonymous: '匿名模式下「安全取票」仍可用：頁面不攜帶發佈 Token，由宿主後端換取匿名短時票；訪客仍是匿名。',
     tabServerNode: 'Node.js',
     tabServerPage: '宿主頁面 JS',
     tabServerJava: 'Java',

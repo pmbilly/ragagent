@@ -2248,6 +2248,7 @@ export default {
     deployAfterSaveHint: 'Tras guardar, puede copiar la clave del canal y el código de embebido aquí.',
     widgetTokenNote: 'Los scripts del widget deben incluir la clave del canal; los embebidos iframe intercambian credenciales automáticamente al cargar.',
     secureTokenNote: 'La página ya no lleva el token de publicación; apunta a un endpoint de token en su backend (data-token-endpoint). Su backend intercambia el token de publicación por un token de corta duración de 30 minutos y lo devuelve a la página; el widget se actualiza automáticamente antes de expirar.',
+    secureTokenNoteAnonymous: 'La emisión segura también funciona en modo anónimo: la página no lleva el token de publicación; tu backend lo canjea por un token de sesión anónimo de corta duración. Los visitantes siguen siendo anónimos.',
     tabServerNode: 'Node.js',
     tabServerPage: 'JS de la página anfitriona',
     tabServerJava: 'Java',
