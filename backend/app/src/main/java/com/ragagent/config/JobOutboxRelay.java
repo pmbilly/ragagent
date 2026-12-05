@@ -13,7 +13,7 @@ import org.jobrunr.scheduling.JobBuilder;
 import org.jobrunr.scheduling.JobRequestScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -23,9 +23,13 @@ import org.springframework.stereotype.Component;
  * <p>1 秒轮询；at-least-once（先 enqueue 后 markSent，崩溃最多重复，handler 幂等）。
  * 只取 {@code not_before <= now()} 的行。扫描/标记都在 {@link TenantSystemScope} 下，
  * 以跨租户读取；worker 侧再恢复租户。</p>
+ *
+ * <p><b>为什么用 {@link ObjectProvider} 而不是 {@code @ConditionalOnBean}</b>：
+ * 普通 {@code @Component} 的 Condition 在组件扫描期求值，早于 JobRunr 自动配置注册
+ * {@code JobRequestScheduler} ⇒ 条件恒为 false，relay 从未创建（outbox 只进不出）。
+ * 改为运行期按需取 Bean：无 JobRunr 的测试档每轮直接跳过。</p>
  */
 @Component
-@ConditionalOnBean(JobRequestScheduler.class)
 @ConditionalOnProperty(prefix = "jobrunr.job-scheduler", name = "enabled",
         havingValue = "true", matchIfMissing = true)
 public class JobOutboxRelay {
@@ -35,16 +39,17 @@ public class JobOutboxRelay {
     private static final int MAX_ATTEMPTS = 5;
 
     private final JobOutboxRepository repository;
-    private final JobRequestScheduler scheduler;
+    private final ObjectProvider<JobRequestScheduler> schedulerProvider;
     private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread thread = new Thread(r, "job-outbox-relay");
         thread.setDaemon(true);
         return thread;
     });
 
-    public JobOutboxRelay(JobOutboxRepository repository, JobRequestScheduler scheduler) {
+    public JobOutboxRelay(JobOutboxRepository repository,
+                          ObjectProvider<JobRequestScheduler> schedulerProvider) {
         this.repository = repository;
-        this.scheduler = scheduler;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @PostConstruct
@@ -59,6 +64,10 @@ public class JobOutboxRelay {
 
     /** 单轮：读 pending（system scope）→ enqueue → markSent / markFailed。 */
     void drain() {
+        JobRequestScheduler scheduler = schedulerProvider.getIfAvailable();
+        if (scheduler == null) {
+            return;
+        }
         try {
             TenantSystemScope.run("job-outbox-relay", () -> {
                 List<JobOutboxRepository.Pending> rows = repository.pending(BATCH);

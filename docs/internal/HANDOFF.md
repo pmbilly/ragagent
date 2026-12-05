@@ -23,6 +23,8 @@
 - OIDC state 密钥改 `RAGAGENT_AUTH_OIDC_STATE_SECRET`（`deploy/env.prod.example`/compose/.env.example 已更新）。
 - 执行记录与偏离 D22~D25：`sa-token-migration-2026-11-22.md` §10；终验见该节 §10.3。
 - **Embed SSO 回归修复**：历史匿名渠道切「可升级/必须登录」保存时 400 `SSO secret is required`——update 终局只有 `requireEnabledSecret`，而 create 才会自动生成；前端也没有先于保存的生成入口。修法：update 同口径 `ensureCreateSecret` 自动补密钥；前端保存前先轮换取得明文，并在无密钥时给显式「生成密钥」按钮。`EmbedContractTest` 新增回归 1 条。
+- **Outbox relay 装配 bug（JR-2 遗留）**：`JobOutboxRelay` 上的 `@ConditionalOnBean(JobRequestScheduler)` 在组件扫描期求值，早于 JobRunr 自动配置 ⇒ relay 从未创建，`job_outbox` 只进不出（dev 两条 pending 挂了 12 小时）。改 `ObjectProvider` 运行期取 Bean；新增 `JobOutboxRelayWiringTest` 复现「用户配置在前、自动配置在后」顺序。GAC 的 3-2/3-3 两张图修复后重解析已 `completed`。
+- **GAC 模型绑定**：`builtin-chat` 的 `baseUrl=${LLM_BASE_URL}` 在 dev 未展开，question-gen 报 1001020009；已把该 KB 的 `summary_model_id` 从 builtin-chat 切到已配置的 `deepseek-v4.1-flash-1017`（仅此 KB，未改全局默认）。
 
 ## 🚩 2026-12-05 P1-4 决策批 + P1-1 ST-0（分支 `v0.12.4`）
 
