@@ -24,6 +24,7 @@
 - **红线顺带修复**：`836ad5aa3`（docs comments）改了 `V1__baseline.sql` 两行注释，Flyway checksum 由 -379391668 漂到 -2115991921，dev 库 validate 失败；已按 `b3cf132a1` 原文恢复（checksum 与 dev 库一致），单独提交 `56508c62a`（`fix(migrations)`）。
 - **P3-2 D-05**：`package-cycles.baseline.json` 4 组逐一复核——embedding/provider、rerank/provider、retrieval.engine/9 engines 为守卫 R9 头注已登记的插件模式内聚环；storage `api/fileserve/provider/service/support` 为单域内分层内聚，回边由 `StoragePaths`/`OpenedFile` 两个 `fileserve` 公开面共享类型造成，下沉到 api 会改 3 个外部域 15 处 import 与公开面归属，超出纯等价卫生范畴。结论：**解环 0 组 / 登记保留 4 组**，基线增补 `package_scc_justification`；红态探针（从基线移除 storage 组 → 守卫 `✗ 新增/变形`）有效。
 - **P3-3 D-09**：`check-domain-contracts.py --write` 把基线 `6→40` 条边（276 类）。方案预估新增 34 条，实测 **37 条**——3 条基线边已因 `wiki` 内嵌 `knowledge`、`system` 并入 `auth` 而消失（`knowledge→wiki`/`system→auth`/`wiki→knowledge`），40−3=37。档位：39 条 level-ok（目标 api/dto；`channel→storage`/`knowledge→storage`/`session→storage` 的 fileserve/support 是 storage 公开面）+ 1 条 intra-family。陈旧登记清理：上述 3 条整边 + `session→agentmanagement` 的 `SessionAgentQaService`。红态探针：临时造 `favorite→knowledge.service` import → `✗ 域间依赖方向违规` → 还原。
+- **P3-4 AgentEngine 点检**：558 行构成表见 §11.1.1；最大内聚簇 127 行、移出后仍 ~431 行、重逻辑已在六个协作者 ⇒ 不满足拆分三判据，**登记不拆**。
 
 ## 🚩 2026-12-05 P1-1 Sa-Token 执行（分支 `v0.12.5`）
 
@@ -684,6 +685,11 @@ app             1489 件（17 个业务域 + config 装配根）
 | 25 | runtime 任务操作端点（删除/取消/立即执行/清空死信）恒 503；`allowed_actions` 恒空 | 待实现（响应形状未定） | 前端按 `allowed_actions` 门控按钮 ⇒ 503 用户不可见；运营替代 = 临时开 `JOBRUNR_DASHBOARD_ENABLED=true` 面板排障。重评触发 = 运营需要界面化操作且临时面板不可接受，届时先定 OpenAPI 契约再实现 |
 
 > **包重命名（2026-11-24）**：`@ragagent/shared-chat`（`frontend/packages/shared-chat`）已更名为 `@ragagent/chat-kit`（`frontend/packages/chat-kit`）。本文中更早的记录保留原名，属历史事实。
+
+### 11.1.1 大类点检结论（2026-12-05）
+
+**AgentEngine（558 行，`agent-engine/react/AgentEngine.java`）——登记不拆。**
+构成：字段与注释 ~89 行、构造装配 ~42、setter/seam 委托 ~127、执行入口 ~84、主循环与内部记录类型 ~90、finish-reason/工具编码 ~36。最大内聚簇 127 行（<150）；移出后主类 ~431 行（>300）；重逻辑已在 ThinkPhase/ActPhase/ObservePhase/FinalizePhase/SteerIntake/ReActIteration 六协作者。拆分三判据全不满足。
 
 ## 12. 执行记录（本次重构；模板：批次｜内容｜读数｜验证）
 
