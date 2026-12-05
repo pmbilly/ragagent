@@ -52,6 +52,14 @@ const router = createRouter({
       redirect: "/console/knowledge-bases",
     },
     {
+      // 旧前缀兼容：/platform/** 一次性 replace 到 /console/**（整段可删除回退）
+      path: "/platform/:pathMatch(.*)*",
+      redirect: (to) => {
+        const rest = to.path.slice("/platform".length)
+        return rest ? `/console${rest}` : "/console"
+      },
+    },
+    {
       path: "/login",
       name: "login",
       component: () => import("../views/auth/Login.vue"),
@@ -281,7 +289,12 @@ router.beforeEach(async (to, from, next) => {
   if (!liteDeepLinkRestoreDone) {
     liteDeepLinkRestoreDone = true
     if (isLiteEdition(authStore)) {
-      const saved = sessionStorage.getItem(LITE_LAST_PATH_KEY)
+      let saved = sessionStorage.getItem(LITE_LAST_PATH_KEY)
+      // 旧前缀存量值一次性迁移（/platform → /console），迁移后按新键值继续恢复
+      if (saved === "/platform" || saved?.startsWith("/platform/")) {
+        saved = `/console${saved.slice("/platform".length)}`
+        sessionStorage.setItem(LITE_LAST_PATH_KEY, saved)
+      }
       if (saved && isSafeLiteRestoreTarget(saved) && isLiteSpaDefaultEntry(to)) {
         if (saved !== to.fullPath) {
           next(saved)
