@@ -88,6 +88,7 @@ run 'schema 对账（TestSchema 建表 vs migrations/versioned）' python3 scrip
 run '主键写入（INSERT/MERGE 显式带 id；无 IdType.AUTO 依赖 DB 默认）' python3 scripts/checks/check-insert-id.py
 run '租户表分类（62 表 A/B/C/D/S 全覆盖，与迁移和探测注册表三方对账）' python3 scripts/checks/check-tenant-table-classification.py
 run 'RLS 策略（每表 ENABLE+FORCE+分类策略；角色/函数/授权/收紧）' python3 scripts/checks/check-tenant-rls-policies.py
+run 'i18n 错误清单（inventory.tsv 与源码扫描一致；expression 只许 allowlist 内）' python3 scripts/tools/error-i18n-inventory.py --allowlist --check
 
 echo
 # 汇总行**自计数**（B267 结项实测的漂移）：加第 12 个守卫时头注释/README/CI 都改了，唯独这里

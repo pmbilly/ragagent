@@ -33,11 +33,13 @@
 - 质量/验收：`fast-check.sh`、`ci-smoke.sh`、`acceptance.sh`、`doctor.sh`、`dev-stale-check.sh`、`attachment-vision-check.sh`。
 - CI 辅助：`ci-log-annotate.py`、`test-summary.py`、`verify-pg-tenant-isolation-reports.py`。
 
-## 5. 一次性/分析工具 `tools/`（15）
+## 5. 一次性/分析工具 `tools/`（14）
 
-`migrate-domain`、`normalize-blank-lines`、`restyle-embeds`、`pkg-audit`、`complexity-report`、`method-length-report`、`error-i18n-inventory`、`route-recon`、`ocr-server`、`stub-llm-server`、`stub-ollama-server`、`audit-golden-refresh`、`audit-contract-fixtures.sh`、`fix-javadoc-links`、`refactor-harness.sh`。
+`migrate-domain`、`normalize-blank-lines`、`restyle-embeds`、`pkg-audit`、`complexity-report`、`method-length-report`、`route-recon`、`ocr-server`、`stub-llm-server`、`stub-ollama-server`、`audit-golden-refresh`、`audit-contract-fixtures.sh`、`fix-javadoc-links`、`refactor-harness.sh`。
 
 这些不进 `run-guards.sh`；一次性任务完成后应删除或归档。
+
+例外：`error-i18n-inventory` 的 `--allowlist --check` 模式是守卫入口（已登记 `run-guards.sh`，先例同 `generators/gen-*.py --check`，故不占上表计数）；plain 模式重录清单须人工审查 diff 后提交。
 
 ## 6. 自测与共享辅助
 

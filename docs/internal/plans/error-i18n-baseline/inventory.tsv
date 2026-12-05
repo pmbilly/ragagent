@@ -83,15 +83,15 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/controller/account/AuthSess
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/account/AuthSessionController.java	103	of	AppError.of(AuthCode.TOKEN_REFRESH_FAILED, 401).withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/account/AuthSessionController.java	132	of	AuthCode.NOT_AUTHENTICATED, 401
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/account/AuthSessionController.java	134	of	AppError.of(AuthCode.WORKSPACE_SWITCH_FAILED, 403).withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	91	of	AuthCode.AUTH_PRINCIPAL_MODE_INVALID, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	113	of	AuthCode.AUTH_PRINCIPAL_HMAC_REQUIRED, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	135	of	AuthCode.AUTH_PRINCIPAL_MODE_REQUIRED, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	139	of	AuthCode.AUTH_PRINCIPAL_HMAC_REQUIRED, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	147	of	AuthCode.AUTH_PRINCIPAL_EXPIRY_RANGE, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	167	of	AppError.of(AuthCode.AUTH_PRINCIPAL_TEST_FAILED, 500) .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	215	of	AppError.of(AuthCode.AUTH_PRINCIPAL_EXT_USER_INVALID, 400).withDetails(doublePrefixed)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	223	of	AppError.of(AuthCode.AUTH_PRINCIPAL_WS_LOAD_FAILED, 500).withDetails("record not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	238	of	AuthCode.AUTH_KEY_INVALID_WORKSPACE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	89	of	AuthCode.AUTH_PRINCIPAL_MODE_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	111	of	AuthCode.AUTH_PRINCIPAL_HMAC_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	133	of	AuthCode.AUTH_PRINCIPAL_MODE_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	137	of	AuthCode.AUTH_PRINCIPAL_HMAC_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	145	of	AuthCode.AUTH_PRINCIPAL_EXPIRY_RANGE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	161	of	AppError.of(AuthCode.AUTH_PRINCIPAL_TEST_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	209	of	AppError.of(AuthCode.AUTH_PRINCIPAL_EXT_USER_INVALID, 400).withDetails(doublePrefixed)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	217	of	AppError.of(AuthCode.AUTH_PRINCIPAL_WS_LOAD_FAILED, 500).withDetails("record not found")
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantAPIPrincipalController.java	232	of	AuthCode.AUTH_KEY_INVALID_WORKSPACE, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantInvitationController.java	108	of	AppError.of(TenantCode.MEMBER_BIND_INVALID, 400) .withDetails(RequestFields.message("Email", "email"))
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantInvitationController.java	113	of	TenantCode.ROLE_VALUE_INVALID, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantInvitationController.java	119	of	TenantCode.USER_NOT_REGISTERED, 404
@@ -180,23 +180,23 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacEx
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacException.java	150	expression	code, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRequestValidator.java	54	expression	AppError.of(code, 400).withDetails(details)
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantService.java	231	of	TenantCode.BUCKET_NAME_CONFLICT, 400, e.getValue()
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	99	of	SystemCode.USER_LOOKUP_PARAMS, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	103	of	SystemCode.USER_NOT_FOUND, 404
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	194	of	SystemCode.PW_RESET_PARAMS, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	202	of	SystemCode.USER_NOT_FOUND, 404
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	206	of	SystemCode.PW_RESET_SELF, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	228	of	SystemCode.USER_CREATE_PARAMS, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	278	of	SystemCode.KEY_CAPABILITIES_REQUIRED, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	285	of	SystemCode.KEY_EXPIRY_FUTURE, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	302	of	SystemCode.KEY_INVALID_ID, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	307	of	SystemCode.KEY_NOT_FOUND, 404
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	337	expression	"password must be 8-32 characters and must contain uppercase and lowercase letters, numbers, and special characters".equals(policyError) ? SystemCode.PASSWORD_POLICY_COMPLEX : SystemCode.PASSWORD_POLICY_BASE, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	419	of	SystemCode.TASK_QUEUE_UNKNOWN, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	423	of	SystemCode.TASK_STATE_UNKNOWN, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	447	of	SystemCode.TASK_ID_INVALID, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	450	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	456	of	SystemCode.TASK_QUEUE_INVALID, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	458	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	106	of	SystemCode.USER_LOOKUP_PARAMS, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	110	of	SystemCode.USER_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	201	of	SystemCode.PW_RESET_PARAMS, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	209	of	SystemCode.USER_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	213	of	SystemCode.PW_RESET_SELF, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	235	of	SystemCode.USER_CREATE_PARAMS, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	285	of	SystemCode.KEY_CAPABILITIES_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	292	of	SystemCode.KEY_EXPIRY_FUTURE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	309	of	SystemCode.KEY_INVALID_ID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	314	of	SystemCode.KEY_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	344	expression	"password must be 8-32 characters and must contain uppercase and lowercase letters, numbers, and special characters".equals(policyError) ? SystemCode.PASSWORD_POLICY_COMPLEX : SystemCode.PASSWORD_POLICY_BASE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	429	of	SystemCode.TASK_QUEUE_UNKNOWN, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	433	of	SystemCode.TASK_STATE_UNKNOWN, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	460	of	SystemCode.TASK_ID_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	463	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	469	of	SystemCode.TASK_QUEUE_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	471	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	134	of	AppError.of(SystemCode.BIND_INVALID, 400) .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_MALFORMED))
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	150	of	SystemCode.ADDR_REQUIRED, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	154	of	SystemCode.ADDR_BLANK, 400

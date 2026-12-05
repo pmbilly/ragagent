@@ -159,7 +159,7 @@ cd frontend && npm run type-check && npm test
 | `bash scripts/dev/token.sh 8083` | 取测试账号 JWT |
 | `mvn -B -pl app test -Dtest='com.ragagent.session.*'` | 定向测试 |
 | `mvn -B verify` | 全量闸门（格式 + javadoc + 守卫 + 全量测试） |
-| `bash scripts/run-guards.sh` | 63 条架构/契约守卫 |
+| `bash scripts/run-guards.sh` | 64 条架构/契约守卫 |
 | `python3 scripts/dev/test-summary.py` | 测试条数、失败与跳过清单 |
 | `python3 scripts/generators/gen-arch-index.py` | 重新生成 `docs/architecture/packages.md` |
 | `SPRINGDOC_ENABLED=true bash scripts/dev/java-server-up.sh` | 本地打开 Scalar API 文档（`:8083/scalar`） |

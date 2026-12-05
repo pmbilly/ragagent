@@ -36,7 +36,9 @@ import org.yaml.snakeyaml.Yaml;
  * <p>扫描两类来源：</p>
  * <ol>
  *   <li>仓库内 YAML/JSON 资源：内置 Agent/预设、初始化与样例数据集、
- *       {@code deploy/builtin_models.yaml.example}（以及同名的已入库文件）；</li>
+ *       {@code deploy/builtin_models.yaml.example}（以及同名的已入库文件）；
+ *       builtin_models 的<b>空文档</b>（条目全部注释掉）视为未声明、跳过——
+ *       有条目时才受 code 键约束；</li>
  *   <li>代码内默认配置：{@link BuiltinAgentRegistry}、{@link AgentTypePresets} 的输出树，
  *       以及 {@link MemoryTrace} 发给观测端的条目预览。</li>
  * </ol>
@@ -313,6 +315,12 @@ class JsonIdReferenceTest {
     private static void scanBuiltinModels(Path file, List<String> problems) throws IOException {
         Object raw = new Yaml().load(Files.readString(file));
         String source = SourceRoots.repoRoot().relativize(file).toString();
+        if (raw == null) {
+            // 空文档（条目全部被注释、只剩说明文字）＝未声明任何模型：没有 code 键可查，跳过。
+            // 契约不变——一旦文件里出现条目，就必须是 builtin_models 映射 + code 稳定键；
+            // 非空但顶层不是映射（如顶裸列表）依旧在下面报错。
+            return;
+        }
         if (!(raw instanceof Map<?, ?> root)) {
             problems.add(source + ": 顶层不是映射");
             return;
