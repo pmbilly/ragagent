@@ -30,6 +30,7 @@
 - **P3-7 审计展示名**：UI 已存在（平台 `SystemAuditLog`、租户 `TenantMembers` 审计 tab、KB 活动流）。`AuditLogItemVo` 增可选 `actorDisplayName`（`NON_EMPTY`，既有 15 键字节不变）。展示名走 D25 端口反转：`audit.api.AuditActorLookupPort`（audit 声明）+ `auth.adapter.AuditActorLookupAdapter`（auth 实现，username→email 回退），避免 `audit ⇄ auth` 包级环；解析下沉 `AuditActorNameResolver`（一页一次批量 IN，目录失败降级空表）。前端三处优先展示 `actorDisplayName`，顺带修 `TenantMembers` 的 `actor_userId` snake/camel 混用。验收：Audit 定向 21/21、审计相关契约 63/63、前端 861 + `check:api` + type-check 绿；OpenAPI 快照语义 diff 仅新增 `actorDisplayName`。
 - **P3-8 客户头像**：后端 `/viewer` 与 `EmbedViewer` 类型本已带 `avatar`（方案 F-10 的“无消费面”已过时）。本批在 `useEmbedBridge` 增 `viewerAvatar`（identity reset 同步清空），挂件头部在非 hero 态按 `<img :src>` 渲染（空串不占位，`alt/title` 用 displayName），未新增外链放行。验收：前端 862 + type-check + build 绿；source 守卫钉住“只走 img src、不得 v-html”。
 - **P3-9 路由前缀**：`/platform → /console` 的核心改名已在早前批次落地（`rg '/platform'` 面清零）；本批补旧链接兼容层：router catch-all `/platform/:pathMatch(.*)*` → `/console/**` replace；Lite `ragagent_lite_last_path` 的存量 `/platform` 值一次性迁移。新增 2 条源码守卫测试；前端 864 + type-check + build 绿；dev SPA fallback `/console/...` 与 `/platform/...` 均 200（客户端重定向条件就绪）。唯一保留的 `/platform` 字面量就是兼容路由本身。
+- **P3-10 wrapperFiles**：17 条逐文件复核：文件均存在、仍含 Wrapper 手写 `tenant` 条件，计数与 `TenantConditionManifestTest` 一致，无删除项；基线增补 `wrapperFilesReview` 复核注记（只加注记，不增条目）。红态探针：临时给已存在的 favorite Repository 造 1 条假登记 → 测试红（“Repository 租户条件计数与基线不一致”）→ 还原。
 
 ## 🚩 2026-12-05 P1-1 Sa-Token 执行（分支 `v0.12.5`）
 

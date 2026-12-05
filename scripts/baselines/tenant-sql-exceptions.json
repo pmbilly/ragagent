@@ -145,5 +145,9 @@
  "excludedFiles": {
   "backend/app/src/main/java/com/ragagent/agenttools/sql/DatabaseQueryTool.java": "受控 SQL 工具：tenant_id 出现在提示词示例中，不是执行语句",
   "backend/app/src/main/java/com/ragagent/session/qa/tool/AgentToolDataBackends.java": "受控 SQL 工具：运行期传租户参数，不做静态计数"
+ },
+ "wrapperFilesReview": {
+  "date": "2026-12-05",
+  "conclusion": "17 条逐文件复核：文件均存在，且仍含 Wrapper 手写 tenant 条件（计数与 TenantConditionManifestTest 一致）；无删除项。下次复核触发=Repository SQL 改动或 TenantLine 注入面变化。"
  }
 }
