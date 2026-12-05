@@ -15,7 +15,9 @@
     "regenerate-i18n-locales": "tsx src/i18n/regeneratePrunedLocales.ts"
   },
   "dependencies": {
+    "@intlify/core-base": "^11.4.2",
     "@microsoft/fetch-event-source": "^2.0.1",
+    "@ragagent/api-client": "0.0.0",
     "@ragagent/request": "0.1.0",
     "@ragagent/chat-kit": "0.1.0",
     "@ragagent/shared-ui": "0.1.0",
@@ -53,6 +55,7 @@
     "@types/node": "^22.14.0",
     "@vitejs/plugin-vue": "6.0.6",
     "@vitejs/plugin-vue-jsx": "5.1.5",
+    "@vue/compiler-sfc": "^3.5.34",
     "@vue/tsconfig": "^0.9.1",
     "@xmldom/xmldom": "0.9.12",
     "less": "^4.6.4",

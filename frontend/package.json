@@ -3,39 +3,28 @@
   "version": "0.8.0",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "packageManager": "pnpm@10.28.2",
   "scripts": {
-    "postinstall": "patch-package",
-    "dev": "npm run dev -w @ragagent/console",
+    "dev": "pnpm --filter @ragagent/console run dev",
     "gen:api": "openapi-typescript ../backend/app/src/test/resources/contracts/openapi-snapshot.json -o packages/api-client/src/schema.d.ts",
     "check:api": "node scripts/check-api.mjs",
-    "build": "npm run build-only -w @ragagent/console && npm run build-only -w @ragagent/widget",
-    "build-only": "npm run build -w ragagent-frontend",
-    "preview": "npm run preview -w @ragagent/console",
-    "type-check": "npm run type-check -w @ragagent/console && npm run type-check -w @ragagent/widget",
+    "build": "pnpm --filter @ragagent/console run build-only && pnpm --filter @ragagent/widget run build-only",
+    "preview": "pnpm --filter @ragagent/console run preview",
+    "type-check": "pnpm --filter @ragagent/console run type-check && pnpm --filter @ragagent/widget run type-check",
     "test": "tsx --test",
-    "check-i18n": "npm run check-i18n -w @ragagent/console",
+    "check-i18n": "pnpm --filter @ragagent/console run check-i18n",
     "scan-i18n-gaps": "tsx scripts/scan-i18n-gaps.ts",
-    "regenerate-i18n-locales": "npm run regenerate-i18n-locales -w @ragagent/console",
-    "dev:widget": "npm run dev -w @ragagent/widget",
-    "build:console": "npm run build-only -w @ragagent/console",
-    "build:widget": "npm run build-only -w @ragagent/widget"
+    "regenerate-i18n-locales": "pnpm --filter @ragagent/console run regenerate-i18n-locales",
+    "dev:widget": "pnpm --filter @ragagent/widget run dev",
+    "build:console": "pnpm --filter @ragagent/console run build-only",
+    "build:widget": "pnpm --filter @ragagent/widget run build-only"
   },
   "devDependencies": {
     "openapi-typescript": "^7.13.0",
-    "patch-package": "^8.0.1",
-    "tsx": "^4.23.1"
+    "tsx": "^4.23.1",
+    "typescript": "~5.9.3"
   },
   "overrides": {
-    "lightningcss": "none",
-    "esbuild": "^0.25.0",
-    "serialize-javascript": "^7.0.3",
-    "tdesign-icons-vue-next": "0.4.4"
-  },
-  "resolutions": {
     "lightningcss": "none",
     "esbuild": "^0.25.0",
     "serialize-javascript": "^7.0.3",

@@ -50,9 +50,9 @@ stage_backend() {
 stage_frontend() {
   echo "== 前端：Vite 构建 =="
   if [ ! -d "$ROOT/frontend/node_modules" ]; then
-    ( cd "$ROOT/frontend" && npm ci )
+    ( cd "$ROOT/frontend" && pnpm install --frozen-lockfile )
   fi
-  ( cd "$ROOT/frontend" && VITE_IS_DOCKER=true VITE_FRONTEND_VERSION="$VERSION" VITE_FRONTEND_COMMIT="$VERSION" npm run build )
+  ( cd "$ROOT/frontend" && VITE_IS_DOCKER=true VITE_FRONTEND_VERSION="$VERSION" VITE_FRONTEND_COMMIT="$VERSION" pnpm run build )
   rm -rf "$BUILD/ui"
   mkdir -p "$BUILD/ui"
   cp -R "$ROOT/frontend/dist" "$BUILD/ui/dist"

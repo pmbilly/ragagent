@@ -71,13 +71,13 @@ port="${port:-8083}"
 echo
 echo "后端: http://localhost:${port}"
 echo "健康: http://localhost:${port}/health"
-echo "前端: cd frontend && npm run dev   # http://localhost:5173"
+echo "前端: cd frontend && pnpm run dev   # http://localhost:5173"
 
 if [ "${with_frontend}" -eq 1 ]; then
     if [ ! -d frontend/node_modules ]; then
         echo "==> 安装前端依赖（首次）"
-        (cd frontend && npm ci) || exit 1
+        (cd frontend && pnpm install --frozen-lockfile) || exit 1
     fi
     echo "==> 启动前端（Ctrl+C 结束）"
-    cd frontend && exec npm run dev
+    cd frontend && exec pnpm run dev
 fi

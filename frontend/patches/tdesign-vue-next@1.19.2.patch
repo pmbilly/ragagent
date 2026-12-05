@@ -1,7 +1,7 @@
-diff --git a/node_modules/tdesign-vue-next/es/textarea/textarea.mjs b/node_modules/tdesign-vue-next/es/textarea/textarea.mjs
-index c34ad8a..c9cb974 100644
---- a/node_modules/tdesign-vue-next/es/textarea/textarea.mjs
-+++ b/node_modules/tdesign-vue-next/es/textarea/textarea.mjs
+diff --git a/es/textarea/textarea.mjs b/es/textarea/textarea.mjs
+index c34ad8ada14a0028f9280e471d299f44030da14b..c9cb9748b42c9da40e7e2242fd30ed5ac8e2a4b8 100644
+--- a/es/textarea/textarea.mjs
++++ b/es/textarea/textarea.mjs
 @@ -37,6 +37,12 @@ function calcTextareaHeight(targetElement) {
    var _hiddenTextarea;
    var minRows = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;
@@ -15,10 +15,10 @@ index c34ad8a..c9cb974 100644
    if (!hiddenTextarea) {
      hiddenTextarea = document.createElement("textarea");
      document.body.appendChild(hiddenTextarea);
-diff --git a/node_modules/tdesign-vue-next/lib/textarea/textarea.js b/node_modules/tdesign-vue-next/lib/textarea/textarea.js
-index 1e8b45d..52fd801 100644
---- a/node_modules/tdesign-vue-next/lib/textarea/textarea.js
-+++ b/node_modules/tdesign-vue-next/lib/textarea/textarea.js
+diff --git a/lib/textarea/textarea.js b/lib/textarea/textarea.js
+index 1e8b45dcffc96e5bf6f5a56eb3de023c649ae766..52fd801d14927dccb444ba49ea1c01bed7f20465 100644
+--- a/lib/textarea/textarea.js
++++ b/lib/textarea/textarea.js
 @@ -41,6 +41,12 @@ function calcTextareaHeight(targetElement) {
    var _hiddenTextarea;
    var minRows = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;

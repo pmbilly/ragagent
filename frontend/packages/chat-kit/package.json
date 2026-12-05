@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@microsoft/fetch-event-source": "^2.0.1",
+    "@ragagent/api-client": "0.0.0",
     "@ragagent/request": "0.1.0",
     "@ragagent/shared-ui": "0.1.0",
     "@ragagent/shared-utils": "0.1.0",
@@ -20,6 +21,7 @@
     "dompurify": "^3.4.11",
     "highlight.js": "^11.11.1",
     "jszip": "3.10.1",
+    "katex": "^0.16.45",
     "marked": "^17.0.5",
     "marked-katex-extension": "^5.1.8",
     "mermaid": "^11.15.0",
@@ -30,5 +32,11 @@
     "vue-i18n": "^11.4.2",
     "vue-router": "^4.5.0",
     "xlsx": "file:../../vendor/xlsx-0.20.2.tgz"
+  },
+  "devDependencies": {
+    "@vue/compiler-sfc": "^3.5.34",
+    "@xmldom/xmldom": "0.9.12",
+    "typescript": "~6.0.3",
+    "vite": "^7.3.5"
   }
 }

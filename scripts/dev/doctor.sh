@@ -156,7 +156,7 @@ fi
 if [ -d frontend/node_modules ]; then
     ok "前端依赖已安装"
 else
-    note "前端依赖未安装" "cd frontend && npm ci"
+    note "前端依赖未安装" "cd frontend && pnpm install --frozen-lockfile"
 fi
 
 echo

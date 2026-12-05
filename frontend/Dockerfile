@@ -1,6 +1,6 @@
-# Production image — two-stage build (no host-side npm required).
+# Production image — two-stage build (no host-side pnpm required).
 # Mirrors scripts/build_frontend_dist.sh:
-#   npm ci + VITE_IS_DOCKER=true + VITE_FRONTEND_COMMIT
+#   pnpm install --frozen-lockfile + VITE_IS_DOCKER=true + VITE_FRONTEND_COMMIT
 #
 # Dist is architecture-independent. The builder uses $BUILDPLATFORM so
 # multi-arch CI (linux/amd64,linux/arm64) compiles Vite once on the runner
@@ -11,7 +11,7 @@
 #     -t ragagent-ui:latest \
 #     frontend/
 #
-# Optional npm mirror (e.g. corporate registry):
+# Optional npm registry mirror (e.g. corporate registry):
 #   --build-arg NPM_REGISTRY=https://registry.npmmirror.com
 #
 # Docker Desktop with a small VM:
@@ -34,23 +34,26 @@ ENV VITE_IS_DOCKER=true
 # Vite production builds of this SPA routinely exceed Node's default heap.
 ENV NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE_SIZE}"
 
-# package-lock references file:vendor/xlsx-*.tgz — copy before npm ci.
-# patches/ must be present too: postinstall runs patch-package.
-COPY package.json package-lock.json ./
-COPY patches ./patches
+# pnpm-lock references file:vendor/xlsx-*.tgz — copy before install.
+# patches/ must be present too: pnpm applies patchedDependencies on install.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/console/package.json ./apps/console/
+COPY apps/widget/package.json ./apps/widget/
 COPY packages ./packages
+COPY patches ./patches
 COPY vendor ./vendor
-RUN if [ -n "$NPM_REGISTRY" ]; then \
-      npm ci --registry="$NPM_REGISTRY"; \
+RUN npm install -g pnpm@10.28.2 && \
+    if [ -n "$NPM_REGISTRY" ]; then \
+      pnpm install --frozen-lockfile --registry="$NPM_REGISTRY"; \
     else \
-      npm ci; \
+      pnpm install --frozen-lockfile; \
     fi
 
 COPY . .
-# After npm ci so a new commit hash does not bust the dependency layer.
+# After install so a new commit hash does not bust the dependency layer.
 ARG VITE_FRONTEND_COMMIT=unknown
 ENV VITE_FRONTEND_COMMIT=${VITE_FRONTEND_COMMIT}
-RUN npm run build
+RUN pnpm run build
 
 # ---------------------------------------------------------------------------
 # Stage 2: nginx runtime

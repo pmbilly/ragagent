@@ -155,7 +155,7 @@ docker compose up -d
 bash scripts/dev/java-server-up.sh
 
 # 5) 启动前端（:5173，/api 代理到 8083）
-cd frontend && npm ci && npm run dev
+cd frontend && pnpm install --frozen-lockfile && pnpm run dev
 ```
 
 起服前可以先体检，缺什么会直接给修复命令：
@@ -282,7 +282,7 @@ mvn -B -pl app test -Dtest='com.ragagent.session.*'
 bash scripts/run-guards.sh
 
 # 前端：类型检查 + 单测
-cd frontend && npm run type-check && npm test
+cd frontend && pnpm run type-check && pnpm test
 ```
 
 **质量保障**
@@ -296,7 +296,7 @@ cd frontend && npm run type-check && npm test
 **参与贡献**
 
 1. 从 `main` 切出特性分支，保持提交粒度可回滚；
-2. 提交前本地跑通 `bash scripts/dev/fast-check.sh`；PR/发布前跑 `mvn -B clean verify`（与 CI 同口径）与前端 `npm run type-check && npm test`；
+2. 提交前本地跑通 `bash scripts/dev/fast-check.sh`；PR/发布前跑 `mvn -B clean verify`（与 CI 同口径）与前端 `pnpm run type-check && pnpm test`；
 3. 涉及 HTTP 契约的改动，请同步前端类型并重录契约金片；
 4. 新增依赖请登记到根 `pom.xml` 的 `<properties>` + `<dependencyManagement>`（版本唯一来源），不要写在模块 pom 里。
 
