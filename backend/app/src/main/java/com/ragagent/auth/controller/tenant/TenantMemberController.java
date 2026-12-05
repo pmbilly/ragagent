@@ -90,7 +90,7 @@ public class TenantMemberController {
         TenantMemberReadService.PreparedResponse r = readService.addByEmail(
                 trimToEmpty(email), tenantId, role, invitedBy);
         return org.springframework.http.ResponseEntity.status(r.status())
-                .body(AuthAssembler.toMemberVo(r.body()));
+                .body(AuthAssembler.INSTANCE.toMemberVo(r.body()));
     }
 
     /** PUT /tenants/{id}/members/{userId}（Owner+，改角色；ErrLastOwner → 409） */

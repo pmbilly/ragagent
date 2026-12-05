@@ -34,18 +34,24 @@ import com.ragagent.auth.dto.tenant.TenantRowView;
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantRole;
 import java.util.List;
+import org.mapstruct.IterableMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
+import org.mapstruct.NullValueMappingStrategy;
+import org.mapstruct.factory.Mappers;
 
-/** 认证域响应 DTO 到 HTTP VO 的装配。 */
-public final class AuthAssembler {
+/** 认证域响应 DTO 到 HTTP VO 的装配（MapStruct）。 */
+@Mapper
+public interface AuthAssembler {
 
-    private AuthAssembler() {
-    }
+    AuthAssembler INSTANCE = Mappers.getMapper(AuthAssembler.class);
 
     /**
      * 登录响应组装规则：active tenant 按 membership 角色决定秘密字段是否输出。
      * 接受 Object 入口，控制器不 import 实体。
      */
-    public static AuthLoginResponse toAuthLoginResponse(Object user, TenantRowView activeTenant,
+    static AuthLoginResponse toAuthLoginResponse(Object user, TenantRowView activeTenant,
             List<Membership> memberships, String token, String refreshToken) {
         TenantResponse tenantResp = null;
         if (activeTenant != null) {
@@ -61,7 +67,7 @@ public final class AuthAssembler {
      *
      * <p>登录响应与 switch-tenant 响应共用同一「active tenant 秘密字段裁剪」口径。</p>
      */
-    public static String membershipRoleForTenant(List<Membership> memberships, long tenantId) {
+    static String membershipRoleForTenant(List<Membership> memberships, long tenantId) {
         if (memberships == null) {
             return "";
         }
@@ -74,203 +80,66 @@ public final class AuthAssembler {
     }
 
     /** 装配认证配置。 */
-    public static AuthConfigRespVo toAuthConfigVo(AuthConfigResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new AuthConfigRespVo(
-                src.complexPasswordEnabled(), src.registrationMode(), src.edition());
-    }
+    AuthConfigRespVo toAuthConfigVo(AuthConfigResponse src);
 
     /** 装配登录响应；用户字段按实体投影原样透传。 */
-    public static AuthLoginRespVo toLoginVo(AuthLoginResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new AuthLoginRespVo(
-                src.user(),
-                toTenantVo(src.activeTenant()),
-                toMembershipVoList(src.memberships()),
-                src.token(),
-                src.refreshToken());
-    }
+    AuthLoginRespVo toLoginVo(AuthLoginResponse src);
 
     /** 装配当前用户视图。 */
-    public static CurrentUserRespVo toCurrentUserVo(CurrentUserResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new CurrentUserRespVo(
-                toCapabilitiesVo(src.capabilities()),
-                toMembershipVoList(src.memberships()),
-                src.preferenceDefaults(),
-                toTenantVo(src.tenant()),
-                src.tenantRequired(),
-                toUserInfoVo(src.user()));
-    }
+    CurrentUserRespVo toCurrentUserVo(CurrentUserResponse src);
 
-    /** 装配用户信息。 */
-    public static UserInfoVo toUserInfoVo(UserInfo src) {
-        if (src == null) {
-            return null;
-        }
-        return new UserInfoVo(
-                src.id(),
-                src.username(),
-                src.email(),
-                src.avatar(),
-                IdCodec.format(src.tenantId()),
-                src.isActive(),
-                src.canAccessAllTenants(),
-                src.isSystemAdmin(),
-                src.preferences(),
-                src.createdAt(),
-                src.updatedAt());
-    }
+    /** 装配用户信息；{@code tenantId} 经 IdCodec 转字符串。 */
+    @Mapping(target = "tenantId", qualifiedByName = "longIdToString")
+    UserInfoVo toUserInfoVo(UserInfo src);
 
     /** 装配租户投影；秘密字段的可见性已由源 DTO 决定。 */
-    public static TenantRespVo toTenantVo(TenantResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new TenantRespVo(
-                src.id(),
-                src.name(),
-                src.description(),
-                src.status(),
-                src.retrieverEngines(),
-                src.business(),
-                src.storageQuota(),
-                src.storageUsed(),
-                src.contextConfig(),
-                src.webSearchConfig(),
-                src.parserEngineConfig(),
-                src.credentials(),
-                src.storageEngineConfig(),
-                src.chatHistoryConfig(),
-                src.retrievalConfig(),
-                src.memoryConfig(),
-                src.createdAt(),
-                src.updatedAt(),
-                src.deletedAt());
-    }
+    TenantRespVo toTenantVo(TenantResponse src);
 
     /** 装配令牌对。 */
-    public static TokenPairRespVo toTokenPairVo(TokenPairResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new TokenPairRespVo(src.token(), src.refreshToken());
-    }
+    TokenPairRespVo toTokenPairVo(TokenPairResponse src);
 
     /** 装配邀请查询结果。 */
-    public static InvitationLookupRespVo toInvitationLookupVo(InvitationLookupResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new InvitationLookupRespVo(
-                src.tenantId(), src.tenantName(), src.role(), src.expiresAt());
-    }
+    InvitationLookupRespVo toInvitationLookupVo(InvitationLookupResponse src);
 
     /** 装配 OIDC 配置。 */
-    public static OidcConfigRespVo toOidcConfigVo(OidcConfigResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new OidcConfigRespVo(src.enabled(), src.providerDisplayName());
-    }
+    OidcConfigRespVo toOidcConfigVo(OidcConfigResponse src);
 
     /** 装配 OIDC 授权地址。 */
-    public static OidcAuthUrlRespVo toOidcAuthUrlVo(OidcAuthUrlResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new OidcAuthUrlRespVo(
-                src.providerDisplayName(), src.authorizationUrl(), src.state());
-    }
+    OidcAuthUrlRespVo toOidcAuthUrlVo(OidcAuthUrlResponse src);
 
     /** 装配成员投影。 */
-    public static TenantMemberRespVo toMemberVo(TenantMemberResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new TenantMemberRespVo(
-                src.userId(),
-                src.email(),
-                src.username(),
-                src.avatar(),
-                src.role(),
-                src.status(),
-                src.invitedBy(),
-                src.joinedAt());
-    }
+    TenantMemberRespVo toMemberVo(TenantMemberResponse src);
 
     /** 装配邀请投影。 */
-    public static TenantInvitationRespVo toInvitationVo(TenantInvitationResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new TenantInvitationRespVo(
-                src.id(),
-                src.tenantId(),
-                src.tenantName(),
-                src.inviteeUserId(),
-                src.inviteeEmail(),
-                src.inviteeName(),
-                src.invitedBy(),
-                src.inviterEmail(),
-                src.inviterName(),
-                src.role(),
-                src.status(),
-                src.message(),
-                src.expiresAt(),
-                src.respondedAt(),
-                src.createdAt(),
-                src.inviteUrl(),
-                src.isShareLink(),
-                src.acceptedCount());
-    }
+    TenantInvitationRespVo toInvitationVo(TenantInvitationResponse src);
 
     /** 装配 API 主体配置。 */
-    public static APIPrincipalConfigRespVo toApiPrincipalConfigVo(APIPrincipalDtos.APIPrincipalConfigResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new APIPrincipalConfigRespVo(
-                src.mode(),
-                src.directHeaderName(),
-                src.signedTokenHeaderName(),
-                src.requireDirectHeader(),
-                src.hasHmacSecret());
-    }
+    APIPrincipalConfigRespVo toApiPrincipalConfigVo(APIPrincipalDtos.APIPrincipalConfigResponse src);
 
     /** 装配 API 主体测试令牌。 */
-    public static APIPrincipalTestTokenRespVo toApiPrincipalTestTokenVo(
-            APIPrincipalDtos.APIPrincipalTestTokenResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new APIPrincipalTestTokenRespVo(
-                src.token(),
-                src.headerName(),
-                src.expiresInSeconds(),
-                src.expiresAtUnix(),
-                src.externalUserId());
+    APIPrincipalTestTokenRespVo toApiPrincipalTestTokenVo(
+            APIPrincipalDtos.APIPrincipalTestTokenResponse src);
+
+    /** 装配能力视图。 */
+    UserCapabilitiesVo toCapabilitiesVo(UserCapabilities src);
+
+    /** 装配成员视图；{@code tenantId} 经 IdCodec 转字符串。 */
+    @Mapping(target = "tenantId", qualifiedByName = "boxedIdToString")
+    MembershipVo toMembershipVo(Membership src);
+
+    /** 装配成员视图列表；null → null。 */
+    @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_NULL)
+    List<MembershipVo> toMembershipVoList(List<Membership> src);
+
+    /** long id → 十进制字符串。 */
+    @Named("longIdToString")
+    default String longIdToString(long id) {
+        return IdCodec.format(id);
     }
 
-    private static UserCapabilitiesVo toCapabilitiesVo(UserCapabilities src) {
-        if (src == null) {
-            return null;
-        }
-        return new UserCapabilitiesVo(src.autoAcceptInvitation(), src.canCreateTenant());
-    }
-
-    private static List<MembershipVo> toMembershipVoList(List<Membership> src) {
-        if (src == null) {
-            return null;
-        }
-        return src.stream()
-                .map(m -> m == null ? null : new MembershipVo(IdCodec.format(m.tenantId()), m.tenantName(), m.role()))
-                .toList();
+    /** Long id → 十进制字符串（null → 空串）。 */
+    @Named("boxedIdToString")
+    default String boxedIdToString(Long id) {
+        return IdCodec.format(id);
     }
 }

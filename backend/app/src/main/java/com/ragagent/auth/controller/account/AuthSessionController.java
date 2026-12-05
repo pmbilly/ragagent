@@ -103,7 +103,7 @@ public class AuthSessionController {
             throw new BizException(AppError.of(AuthCode.TOKEN_REFRESH_FAILED, 401).withDetails(e.getMessage()));
         }
         return ResponseEntity.ok(
-                AuthAssembler.toTokenPairVo(new TokenPairResponse(tokens[0], tokens[1])));
+                AuthAssembler.INSTANCE.toTokenPairVo(new TokenPairResponse(tokens[0], tokens[1])));
     }
 
     // ── switch-tenant ──
@@ -133,7 +133,7 @@ public class AuthSessionController {
         } catch (UserSessionService.SwitchTenantException e) {
             throw new BizException(AppError.of(AuthCode.WORKSPACE_SWITCH_FAILED, 403).withDetails(e.getMessage()));
         }
-        return ResponseEntity.ok(AuthAssembler.toLoginVo(new AuthLoginResponse(result.user(),
+        return ResponseEntity.ok(AuthAssembler.INSTANCE.toLoginVo(new AuthLoginResponse(result.user(),
                 activeTenantResponse(result), result.memberships(), result.token(), result.refreshToken())));
     }
 

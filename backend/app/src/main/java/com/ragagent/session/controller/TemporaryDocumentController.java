@@ -133,7 +133,7 @@ throw BizException.of(SessionCode.TEMP_AUDIO_DISABLED, 400);
                     file.getOriginalFilename(), file.getContentType(), file.getSize(), data,
                     options);
             return ResponseEntity.status(HttpStatus.ACCEPTED)
-                    .body(SessionAssembler.toTemporaryDocumentVo(TemporaryDocumentResponse.from(document)));
+                    .body(SessionAssembler.INSTANCE.toTemporaryDocumentVo(TemporaryDocumentResponse.from(document)));
         } catch (BizException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -159,7 +159,7 @@ throw BizException.of(SessionCode.TEMP_BODY_TOO_LARGE, 400);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
-        return ResponseEntity.ok(SessionAssembler.toTemporaryDocumentVoList(
+        return ResponseEntity.ok(SessionAssembler.INSTANCE.toTemporaryDocumentVoList(
                 temporaryDocuments.list(currentTenantId(), sid).stream()
                         .map(TemporaryDocumentResponse::from).toList()));
     }
@@ -182,7 +182,7 @@ throw BizException.of(SessionCode.TEMP_BODY_TOO_LARGE, 400);
         if (document == null) {
             throw BizException.of(SessionCode.TEMP_ATTACHMENT_NOT_FOUND, 404);
         }
-        return ResponseEntity.ok(SessionAssembler.toTemporaryDocumentVo(
+        return ResponseEntity.ok(SessionAssembler.INSTANCE.toTemporaryDocumentVo(
                 TemporaryDocumentResponse.from(document)));
     }
 

@@ -77,7 +77,7 @@ public class StorageBackendController {
     public ResponseEntity<StorageBackendRespVo> create(
             @NonNullBody @RequestBody @Valid StorageBackendRequest request) {
         long tenantId = tenantId();
-        return ResponseEntity.status(HttpStatus.CREATED).body(StorageBackendAssembler.toVo(
+        return ResponseEntity.status(HttpStatus.CREATED).body(StorageBackendAssembler.INSTANCE.toVo(
                 readService.createResponse(
                         tenantId, request.name(), request.provider(), request.config(), request.status())));
     }
@@ -87,7 +87,7 @@ public class StorageBackendController {
     public ResponseEntity<StorageBackendListRespVo> list() {
         long tenantId = tenantId();
         return ResponseEntity.ok(new StorageBackendListRespVo(
-                StorageBackendAssembler.toVoList(readService.listResponses(tenantId)),
+                StorageBackendAssembler.INSTANCE.toVoList(readService.listResponses(tenantId)),
                 tenantId == 0 ? null : service.tenantDefaultBackendId(tenantId)));
     }
 
@@ -98,7 +98,7 @@ public class StorageBackendController {
         if (backend == null) {
             throw BizException.of(StorageCode.NOT_FOUND, 404);
         }
-        return ResponseEntity.ok(StorageBackendAssembler.toVo(backend));
+        return ResponseEntity.ok(StorageBackendAssembler.INSTANCE.toVo(backend));
     }
 
     @PutMapping("/{id}")
@@ -111,7 +111,7 @@ public class StorageBackendController {
         if (updated == null) {
             throw BizException.of(StorageCode.NOT_FOUND, 404);
         }
-        return ResponseEntity.ok(StorageBackendAssembler.toVo(updated));
+        return ResponseEntity.ok(StorageBackendAssembler.INSTANCE.toVo(updated));
     }
 
     @DeleteMapping("/{id}")

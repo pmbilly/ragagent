@@ -83,7 +83,7 @@ public class WebSearchProviderController {
 
     @GetMapping("/types")
     public ResponseEntity<List<WebSearchProviderTypeVo>> listProviderTypes() {
-        return ResponseEntity.ok(WebSearchAssembler.toTypeVoList(WebSearchProviderTypes.all()));
+        return ResponseEntity.ok(WebSearchAssembler.INSTANCE.toTypeVoList(WebSearchProviderTypes.all()));
     }
 
     // ── POST /test（Admin+）：原始凭据连通性 ───────────────────────────
@@ -117,13 +117,13 @@ public class WebSearchProviderController {
             log.warn("Failed to create web search provider", e);
             throw BizException.of(WebSearchCode.CREATE_FAILED, 500);
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(WebSearchAssembler.toProviderVo(created));
+        return ResponseEntity.status(HttpStatus.CREATED).body(WebSearchAssembler.INSTANCE.toProviderVo(created));
     }
 
     @GetMapping
     public ResponseEntity<List<WebSearchProviderRespVo>> listProviders() {
         long tenantId = requireTenant();
-        return ResponseEntity.ok(WebSearchAssembler.toProviderVoList(
+        return ResponseEntity.ok(WebSearchAssembler.INSTANCE.toProviderVoList(
                 service.listResponses(tenantId, canViewIntegrationSecrets())));
     }
 
@@ -135,7 +135,7 @@ public class WebSearchProviderController {
         if (provider == null) {
             throw notFoundPure(WebSearchCode.NOT_FOUND);
         }
-        return ResponseEntity.ok(WebSearchAssembler.toProviderVo(provider));
+        return ResponseEntity.ok(WebSearchAssembler.INSTANCE.toProviderVo(provider));
     }
 
     /** 更新请求：无 required 字段；merge 规则见 service。 */
@@ -164,7 +164,7 @@ public class WebSearchProviderController {
         if (updated == null) {
             throw notFoundPure(WebSearchCode.NOT_FOUND);
         }
-        return ResponseEntity.ok(WebSearchAssembler.toProviderVo(updated));
+        return ResponseEntity.ok(WebSearchAssembler.INSTANCE.toProviderVo(updated));
     }
 
     @DeleteMapping("/{id}")

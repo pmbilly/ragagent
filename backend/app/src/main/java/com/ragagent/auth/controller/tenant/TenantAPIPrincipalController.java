@@ -67,7 +67,7 @@ public class TenantAPIPrincipalController {
     public APIPrincipalConfigRespVo getAPIPrincipalConfig(@PathVariable String id) {
         long tenantId = parseTenantId(id);
         TenantRowView tenant = loadTenant(tenantId);
-        return AuthAssembler.toApiPrincipalConfigVo(configForResponse(tenant.apiPrincipalConfigValue()));
+        return AuthAssembler.INSTANCE.toApiPrincipalConfigVo(configForResponse(tenant.apiPrincipalConfigValue()));
     }
 
     /** PUT /tenants/{id}/api-principal-config（Owner+；*** = 保留存量密钥） */
@@ -113,7 +113,7 @@ public class TenantAPIPrincipalController {
         tenant.setApiPrincipalConfigValue(cfg);
 
         TenantRowView updated = tenantService.updateTenant(tenant);
-        return AuthAssembler.toApiPrincipalConfigVo(configForResponse(updated.apiPrincipalConfigValue()));
+        return AuthAssembler.INSTANCE.toApiPrincipalConfigVo(configForResponse(updated.apiPrincipalConfigValue()));
     }
 
     /** POST /tenants/{id}/api-principal-test-token（Owner+；HS256，TTL 15min 缺省 / 1h 上限） */
@@ -162,7 +162,7 @@ public class TenantAPIPrincipalController {
                     .withDetails(e.getMessage()));
         }
 
-        return AuthAssembler.toApiPrincipalTestTokenVo(new APIPrincipalTestTokenResponse(
+        return AuthAssembler.INSTANCE.toApiPrincipalTestTokenVo(new APIPrincipalTestTokenResponse(
                 token,
                 DEFAULT_TOKEN_HEADER,
                 (int) ttl.getSeconds(),

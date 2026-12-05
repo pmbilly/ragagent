@@ -52,14 +52,14 @@ public class ModelCredentialsController {
         }
         if (req.apiKey() == null && req.appSecret() == null) {
             try {
-                return ResponseEntity.ok(ModelAssembler.toCredentialsVo(
+                return ResponseEntity.ok(ModelAssembler.INSTANCE.toCredentialsVo(
                         modelService.credentialsResponse(id)));
             } catch (ModelNotFoundException e) {
                 throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
             }
         }
         try {
-            return ResponseEntity.ok(ModelAssembler.toCredentialsVo(
+            return ResponseEntity.ok(ModelAssembler.INSTANCE.toCredentialsVo(
                     modelService.updateCredentialsResponse(id, req.apiKey(), req.appSecret())));
         } catch (ModelNotFoundException e) {
             throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);

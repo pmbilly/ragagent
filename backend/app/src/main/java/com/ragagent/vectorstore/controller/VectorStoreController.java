@@ -66,7 +66,7 @@ public class VectorStoreController {
 
     @GetMapping("/types")
     public ResponseEntity<List<VectorStoreTypeVo>> listStoreTypes() {
-        return ResponseEntity.ok(VectorStoreAssembler.toTypeVoList(catalog.descriptors()));
+        return ResponseEntity.ok(VectorStoreAssembler.INSTANCE.toTypeVoList(catalog.descriptors()));
     }
 
     @PostMapping("/test")
@@ -87,14 +87,14 @@ public class VectorStoreController {
         var created = service.createResponse(tenantId, request.name(), request.engineType(),
                 request.connectionConfig() == null ? new ConnectionConfig() : request.connectionConfig(),
                 request.indexConfig() == null ? new IndexConfig() : request.indexConfig());
-        return ResponseEntity.status(HttpStatus.CREATED).body(VectorStoreAssembler.toVo(created));
+        return ResponseEntity.status(HttpStatus.CREATED).body(VectorStoreAssembler.INSTANCE.toVo(created));
     }
 
     /** env stores 在前、DB stores 在后（合并顺序固定） */
     @GetMapping
     public ResponseEntity<List<VectorStoreRespVo>> listStores() {
         long tenantId = requireTenant();
-        return ResponseEntity.ok(VectorStoreAssembler.toVoList(service.listResponses(tenantId)));
+        return ResponseEntity.ok(VectorStoreAssembler.INSTANCE.toVoList(service.listResponses(tenantId)));
     }
 
     @GetMapping("/{id}")
@@ -104,7 +104,7 @@ public class VectorStoreController {
         if (response == null) {
             throw notFoundPure();
         }
-        return ResponseEntity.ok(VectorStoreAssembler.toVo(response));
+        return ResponseEntity.ok(VectorStoreAssembler.INSTANCE.toVo(response));
     }
 
     @PutMapping("/{id}")
@@ -121,7 +121,7 @@ public class VectorStoreController {
         if (result == null) {
             throw notFoundPure();
         }
-        return ResponseEntity.ok(VectorStoreAssembler.toVo(result));
+        return ResponseEntity.ok(VectorStoreAssembler.INSTANCE.toVo(result));
     }
 
     @DeleteMapping("/{id}")

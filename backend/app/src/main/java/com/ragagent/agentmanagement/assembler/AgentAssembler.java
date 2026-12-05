@@ -4,44 +4,34 @@ import com.ragagent.agentmanagement.controller.vo.AgentListRespVo;
 import com.ragagent.agentmanagement.controller.vo.AgentViewRespVo;
 import com.ragagent.agentmanagement.dto.AgentResponses;
 import com.ragagent.agentmanagement.dto.AgentView;
+import java.util.ArrayList;
 import java.util.List;
+import org.mapstruct.Mapper;
+import org.mapstruct.factory.Mappers;
 
-/** 智能体视图到 HTTP VO 的装配。 */
-public final class AgentAssembler {
+/** 智能体视图到 HTTP VO 的装配（MapStruct）。 */
+@Mapper
+public interface AgentAssembler {
 
-    private AgentAssembler() {
-    }
+    AgentAssembler INSTANCE = Mappers.getMapper(AgentAssembler.class);
 
     /** 装配单个智能体。 */
-    public static AgentViewRespVo toVo(AgentView src) {
-        if (src == null) {
-            return null;
-        }
-        return new AgentViewRespVo(
-                src.id(),
-                src.name(),
-                src.description(),
-                src.avatar(),
-                src.builtin(),
-                src.tenantId(),
-                src.createdBy(),
-                src.config(),
-                src.createdAt(),
-                src.updatedAt(),
-                src.deletedAt(),
-                src.creatorName());
-    }
+    AgentViewRespVo toVo(AgentView src);
 
-    /** 批量装配，保持原有顺序。 */
-    public static List<AgentViewRespVo> toVoList(List<AgentView> src) {
+    /** 批量装配，保持原有顺序；null → null。 */
+    default List<AgentViewRespVo> toVoList(List<AgentView> src) {
         if (src == null) {
             return null;
         }
-        return src.stream().map(AgentAssembler::toVo).toList();
+        List<AgentViewRespVo> out = new ArrayList<>(src.size());
+        for (AgentView item : src) {
+            out.add(toVo(item));
+        }
+        return out;
     }
 
     /** 装配清单载荷；{@code disabledOwnAgentIds} 的空值兜底已在构造侧完成。 */
-    public static AgentListRespVo toListVo(AgentResponses.AgentListPayload src) {
+    default AgentListRespVo toListVo(AgentResponses.AgentListPayload src) {
         if (src == null) {
             return null;
         }

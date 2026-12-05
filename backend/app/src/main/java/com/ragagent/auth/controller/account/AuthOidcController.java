@@ -66,7 +66,7 @@ public class AuthOidcController {
         String providerDisplayName = oidcConfig == null ? ""
                 : UnicodeText.trim(oidcConfig.getProviderDisplayName());
         return ResponseEntity.ok(
-                AuthAssembler.toOidcConfigVo(new OidcConfigResponse(enabled, providerDisplayName)));
+                AuthAssembler.INSTANCE.toOidcConfigVo(new OidcConfigResponse(enabled, providerDisplayName)));
     }
 
     // ── GET /oidc/url ───────────────────────────────────────────────────────
@@ -82,7 +82,7 @@ public class AuthOidcController {
         OidcService.AuthorizationUrl result = authorizationUrlOr403(trimmed);
         // 绑定 state nonce 到浏览器，防授权码被重放到受害者回调
         setOidcNonceCookie(request, response, result.nonce());
-        return ResponseEntity.ok(AuthAssembler.toOidcAuthUrlVo(new OidcAuthUrlResponse(
+        return ResponseEntity.ok(AuthAssembler.INSTANCE.toOidcAuthUrlVo(new OidcAuthUrlResponse(
                 result.providerDisplayName(), result.authorizationUrl(), result.state())));
     }
 

@@ -4,94 +4,49 @@ import com.ragagent.channel.controller.vo.ImChannelOverviewRespVo;
 import com.ragagent.channel.controller.vo.ImChannelRowRespVo;
 import com.ragagent.channel.controller.vo.ImChannelSummaryRespVo;
 import com.ragagent.channel.dto.ImChannelRows;
+import java.util.ArrayList;
 import java.util.List;
+import org.mapstruct.Mapper;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
 
-/** IM 渠道响应 DTO 到 HTTP VO 的装配。 */
-public final class ImChannelAssembler {
+/** IM 渠道响应 DTO 到 HTTP VO 的装配（MapStruct）。 */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.ERROR)
+public interface ImChannelAssembler {
 
-    private ImChannelAssembler() {
-    }
+    ImChannelAssembler INSTANCE = Mappers.getMapper(ImChannelAssembler.class);
 
     /** 装配渠道资源行。 */
-    public static ImChannelRowRespVo toChannelVo(ImChannelRows.ChannelRow src) {
-        if (src == null) {
-            return null;
-        }
-        return new ImChannelRowRespVo(
-                src.id(),
-                src.tenantId(),
-                src.agentId(),
-                src.platform(),
-                src.name(),
-                src.enabled(),
-                src.mode(),
-                src.outputMode(),
-                src.knowledgeBaseId(),
-                src.botIdentity(),
-                src.sessionMode(),
-                src.credentials(),
-                src.createdAt(),
-                src.updatedAt(),
-                src.deletedAt());
-    }
+    ImChannelRowRespVo toChannelVo(ImChannelRows.ChannelRow src);
 
     /** 装配渠道列表行。 */
-    public static ImChannelSummaryRespVo toSummaryVo(ImChannelRows.ChannelSummary src) {
-        if (src == null) {
-            return null;
-        }
-        return new ImChannelSummaryRespVo(
-                src.id(),
-                src.tenantId(),
-                src.agentId(),
-                src.platform(),
-                src.name(),
-                src.enabled(),
-                src.mode(),
-                src.outputMode(),
-                src.knowledgeBaseId(),
-                src.botIdentity(),
-                src.sessionMode(),
-                src.credentialsConfigured(),
-                src.createdAt(),
-                src.updatedAt());
-    }
+    ImChannelSummaryRespVo toSummaryVo(ImChannelRows.ChannelSummary src);
 
     /** 装配跨 agent 总览行。 */
-    public static ImChannelOverviewRespVo toOverviewVo(ImChannelRows.ChannelOverview src) {
-        if (src == null) {
-            return null;
-        }
-        return new ImChannelOverviewRespVo(
-                src.id(),
-                src.tenantId(),
-                src.agentId(),
-                src.agentName(),
-                src.platform(),
-                src.name(),
-                src.enabled(),
-                src.mode(),
-                src.outputMode(),
-                src.sessionMode(),
-                src.botIdentity(),
-                src.createdAt(),
-                src.updatedAt());
-    }
+    ImChannelOverviewRespVo toOverviewVo(ImChannelRows.ChannelOverview src);
 
-    /** 批量装配总览行，保持原有顺序。 */
-    public static List<ImChannelOverviewRespVo> toOverviewVoList(
+    /** 批量装配总览行，保持原有顺序；null → null。 */
+    default List<ImChannelOverviewRespVo> toOverviewVoList(
             List<ImChannelRows.ChannelOverview> src) {
         if (src == null) {
             return null;
         }
-        return src.stream().map(ImChannelAssembler::toOverviewVo).toList();
+        List<ImChannelOverviewRespVo> out = new ArrayList<>(src.size());
+        for (ImChannelRows.ChannelOverview item : src) {
+            out.add(toOverviewVo(item));
+        }
+        return out;
     }
 
-    /** 批量装配列表行，保持原有顺序。 */
-    public static List<ImChannelSummaryRespVo> toSummaryVoList(List<ImChannelRows.ChannelSummary> src) {
+    /** 批量装配列表行，保持原有顺序；null → null。 */
+    default List<ImChannelSummaryRespVo> toSummaryVoList(List<ImChannelRows.ChannelSummary> src) {
         if (src == null) {
             return null;
         }
-        return src.stream().map(ImChannelAssembler::toSummaryVo).toList();
+        List<ImChannelSummaryRespVo> out = new ArrayList<>(src.size());
+        for (ImChannelRows.ChannelSummary item : src) {
+            out.add(toSummaryVo(item));
+        }
+        return out;
     }
 }

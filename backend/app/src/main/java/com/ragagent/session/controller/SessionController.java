@@ -171,7 +171,7 @@ public class SessionController {
         result = sessionService.listSessions(
                 SessionListQuery.of(keyword, source, agentId, p, size));
 
-        return SessionAssembler.toSessionListVo(new SessionListResponse(
+        return SessionAssembler.INSTANCE.toSessionListVo(new SessionListResponse(
                 result.items(), result.page(), result.pageSize(), result.total()));
     }
 
@@ -467,7 +467,7 @@ public class SessionController {
         for (int i = 0; i < artifacts.size(); i++) {
             items.add(ArtifactView.of(i, artifacts.get(i)));
         }
-        return SessionAssembler.toArtifactVoList(items);
+        return SessionAssembler.INSTANCE.toArtifactVoList(items);
     }
 
 

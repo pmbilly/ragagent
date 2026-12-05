@@ -412,7 +412,7 @@ public class ModelDebugController {
                                                          Object rawResponse, String error,
                                                          ModelDebugObservations.Builder observations) {
         long elapsedMs = (System.nanoTime() - startedNanos) / 1_000_000;
-        return ResponseEntity.ok(ModelAssembler.toDebugVo(new ModelDebugResult(
+        return ResponseEntity.ok(ModelAssembler.INSTANCE.toDebugVo(new ModelDebugResult(
                 error == null, elapsedMs, error, request, rawResponse, observations.build())));
     }
 

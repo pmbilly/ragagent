@@ -187,7 +187,7 @@ public class TenantInvitationController {
 
         var result = readService.createShareLinkResponse(
                 tenantId, role, invitedBy, message);
-        return ResponseEntity.status(201).body(AuthAssembler.toInvitationVo(result));
+        return ResponseEntity.status(201).body(AuthAssembler.INSTANCE.toInvitationVo(result));
     }
 
     // ── 收件箱（/me/invitations*，登录即可、无角色门） ────────────────────────

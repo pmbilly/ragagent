@@ -70,7 +70,7 @@ public class KnowledgeTagController {
         PageResult<KnowledgeTagWithStats> pageResult =
                 tagService.listTags(kbId, pageValue, pageSizeValue, LogSanitizer.sanitize(keyword));
         return ResponseEntity.ok(PageResult.of(
-                KnowledgeAssembler.toVoList(pageResult.items(), KnowledgeAssembler::toVo),
+                KnowledgeAssembler.toVoList(pageResult.items(), x -> KnowledgeAssembler.INSTANCE.toVo(x)),
                 pageResult.total(), pageResult.page(), pageResult.pageSize()));
     }
 
@@ -96,7 +96,7 @@ public class KnowledgeTagController {
                 LogSanitizer.sanitize(req.name()), LogSanitizer.sanitize(req.color()),
                 req.sortOrder() == null ? 0 : req.sortOrder());
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(KnowledgeAssembler.toVo(KnowledgeTagResponse.from(tag)));
+                .body(KnowledgeAssembler.INSTANCE.toVo(KnowledgeTagResponse.from(tag)));
     }
 
     @PutMapping("/api/admin/v1/knowledge-bases/{id}/tags/{tagId}")
@@ -110,7 +110,7 @@ public class KnowledgeTagController {
 
         String tagId = tagService.resolveTagId(LogSanitizer.sanitize(tagIdParam));
         var tag = tagService.updateTag(tagId, req.name(), req.color(), req.sortOrder());
-        return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeTagResponse.from(tag)));
+        return ResponseEntity.ok(KnowledgeAssembler.INSTANCE.toVo(KnowledgeTagResponse.from(tag)));
     }
 
     @DeleteMapping("/api/admin/v1/knowledge-bases/{id}/tags/{tagId}")

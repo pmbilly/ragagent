@@ -8,231 +8,81 @@ import com.ragagent.knowledge.dto.kb.*;
 import com.ragagent.knowledge.dto.tag.*;
 import java.util.List;
 import java.util.function.Function;
+import org.mapstruct.Mapper;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
 
-/** 知识运营与检索相关响应的装配：只做字段搬运。 */
-public final class KnowledgeAssembler {
+/** 知识运营与检索相关响应的装配（MapStruct；只做字段搬运）。 */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.ERROR)
+public interface KnowledgeAssembler {
 
-    private KnowledgeAssembler() {
-    }
+    KnowledgeAssembler INSTANCE = Mappers.getMapper(KnowledgeAssembler.class);
 
     /** {@code BatchTaskData} -> {@code BatchTaskRespVo}。 */
-    public static BatchTaskRespVo toVo(BatchTaskData src) {
-        if (src == null) {
-            return null;
-        }
-        return new BatchTaskRespVo(
-                src.deletedCount(),
-                src.taskId());
-    }
+    BatchTaskRespVo toVo(BatchTaskData src);
 
     /** {@code FolderMoveResponse} -> {@code FolderMoveRespVo}。 */
-    public static FolderMoveRespVo toVo(FolderMoveResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new FolderMoveRespVo(
-                src.folderPath(),
-                src.movedCount());
-    }
+    FolderMoveRespVo toVo(FolderMoveResponse src);
 
     /** {@code KnowledgeMoveProgress} -> {@code KnowledgeMoveProgressRespVo}。 */
-    public static KnowledgeMoveProgressRespVo toVo(KnowledgeMoveProgress src) {
-        if (src == null) {
-            return null;
-        }
-        return new KnowledgeMoveProgressRespVo(
-                src.taskId(),
-                src.sourceKbId(),
-                src.targetKbId(),
-                src.status(),
-                src.progress(),
-                src.total(),
-                src.processed(),
-                src.failed(),
-                src.message(),
-                src.error(),
-                src.createdAt(),
-                src.updatedAt());
-    }
+    KnowledgeMoveProgressRespVo toVo(KnowledgeMoveProgress src);
 
-    /** {@code KnowledgeSearchResponse} -> {@code KnowledgeSearchRespVo}。 */
-    public static KnowledgeSearchRespVo toVo(KnowledgeSearchResponse src) {
+    /** {@code MoveKnowledgeResponse} -> {@code MoveKnowledgeRespVo}。 */
+    MoveKnowledgeRespVo toVo(MoveKnowledgeResponse src);
+
+    /** {@code ReparseTaskData} -> {@code ReparseTaskDataRespVo}。 */
+    ReparseTaskDataRespVo toVo(ReparseTaskData src);
+
+    /** {@code KnowledgeResponse} -> {@code KnowledgeRespVo}。 */
+    KnowledgeRespVo toVo(KnowledgeResponse src);
+
+    /** 任务 id 响应。 */
+    TaskIdRespVo toVo(TaskIdResponse src);
+
+    /** 清空结果响应。 */
+    ClearContentsRespVo toVo(ClearContentsResponse src);
+
+    /** {@code CopyKnowledgeBaseResponse} -> {@code CopyKnowledgeBaseRespVo}。 */
+    CopyKnowledgeBaseRespVo toVo(CopyKnowledgeBaseResponse src);
+
+    /** {@code DuplicateKnowledgeBaseResponse} -> {@code DuplicateKnowledgeBaseRespVo}。 */
+    DuplicateKnowledgeBaseRespVo toVo(DuplicateKnowledgeBaseResponse src);
+
+    /** {@code KBCloneProgress} -> {@code KbCloneProgressRespVo}。 */
+    KbCloneProgressRespVo toVo(KBCloneProgress src);
+
+    /** {@code RebuildIndexResponse} -> {@code RebuildIndexRespVo}。 */
+    RebuildIndexRespVo toVo(RebuildIndexResponse src);
+
+    /** {@code KnowledgeTagResponse} -> {@code KnowledgeTagRespVo}。 */
+    KnowledgeTagRespVo toVo(KnowledgeTagResponse src);
+
+    /** {@code KnowledgeTagWithStats} -> {@code KnowledgeTagWithStatsRespVo}。 */
+    KnowledgeTagWithStatsRespVo toVo(KnowledgeTagWithStats src);
+
+    /** 检索响应：逐项装配。 */
+    default KnowledgeSearchRespVo toVo(KnowledgeSearchResponse src) {
         if (src == null) {
             return null;
         }
         return new KnowledgeSearchRespVo(
-                toVoList(src.items(), KnowledgeAssembler::toVo),
-                src.hasMore(),
-                src.total());
-    }
-
-    /** {@code MoveKnowledgeResponse} -> {@code MoveKnowledgeRespVo}。 */
-    public static MoveKnowledgeRespVo toVo(MoveKnowledgeResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new MoveKnowledgeRespVo(
-                src.taskId(),
-                src.sourceKbId(),
-                src.targetKbId(),
-                src.knowledgeCount());
-    }
-
-    /** {@code ReparseTaskData} -> {@code ReparseTaskDataRespVo}。 */
-    public static ReparseTaskDataRespVo toVo(ReparseTaskData src) {
-        if (src == null) {
-            return null;
-        }
-        return new ReparseTaskDataRespVo(
-                src.reparseCount(),
-                src.taskId());
-    }
-
-    /** {@code KnowledgeResponse} -> {@code KnowledgeRespVo}。 */
-    public static KnowledgeRespVo toVo(KnowledgeResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new KnowledgeRespVo(
-                src.id(),
-                src.knowledgeBaseId(),
-                src.tags(),
-                src.type(),
-                src.title(),
-                src.description(),
-                src.source(),
-                src.channel(),
-                src.parseStatus(),
-                src.pendingSubtasksCount(),
-                src.summaryStatus(),
-                src.enableStatus(),
-                src.embeddingModelId(),
-                src.fileName(),
-                src.folderPath(),
-                src.fileType(),
-                src.fileSize(),
-                src.fileHash(),
-                src.storageSize(),
-                src.metadata(),
-                src.customMetadata(),
-                src.lastFaqImportResult(),
-                src.createdAt(),
-                src.updatedAt(),
-                src.processedAt(),
-                src.errorMessage(),
-                src.knowledgeBaseName());
-    }
-
-    /** 列表装配，保持原有顺序。 */
-    public static <S, T> List<T> toVoList(
-            List<S> src, Function<S, T> mapper) {
-        if (src == null) {
-            return List.of();
-        }
-        return src.stream().map(mapper).toList();
+                toVoList(src.items(), item -> toVo(item)), src.hasMore(), src.total());
     }
 
     /** 知识条目列表的分页响应。 */
-    public static KnowledgeListRespVo toVo(KnowledgeListResponse src) {
+    default KnowledgeListRespVo toVo(KnowledgeListResponse src) {
         if (src == null) {
             return null;
         }
         return new KnowledgeListRespVo(
-                toVoList(src.items(), KnowledgeAssembler::toVo),
-                src.page(), src.pageSize(), src.total());
+                toVoList(src.items(), item -> toVo(item)), src.page(), src.pageSize(), src.total());
     }
 
-    /** 任务 id 响应。 */
-    public static TaskIdRespVo toVo(TaskIdResponse src) {
-        return src == null ? null : new TaskIdRespVo(src.taskId());
-    }
-
-    /** 清空结果响应。 */
-    public static ClearContentsRespVo toVo(ClearContentsResponse src) {
-        return src == null ? null : new ClearContentsRespVo(src.deletedCount());
-    }
-
-    /** {@code CopyKnowledgeBaseResponse} -> {@code CopyKnowledgeBaseRespVo}。 */
-    public static CopyKnowledgeBaseRespVo toVo(CopyKnowledgeBaseResponse src) {
+    /** 列表装配，保持原有顺序；null → 空列表。 */
+    static <S, T> List<T> toVoList(List<S> src, Function<S, T> mapper) {
         if (src == null) {
-            return null;
+            return List.of();
         }
-        return new CopyKnowledgeBaseRespVo(
-                src.taskId(),
-                src.sourceId(),
-                src.targetId());
-    }
-
-    /** {@code DuplicateKnowledgeBaseResponse} -> {@code DuplicateKnowledgeBaseRespVo}。 */
-    public static DuplicateKnowledgeBaseRespVo toVo(DuplicateKnowledgeBaseResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new DuplicateKnowledgeBaseRespVo(
-                src.sourceId(),
-                src.targetId(),
-                src.knowledgeBase());
-    }
-
-    /** {@code KBCloneProgress} -> {@code KbCloneProgressRespVo}。 */
-    public static KbCloneProgressRespVo toVo(KBCloneProgress src) {
-        if (src == null) {
-            return null;
-        }
-        return new KbCloneProgressRespVo(
-                src.taskId(),
-                src.sourceId(),
-                src.targetId(),
-                src.status(),
-                src.progress(),
-                src.total(),
-                src.processed(),
-                src.message(),
-                src.error(),
-                src.createdAt(),
-                src.updatedAt());
-    }
-
-    /** {@code RebuildIndexResponse} -> {@code RebuildIndexRespVo}。 */
-    public static RebuildIndexRespVo toVo(RebuildIndexResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new RebuildIndexRespVo(
-                src.documentCount());
-    }
-
-    /** {@code KnowledgeTagResponse} -> {@code KnowledgeTagRespVo}。 */
-    public static KnowledgeTagRespVo toVo(KnowledgeTagResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new KnowledgeTagRespVo(
-                src.id(),
-                src.seqId(),
-                src.knowledgeBaseId(),
-                src.name(),
-                src.color(),
-                src.sortOrder(),
-                src.createdAt(),
-                src.updatedAt());
-    }
-
-    /** {@code KnowledgeTagWithStats} -> {@code KnowledgeTagWithStatsRespVo}。 */
-    public static KnowledgeTagWithStatsRespVo toVo(KnowledgeTagWithStats src) {
-        if (src == null) {
-            return null;
-        }
-        return new KnowledgeTagWithStatsRespVo(
-                src.id(),
-                src.seqId(),
-                src.knowledgeBaseId(),
-                src.name(),
-                src.color(),
-                src.sortOrder(),
-                src.createdAt(),
-                src.updatedAt(),
-                src.knowledgeCount(),
-                src.chunkCount());
+        return src.stream().map(mapper).toList();
     }
 }

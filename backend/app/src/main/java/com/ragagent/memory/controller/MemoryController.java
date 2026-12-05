@@ -186,7 +186,7 @@ public class MemoryController {
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.LIST_FAILED);
         }
-        return MemoryAssembler.toListVo(page, MemoryAssembler::toItemVo, paging[0], paging[1]);
+        return MemoryAssembler.toListVo(page, x -> MemoryAssembler.INSTANCE.toItemVo(x), paging[0], paging[1]);
     }
 
     /**
@@ -208,7 +208,7 @@ public class MemoryController {
     public ResponseEntity<MemoryItemRespVo> createItem(@RequestBody @Valid CreateMemoryItemRequest req) {
         MemoryItemRespVo item;
         try {
-            item = MemoryAssembler.toItemVo(memoryService.createItemView(
+            item = MemoryAssembler.INSTANCE.toItemVo(memoryService.createItemView(
                     orEmpty(req.kind()), orEmpty(req.content()), orZero(req.importance())));
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.CREATE_FAILED);
@@ -223,7 +223,7 @@ public class MemoryController {
             @RequestBody @Valid UpdateMemoryItemRequest req) {
         long itemId = IdCodec.required(id, "id");
         try {
-            return MemoryAssembler.toItemVo(
+            return MemoryAssembler.INSTANCE.toItemVo(
                     memoryService.updateItemView(itemId, orEmpty(req.content()), orZero(req.importance())));
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.UPDATE_FAILED);
@@ -247,7 +247,7 @@ public class MemoryController {
     public MemoryItemRespVo confirmItem(@PathVariable("id") String id) {
         long itemId = IdCodec.required(id, "id");
         try {
-            return MemoryAssembler.toItemVo(memoryService.confirmItemView(itemId));
+            return MemoryAssembler.INSTANCE.toItemVo(memoryService.confirmItemView(itemId));
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.CONFIRM_FAILED);
         }
@@ -302,7 +302,7 @@ public class MemoryController {
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.TOPIC_LIST_FAILED);
         }
-        return MemoryAssembler.toListVo(page, MemoryAssembler::toTopicVo, paging[0], paging[1]);
+        return MemoryAssembler.toListVo(page, x -> MemoryAssembler.INSTANCE.toTopicVo(x), paging[0], paging[1]);
     }
 
     /**
@@ -315,7 +315,7 @@ public class MemoryController {
     public MemoryItemRespVo promoteTopic(@PathVariable("id") String id) {
         long topicId = IdCodec.required(id, "id");
         try {
-            return MemoryAssembler.toItemVo(memoryService.promoteTopicView(topicId));
+            return MemoryAssembler.INSTANCE.toItemVo(memoryService.promoteTopicView(topicId));
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.TOPIC_PROMOTE_FAILED);
         }
@@ -347,7 +347,7 @@ public class MemoryController {
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.DOCUMENT_LIST_FAILED);
         }
-        return MemoryAssembler.toListVo(page, MemoryAssembler::toDocVo, paging[0], paging[1]);
+        return MemoryAssembler.toListVo(page, x -> MemoryAssembler.INSTANCE.toDocVo(x), paging[0], paging[1]);
     }
 
     /** 删除一个文档检索信号：<b>204</b>。 */
@@ -419,7 +419,7 @@ public class MemoryController {
             }
         }
         MemoryExportRespVo body =
-                MemoryAssembler.toExportVo(new MemoryExportResponse(items, total, itemCount(items) < total));
+                MemoryAssembler.INSTANCE.toExportVo(new MemoryExportResponse(items, total, itemCount(items) < total));
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"ragagent-memories.json\"")
@@ -440,7 +440,7 @@ public class MemoryController {
     @PostMapping({"/api/admin/v1/memory/consolidate", "/api/open/v1/memory/consolidate"})
     public MemoryConsolidationRespVo consolidate() {
         try {
-            return MemoryAssembler.toConsolidationVo(consolidationService.consolidateNow());
+            return MemoryAssembler.INSTANCE.toConsolidationVo(consolidationService.consolidateNow());
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.CONSOLIDATE_FAILED);
         }

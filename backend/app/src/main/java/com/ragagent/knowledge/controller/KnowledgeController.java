@@ -118,7 +118,7 @@ public class KnowledgeController {
                 kbId, content,
                 fileName != null && !fileName.isEmpty() ? fileName : file.getOriginalFilename(),
                 fileName, customMetadata, processConfig, channel);
-        return ResponseEntity.status(HttpStatus.CREATED).body(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(KnowledgeAssembler.INSTANCE.toVo(KnowledgeResponse.from(k)));
     }
 
     /** 从 URL 创建：SSRF 校验先行。 */
@@ -135,7 +135,7 @@ public class KnowledgeController {
         }
         var k = documentImport.createFromUrl(kbId, req.url(),
                 req.fileName(), req.fileType(), req.title(), req.channel());
-        return ResponseEntity.status(HttpStatus.CREATED).body(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(KnowledgeAssembler.INSTANCE.toVo(KnowledgeResponse.from(k)));
     }
 
     /** 手工创建纯文本文档。 */
@@ -148,7 +148,7 @@ public class KnowledgeController {
                 req.content() == null ? "" : req.content(),
                 req.status() == null ? "" : req.status(),
                 req.channel());
-        return ResponseEntity.status(HttpStatus.CREATED).body(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(KnowledgeAssembler.INSTANCE.toVo(KnowledgeResponse.from(k)));
     }
 
     /** 知识库内文档分页列表：{@code {items, page, pageSize, total}}。 */
@@ -175,7 +175,7 @@ public class KnowledgeController {
                 .map(KnowledgeResponse::from)
                 .toList();
         return ResponseEntity.ok(new KnowledgeListRespVo(
-                KnowledgeAssembler.toVoList(items, KnowledgeAssembler::toVo),
+                KnowledgeAssembler.toVoList(items, x -> KnowledgeAssembler.INSTANCE.toVo(x)),
                 page, pageSize, result.total()));
     }
 
@@ -191,7 +191,7 @@ public class KnowledgeController {
         log.info("Start retrieving knowledge, ID: {}", id);
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, false);
-        return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(
+        return ResponseEntity.ok(KnowledgeAssembler.INSTANCE.toVo(KnowledgeResponse.from(
                 documentQuery.getKnowledge(IdCodec.required(safeId, "knowledge_id")))));
     }
 
@@ -217,7 +217,7 @@ public class KnowledgeController {
                 ? documentQuery.getKnowledgeBatchWithSharedAccess(callerTenant,
                         parseIds(ids)).stream()
                         .map(KnowledgeResponse::from)
-                        .map(KnowledgeAssembler::toVo).toList()
+                        .map(x -> KnowledgeAssembler.INSTANCE.toVo(x)).toList()
                 : filteredKnowledgeBatch(callerTenant, ids, kbId);
         return ResponseEntity.ok(knowledges);
     }
@@ -230,7 +230,7 @@ public class KnowledgeController {
         guards.resolveKnowledgeByGuard(safeId, true);
         var k = fileService.updateManualKnowledge(safeId,
                 req.title(), req.content(), req.status(), req.channel());
-        return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
+        return ResponseEntity.ok(KnowledgeAssembler.INSTANCE.toVo(KnowledgeResponse.from(k)));
     }
 
     /** 守卫链 + 部分更新（更新字段集合见 {@link UpdateKnowledgeRequest}）。 */
@@ -243,7 +243,7 @@ public class KnowledgeController {
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, true);
         var k = fileService.updateKnowledge(safeId, request);
-        return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
+        return ResponseEntity.ok(KnowledgeAssembler.INSTANCE.toVo(KnowledgeResponse.from(k)));
     }
 
     private List<KnowledgeRespVo> filteredKnowledgeBatch(long tenant, List<String> ids,
@@ -253,7 +253,7 @@ public class KnowledgeController {
         return documentQuery.getKnowledgeBatch(tenant, parseIds(ids)).stream()
                 .filter(k -> safeKbId.equals(IdCodec.format(k.getKnowledgeBaseId())))
                 .map(KnowledgeResponse::from)
-                .map(KnowledgeAssembler::toVo)
+                .map(x -> KnowledgeAssembler.INSTANCE.toVo(x))
                 .toList();
     }
 

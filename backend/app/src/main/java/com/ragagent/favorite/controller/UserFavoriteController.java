@@ -65,7 +65,8 @@ public class UserFavoriteController {
     public ResponseEntity<List<FavoriteRespVo>> listFavorites(@RequestParam(required = false) String type) {
         String userId = favoriteUserId();
         Long tenantId = favoriteTenantId();
-        return ResponseEntity.ok(FavoriteAssembler.toVoList(service.list(userId, tenantId, type)));
+        return ResponseEntity.ok(FavoriteAssembler.INSTANCE.toVoList(
+                service.list(userId, tenantId, type)));
     }
 
     /** 添加收藏：body 是 {type,id}；创建成功 **201 + 外壳体**（绑定文案见类注释）。 */

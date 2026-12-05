@@ -112,7 +112,7 @@ public class FaqController {
         }
         Boolean isEnabledFilter = parseOptionalFAQEnabled(isEnabled);
 
-        return ResponseEntity.ok(FaqEntryAssembler.toVoPage(
+        return ResponseEntity.ok(FaqEntryAssembler.INSTANCE.toVoPage(
                 faqEntryQuery.listEntries(IdCodec.required(kbId, "knowledge_base_id"),
                         pageValue, sizeValue, tagUuids == null ? List.of()
                                 : tagUuids.stream()
@@ -142,7 +142,7 @@ public class FaqController {
         String kbId = LogSanitizer.sanitize(id);
         requireKbRead(kbId);
         long entrySeqId = parseEntryId(entryId);
-        return ResponseEntity.ok(FaqEntryAssembler.toVo(faqEntryQuery.getEntry(kbId, entrySeqId)));
+        return ResponseEntity.ok(FaqEntryAssembler.INSTANCE.toVo(faqEntryQuery.getEntry(kbId, entrySeqId)));
     }
 
     /** 导入进度轮询面（前端 3 秒轮询依赖 404 语义与 data 内 camelCase 字段形状）。 */
@@ -151,7 +151,7 @@ public class FaqController {
             @PathVariable("taskId") String taskId) {
         String task = LogSanitizer.sanitize(taskId);
         requireTaskProgressTenant(task);
-        return ResponseEntity.ok(FaqImportAssembler.toVo(faqImport.getImportProgress(task)));
+        return ResponseEntity.ok(FaqImportAssembler.INSTANCE.toVo(faqImport.getImportProgress(task)));
     }
 
     // ── 写 ──
@@ -173,7 +173,7 @@ public class FaqController {
         String kbId = LogSanitizer.sanitize(id);
         requireKbWrite(kbId);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(FaqEntryAssembler.toVo(faqEntryCommand.createEntry(kbId, req)));
+                .body(FaqEntryAssembler.INSTANCE.toVo(faqEntryCommand.createEntry(kbId, req)));
     }
 
     @PutMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries/{entryId}")
@@ -185,7 +185,7 @@ public class FaqController {
         requireKbWrite(kbId);
         long entrySeqId = parseEntryId(entryId);
         return ResponseEntity.ok(
-                FaqEntryAssembler.toVo(faqEntryCommand.updateEntry(kbId, entrySeqId, req)));
+                FaqEntryAssembler.INSTANCE.toVo(faqEntryCommand.updateEntry(kbId, entrySeqId, req)));
     }
 
     @PostMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries/{entryId}/similar-questions")
@@ -196,7 +196,7 @@ public class FaqController {
         String kbId = LogSanitizer.sanitize(id);
         requireKbWrite(kbId);
         long entrySeqId = parseEntryId(entryId);
-        return ResponseEntity.ok(FaqEntryAssembler.toVo(
+        return ResponseEntity.ok(FaqEntryAssembler.INSTANCE.toVo(
                 faqEntryCommand.addSimilarQuestions(kbId, entrySeqId, req.similarQuestions())));
     }
 
@@ -241,7 +241,7 @@ public class FaqController {
                 raw.vectorThreshold(),
                 raw.matchCount() <= 0 ? 10 : Math.min(raw.matchCount(), 200),
                 raw.firstPriorityTagIds(), raw.secondPriorityTagIds(), raw.onlyRecommended());
-        return ResponseEntity.ok(FaqEntryAssembler.toVoList(faqEntryQuery.searchEntries(kbId, req)));
+        return ResponseEntity.ok(FaqEntryAssembler.INSTANCE.toVoList(faqEntryQuery.searchEntries(kbId, req)));
     }
 
     @PutMapping("/api/admin/v1/knowledge-bases/{id}/faq/import/last-result/display")

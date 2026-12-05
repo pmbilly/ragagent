@@ -51,6 +51,7 @@
     <qcloud-cos.version>5.6.227</qcloud-cos.version>
     <volcengine-tos.version>2.9.19</volcengine-tos.version>
     <springdoc.version>2.8.17</springdoc.version>
+    <mapstruct.version>1.6.3</mapstruct.version>
     <spring-modulith.version>1.4.14</spring-modulith.version>
     <!-- Boot BOM 不管理 springdoc；显式定版，避免最近优先取到传递链上的旧版 -->
     <swagger-annotations.version>2.2.55</swagger-annotations.version>
@@ -91,6 +92,18 @@
         <version>${spring-modulith.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+
+      <!-- 对象转换：MapStruct 与 processor 只此一处定版（蓝图 5.9/D14） -->
+      <dependency>
+        <groupId>org.mapstruct</groupId>
+        <artifactId>mapstruct</artifactId>
+        <version>${mapstruct.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.mapstruct</groupId>
+        <artifactId>mapstruct-processor</artifactId>
+        <version>${mapstruct.version}</version>
       </dependency>
 
       <!-- 本仓模块：Maven 不做版本推断，模块间依赖统一在此定版 -->

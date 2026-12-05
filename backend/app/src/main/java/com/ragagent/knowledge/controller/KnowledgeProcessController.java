@@ -84,7 +84,7 @@ public class KnowledgeProcessController {
         var knowledge = guards.resolveKnowledgeByGuard(safeId, true);
         var result = knowledge.getSummaryStatus() == null || knowledge.getSummaryStatus().isEmpty()
                 || "none".equals(knowledge.getSummaryStatus())
-                ? KnowledgeAssembler.toVo(KnowledgeResponse.from(summaryService.regenerateKnowledgeSummary(safeId)))
+                ? KnowledgeAssembler.INSTANCE.toVo(KnowledgeResponse.from(summaryService.regenerateKnowledgeSummary(safeId)))
                 : refreshAndReload(safeId);
         return ResponseEntity.ok(result);
     }
@@ -103,7 +103,7 @@ public class KnowledgeProcessController {
         guards.resolveKnowledgeByGuard(safeId, true);
         JsonNode processConfig = request == null ? null : request.processConfig();
         var k = parseService.reparseKnowledge(safeId, processConfig);
-        return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
+        return ResponseEntity.ok(KnowledgeAssembler.INSTANCE.toVo(KnowledgeResponse.from(k)));
     }
 
     /** 取消进行中的解析（异步受理）。 */
@@ -113,12 +113,12 @@ public class KnowledgeProcessController {
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, true);
         var k = parseService.cancelKnowledgeParse(safeId);
-        return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
+        return ResponseEntity.ok(KnowledgeAssembler.INSTANCE.toVo(KnowledgeResponse.from(k)));
     }
 
     private KnowledgeRespVo refreshAndReload(String safeId) {
         summaryService.requestKnowledgeSummaryRefresh(safeId);
-        return KnowledgeAssembler.toVo(KnowledgeResponse.from(
+        return KnowledgeAssembler.INSTANCE.toVo(KnowledgeResponse.from(
                 documentQuery.getKnowledge(IdCodec.required(safeId, "knowledge_id"))));
     }
 

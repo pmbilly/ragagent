@@ -53,7 +53,7 @@ public class MessageSuggestionController {
             @RequestBody(required = false) EnsureSuggestionsRequest request) {
         var set = suggestionFacade.ensureFollowUps(sessionId, messageId, request);
         return ResponseEntity.status(MessageSuggestionRequestService.statusFor(set))
-                .body(SessionAssembler.toSuggestionVo(MessageSuggestionResponse.from(set)));
+                .body(SessionAssembler.INSTANCE.toSuggestionVo(MessageSuggestionResponse.from(set)));
     }
 
     /**
@@ -69,7 +69,7 @@ public class MessageSuggestionController {
         String sid = sessionId == null || sessionId.isEmpty() ? idFallback : sessionId;
         var set = suggestionFacade.getFollowUpsSanitized(sid, messageId);
         return ResponseEntity.status(MessageSuggestionRequestService.statusFor(set))
-                .body(SessionAssembler.toSuggestionVo(MessageSuggestionResponse.from(set)));
+                .body(SessionAssembler.INSTANCE.toSuggestionVo(MessageSuggestionResponse.from(set)));
     }
 
     /**

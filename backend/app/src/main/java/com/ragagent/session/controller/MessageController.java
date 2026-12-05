@@ -132,7 +132,7 @@ public class MessageController {
                 request.limit() == null ? 0 : request.limit(),
                 request.sessionIds());
 
-        return ResponseEntity.ok(SessionAssembler.toMessageSearchVo(result));
+        return ResponseEntity.ok(SessionAssembler.INSTANCE.toMessageSearchVo(result));
     }
 
     // ── 聊天历史统计 ──
@@ -141,7 +141,7 @@ public class MessageController {
     public ResponseEntity<ChatHistoryKbStatsRespVo> getChatHistoryKbStats() {
         ChatHistoryKbStats stats;
         stats = messageService.getChatHistoryKbStats();
-        return ResponseEntity.ok(SessionAssembler.toChatHistoryKbStatsVo(stats));
+        return ResponseEntity.ok(SessionAssembler.INSTANCE.toChatHistoryKbStatsVo(stats));
     }
 
     // ── 公共 ──

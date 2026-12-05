@@ -114,7 +114,7 @@ public class ChunkController {
 
         List<ChunkRespVo> items = result.items().stream()
                 .map(ChunkResponse::from)
-                .map(ChunkAssembler::toVo)
+                .map(x -> ChunkAssembler.INSTANCE.toVo(x))
                 .toList();
         return ResponseEntity.ok(PageResult.of(items, result.total(), pageValue, sizeValue));
     }
@@ -128,7 +128,7 @@ public class ChunkController {
         guard.requireKbAccess(guard.kbIdFromChunkParam(chunkId));
         try {
             return ResponseEntity.ok(
-                    ChunkAssembler.toVo(chunkRead.getChunkResponseByIdOnly(chunkId)));
+                    ChunkAssembler.INSTANCE.toVo(chunkRead.getChunkResponseByIdOnly(chunkId)));
         } catch (ChunkNotFoundException e) {
             throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_READ, 404);
         }
@@ -142,7 +142,7 @@ public class ChunkController {
         String chunkId = fetchChunkAndVerifyOwnership(knowledgeId, id);
         List<ChunkRevisionRespVo> items = chunkEdit.listChunkRevisions(chunkId).stream()
                 .map(ChunkRevisionResponse::from)
-                .map(ChunkAssembler::toVo)
+                .map(x -> ChunkAssembler.INSTANCE.toVo(x))
                 .toList();
         return ResponseEntity.ok(items);
     }
@@ -215,7 +215,7 @@ public class ChunkController {
         guard.requireKbAccess(guard.kbIdFromChunkParam(chunkId));
         GeneratedQuestion item = chunkQuestion.upsertGeneratedQuestion(
                 chunkId, questionId, req.question());
-        return ResponseEntity.ok(ChunkAssembler.toVo(GeneratedQuestionResponse.from(item)));
+        return ResponseEntity.ok(ChunkAssembler.INSTANCE.toVo(GeneratedQuestionResponse.from(item)));
     }
 
     /** 重新生成问题（直接返回数组）。 */
@@ -231,7 +231,7 @@ public class ChunkController {
         List<GeneratedQuestionRespVo> items = chunkQuestion.regenerateChunkQuestions(chunkId)
                 .stream()
                 .map(GeneratedQuestionResponse::from)
-                .map(ChunkAssembler::toVo)
+                .map(x -> ChunkAssembler.INSTANCE.toVo(x))
                 .toList();
         return ResponseEntity.ok(items);
     }
@@ -334,10 +334,10 @@ public class ChunkController {
         }
         if (knowledge == null) {
             return ResponseEntity.ok(new ChunkUpdateRespVo(
-                    ChunkAssembler.toVo(response), null, null));
+                    ChunkAssembler.INSTANCE.toVo(response), null, null));
         }
         return ResponseEntity.ok(new ChunkUpdateRespVo(
-                ChunkAssembler.toVo(response),
+                ChunkAssembler.INSTANCE.toVo(response),
                 emptyToNull(knowledge.description()),
                 emptyToNull(knowledge.summaryStatus())));
     }

@@ -159,7 +159,7 @@ public class KnowledgeOperationsController {
         return ResponseEntity.ok(new KnowledgeSearchRespVo(
                 KnowledgeAssembler.toVoList(
                         outcome.knowledges().stream().map(KnowledgeResponse::from).toList(),
-                        KnowledgeAssembler::toVo),
+                        x -> KnowledgeAssembler.INSTANCE.toVo(x)),
                 outcome.hasMore(), outcome.total()));
     }
 
@@ -378,7 +378,7 @@ public class KnowledgeOperationsController {
         if (progress == null) {
             throw BizException.of(KnowledgeCode.MOVE_TASK_NOT_FOUND, 404);
         }
-        return ResponseEntity.ok(KnowledgeAssembler.toVo(progress));
+        return ResponseEntity.ok(KnowledgeAssembler.INSTANCE.toVo(progress));
     }
 
     private static List<Long> parseIds(List<String> ids) {

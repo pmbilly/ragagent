@@ -103,7 +103,7 @@ public class ImChannelController {
         } catch (RuntimeException e) {
             return plain(ChannelCode.CREATE_CHANNEL_FAILED, 500);
         }
-        return ResponseEntity.status(201).body(ImChannelAssembler.toChannelVo(ImChannelRows.channelRow(channel)));
+        return ResponseEntity.status(201).body(ImChannelAssembler.INSTANCE.toChannelVo(ImChannelRows.channelRow(channel)));
     }
 
     /** per-agent 列表 = 裸数组（凭据不出现在列表行，IMChannelSummary）。 */
@@ -118,7 +118,7 @@ public class ImChannelController {
             for (var ch : channels) {
                 data.add(ImChannelRows.summaryRow(ch));
             }
-            return ResponseEntity.ok(ImChannelAssembler.toSummaryVoList(data));
+            return ResponseEntity.ok(ImChannelAssembler.INSTANCE.toSummaryVoList(data));
         } catch (RuntimeException e) {
             return plain(ChannelCode.LIST_CHANNELS_FAILED, 500);
         }
@@ -137,7 +137,7 @@ public class ImChannelController {
                     .error("[IM] list all channels failed", e);
             return plain(ChannelCode.LIST_CHANNELS_FAILED, 500);
         }
-        return ResponseEntity.ok(ImChannelAssembler.toOverviewVoList(rows));
+        return ResponseEntity.ok(ImChannelAssembler.INSTANCE.toOverviewVoList(rows));
     }
 
     /** 更新渠道：成功 200 + 资源行。 */
@@ -192,7 +192,7 @@ public class ImChannelController {
         } catch (RuntimeException e) {
             return plain(ChannelCode.UPDATE_CHANNEL_FAILED, 500);
         }
-        return ResponseEntity.ok(ImChannelAssembler.toChannelVo(ImChannelRows.channelRow(channel)));
+        return ResponseEntity.ok(ImChannelAssembler.INSTANCE.toChannelVo(ImChannelRows.channelRow(channel)));
     }
 
     /** 删除渠道：任何失败都落 500 "failed to delete channel"；成功 200 + {@code ApiResponse} 外壳。 */
@@ -217,7 +217,7 @@ public class ImChannelController {
         }
         try {
             var channel = service.toggleChannel(channelId, currentTenant());
-            return ResponseEntity.ok(ImChannelAssembler.toChannelVo(ImChannelRows.channelRow(channel)));
+            return ResponseEntity.ok(ImChannelAssembler.INSTANCE.toChannelVo(ImChannelRows.channelRow(channel)));
         } catch (RuntimeException e) {
             return plain(ChannelCode.TOGGLE_CHANNEL_FAILED, 500);
         }

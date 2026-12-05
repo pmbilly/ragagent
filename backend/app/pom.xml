@@ -21,6 +21,16 @@
   <name>app</name>
 
   <dependencies>
+    <!-- 对象转换：VO/BO 装配由 MapStruct 生成（蓝图 5.9/D14） -->
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct-processor</artifactId>
+      <scope>provided</scope>
+    </dependency>
     <dependency>
       <groupId>jakarta.validation</groupId>
       <artifactId>jakarta.validation-api</artifactId>

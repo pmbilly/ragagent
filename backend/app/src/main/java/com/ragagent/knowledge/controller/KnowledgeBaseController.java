@@ -311,7 +311,7 @@ public class KnowledgeBaseController {
         if (progress == null) {
             throw BizException.of(KnowledgeCode.CLONE_TASK_NOT_FOUND, 404);
         }
-        return ResponseEntity.ok(KnowledgeAssembler.toVo(progress));
+        return ResponseEntity.ok(KnowledgeAssembler.INSTANCE.toVo(progress));
     }
 
     /** 任务租户必须与调用方一致，否则 404（不泄露他租户任务存在性）。 */

@@ -247,7 +247,7 @@ public class AuthController {
                 user.getTenantId() == null ? 0L : user.getTenantId(),
                 tenantNameOrEmpty(tenant), TenantRole.OWNER.value()));
         return ResponseEntity.ok(
-                AuthAssembler.toLoginVo(buildAuthLoginResponse(user, tenant, memberships, tokens[0], tokens[1])));
+                AuthAssembler.INSTANCE.toLoginVo(buildAuthLoginResponse(user, tenant, memberships, tokens[0], tokens[1])));
     }
 
     // ── POST /register-by-invite + /invitations/lookup ─────────────────────
@@ -276,7 +276,7 @@ public class AuthController {
                 // 对照 .UTC().Format("2006-01-02T15:04:05Z07:00")：UTC、无小数秒、Z 结尾
                 DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")
                         .format(inv.expiresAt().withOffsetSameInstant(ZoneOffset.UTC)));
-        return ResponseEntity.ok(AuthAssembler.toInvitationLookupVo(resp));
+        return ResponseEntity.ok(AuthAssembler.INSTANCE.toInvitationLookupVo(resp));
     }
 
     @PostMapping("/register-by-invite")
@@ -330,14 +330,14 @@ public class AuthController {
         List<Membership> memberships = List.of(
                 new Membership(inv.tenantId(), tenantNameOrEmpty(tenant), inv.role()));
         return ResponseEntity.status(201).body(
-                AuthAssembler.toLoginVo(buildAuthLoginResponse(completedUser, tenant, memberships, tokens[0], tokens[1])));
+                AuthAssembler.INSTANCE.toLoginVo(buildAuthLoginResponse(completedUser, tenant, memberships, tokens[0], tokens[1])));
     }
 
     // ── GET /config（无鉴权公共读） ─────────────────────────────────────────
 
     @GetMapping("/config")
     public ResponseEntity<AuthConfigRespVo> getAuthConfig() {
-        return ResponseEntity.ok(AuthAssembler.toAuthConfigVo(new AuthConfigResponse(
+        return ResponseEntity.ok(AuthAssembler.INSTANCE.toAuthConfigVo(new AuthConfigResponse(
                 userService.complexPasswordEnabled(), resolveRegistrationMode(), edition)));
     }
 
@@ -373,7 +373,7 @@ public class AuthController {
 
         // preferenceDefaults：browser_search_instructions 随浏览器连接裁撤后已无条目，
         // 保留空 map 以维持响应形状。
-        return ResponseEntity.ok(AuthAssembler.toCurrentUserVo(new CurrentUserResponse(
+        return ResponseEntity.ok(AuthAssembler.INSTANCE.toCurrentUserVo(new CurrentUserResponse(
                 new UserCapabilities(autoAcceptInvitation, canCreateTenant),
                 memberships,
                 new LinkedHashMap<>(),
@@ -478,7 +478,7 @@ public class AuthController {
 
     /** login 用的响应组装。 */
     private AuthLoginRespVo toResponse(LoginResult r) {
-        return AuthAssembler.toLoginVo(buildAuthLoginResponse(
+        return AuthAssembler.INSTANCE.toLoginVo(buildAuthLoginResponse(
                 r.user(), r.activeTenant(), r.memberships(), r.token(), r.refreshToken()));
     }
 

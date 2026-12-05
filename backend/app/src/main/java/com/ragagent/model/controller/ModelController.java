@@ -84,7 +84,7 @@ throw BizException.of(ModelCode.SSRF_BLOCKED, 400, "Base URL");
         ModelDetailResponse created = modelService.createModelResponse(
                 tenantId, req, canViewIntegrationSecrets());
         log.info("Model created successfully, ID: {}, Name: {}", created.id(), created.name());
-        return ResponseEntity.status(HttpStatus.CREATED).body(ModelAssembler.toDetailVo(created));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ModelAssembler.INSTANCE.toDetailVo(created));
     }
 
     /** 读取模型（Viewer+）。 */
@@ -95,7 +95,7 @@ throw BizException.of(ModelCode.SSRF_BLOCKED, 400, "Base URL");
             throw BizException.of(ModelCode.MODEL_ID_REQUIRED, 400);
         }
         try {
-            return ResponseEntity.ok(ModelAssembler.toDetailVo(
+            return ResponseEntity.ok(ModelAssembler.INSTANCE.toDetailVo(
                     modelService.getModelResponse(id, canViewIntegrationSecrets())));
         } catch (ModelNotFoundException e) {
             log.debug("Model not found, ID: {}", id);
@@ -111,7 +111,7 @@ throw BizException.of(ModelCode.SSRF_BLOCKED, 400, "Base URL");
         if (tenantId == null || tenantId == 0) {
             throw BizException.of(ModelCode.WORKSPACE_ID_REQUIRED, 400);
         }
-        return ResponseEntity.ok(ModelAssembler.toDetailVoList(
+        return ResponseEntity.ok(ModelAssembler.INSTANCE.toDetailVoList(
                 modelService.listModelResponses(canViewIntegrationSecrets())));
     }
 
@@ -139,7 +139,7 @@ throw BizException.of(ModelCode.SSRF_BLOCKED, 400, "Base URL");
             ModelDetailResponse updated = modelService.updateModelResponse(
                     id, req, canViewIntegrationSecrets());
             log.info("Model updated successfully, ID: {}", id);
-            return ResponseEntity.ok(ModelAssembler.toDetailVo(updated));
+            return ResponseEntity.ok(ModelAssembler.INSTANCE.toDetailVo(updated));
         } catch (ModelNotFoundException e) {
             log.debug("Model not found, ID: {}", id);
             throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
@@ -175,7 +175,7 @@ throw BizException.of(ModelCode.SSRF_BLOCKED, 400, "Base URL");
             providers = providerRegistry.list();
         }
         log.info("Retrieved {} providers", providers.size());
-        return ResponseEntity.ok(ModelAssembler.toProviderVoList(providers));
+        return ResponseEntity.ok(ModelAssembler.INSTANCE.toProviderVoList(providers));
     }
 
     // ── 权限投影 ──────────────────────────────────────────────────────────

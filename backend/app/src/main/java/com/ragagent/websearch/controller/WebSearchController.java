@@ -25,6 +25,6 @@ public class WebSearchController {
 
     @GetMapping("/api/admin/v1/web-search/providers")
     public ResponseEntity<List<WebSearchProviderTypeVo>> getProviders() {
-        return ResponseEntity.ok(WebSearchAssembler.toTypeVoList(WebSearchProviderTypes.all()));   // 外壳交给 advice
+        return ResponseEntity.ok(WebSearchAssembler.INSTANCE.toTypeVoList(WebSearchProviderTypes.all()));   // 外壳交给 advice
     }
 }

@@ -6,90 +6,30 @@ import com.ragagent.knowledge.dto.chunk.*;
 import com.ragagent.knowledge.dto.faq.GeneratedQuestionResponse;
 import java.util.List;
 import java.util.function.Function;
+import org.mapstruct.Mapper;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
 
-/** 知识域分片相关对象的响应装配：只做字段搬运与空值处理。 */
-public final class ChunkAssembler {
+/** 知识域分片相关对象的响应装配（MapStruct；只做字段搬运与空值处理）。 */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.ERROR)
+public interface ChunkAssembler {
 
-    private ChunkAssembler() {
-    }
+    ChunkAssembler INSTANCE = Mappers.getMapper(ChunkAssembler.class);
 
     /** ChunkResponse -> ChunkRespVo。 */
-    public static ChunkRespVo toVo(ChunkResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new ChunkRespVo(
-                src.id(),
-                src.seqId(),
-                src.knowledgeId(),
-                src.knowledgeBaseId(),
-                src.tagId(),
-                src.content(),
-                src.contentRevision(),
-                src.indexStatus(),
-                src.lastEditorId(),
-                src.chunkIndex(),
-                src.enabled(),
-                src.flags(),
-                src.status(),
-                src.startAt(),
-                src.endAt(),
-                src.preChunkId(),
-                src.nextChunkId(),
-                src.chunkType(),
-                src.parentChunkId(),
-                src.relationChunks(),
-                src.indirectRelationChunks(),
-                src.metadata(),
-                src.contentHash(),
-                src.imageInfo(),
-                src.createdAt(),
-                src.updatedAt());
-    }
+    ChunkRespVo toVo(ChunkResponse src);
 
     /** ChunkRevisionResponse -> ChunkRevisionRespVo。 */
-    public static ChunkRevisionRespVo toVo(ChunkRevisionResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new ChunkRevisionRespVo(
-                src.id(),
-                src.knowledgeBaseId(),
-                src.knowledgeId(),
-                src.chunkId(),
-                src.revision(),
-                src.content(),
-                src.enabled(),
-                src.editorId(),
-                src.editSource(),
-                src.editedAt(),
-                src.createdAt());
-    }
+    ChunkRevisionRespVo toVo(ChunkRevisionResponse src);
 
     /** ChunkUpdateResponse -> ChunkUpdateRespVo。 */
-    public static ChunkUpdateRespVo toVo(ChunkUpdateResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new ChunkUpdateRespVo(
-                toVo(src.chunk()),
-                src.description(),
-                src.summaryStatus());
-    }
+    ChunkUpdateRespVo toVo(ChunkUpdateResponse src);
 
     /** GeneratedQuestionResponse -> GeneratedQuestionRespVo。 */
-    public static GeneratedQuestionRespVo toVo(GeneratedQuestionResponse src) {
-        if (src == null) {
-            return null;
-        }
-        return new GeneratedQuestionRespVo(
-                src.id(),
-                src.question(),
-                src.contentRevision());
-    }
+    GeneratedQuestionRespVo toVo(GeneratedQuestionResponse src);
 
-    /** 批量装配，保持原有顺序。 */
-    public static <S, T> List<T> toVoList(List<S> src, Function<S, T> mapper) {
+    /** 批量装配，保持原有顺序；null → 空列表。 */
+    static <S, T> List<T> toVoList(List<S> src, Function<S, T> mapper) {
         if (src == null) {
             return List.of();
         }
@@ -97,8 +37,7 @@ public final class ChunkAssembler {
     }
 
     /** 分页装配：页号与页大小原样透传。 */
-    public static <S, T> PageResult<T> toVoPage(PageResult<S> page,
-            Function<S, T> mapper) {
+    static <S, T> PageResult<T> toVoPage(PageResult<S> page, Function<S, T> mapper) {
         if (page == null) {
             return null;
         }

@@ -76,7 +76,7 @@ public class AgentController {
             rows.add(AgentResponses.agent(r));
         }
         // 载荷形状不变（{agents, disabledOwnAgentIds}）；外壳由 @ApiResult 统一施加
-        return ResponseEntity.ok(AgentAssembler.toListVo(
+        return ResponseEntity.ok(AgentAssembler.INSTANCE.toListVo(
                 AgentResponses.listEnvelope(rows, result.disabledOwnIds())));
     }
 
@@ -102,7 +102,7 @@ public class AgentController {
         AgentRequestAssembler.authorizeKnowledgeScope(cfg);
         var result = service.createAgent(request.name(), text(request.description()),
                 text(request.avatar()), cfg);
-        return ResponseEntity.status(HttpStatus.CREATED).body(AgentAssembler.toVo(AgentResponses.agent(result)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(AgentAssembler.INSTANCE.toVo(AgentResponses.agent(result)));
     }
 
     // ── GET /agents/:id ──
@@ -112,7 +112,7 @@ public class AgentController {
         requireNonEmpty(id);
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
         var result = service.getAgentById(id, locale);
-        return ResponseEntity.ok(AgentAssembler.toVo(AgentResponses.agent(result)));
+        return ResponseEntity.ok(AgentAssembler.INSTANCE.toVo(AgentResponses.agent(result)));
     }
 
     // ── PUT /agents/:id ──
@@ -126,7 +126,7 @@ public class AgentController {
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
         var result = service.updateAgent(id, text(request.name()), text(request.description()),
                 text(request.avatar()), cfg, locale);
-        return ResponseEntity.ok(AgentAssembler.toVo(AgentResponses.agent(result)));
+        return ResponseEntity.ok(AgentAssembler.INSTANCE.toVo(AgentResponses.agent(result)));
     }
 
     // ── DELETE /agents/:id ──
@@ -149,7 +149,7 @@ public class AgentController {
         var source = service.getAgentById(id, locale);
         AgentRequestAssembler.authorizeKnowledgeScope(AgentRequestAssembler.normalizeConfig(source.config()));
         var result = service.copyAgent(id, locale);
-        return ResponseEntity.status(201).body(AgentAssembler.toVo(AgentResponses.agent(result)));
+        return ResponseEntity.status(201).body(AgentAssembler.INSTANCE.toVo(AgentResponses.agent(result)));
     }
 
     // ── GET /agents/:id/suggested-questions ──
