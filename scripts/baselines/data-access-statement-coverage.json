@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-03",
  "note": "Task 0 机器盘点：source=annotation 的条目与 MapperSqlAnnotationsTest 双向对账；迁移后改 source 或删除条目，基线不得空转。",
- "total": 365,
+ "total": 366,
  "statements": [
   {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#getByIdAndTenant",
@@ -7455,6 +7455,23 @@
    ],
    "pgEvidence": [],
    "migrationTask": "V10 token 预算"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.PassportIdentifierMapper#findDeleted",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/PassportIdentifierMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "passport_identifiers"
+   ],
+   "shape": [],
+   "length": 150,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/customer/CustomerIdentityLifecycleTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "V7 顾客身份地基"
   }
  ],
  "removedStatements": [

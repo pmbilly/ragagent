@@ -3554,6 +3554,17 @@ export default {
         }
       },
       keyLabels: {
+        risk_control: {
+          enabled: '啟用風控',
+          tenant_hourly_tokens: '空間每小時 token 預算',
+          tenant_daily_tokens: '空間每日 token 預算',
+          user_hourly_tokens: '用戶每小時 token 預算',
+          user_daily_tokens: '用戶每日 token 預算',
+          user_hourly_requests: '用戶每小時請求上限',
+          user_daily_requests: '用戶每日請求上限',
+          alert_email: '告警郵箱',
+          alert_email_enabled: '告警郵件開關',
+        },
         auth: {
           registration_mode: '自助註冊模式',
           default_tenant_mode: '預設工作區佈建',

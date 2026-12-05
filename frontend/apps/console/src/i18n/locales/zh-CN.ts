@@ -2643,6 +2643,17 @@ export default {
         }
       },
       keyLabels: {
+        risk_control: {
+          enabled: '启用风控',
+          tenant_hourly_tokens: '空间每小时 token 预算',
+          tenant_daily_tokens: '空间每日 token 预算',
+          user_hourly_tokens: '用户每小时 token 预算',
+          user_daily_tokens: '用户每日 token 预算',
+          user_hourly_requests: '用户每小时请求上限',
+          user_daily_requests: '用户每日请求上限',
+          alert_email: '告警邮箱',
+          alert_email_enabled: '告警邮件开关',
+        },
         model: {
           max_concurrency: '模型默认并发上限'
         },

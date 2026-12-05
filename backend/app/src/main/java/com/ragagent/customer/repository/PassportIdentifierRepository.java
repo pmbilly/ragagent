@@ -29,6 +29,13 @@ public class PassportIdentifierRepository {
         return mapper.findActive(issuer, kind, countryCode, identifierHash);
     }
 
+    /** 已软删标识的墓碑查询（幂等注销用）。 */
+    @IgnoreTenant(purpose = "平台注销幂等：已删标识回 alreadyDeleted")
+    public PassportIdentifier findDeleted(String issuer, String kind, String countryCode,
+                                          String identifierHash) {
+        return mapper.findDeleted(issuer, kind, countryCode, identifierHash);
+    }
+
     /** 某个 passport 名下的有效标识。 */
     @IgnoreTenant(purpose = "passport 标识按主身份列举")
     public List<PassportIdentifier> listActiveByPassport(Long passportId) {

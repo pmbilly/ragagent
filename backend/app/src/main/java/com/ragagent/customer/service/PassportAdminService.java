@@ -62,6 +62,11 @@ public class PassportAdminService {
         PassportIdentifier row = identifierRepository.findActive(issuer, normalized.kind(),
                 normalized.countryCode(), hash);
         if (row == null) {
+            CustomerLifecycleService.DeleteOutcome repeated = alreadyDeletedOutcome(
+                    issuer, normalized, hash);
+            if (repeated != null) {
+                return repeated;
+            }
             throw new CustomerLifecycleService.PassportNotFoundException();
         }
         Passport passport = passportRepository.selectById(row.getPassportId());
@@ -69,6 +74,22 @@ public class PassportAdminService {
             throw new CustomerLifecycleService.PassportNotFoundException();
         }
         return lifecycleService.deletePassport(issuer, passport.getId(), operator(), reason, hash);
+    }
+
+    /** 已删标识 + 已删护照 → 幂等结果；其余返回 null（按不存在处理）。 */
+    private CustomerLifecycleService.DeleteOutcome alreadyDeletedOutcome(
+            String issuer, Normalized normalized, String hash) {
+        PassportIdentifier tombstone = identifierRepository.findDeleted(issuer, normalized.kind(),
+                normalized.countryCode(), hash);
+        if (tombstone == null) {
+            return null;
+        }
+        Passport passport = passportRepository.selectById(tombstone.getPassportId());
+        if (passport != null && passport.getDeletedAt() != null
+                && issuer.equals(nullToEmpty(passport.getIssuer()))) {
+            return new CustomerLifecycleService.DeleteOutcome(0, 0, 0, true);
+        }
+        return null;
     }
 
     /**

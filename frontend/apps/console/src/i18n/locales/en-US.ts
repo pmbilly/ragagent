@@ -3554,6 +3554,17 @@ export default {
         }
       },
       keyLabels: {
+        risk_control: {
+          enabled: 'Enable risk control',
+          tenant_hourly_tokens: 'Workspace hourly token budget',
+          tenant_daily_tokens: 'Workspace daily token budget',
+          user_hourly_tokens: 'User hourly token budget',
+          user_daily_tokens: 'User daily token budget',
+          user_hourly_requests: 'User hourly request limit',
+          user_daily_requests: 'User daily request limit',
+          alert_email: 'Alert email',
+          alert_email_enabled: 'Alert email enabled',
+        },
         auth: {
           registration_mode: 'Self-service registration mode',
           default_tenant_mode: 'Default workspace provisioning',

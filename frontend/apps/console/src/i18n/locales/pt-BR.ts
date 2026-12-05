@@ -3554,6 +3554,17 @@ export default {
         }
       },
       keyLabels: {
+        risk_control: {
+          enabled: 'Ativar controle de risco',
+          tenant_hourly_tokens: 'Orçamento horário do espaço',
+          tenant_daily_tokens: 'Orçamento diário do espaço',
+          user_hourly_tokens: 'Orçamento horário por usuário',
+          user_daily_tokens: 'Orçamento diário por usuário',
+          user_hourly_requests: 'Limite horário de requisições por usuário',
+          user_daily_requests: 'Limite diário de requisições por usuário',
+          alert_email: 'E-mail de alerta',
+          alert_email_enabled: 'Alertas por e-mail',
+        },
         auth: {
           registration_mode: 'Modo de registro autoatendimento',
           default_tenant_mode: 'Provisionamento padrão de espaço de trabalho',

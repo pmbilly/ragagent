@@ -201,6 +201,18 @@ class CustomerIdentityLifecycleTest {
     }
 
     @Test
+    void repeatedHostDeletionIsIdempotent() {
+        ensure(TENANT_A, "host-x", "u-idem", null, null);
+
+        var first = passportAdmin.deleteByIdentifier("host-x", "host_sso", "", "u-idem", "request");
+        var second = passportAdmin.deleteByIdentifier("host-x", "host_sso", "", "u-idem", "request");
+
+        assertThat(first.alreadyDeleted()).isFalse();
+        assertThat(second.alreadyDeleted()).isTrue();
+        assertThat(second.memoriesErased()).isZero();
+    }
+
+    @Test
     void migratorBackfillsLegacyRowsAndStopsOnUnparsedForm() {
         jdbc.update("INSERT INTO passports (id, kind, identifier, status, issuer, created_at, updated_at) "
                         + "VALUES (?, 'host_sso', ?, 'active', '', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",

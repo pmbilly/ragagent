@@ -252,6 +252,10 @@
     {
       "method": "com.ragagent.customer.repository.PassportRepository#updateStatus",
       "purpose": "平台风控启停 passport"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportIdentifierRepository#findDeleted",
+      "purpose": "平台注销幂等：已删标识回 alreadyDeleted"
     }
   ]
 }

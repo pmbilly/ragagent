@@ -23,6 +23,11 @@ public interface PassportIdentifierMapper extends BaseMapper<PassportIdentifier>
                                   @Param("countryCode") String countryCode,
                                   @Param("identifierHash") String identifierHash);
 
+    /** 按同一查找键读**已软删**的标识（幂等注销：已删标识 → 200 alreadyDeleted）。 */
+    PassportIdentifier findDeleted(@Param("issuer") String issuer, @Param("kind") String kind,
+                                   @Param("countryCode") String countryCode,
+                                   @Param("identifierHash") String identifierHash);
+
     /** 某个 passport 名下全部有效标识（平台注销记录取主标识用）。 */
     List<PassportIdentifier> listActiveByPassport(@Param("passportId") Long passportId);
 

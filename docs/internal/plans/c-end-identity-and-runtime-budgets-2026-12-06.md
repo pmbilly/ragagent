@@ -500,3 +500,4 @@ cd frontend && pnpm run type-check && pnpm test && pnpm run check:api && pnpm ru
 | D14 | 预检在 `QaEntryRunner.prepare*` 同步段抛出（HTTP 429 JSON 信封），未注入 SSE error 帧 | 该位置在 SseEmitter 返回前，能走统一错误渲染；SSE 内错误帧需要先建流再判预算，会让"早失败"退化为流内错误。 |
 | D15 | 告警邮箱只落 `system_settings` 键（不发信，D14 语义）；告警审计按实例内存去重 | 与 D14（只落库）一致；多实例可能各记一条审计。 |
 | D16 | 平台风控页签覆盖：全局默认 9 键沿用设置行 + 租户四档读写编辑器；租户侧用量展示（C2.6）未做 | 平台侧完整；租户侧只读用量为可选任务。 |
+| D17 | `adm-settings-list(-after)` 金片新增 9 个 `risk_control.*` 设置条目 | C2.3 的全局默认键必须在系统设置清单可见（平台风控 Tab 与「账户与访问」告警项都依赖它）；除新增条目外既有 16 条逐字段不变。方案 §7 的"金片只限新端点/新列"补记此条。 |

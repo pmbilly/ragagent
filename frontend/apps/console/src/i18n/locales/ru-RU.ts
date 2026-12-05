@@ -2641,6 +2641,17 @@ export default {
         }
       },
       keyLabels: {
+        risk_control: {
+          enabled: 'Включить контроль рисков',
+          tenant_hourly_tokens: 'Часовой бюджет пространства',
+          tenant_daily_tokens: 'Дневной бюджет пространства',
+          user_hourly_tokens: 'Часовой бюджет пользователя',
+          user_daily_tokens: 'Дневной бюджет пользователя',
+          user_hourly_requests: 'Часовой лимит запросов пользователя',
+          user_daily_requests: 'Дневной лимит запросов пользователя',
+          alert_email: 'Почта оповещений',
+          alert_email_enabled: 'Оповещения по почте',
+        },
         model: {
           max_concurrency: 'Лимит параллелизма модели по умолчанию'
         },

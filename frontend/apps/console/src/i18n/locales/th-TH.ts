@@ -3554,6 +3554,17 @@ export default {
         }
       },
       keyLabels: {
+        risk_control: {
+          enabled: 'เปิดควบคุมความเสี่ยง',
+          tenant_hourly_tokens: 'งบโทเคนต่อชั่วโมงของพื้นที่ทำงาน',
+          tenant_daily_tokens: 'งบโทเคนต่อวันของพื้นที่ทำงาน',
+          user_hourly_tokens: 'งบโทเคนต่อชั่วโมงของผู้ใช้',
+          user_daily_tokens: 'งบโทเคนต่อวันของผู้ใช้',
+          user_hourly_requests: 'จำกัดคำขอต่อชั่วโมงของผู้ใช้',
+          user_daily_requests: 'จำกัดคำขอต่อวันของผู้ใช้',
+          alert_email: 'อีเมลแจ้งเตือน',
+          alert_email_enabled: 'เปิดการแจ้งเตือนทางอีเมล',
+        },
         auth: {
           registration_mode: 'โหมดลงทะเบียนด้วยตนเอง',
           default_tenant_mode: 'การจัดเตรียมพื้นที่ทำงานเริ่มต้น',
