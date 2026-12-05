@@ -9,8 +9,8 @@
 
 ## 🤖 构建/测试入口（Agent 必读）
 
-- 日常迭代：`bash scripts/dev/fast-check.sh`（约 4 分钟；跳过 `@SpringBootTest` / `@Tag("slow")`，含 63 守卫）。
-- PR / 发布：`mvn -B clean verify`（全量 4,732 条 app 测试 + 63 守卫 + javadoc，约 8～9 分钟）。
+- 日常迭代：`bash scripts/dev/fast-check.sh`（约 4 分钟；跳过 `@SpringBootTest` / `@Tag("slow")`，含 64 守卫）。
+- PR / 发布：`mvn -B clean verify`（全量 app 测试 + 64 守卫 + javadoc，约 8～9 分钟）。
 - 完整约定见 [`AGENTS.md`](../../AGENTS.md)；快慢分层见 `docs/24-测试体系与质量门禁.md` §24.9。
 - **不要用 `mvn test` 替代全量门**；fast 档不是交付依据。
 
@@ -668,6 +668,9 @@ app             1489 件（17 个业务域 + config 装配根）
 | 20 | `system → auth.adapter.AdminUserAdapter` 跨域直连具体类 | 待实现 | `AdminUserAdapter` 未实现任何接口，system 两个 service 直接注入（字段名却叫 `adminUserPort`）；根治需在 `auth/api` 声明端口并把 `CreateUserResult` 上提。P2-4 移动时暴露，现登记在 R-1 棘轮基线 |
 | 21 | CORS `allowedOriginPatterns("*")` + `allowCredentials(true)` 并存（`config/WebConfig`） | 待核查 | 任意来源可带凭据跨域；白名单化需部署事实（前端同源拓扑、embed 宿主页清单），随部署另批收紧 |
 | 22 | 系统维护通道（启动恢复/超时清理）靠 JdbcTemplate 直写绕开 `TenantFilterGuard` 隐式豁免，无显式声明 | 已处置（W6 D2） | 非漏洞：`ChunkAccessGuard` 已对检索面强制 kb.tenant_id==当前租户校验；维护 SQL 由 ApplicationReadyEvent 系统调度，全局操作属设计语义。已补 3 类 Javadoc 显式声明 + guard 系统通道段；若将来做 RLS 必须走 'system' 哨兵 |
+| 23 | outbox `dedupe_key` 部分唯一索引只覆盖 `pending`/`dispatched`（`uq_job_outbox_pending_dedupe`），`sent` 后同 TaskID 可再入队 | 设计取舍（JR-2 D17） | wiki 语义上**正确**（上一轮 sent 后页面再改 = 新任务，TaskID 必须可复用）；datasource 多副本同分钟竞态的窄窗由 cron 触发层消化。旧 Redis SETNX 全局幂等键不恢复；若出现实际重复同步问题，修法在触发层（cron 选主），不在 dedupe 层 |
+| 24 | `Hs256Jws.verify` 对 `exp`/`nbf` 缺失放行（时间校验只在 claims 存在时执行） | 设计取舍 | 契约由调用方决定（类 javadoc 已声明）；当前唯一 verify 消费方 `CustomerIdentityToken` 已自行强制 exp 必填 + `exp−iat≤300s`。新增 verify 消费方时必须自补 exp 语义，或届时把必检内化进 `Hs256Jws` |
+| 25 | runtime 任务操作端点（删除/取消/立即执行/清空死信）恒 503；`allowed_actions` 恒空 | 待实现（响应形状未定） | 前端按 `allowed_actions` 门控按钮 ⇒ 503 用户不可见；运营替代 = 临时开 `JOBRUNR_DASHBOARD_ENABLED=true` 面板排障。重评触发 = 运营需要界面化操作且临时面板不可接受，届时先定 OpenAPI 契约再实现 |
 
 > **包重命名（2026-11-24）**：`@ragagent/shared-chat`（`frontend/packages/shared-chat`）已更名为 `@ragagent/chat-kit`（`frontend/packages/chat-kit`）。本文中更早的记录保留原名，属历史事实。
 
@@ -675,6 +678,7 @@ app             1489 件（17 个业务域 + config 装配根）
 
 | 批 | 日期 | 内容 | 读数 / 验证 |
 |---|---|---|---|
+| **P0/P1 复核修复批** | 2026-12-05 | **评审收口三修复 + 守卫入库**：① outbox 终态失败直接 `markDead`（修复前回 `pending` 致 relay 再入队、JobRunr 整生命周期重跑——maxRetries=3 时确定性任务最多执行 ~12 次、wiki 死信归档 3 行；补 maxRetries=3 回归 2 条）；② `DocReaderClient` 生命周期（`@PreDestroy` 优雅关闭 + `reconnect()` 关旧 channel + 探活失败新 channel 不泄漏；修复前 netty event loop 随重启/重连无上界累积）；③ `SaTokenWiring` fail-fast 护栏（`ragagent.auth.sa-token-redis-required` 生产默认 true：Redis DAO bean 缺失启动即败，防 sa-token 升级后自动装配静默消失→多副本会话不共享且零报错）；④ `error-i18n-inventory --allowlist --check` 入 `run-guards.sh`（63→64）+ inventory.tsv 重生成（26 处行号漂移归位）+ 红态探针有效；⑤ 文本真值收口：删 `memory/datasource.redis-enabled` 死配置、wiki/knowledge 注释去队列叙事、MCP 文档 fail-open 失真修正、jobrunr 台账 §9.1 状态机对齐、p0-p1 计划 commit 列回填、测试注释 V1~V6、AGENTS.md/HANDOFF 入口计数 64 并去具体测试数（根治漂移）、§11.1 补 #23~25（dedupe 收窄/Hs256Jws exp/503 端点） | `mvn -B clean verify` BUILD SUCCESS：app **4707/0/0/1**（+8=评审批新测试）· framework 236 · model-runtime 299〔跳1〕· retrieval-engine 158 · agent-engine 168 · **64 守卫全绿** · 定向：Outbox handler 4/4（+2）· DocReader 8/8（+3）· SaTokenWiring 3/3（新）+AutoConfig 2/2 · JsonIdReference 5/5（样例空文档容忍；用户拍板保留其注释版样例、该文件不入本批提交） |
 | **SB-V1** | 2026-12-03 | **新 V1 基线重建**（方案 [schema-baseline-v1-unification-2026-12-02.md](plans/schema-baseline-v1-unification-2026-12-02.md) Task 0~14）：57 表单一 V1；51 个 `bigint` 代理键 + 6 复合键；`models/skills` bigint、`models.code` 自然键；48 个 `tenant_id bigint`；全时间列 `timestamptz`；28 表 `deleted_at`；57 表 RLS ENABLE+FORCE；Java 对象 ID `Long`、外部协议十进制字符串（`IdCodec`）；Task 14 修 TestSchema（passports/customers bigint、temporary_documents timestamptz）、新增 `TestIds`/`Ids`、重录 OpenAPI 与 wiki ID 金片 | 见 2026-12-03 交接更新：`mvn -B clean verify` / PG IT / 前端 / 守卫 全绿 |
 | **EI-B15** | 2026-11-28 | **删旧设施与残余出口归位**（已提交 `79173b53c`）：24 个枚举去 `legacyResponseCode`；删 `ErrorCode`/`ErrorResponseCodeMapper`；`AppError`/`BizException` 纯文案工厂与 4 参构造删除；14 个残余出口改业务码（System 设置 2、VectorStore 7、检索连接测试 1、RBAC 兜底走 FrameworkCode）；资源 935 键 × 7 语种；新增 `DomainCodeMessagesTest`（全码 × 七语种渲染） | 全量 verify **5453/0/0/2**（framework 194 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4437）· 守卫 **55/55** · 前端 **837/0 + type-check** · 测试数 -5/+1 已解释（删 5 个纯文案旁路/空测试，增 1 完整性测试） |
 | **EI-B14** | 2026-11-28 | **对外十位码统一切换**（已提交 `d03d4e159`）：`ErrorResponseCodeMapper` 改为业务码直接对外（未登记纯文案仍按 HTTP 回落通用段）；路由 403 信封携带 `ConfigCode`（1001004065/066/067）；租户自建关闭 2005 → `TenantCode.CREATION_DISABLED`；前端 5 处旧码分支（2005/2200/2201/2300/2400/2401）换十位码；epoch 掩码排除 `code`。金片由真实响应重录 **1130 份**，新增 `scripts/tools/audit-golden-refresh.py` 语义审计（仅 code/掩码动态值，message/details/事件结构不变）；`sys-info.json` 去 `dbVersion` 经 `check-contract-sync --write` 签字；15 个测试类的内联旧码断言改钉业务码（framework 4 + retrieval 1 + agent 1 + app 15 类） | 全量 verify **5457/0/0/2** · 守卫 **55/55** · 前端 **837/0 + type-check** · 金片语义审计 1130 通过 · 金片签名基线与前端 api 层已核对 |

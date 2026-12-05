@@ -512,15 +512,15 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | P1-5a/b | 完成 | `651e893b7` | 依赖树 net.devh 零残留、grpc 全 1.66.0；OTLP 金样 sha256 切换前后逐字节一致（LEN 431）；`OtlpHttpExporterTest` 5/5、`DocReaderClientTest` 5/5；full verify 243/299(跳1)/158/168/4732(跳1)，63 守卫，冒烟绿 | OTel proto 选 1.3.2-alpha（protobuf 3.x 线）而非最新 1.7.0-alpha（protobuf 4.x，与仓内 3.25.5 冲突）；starter 删除后需显式 4 个 grpc 依赖，不能裸删 |
 | P1-2 JR-0 | 完成 | `d6d9f9f82` | 27 个相关类定性、入队点、映射与风险落盘 `jobrunr-migration-2026-12-04.md` | JR-1 前置：同事务入队 spike、建表/租户登记、Jackson 版本 |
 | P1-2 JR-1 | 完成 | `2bcc2fca9`、`517c69e8a`、`5bb0ab24a` | JobRunr 9.0.1 + V3 5 系统表（S 类）+ V4 outbox；full verify app 4735/63 守卫；app failsafe 42/0/0/0（含 JobRunrStorageIT）；`SchemaBaselineContractTest` 63 表 0 mismatch；H2 同事务 3/3 | **OSS 无 Spring 事务集成**（Pro 功能）→ 用户拍板 A：outbox + JobRunr；relay/队列切换进 JR-2 |
-| P1-2 JR-2 | 完成 | 待提交 | outbox relay + `OutboxJobRequestHandler`；memory/chunk/question/wiki/datasource 五队列切 outbox；outbox 状态机 pending→dispatched→sent/dead；handler 2/2、真 PG 去重/延迟 IT 2/2 | TaskID 合并靠 pending/dispatched 唯一索引；重试预算随 job |
-| P1-2 JR-3 | 完成 | 待提交 | Redis/InProcess 队列族与 `RetryPolicy`/`RedisTaskQueueCore` 删除；H2 测试以 mock 端口为主，未保留替身 | 无替身下沉；JobRunr+H2 不启用 |
-| P1-2 JR-4 | 完成 | 待提交 | `SystemAdminController` runtime 概览改读 JobRunr `JobStats`（聚合单行 `jobrunr`），任务页按状态分页读 JobRunr job；`RuntimeJobViewServiceTest` 4/4、SystemContract 19/19、OpenAPI 快照 2/2 零漂移、真 PG `JobRunrStorageIT` 2/2（含 stats/tasks 投影）；dashboard 默认关闭 | `retry` 无独立状态置 0、`latency_ms`/`memory_usage_bytes` 置 null；删除/取消/立即执行/清空死信仍 503（响应形状未定） |
-| P1-3 M-0 | 完成（退回自研） | docs 待提交 | `docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`：2.2.0 legacy 支持 2025-11-25；OAuth 注入/池化可；**逐跳 SSRF 与 cancelled 不支持** | 按 D26 退回自研；M-3 改为自研缺口小批，不引入 mcp-core |
+| P1-2 JR-2 | 完成 | `018c76106`·`e40df7f2a`·`b07b3a12c`(relay 装配修复) | outbox relay + `OutboxJobRequestHandler`；memory/chunk/question/wiki/datasource 五队列切 outbox；outbox 状态机 pending→dispatched→sent/dead；handler 2/2、真 PG 去重/延迟 IT 2/2 | TaskID 合并靠 pending/dispatched 唯一索引；重试预算随 job |
+| P1-2 JR-3 | 完成 | `018c76106` | Redis/InProcess 队列族与 `RetryPolicy`/`RedisTaskQueueCore` 删除；H2 测试以 mock 端口为主，未保留替身 | 无替身下沉；JobRunr+H2 不启用 |
+| P1-2 JR-4 | 完成 | `e55baf3a9` | `SystemAdminController` runtime 概览改读 JobRunr `JobStats`（聚合单行 `jobrunr`），任务页按状态分页读 JobRunr job；`RuntimeJobViewServiceTest` 4/4、SystemContract 19/19、OpenAPI 快照 2/2 零漂移、真 PG `JobRunrStorageIT` 2/2（含 stats/tasks 投影）；dashboard 默认关闭 | `retry` 无独立状态置 0、`latency_ms`/`memory_usage_bytes` 置 null；删除/取消/立即执行/清空死信仍 503（响应形状未定） |
+| P1-3 M-0 | 完成（退回自研） | `eb269be74` | `docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`：2.2.0 legacy 支持 2025-11-25；OAuth 注入/池化可；**逐跳 SSRF 与 cancelled 不支持** | 按 D26 退回自研；M-3 改为自研缺口小批，不引入 mcp-core |
 | P1-3 M-2 | 完成 | `f27e43879` | `GateTest` 23/23；GateOptions 去 failClose 字段/环境查找；失败一律 fail-close | 其余 15 处弹性语义未动（编制期已核） |
 | P1-3 M-1 | 完成 | `54eb3c468` | `McpClientProtocolTest` 20/20（含取消用例：服务端收到 cancelled，requestId 一致） | 通知用不带取消的 ctx 发送；`removeCancelListener` 防泄漏 |
 | P1-3 M-3 | 完成（自研缺口登记） | docs | `2026-12-05-mcp-self-developed-gaps.md`：cancelled 已做；list_changed/进度/结构化输出登记不做 | D26 退回自研后的收口 |
-| P1-3 M-4 | 完成（不适用） | docs 待提交 | `2026-12-05-nimbus-oidc-assessment.md`：auth OIDC code exchange/discovery 未实现、mcp 无 JWT/JWKS 校验 | 无可替换的 JOSE 流程；不引入 oauth2-oidc-sdk（D20） |
-| P1-4 | 完成 | docs 待提交 | 三 ADR 落盘 `p1-lock-cache-events-decisions-2026-12-04.md`；Caffeine 0 命中、afterCommit 2 处业务落点、无 Modulith events 工件 | 决策：不引 Redisson / 不立项两级缓存 / 暂不引入 events；重评条件已写 |
+| P1-3 M-4 | 完成（不适用） | `bd50ed136` | `2026-12-05-nimbus-oidc-assessment.md`：auth OIDC code exchange/discovery 未实现、mcp 无 JWT/JWKS 校验 | 无可替换的 JOSE 流程；不引入 oauth2-oidc-sdk（D20） |
+| P1-4 | 完成 | `9e13902e6` | 三 ADR 落盘 `p1-lock-cache-events-decisions-2026-12-04.md`；Caffeine 0 命中、afterCommit 2 处业务落点、无 Modulith events 工件 | 决策：不引 Redisson / 不立项两级缓存 / 暂不引入 events；重评条件已写 |
 | P1-1 | 完成（GO 后执行） | v0.12.5 分支 | 用户 2026-12-05 拍板 GO：`UserTokenService` 双逻辑会话；jjwt 清零（含 CustomerIdentityToken/api-principal test-token 的 `Hs256Jws`）；V6 DROP auth_tokens；OIDC state 密钥改 `RAGAGENT_AUTH_OIDC_STATE_SECRET`；auth 契约全绿 | 记录见 `sa-token-migration-2026-11-22.md` §10；偏离 D22~D25（不引 starter/双逻辑/扩大 jjwt 面/沙箱票据无调用点） |
 
 ### 14.2 测试数量对账

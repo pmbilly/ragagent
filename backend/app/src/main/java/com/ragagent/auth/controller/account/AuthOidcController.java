@@ -27,11 +27,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * OIDC 端点：/oidc/config|url|start|callback 四端点与
+ * OIDC 端点：/oidc/config|url|callback 三端点与
  * 共享辅助（nonce cookie 绑定、state 解码、302 字节形态、HTML/URL 转义）。
  *
  * 端点行为（与 AuthController 其余端点同域）：
- * - GET /oidc/{config,url,start,callback}：
+ * - GET /oidc/{config,url,callback}：
  *   302 的字节行为（body=`<a href="<html 转义 Location>">Found</a>.\n\n`，
  *   Content-Type: text/html; charset=utf-8）；enabled 后的网络步整体推迟。
  */

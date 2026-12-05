@@ -6,8 +6,8 @@
 
 | 场景 | 命令 | 说明 |
 |---|---|---|
-| 日常迭代 | `bash scripts/dev/fast-check.sh` | 约 4 分钟；`-Pfast` 跳过 `@SpringBootTest` 与 `@Tag("slow")`，含 63 守卫 |
-| PR / 发布 / 交付 | `mvn -B clean verify` | 全量 4,732 条 app 测试 + 63 守卫 + javadoc，约 8～9 分钟 |
+| 日常迭代 | `bash scripts/dev/fast-check.sh` | 约 4 分钟；`-Pfast` 跳过 `@SpringBootTest` 与 `@Tag("slow")`，含 64 守卫 |
+| PR / 发布 / 交付 | `mvn -B clean verify` | 全量 app 测试 + 64 守卫 + javadoc，约 8～9 分钟 |
 | 定向测试 | `mvn -B -pl backend/app -Dtest=XxxTest test` | 先确保上游模块已 `install`，否则跨模块夹具解析不到 |
 | 前端 | `cd frontend && npm run type-check && npm test` | 改 OpenAPI/契约时再加 `npm run check:api` |
 | 真 PG IT | `RAGAGENT_PG_IT=true mvn -B -Pit -pl backend/app verify` | 需要 Docker 与 PG 镜像 |

@@ -1,5 +1,7 @@
 # 蓝图对照评估与下一步优化计划（2026-12-04）
 
+> **2026-12-05 勘注（执行后）**：本文为 2026-12-04 时点快照，部分"缺口/欠账"已由 P0/P1 批解决，正文不再逐处改写。已解决项以 `blueprint-p0-p1-execution-plan-2026-12-04.md` §14 台账为准，要点：`otlp-proto/` 已删除（换官方 `opentelemetry-proto` jar）、net.devh starter 已移除（显式 grpc 1.66.0）、i18n B15 已收尾、`orGoZero` 已改名（实际新名 `orZeroTime`）、Sa-Token/JobRunr/MCP 三欠账已按 D22~D25 落地。其中"otlp-proto 残留 4 文件待删"的原始定性有误——它是活依赖（见执行计划 §0.3 F-1），处理方式是替换而非裸删。
+
 > **评估对象**：`docs/blueprint/architecture-blueprint.md`（2026-11-09 快照；蓝图正文已内嵌少量执行标注）
 > **代码基线**：分支 `v0.12.3`，HEAD `b513bdf96`，领先 `origin/main` **77 个提交未推送**。工作区另含未提交的 `GlobalExceptionHandler` 客户端断流修复（+12 行 `AsyncRequestNotUsableException` 处理器与新测试 `GlobalExceptionHandlerClientAbortTest`，独立小修，未纳入本次对照）。
 > **证据口径**：本文全部数字为 2026-12-04 现场 `rg` / 守卫脚本 / 迁移与基准产物取证；本次**未**重跑全量 verify。最近一次全量验证为同日 Modulith 批 BM-7 终验：app 4730/0/0/1、framework 241、model-runtime 299/1、retrieval-engine 158、agent-engine 168、62 守卫、前端 861 + type-check + check:api + build、真 PG IT 41/0/0/0、冒烟与镜像检查全部通过。

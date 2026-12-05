@@ -67,7 +67,7 @@ flowchart TB
 
 ## 11.4 高危工具人工审批
 
-**判定规则**：审批是**逐工具策略**而非全局开关——`mcp_tool_approvals` 表按 `(tenantId, serviceId, toolName)` 存 `requireApproval` 与 `enabled` 两个布尔位；经 `PUT /api/v1/mcp-services/{id}/tool-approvals/{toolName}` 设置、`GET /{id}/tool-approvals` 列举。只作用于 MCP 工具：`McpToolWrapper` 执行前问 `Gate.needsApproval`；策略查询失败默认 **fail-close**（仍要求审批），仅环境变量 `RAGAGENT_AGENT_TOOL_APPROVAL_FAIL_OPEN=true` 才放行。`enabled=false` 的工具直接返回"已禁用"结果。
+**判定规则**：审批是**逐工具策略**而非全局开关——`mcp_tool_approvals` 表按 `(tenantId, serviceId, toolName)` 存 `requireApproval` 与 `enabled` 两个布尔位；经 `PUT /api/v1/mcp-services/{id}/tool-approvals/{toolName}` 设置、`GET /{id}/tool-approvals` 列举。只作用于 MCP 工具：`McpToolWrapper` 执行前问 `Gate.needsApproval`；策略查询失败一律 **fail-close**（仍要求审批；历史版本的 `RAGAGENT_AGENT_TOOL_APPROVAL_FAIL_OPEN` 环境开关已删除，不存在放行通道）。`enabled=false` 的工具直接返回"已禁用"结果。
 
 **等待机制**：需要审批时**先发事件再阻塞**——`Gate.requestAndWait`（`mcp/approval/Gate`）发 `toolApprovalRequired` 事件（SSE 可见），然后在 `CompletableFuture` 上阻塞等待，**不受 60s 工具超时限制**；默认等 10 分钟，`weknora.agent.tool-approval-timeout-seconds>0` 可覆盖。等待者只存在于发起实例内存；配置 Redis 时，打到任意副本的 Resolve 经频道 `weknora:mcp_approval:resolve` 广播（3s ack 窗口、1s→30s 指数退避重连）实现跨副本决议。
 

@@ -83,6 +83,11 @@ ragagent:
       url: ${RAGAGENT_TOOL_DB_URL:}
       username: ${RAGAGENT_TOOL_DB_USER:}
       password: ${RAGAGENT_TOOL_DB_PASSWORD:}
+  auth:
+    # Sa-Token 会话存储护栏：true = Redis DAO bean 缺失时启动直接失败（生产多副本
+    # 会话必须共享；静默回落内存 DAO = 用户随机掉线且零报错）。测试档不设此项
+    # （application.yml 被测试配置整体替换，DAO 也被显式排除，逐测试隔离会话）。
+    sa-token-redis-required: ${RAGAGENT_AUTH_SA_TOKEN_REDIS_REQUIRED:true}
   persistence:
     # off | auto：TenantLine 自动注入。默认 auto；缺上下文的普通查询直接抛错（不放行）
     tenant-line: "${RAGAGENT_TENANT_LINE:auto}"
@@ -98,7 +103,8 @@ ragagent:
 
 # wiki 域 Redis 面（多实例部署打开；缺省 false = 全部走进程内实现，单实例语义
 # 与接线前完全一致）。打开 = slug 锁 / finalize 锁 / 身份认领 / 在途限流器 /
-# 任务队列 / 删除墓碑 全部走 Redis；启动时 ping 一次，连不上则启动失败（不静默退化）。
+# 删除墓碑 走 Redis；启动时 ping 一次，连不上则启动失败（不静默退化）。
+# ingest 任务队列已迁 JobRunr outbox，不在此开关管辖内。
 wiki:
   redis-enabled: ${WIKI_REDIS_ENABLED:false}
 
@@ -113,8 +119,8 @@ llm:
 embed:
   redis-enabled: ${EMBED_REDIS_ENABLED:false}
 
-# knowledge 任务队列（分块抽取/问题生成）：缺省进程内队列（单实例语义）；
-# true = Redis 共享任务表（跨实例执行 + 崩溃回收重投，启动时 ping 一次）。
+# knowledge 共享状态面（多实例打开；缺省 false = 进程内实现）：FAQ 导入进度/running 锁
+# 与入库任务进度跨实例可见；启动恢复的跳过判据也读它。任务队列本体已迁 JobRunr outbox。
 knowledge:
   redis-enabled: ${KNOWLEDGE_REDIS_ENABLED:false}
   # 入库图片 OCR（本地服务，见 scripts/tools/ocr-server.py）：endpoint 为空 = 关闭。
@@ -133,16 +139,6 @@ knowledge:
     # 二进制路径：生产镜像由 Dockerfile.app 安装 ffmpeg
     ffmpeg-path: ${FFMPEG_PATH:ffmpeg}
     ffprobe-path: ${FFPROBE_PATH:ffprobe}
-
-# memory 蒸馏队列：缺省进程内队列（单实例语义）；true = Redis 共享任务表
-# （跨实例执行 + 崩溃回收重投；重复触发由租约保证不重复蒸馏，启动时 ping 一次）。
-memory:
-  redis-enabled: ${MEMORY_REDIS_ENABLED:false}
-
-# datasource 同步队列：缺省进程内队列（多副本会各自触发一次同步）；true = Redis
-# 共享任务表 + 全局 TaskID 去重（cron 同分钟一起触发时只有第一个赢，启动时 ping 一次）。
-datasource:
-  redis-enabled: ${DATASOURCE_REDIS_ENABLED:false}
 
 # IM（企业微信/飞书等）Redis 面：缺省进程内（单实例语义）；true = 一次性打开
 # 队列全局计数 / 消息去重 / 限流 / 跨实例 stop / 渠道配置广播 / WS 长连接选主

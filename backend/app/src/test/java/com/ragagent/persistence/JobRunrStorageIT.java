@@ -33,7 +33,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 /**
  * JobRunr 存储与 V3/V4 schema 的真 PG 契约：表存在、app 角色可 DML、可入队一条 job。
  *
- * <p>Shared-container 由 {@link PostgresTenantIsolationInfra} 启动并跑完整 Flyway（V1~V4）；
+ * <p>Shared-container 由 {@link PostgresTenantIsolationInfra} 启动并跑完整 Flyway（migrations/versioned 全量，当前 V1~V6）；
  * JobRunr 以 {@code ragagent_app} 连接、{@code skip-create=true} 语义（V3 已建表）。</p>
  */
 @EnabledIfEnvironmentVariable(named = "RAGAGENT_PG_IT", matches = "true")

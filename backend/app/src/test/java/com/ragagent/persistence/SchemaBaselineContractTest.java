@@ -28,7 +28,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
  * 新 V1 基线结构契约：对真实 PostgreSQL 的 catalog 做结构性断言。
  *
  * <p>测试对象是<b>已完整迁移的数据库</b>（{@link PostgresTenantIsolationInfra} 负责
- * 干净容器 + V1~V14）。它不验证业务行为，只回答三个问题：</p>
+ * 干净容器 + migrations/versioned 全量，当前 V1~V6）。它不验证业务行为，只回答三个问题：</p>
  * <ol>
  *   <li>56 张表的代理键是否统一为 {@code bigint} 且无数据库默认值；</li>
  *   <li>租户列、时间列、软删列与部分唯一索引是否统一；</li>
