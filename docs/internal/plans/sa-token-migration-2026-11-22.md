@@ -183,12 +183,12 @@ HANDOFF/overview 鉴权叙事重写、route-policy-map 终态、本计划 §7 �
 
 ## 7. 台账（执行后回填）
 
-- [ ] 金片 diff 清单（WP3a）
-- [ ] 新旧注册器 diff=0 证据（WP3b）
-- [ ] 测试差值（删/改/新增计数）（WP3c/d）
-- [ ] 域边增量清单 + check-domain-contracts 基线变化（WP3d）
-- [ ] 偏差终裁（P1~P6 实际执行结果）（WP3e）
-- [ ] jjwt/auth_tokens 删除证据（WP3d）
+- [x] 金片 diff 清单（WP3a）：`token`/`refreshToken` 均为动态值掩码，AuthContract/AuthRegister/W5a/SystemContract 断言形状零改；新增 `SaTokenAutoConfigurationTest`（K6）
+- [x] 新旧注册器 diff=0 证据（WP3b）：W1 已把角色/能力两表合并进 `RoutePolicyInterceptor` + 单锚守卫，本批不新增第二注册器
+- [x] 测试差值（删/改/新增计数）（WP3c/d）：见 §10.3
+- [x] 域边增量清单 + check-domain-contracts 基线变化（WP3d）：auth/config 新增 `SaTokenWiring` 装配点；无新增跨域依赖
+- [x] 偏差终裁（P1~P6 实际执行结果）（WP3e）：见 §10.2
+- [x] jjwt/auth_tokens 删除证据（WP3d）：`rg 'io.jsonwebtoken|Jwts' backend --type java` = 0；V6 删表；实体/仓储/Mapper 删除
 
 ## 8. ST-0 重估（v2，2026-12-05 执行）
 
@@ -250,3 +250,51 @@ HANDOFF/overview 鉴权叙事重写、route-policy-map 终态、本计划 §7 �
 - 重评触发：§8.2 的①（C 端自主登录立项）或②（多端会话管理需求），
   或团队明确要求与 furnace 对齐；届时按 §4 WP3a~3e 开新批，无需重新设计。
 - 本项在 P1 台账中记为“拍板门已关闭（缓做）”，不再计为未完成的代码任务。
+
+## 10. 执行记录（2026-12-05，分支 `v0.12.5`）
+
+用户拍板 GO 后执行；WP3b/WP3c 的策略面在 W1 已收口（`RoutePolicyInterceptor` +
+`check-route-policy` 单锚），本批只做 WP3a（会话切轨）、WP3d（jjwt/表退役）、WP3e（文档台账）。
+
+### 10.1 落地
+
+- **依赖**：`sa-token-core` / `sa-token-jackson` / `sa-token-redis-jackson` 1.46.0。
+  未引 starter（见 D22）；`SaTokenWiring` 装 Jackson 序列化模板 + Redis DAO，
+  测试档排除 `SaTokenDaoForRedisTemplate` 后回落进程内默认 DAO。
+- **会话**：`UserTokenService` 双 StpLogic——`web`（Authorization，24h）与
+  `web-refresh`（X-Refresh-Token，7d）独立会话空间；token-session 存
+  userId/email/homeTenantId/activeTenantId。refresh 误用 Bearer 天然校验失败。
+- **吊销**：登出/改密/成员移除/后台重置密码吊销双逻辑全部会话；refresh 轮换写
+  DAO 吊销标记（TTL 7d、键为 token 的 SHA-256），保留
+  `refresh token is revoked` 文案。登出接受 access/refresh（含已吊销 refresh）。
+- **jjwt 清零**：`JwtService`、`JwtProperties`、jjwt 三依赖删除；
+  `CustomerIdentityToken` 与 api-principal test-token 改用
+  `framework.jsonbind.Hs256Jws`（标准 JWS/HS256，接受任意长度密钥）；
+  沙箱终端票据无调用点，随 `JwtService` 删除（GET 放行面保留）。
+- **auth_tokens 退役**：`V6__drop_auth_tokens.sql`；实体/仓储/Mapper、
+  `migrations/schema` 片段与 RLS 段、TestSchema、属主/分类基线同步；
+  schema 守卫新增 `DROP TABLE` 解析（分类 + parity）。
+- **OIDC state 密钥**：`RAGAGENT_AUTH_OIDC_STATE_SECRET`（`ragagent.auth.oidc-state-secret`）。
+- **HTTP 契约**：登录/刷新/登出/切换空间响应形状不变；401/403/409 文案不变；
+  金片只换 token 值（全部掩码）。
+
+### 10.2 偏差（终裁）
+
+| # | 偏差 | 处置 |
+|---|---|---|
+| D22 | 计划要求 `sa-token-spring-boot3-starter`；其自动配置会注册请求上下文/CORS/firewall 三个 Servlet filter | **不引 starter**：显式 core+jackson+redis DAO 装配；K6 测试钉「无 cn.dev33 filter / 无官方拦截器」 |
+| D23 | 计划“三 StpLogic 号位”（web/open/embed） | 只实例化 **web + web-refresh**；open/embed 仍走查库/EmbedAuthFilter（D1），不建无调用点的逻辑类。C 端扩展按 §6.1 用同一 `logic()` 工厂新增 |
+| D24 | 旧 D3 只列 JwtService 的 access/refresh；实测 `CustomerIdentityToken` 与 api-principal test-token 也依赖 jjwt | 一并清零：新增 `Hs256Jws` 标准 JWS 编解码，测试用独立手工 JWS 证明宿主兼容 |
+| D25 | 沙箱终端票据在 Java 侧无生成/消费调用点 | 删除 `generateSandboxTerminalTicket`；AuthFilter 的只读放行面保留，后续接终端时用 `SaTempUtil` |
+
+### 10.3 验收（终验回填）
+
+- `mvn -B clean verify`：**app 4697 / framework 236 / model-runtime 299(跳1) / retrieval 158 / agent 168**，**63 守卫**，BUILD SUCCESS。
+- 定向：`AuthContractTest` 10/10、`AuthRegisterContractTest` 8/8、`W5aSundryRoutesContractTest` 1/1、
+  `TenantMemberContractTest` 23/23、`CustomerIdentityTokenTest` 14/14、`OidcContractTest` 4/4、
+  `SaTokenAutoConfigurationTest` 2/2、auth 包 247/247。
+- 真 PG：全量 failsafe **44/0/0/0**；`SchemaBaselineContractTest` 62 表 0 mismatch；
+  `AuthIdIT` 1/1、`SchemaFragmentIT` 9 表片段 7/7。
+- 冒烟：真实 jar `/health=200`、文档 404；dev 8083 重启后 Sa-Token Redis DAO 正常起服；
+  真实 E2E `register → login → /auth/me 200 → logout 204 → 同一 token 再访问 401`。
+- 新依赖登记：Sa-Token 三件 1.46.0；jjwt 0.12.6 移除；无 Nimbus/Redisson/mcp-core。

@@ -521,13 +521,13 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | P1-3 M-3 | 完成（自研缺口登记） | docs | `2026-12-05-mcp-self-developed-gaps.md`：cancelled 已做；list_changed/进度/结构化输出登记不做 | D26 退回自研后的收口 |
 | P1-3 M-4 | 完成（不适用） | docs 待提交 | `2026-12-05-nimbus-oidc-assessment.md`：auth OIDC code exchange/discovery 未实现、mcp 无 JWT/JWKS 校验 | 无可替换的 JOSE 流程；不引入 oauth2-oidc-sdk（D20） |
 | P1-4 | 完成 | docs 待提交 | 三 ADR 落盘 `p1-lock-cache-events-decisions-2026-12-04.md`；Caffeine 0 命中、afterCommit 2 处业务落点、无 Modulith events 工件 | 决策：不引 Redisson / 不立项两级缓存 / 暂不引入 events；重评条件已写 |
-| P1-1 ST-0（→门） | 完成（缓做） | docs 待提交 | §8 v2：触发条件①/②未触发、K5 代价成立；2026-12-05 拍板门书面关闭（未收到 GO），按既有拍板继续缓做 | 未创建依赖/未改会话/未动 auth_tokens；关闭记录见 `sa-token-migration-2026-11-22.md` §9 |
+| P1-1 | 完成（GO 后执行） | v0.12.5 分支 | 用户 2026-12-05 拍板 GO：`UserTokenService` 双逻辑会话；jjwt 清零（含 CustomerIdentityToken/api-principal test-token 的 `Hs256Jws`）；V6 DROP auth_tokens；OIDC state 密钥改 `RAGAGENT_AUTH_OIDC_STATE_SECRET`；auth 契约全绿 | 记录见 `sa-token-migration-2026-11-22.md` §10；偏离 D22~D25（不引 starter/双逻辑/扩大 jjwt 面/沙箱票据无调用点） |
 
 ### 14.2 测试数量对账
 
 | 范围 | PRE 基线 | 本批各任务后 | 差异解释 |
 |---|---|---|---|
-| framework / model-runtime / retrieval-engine / agent-engine / app | 242 / 299(跳1) / 158 / 168 / 4730(跳1) | 236 / 299(跳1) / 158 / 168 / **4695(跳1)** | framework -7（删 InProcessTaskQueue/RetryDelayOverride 测试）；app -44（删 6 个旧队列替身/Redis 测试类，新增 outbox handler 2 + envelope 1 + ArchUnit/en_US/outbox 事务 5）；JR-4 runtime 视图 +4 |
+| framework / model-runtime / retrieval-engine / agent-engine / app | 242 / 299(跳1) / 158 / 168 / 4730(跳1) | 236 / 299(跳1) / 158 / 168 / **4697(跳1)** | framework -7（删 InProcessTaskQueue/RetryDelayOverride 测试）；app -44（删 6 个旧队列替身/Redis 测试类，新增 outbox handler 2 + envelope 1 + ArchUnit/en_US/outbox 事务 5）；JR-4 runtime 视图 +4；P1-1 K6 装配边界 +2 |
 | failsafe（真 PG IT） | 41 | **44**（+JobRunrStorageIT 2 + JobOutboxExecutionIT 1；P0-1 跳过） | P0-1 未做；JR-1/2 存储/outbox/E2E 契约新增 3 |
 | 守卫 | 62 | 63（P0-4 +1） | `check-map-budget`；README checks 目录 54→55 |
 | 前端 | 861 | 861（type-check / check:api / check-i18n / scan-i18n-gaps / build 全绿） | P0 不动前端契约 |
@@ -569,4 +569,4 @@ cd frontend && npm test && npm run type-check && npm run check:api && npm run bu
 | D18 | JobRunr dashboard 需要 admin 鉴权/frame-ancestors 适配；JR-4 拍板项默认“成本高则关闭+文档” | `jobrunr.dashboard.enabled=false`；worker 默认开启（`JOBRUNR_WORKER_ENABLED:true`） |
 | D19 | JR-3 的 InProcess 替身未下沉 testFixtures：五队列已无进程内实现，H2/单测以 mock 端口覆盖 | 直接删除替身（方案 JR-3 允许“实测可接受则删替身”）；JobRunr 只在真 PG IT/生产装配 |
 | D20 | M-4 Nimbus：当前 auth OIDC code exchange/discovery 未实现、MCP OAuth 无 JWT/JWKS 校验，无手写 JOSE 流程可收编 | 不引入 oauth2-oidc-sdk；重评条件见评估文档 |
-| D21 | P1-1 Sa-Token：ST-0 交付后无 GO 信号；触发条件①/②未触发、K5 代价成立 | 2026-12-05 拍板门书面关闭：维持缓做；未做任何迁移代码，后续 GO 时继承 WP3a~3e（见 `sa-token-migration-2026-11-22.md` §9） |
+| D21 | P1-1 Sa-Token：ST-0 后先无 GO；2026-12-05 用户拍板 GO | 在 `v0.12.5` 执行 WP3a/d/e（WP3b/c 已由 W1 收口）；见 `sa-token-migration-2026-11-22.md` §10 |

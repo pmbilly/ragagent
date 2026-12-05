@@ -14,10 +14,19 @@
 - 完整约定见 [`AGENTS.md`](../../AGENTS.md)；快慢分层见 `docs/24-测试体系与质量门禁.md` §24.9。
 - **不要用 `mvn test` 替代全量门**；fast 档不是交付依据。
 
+## 🚩 2026-12-05 P1-1 Sa-Token 执行（分支 `v0.12.5`）
+
+- 用户拍板 GO 后从 `v0.12.4` 开分支执行：`UserTokenService` 双 StpLogic（web 24h / web-refresh 7d）接管 login/refresh/logout/validate；登出/改密/成员移除吊销双逻辑全部会话；refresh 轮换保留 `refresh token is revoked` 文案。
+- 依赖：`sa-token-core`/`sa-token-jackson`/`sa-token-redis-jackson` 1.46.0；**不引 starter**（其自动配置会多注册三个 Servlet filter）。`SaTokenWiring` 手工装 Jackson 模板 + Redis DAO；测试档排除 Redis DAO 回落内存 DAO。
+- jjwt 清零：`JwtService`/`JwtProperties`/三依赖删除；`CustomerIdentityToken` 与 api-principal test-token 改 `framework.jsonbind.Hs256Jws`；沙箱票据无调用点随删。
+- `V6__drop_auth_tokens.sql`；实体/仓储/Mapper、schema 片段/RLS、TestSchema 与属主/分类基线 63→62；schema 守卫新增 `DROP TABLE` 解析。
+- OIDC state 密钥改 `RAGAGENT_AUTH_OIDC_STATE_SECRET`（`deploy/env.prod.example`/compose/.env.example 已更新）。
+- 执行记录与偏离 D22~D25：`sa-token-migration-2026-11-22.md` §10；终验见该节 §10.3。
+
 ## 🚩 2026-12-05 P1-4 决策批 + P1-1 ST-0（分支 `v0.12.4`）
 
 - **P1-4**：`p1-lock-cache-events-decisions-2026-12-04.md` 三 ADR——分布式锁继续自研（不引 Redisson，9 个锁类/租约/fail-open 已在）；两级缓存不立项（Caffeine 0 命中，无多副本 RTT 证据）；暂不引入 Modulith events（afterCommit 2 处业务落点已是正确形态，任务型提交后动作由 outbox 覆盖）。
-- **P1-1 ST-0**：`sa-token-migration-2026-11-22.md` §8 v2——触发条件①C 端登录未立项、②多端会话无新需求，仅剩③团队拍板；K5（Redis 故障扩大到控制台全挂）与 3~5 天代价成立。**无 GO 信号，按推荐继续缓做**，未创建依赖/未改会话/未动 auth_tokens（D20/D21）。
+- **P1-1 ST-0 → GO 执行（v0.12.5）**：用户 2026-12-05 拍板 GO；Sa-Token 1.46.0 三件（core/jackson/redis-jackson，不引 starter）承接 web/refresh 双逻辑会话；jjwt 清零（客户身份断言/API principal test-token 改 `Hs256Jws`）；V6 DROP `auth_tokens`；OIDC state 密钥改 `RAGAGENT_AUTH_OIDC_STATE_SECRET`。执行记录见 `sa-token-migration-2026-11-22.md` §10。
 - **P1-3 M-0**：`docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`——MCP SDK 2.2.0 legacy 支持 2025-11-25、OAuth 注入与池化可，但 **JDK HttpClient 无逐跳 SSRF 钩子、源码无 `notifications/cancelled`**；按 D26 退回自研，M-3 改为自研缺口小批，不引入 mcp-core。
 - **P1-3 M-4**：`2026-12-05-nimbus-oidc-assessment.md`——auth OIDC 的 code exchange/discovery 未实现、mcp OAuth 不校验 JWT/JWKS，无手写 JOSE 流程可收编；**不引入 Nimbus**（不适用，非暂缓）。
 - **P1-3 M-1/M-2/M-3**：取消时发 `notifications/cancelled`（20/20）；删除审批 fail-open 开关（23/23）；自研缺口登记（list_changed/进度/结构化输出不做）见 `2026-12-05-mcp-self-developed-gaps.md`。M-4 Nimbus 不适用。

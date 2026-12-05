@@ -37,13 +37,13 @@ LLM_API_KEY=sk-...                         # 也支持把样例里的 ${LLM_API_
 起服日志里应看到三行关键信息：
 
 ```
-[capabilities] retrieval=postgres engines=1 | jwt=env | storage=/Users/<you>/ragagent-data/files | redis=localhost:16379 | stream=memory
+[capabilities] retrieval=postgres engines=1 | tokens=sa-token | storage=/Users/<you>/ragagent-data/files | redis=localhost:16379 | stream=memory
 [builtin-models] applied: 2 upserted, 0 pruned from ./config/builtin_models.yaml
 Tomcat started on port 8083 (http)
 ```
 
 第二行说明模型声明已生效；**看不到这行**通常意味着文件没复制、路径不对（工作目录不是仓库根）或 YAML 解析失败，
-此时提问会报"没有可用模型"。`retrieval=OFF` 或 `jwt=RANDOM` 则都是**降级信号**，先按日志里的 WARN 修 `.env`，不要继续。
+此时提问会报"没有可用模型"。`retrieval=OFF` 或 `redis=...(unreachable)` 都是**降级信号**，先按日志里的 WARN 修 `.env`，不要继续。
 
 ### 2. 确认后端与前端
 
@@ -136,7 +136,7 @@ cd frontend && npm run type-check && npm test
 |---|---|---|
 | 前端所有 `/api` 请求失败/空响应 | 后端不在 8083，或没起 | `bash scripts/dev/doctor.sh`；看 `VITE_DEV_PROXY_TARGET` |
 | 问答有文字但没有知识库引用 | `RETRIEVE_DRIVER` 为空 / 引擎未注册 | `.env` 设 `RETRIEVE_DRIVER=postgres`，重启后端 |
-| 重启后所有人掉登录 | `JWT_SECRET` 未设，进程随机生成 | 在 `.env` 设固定值并重启 |
+| 重启后所有人掉登录 | Redis 不可达，Sa-Token 回落进程内 DAO | 修 `REDIS_HOST`/`REDIS_PORT` 并重启 |
 | 上传时报 500 / 原始文件丢失 | 存储目录不可写，或指向 `/tmp` | 设 `LOCAL_STORAGE_BASE_DIR` 到持久目录 |
 | Redis `NOAUTH` / `invalid password` | `.env` 的 `REDIS_PASSWORD` 与服务端不一致 | 本仓 dev Redis 无密码：注释掉该行；有密码则两边一致 |
 | 端口 8083 被占用 | 旧后端还在跑 | `bash scripts/dev/java-server-down.sh --stop` |

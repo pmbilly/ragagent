@@ -2,11 +2,11 @@
 
 ## 17.1 认证通道总表
 
-全局认证入口是 `AuthFilter`（`backend/app/src/main/java/com/ragagent/auth/controller/filter/`，非 Spring bean，由 `backend/app/src/main/java/com/ragagent/config/WebConfig` 以 `FilterRegistrationBean` 注册，order=`HIGHEST_PRECEDENCE+20`，覆盖 `/*`）。通道顺序严格固定：OPTIONS 预检 → 路径穿越守卫（解码后出现 `..` 段一律 400）→ noAuthAPI 精确白名单 → API 文档（默认关）→ `/api/v1/embed/`（让路给 `EmbedAuthFilter`）→ `/api/v1/im/callback/`（平台签名在 handler 内做）→ `/r/` 能力 URL（短时令牌自证）→ 沙箱终端 WS（ticket 自鉴权）→ Bearer JWT → `X-API-Key` → 401。未匹配 controller 的放行请求由 DispatcherServlet 返回 404。
+全局认证入口是 `AuthFilter`（`backend/app/src/main/java/com/ragagent/auth/controller/filter/`，非 Spring bean，由 `backend/app/src/main/java/com/ragagent/config/WebConfig` 以 `FilterRegistrationBean` 注册，order=`HIGHEST_PRECEDENCE+20`，覆盖 `/*`）。通道顺序严格固定：OPTIONS 预检 → 路径穿越守卫（解码后出现 `..` 段一律 400）→ noAuthAPI 精确白名单 → API 文档（默认关）→ `/api/v1/embed/`（让路给 `EmbedAuthFilter`）→ `/api/v1/im/callback/`（平台签名在 handler 内做）→ `/r/` 能力 URL（短时令牌自证）→ 沙箱终端 WS（ticket 自鉴权）→ Bearer Sa-Token → `X-API-Key` → 401。未匹配 controller 的放行请求由 DispatcherServlet 返回 404。
 
 | 通道 | 机制 | 凭据来源 | 校验点（真实类名） | 失败表现 |
 |---|---|---|---|---|
-| 用户 JWT | `Authorization: Bearer`，HS256；access 24h、refresh 7d | env `JWT_SECRET`（未配置进程内随机 32 字节，重启后全部登录态失效） | `AuthFilter` 通道 2 → `UserService.validateToken`（含 DB 撤销检查）→ `WsAuthSupport.authenticateJwtUser`（空间解析 → 成员判定 → 角色装配） | 401 `Unauthorized: invalid or expired token`（未登录为 `missing authentication`）；无可用空间 409 `TENANT_REQUIRED`；无成员关系 403 |
+| 用户会话 | `Authorization: Bearer`，Sa-Token access 24h、refresh 7d（双 StpLogic 独立会话空间） | Sa-Token Redis DAO（`REDIS_HOST`/`REDIS_PORT`，重启不掉登录） | `AuthFilter` 通道 2 → `UserTokenService.validateAccess`（refresh 误用/过期/登出即失效）→ `WsAuthService.authenticateBearerUser`（空间解析 → 成员判定 → 角色装配） | 401 `Unauthorized: invalid or expired token`（未登录为 `missing authentication`）；无可用空间 409 `TENANT_REQUIRED`；无成员关系 403 |
 | 注册 / 登录 | `POST /api/v1/auth/register`、`/login`（noAuth 白名单） | — | `AuthController`（`invite_only` 门 → 格式校验 → 消毒 → `PasswordPolicy`）→ `UserRegistrationService` | 400 参数/重复/密码策略；invite_only 模式注册 403 |
 | OIDC | 授权码流程：`/api/v1/auth/oidc/config`、`/url`、`/start`、`/callback` | OIDC Provider（`OidcConfig`） | `AuthOidcOps` + `OidcService`；各端点 URL 逐一过 `SsrfGuard` | 403（details 携带原因） |
 | 租户 API Key | `X-API-Key` | `tenant_api_keys` 表（明文 key 经 `CryptoService` AES-GCM 加密落库，认证按 hash 查找） | `AuthFilter` 通道 3 → `APIKeyAuthChannel.authenticate` → `TenantAPIKeyService` | 401 `Unauthorized: invalid API key`（不存在/撤销/过期刻意同一文案） |
@@ -20,7 +20,7 @@
 
 > **反直觉**：注册不是"首位注册者成为租户 owner"——每个自助注册者（供应模式缺省 `create_personal`，服务端决定、不从请求读）都会创建自己的个人空间并成为**该空间的 owner**：`UserRegistrationService.register` 在同一事务里"建租户 → 建用户 → 写 Owner 成员行"三步，任一步失败整体回滚；`tenantless` 模式不建空间（`tenant_id` 落 SQL NULL）。
 
-> **原理要点**：JWT 校验失败不立即拒绝，而是继续尝试 API Key 通道；全部未命中时按 `bearerPresented` 区分"未登录"与"登录态过期"两种 401 文案（契约被 golden 测试逐字符锁定）。
+> **原理要点**：Bearer 会话校验失败不立即拒绝，而是继续尝试 API Key 通道；全部未命中时按 `bearerPresented` 区分"未登录"与"登录态过期"两种 401 文案（契约被 golden 测试逐字符锁定）。
 
 ## 17.2 鉴权 / 租户解析 / RBAC 判定链
 
@@ -32,7 +32,7 @@ flowchart TD
     CORS --> RID["RequestIdFilter order=+10<br/>生成/透传 X-Request-ID"]
     RID --> CLN["APIKeyScopeCleanupFilter order=+15<br/>清 API Key 作用域 ThreadLocal"]
     CLN --> AUTH["AuthFilter order=+20<br/>三通道认证"]
-    AUTH -->|"Bearer JWT"| JWT["UserService.validateToken<br/>+ WsAuthSupport 装配空间与角色"]
+    AUTH -->|"Bearer Sa-Token"| JWT["UserTokenService.validateAccess<br/>+ WsAuthService 装配空间与角色"]
     AUTH -->|"X-API-Key"| AK["APIKeyAuthChannel<br/>租户/平台 Key + 作用域注入"]
     AUTH -->|"均未命中"| DENY401["401 Unauthorized"]
     AUTH -->|"embed /r/ im 回调<br/>白名单 沙箱WS"| BYP["绕过全局认证<br/>由各通道自行鉴权"]

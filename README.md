@@ -204,11 +204,11 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 | `DB_HOST` / `DB_PORT` | localhost / 15432 | PostgreSQL（PGroonga） |
 | `DB_USER` / `DB_PASSWORD` | postgres / postgres123!@# | 数据库凭据，与 compose 容器一致 |
 | `DB_NAME` | RagAgent | 库名，与 compose 容器初始化库名一致 |
-| `REDIS_HOST` / `REDIS_PORT` | localhost / 16379 | 事件流、限流与跨实例协调 |
+| `REDIS_HOST` / `REDIS_PORT` | localhost / 16379 | 事件流、限流、跨实例协调与会话存储（Sa-Token） |
 | `REDIS_PASSWORD` | — | 仅当 Redis 开启 requirepass 时设置 |
 | `DOCREADER_ADDR` | localhost:50051 | 文档解析 gRPC 地址 |
 | `SYSTEM_AES_KEY` | — | 敏感配置（模型密钥等）的落库加密密钥，必填 |
-| `JWT_SECRET` | 随机生成 | JWT 签名密钥；不设会重启掉登录，生产必须固定 |
+| `RAGAGENT_AUTH_OIDC_STATE_SECRET` | 随机生成 | OIDC state 的 HMAC 密钥；不设则进程内随机（未完成的 OIDC 登录重启后失效） |
 | `RETRIEVE_DRIVER` | 空 | 检索引擎列表；**为空 = 检索关闭**，dev 填 `postgres` |
 | `LOCAL_STORAGE_BASE_DIR` | `${user.home}/ragagent-data/files` | 本地存储根目录，必须持久化；勿放 `/tmp` |
 | `SPRINGDOC_ENABLED` | false | 本地 Scalar API 文档 / OpenAPI 开关 |
