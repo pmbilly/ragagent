@@ -30,30 +30,30 @@
 #
 # 注意：本文件托管的所有行由启动时对账维护 —— 从文件里删掉某条，下次启动会把它**软删除**。
 
-builtin_models:
-  # ── 对话模型 ────────────────────────────────────────────────────────
-  - code: builtin-chat
-    name: gpt-4o-mini          # ← 换成你的供应商支持的模型名
-    type: KnowledgeQA
-    source: remote
-    is_default: true
-    parameters:
-      baseUrl: ${LLM_BASE_URL}   # 如 https://api.openai.com/v1
-      apiKey: ${LLM_API_KEY}
-      interfaceType: openai
+# builtin_models:
+#   ── 对话模型 ────────────────────────────────────────────────────────
+#   - id: builtin-chat
+#     name: gpt-4o-mini          # ← 换成你的供应商支持的模型名
+#     type: KnowledgeQA
+#     source: remote
+#     is_default: true
+#     parameters:
+#       baseUrl: ${LLM_BASE_URL}   # 如 https://api.openai.com/v1
+#       apiKey: ${LLM_API_KEY}
+#       interfaceType: openai
 
-  # ── 向量模型（知识库入库 / 检索必需，维度要与模型一致）──────────────
-  - code: builtin-embedding
-    name: text-embedding-3-small
-    type: Embedding
-    source: remote
-    is_default: true
-    parameters:
-      baseUrl: ${LLM_BASE_URL}
-      apiKey: ${LLM_API_KEY}
-      interfaceType: openai
-      embeddingParameters:
-        dimension: 1536
+#   ── 向量模型（知识库入库 / 检索必需，维度要与模型一致）──────────────
+#   - id: builtin-embedding
+#     name: text-embedding-3-small
+#     type: Embedding
+#     source: remote
+#     is_default: true
+#     parameters:
+#       baseUrl: ${LLM_BASE_URL}
+#       apiKey: ${LLM_API_KEY}
+#       interfaceType: openai
+#       embeddingParameters:
+#         dimension: 1536
 
   # ── 本地 Ollama（不需要 key；把上面两条注释掉再启用这两条）───────────
   # - code: builtin-chat-ollama
