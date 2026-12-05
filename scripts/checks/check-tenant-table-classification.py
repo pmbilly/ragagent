@@ -108,6 +108,15 @@ def migration_tables() -> dict[str, list[str]]:
             table, col = m.group(1).lower(), m.group(2).lower()
             if table in tables and col not in tables[table]:
                 tables[table].append(col)
+    # 后续迁移的 DROP TABLE 是最终 schema 的一部分（退役表不再要求分类）
+    for path in MIGRATIONS:
+        text = re.sub(r"--[^\n]*", "", path.read_text(encoding="utf-8"))
+        for m in re.finditer(
+            r"DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:\w+\.)?[\"`]?(\w+)",
+            text,
+            re.IGNORECASE,
+        ):
+            tables.pop(m.group(1).lower(), None)
     return tables
 
 

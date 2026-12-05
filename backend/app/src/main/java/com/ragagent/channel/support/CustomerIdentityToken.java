@@ -1,18 +1,11 @@
 package com.ragagent.channel.support;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.JwtBuilder;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.PrematureJwtException;
-import io.jsonwebtoken.security.SignatureException;
-import java.nio.charset.StandardCharsets;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ragagent.framework.jsonbind.Hs256Jws;
 import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.util.Date;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 
 /**
  * 宿主后端签发的客户身份断言：**标准 JWS（HS256）**，宿主用任何 JWT 库都能签。
@@ -38,7 +31,8 @@ import javax.crypto.spec.SecretKeySpec;
  *       失败不再是不可见的。</li>
  * </ul>
  *
- * <p>{@link #sign} 是宿主侧实现的参考形态（服务端测试、控制台示例与文档共用同一式）。</p>
+ * <p>{@link #sign} 是宿主侧实现的参考形态（服务端测试、控制台示例与文档共用同一式）。
+ * 解析/签名走 {@link Hs256Jws}，不再依赖通用 JWT 库（HS256 任意长度密钥契约）。</p>
  */
 public final class CustomerIdentityToken {
 
@@ -107,15 +101,15 @@ public final class CustomerIdentityToken {
     public static String sign(String secret, String channelId, String subject, String displayName,
                               long ttlSeconds) {
         Instant now = Instant.now();
-        JwtBuilder builder = Jwts.builder()
-                .audience().add(channelId).and()
-                .subject(subject)
-                .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plusSeconds(ttlSeconds)));
+        ObjectNode claims = JsonNodeFactory.instance.objectNode();
+        claims.putArray("aud").add(channelId);
+        claims.put("sub", subject);
+        claims.put("iat", now.getEpochSecond());
+        claims.put("exp", now.plusSeconds(ttlSeconds).getEpochSecond());
         if (displayName != null && !displayName.isEmpty()) {
-            builder.claim("name", displayName);
+            claims.put("name", displayName);
         }
-        return builder.signWith(hmacKey(secret), Jwts.SIG.HS256).compact();
+        return Hs256Jws.sign(secret, claims);
     }
 
     /**
@@ -125,59 +119,81 @@ public final class CustomerIdentityToken {
         if (secrets == null || token == null || token.trim().isEmpty()) {
             return Verification.reject(Rejection.malformed);
         }
-        // ① 签名/结构：先当前密钥，再到期窗口内的上一把
-        Claims claims;
         if (secrets.current().isEmpty()) {
             return Verification.reject(Rejection.bad_signature);
         }
-        Parsed parsed = parseWith(secrets.current(), token);
+        // ① 签名/结构：先当前密钥，再到期窗口内的上一把
+        Hs256Jws.Result parsed = Hs256Jws.verify(secrets.current(), token);
         if (!parsed.ok() && prevSecretUsable(secrets)) {
-            parsed = parseWith(secrets.previous(), token);
+            parsed = Hs256Jws.verify(secrets.previous(), token);
         }
         if (!parsed.ok()) {
-            return Verification.reject(parsed.rejection);
+            return Verification.reject(rejectionOf(parsed.failure()));
         }
-        claims = parsed.claims;
+        JsonNode claims = parsed.claims();
+
         // ② aud：逐字等于渠道 id
-        String audience = claims.getAudience() == null ? "" : claims.getAudience().stream().findFirst().orElse("");
-        if (!secrets.channelId().equals(audience)) {
+        if (!secrets.channelId().equals(firstAudience(claims.get("aud")))) {
             return Verification.reject(Rejection.wrong_channel);
         }
         // ③ iat：必填，超前不超过时钟偏差容忍
-        Date issuedAt = claims.getIssuedAt();
-        if (issuedAt == null) {
+        JsonNode iatNode = claims.get("iat");
+        if (iatNode == null || !iatNode.canConvertToLong()) {
             return Verification.reject(Rejection.malformed);
         }
-        long iat = issuedAt.toInstant().getEpochSecond();
+        long iat = iatNode.asLong();
         if (iat > Instant.now().getEpochSecond() + MAX_CLOCK_SKEW_SECONDS) {
             return Verification.reject(Rejection.not_yet_valid);
         }
-        // ④ 寿命：exp − iat ≤ 上限（exp 未过期已由解析器保证）
-        Date expiration = claims.getExpiration();
-        if (expiration == null || expiration.toInstant().getEpochSecond() - iat > MAX_LIFETIME_SECONDS) {
+        // ④ 寿命：exp − iat ≤ 上限（exp 未过期已由 JWS 校验器保证）
+        JsonNode expNode = claims.get("exp");
+        if (expNode == null || !expNode.canConvertToLong()
+                || expNode.asLong() - iat > MAX_LIFETIME_SECONDS) {
             return Verification.reject(Rejection.lifetime_too_long);
         }
         // ⑤ sub：非空白、≤128、无控制字符
-        String subject = claims.getSubject() == null ? "" : claims.getSubject().trim();
+        String subject = claims.path("sub").asText("").trim();
         if (subject.isEmpty() || subject.length() > MAX_SUBJECT_LENGTH || hasControlChars(subject)) {
             return Verification.reject(Rejection.invalid_subject);
         }
         return Verification.of(new Payload(subject, displayName(claims), avatar(claims)));
     }
 
-    private static String displayName(Claims claims) {
+    private static Rejection rejectionOf(Hs256Jws.Failure failure) {
+        return switch (failure) {
+            case malformed -> Rejection.malformed;
+            case bad_signature -> Rejection.bad_signature;
+            case expired -> Rejection.expired;
+            case not_yet_valid -> Rejection.not_yet_valid;
+        };
+    }
+
+    private static String firstAudience(JsonNode aud) {
+        if (aud == null) {
+            return "";
+        }
+        if (aud.isTextual()) {
+            return aud.asText();
+        }
+        if (aud.isArray() && aud.size() > 0 && aud.get(0).isTextual()) {
+            return aud.get(0).asText();
+        }
+        return "";
+    }
+
+    private static String displayName(JsonNode claims) {
         String name = str(claims.get("name"));
         return name.length() <= MAX_NAME_LENGTH ? name : "";
     }
 
-    private static String avatar(Claims claims) {
+    private static String avatar(JsonNode claims) {
         String picture = str(claims.get("picture"));
         boolean http = picture.startsWith("http://") || picture.startsWith("https://");
         return http && picture.length() <= MAX_PICTURE_LENGTH ? picture : "";
     }
 
-    private static String str(Object value) {
-        return value == null ? "" : String.valueOf(value);
+    private static String str(JsonNode value) {
+        return value == null || value.isNull() ? "" : value.asText();
     }
 
     private static boolean hasControlChars(String value) {
@@ -197,36 +213,4 @@ public final class CustomerIdentityToken {
         OffsetDateTime expiresAt = secrets.previousExpiresAt();
         return expiresAt != null && OffsetDateTime.now().isBefore(expiresAt);
     }
-
-    /** 用一把密钥解析：签名/结构/时间合规性问题折叠成（ok=false, 原因码）。 */
-    private static Parsed parseWith(String secret, String token) {
-        try {
-            return new Parsed(Jwts.parser().verifyWith(hmacKey(secret)).build()
-                    .parseSignedClaims(token).getPayload(), null);
-        } catch (ExpiredJwtException e) {
-            return new Parsed(null, Rejection.expired);
-        } catch (PrematureJwtException e) {
-            return new Parsed(null, Rejection.not_yet_valid);
-        } catch (SignatureException e) {
-            return new Parsed(null, Rejection.bad_signature);
-        } catch (MalformedJwtException e) {
-            return new Parsed(null, Rejection.malformed);
-        } catch (RuntimeException e) {
-            // 其余（压缩/反序列化/空串等）一律按畸形处理——宿主接入缺陷不该给出更细的信号
-            return new Parsed(null, Rejection.malformed);
-        }
-    }
-
-    private record Parsed(Claims claims, Rejection rejection) {
-
-        boolean ok() {
-            return claims != null;
-        }
-    }
-
-    /** 密钥串原样按 UTF-8 取字节（不做 base64 解码——文档与示例同口径）。 */
-    private static SecretKey hmacKey(String secret) {
-        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-    }
-
 }

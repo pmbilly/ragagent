@@ -1,5 +1,7 @@
 package com.ragagent.auth.controller.tenant;
 
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.assembler.AuthAssembler;
 import com.ragagent.auth.controller.vo.APIPrincipalConfigRespVo;
@@ -13,16 +15,13 @@ import com.ragagent.auth.service.tenant.TenantAPIPrincipalBinder;
 import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.jsonbind.Hs256Jws;
 import com.ragagent.framework.tenant.APIPrincipalConfig;
 import com.ragagent.framework.web.ApiResult;
-import io.jsonwebtoken.Jwts;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Date;
-import javax.crypto.spec.SecretKeySpec;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,9 +40,8 @@ import org.springframework.web.bind.annotation.RestController;
  * "保留存量密钥"——PUT 对 "***" 特判为 no-op（golden mb-apc-put-placeholder 钉住）。
  * 显式 null / 缺省同义；显式空串 = 清空。</p>
  *
- * <p><b>实现边界</b>：test-token 的 HS256 签名走 jjwt——对 &lt;256bit 的 hmac_secret
- * jjwt 抛 WeakKeyException → 500（契约原本接受任意长度密钥）。dev/生产
- * 密钥均 ≥32 字节，golden 未触及该分叉。</p>
+ * <p><b>实现边界</b>：test-token 的 HS256 签名走 {@link Hs256Jws}——接受任意长度
+ * hmac_secret，与 signed_token 校验端的手写 HMAC 口径一致。</p>
  */
 @RestController
 @ApiResult
@@ -151,19 +149,15 @@ public class TenantAPIPrincipalController {
         Instant expiresAt = now.plus(ttl);
         String token;
         try {
-            // 令牌 claims 的输出按字母序：
-            // aud < exp < iat < sub < tenant_id（jjwt 按插入序，故按字母序插入）
-            token = Jwts.builder()
-                    .claim("aud", "ragagent")
-                    .expiration(Date.from(expiresAt))
-                    .issuedAt(Date.from(now))
-                    .claim("sub", externalUserId)
-                    .claim("tenant_id", String.valueOf(tenantId))
-                    .signWith(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8),
-                            "HmacSHA256"))
-                    .compact();
+            // claims 输出按字母序：aud < exp < iat < sub < tenant_id
+            ObjectNode claims = JsonNodeFactory.instance.objectNode();
+            claims.put("aud", "ragagent");
+            claims.put("exp", expiresAt.getEpochSecond());
+            claims.put("iat", now.getEpochSecond());
+            claims.put("sub", externalUserId);
+            claims.put("tenant_id", String.valueOf(tenantId));
+            token = Hs256Jws.sign(secret, claims);
         } catch (RuntimeException e) {
-            // jjwt 对 <256bit 密钥抛 WeakKeyException——实现边界，见类注释
             throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_TEST_FAILED, 500)
                     .withDetails(e.getMessage()));
         }

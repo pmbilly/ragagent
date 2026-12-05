@@ -191,22 +191,6 @@
       <artifactId>sa-token-redis-jackson</artifactId>
     </dependency>
 
-    <!-- JWT（迁移期仅余沙箱票据/客户身份断言/API principal test-token） -->
-    <dependency>
-      <groupId>io.jsonwebtoken</groupId>
-      <artifactId>jjwt-api</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.jsonwebtoken</groupId>
-      <artifactId>jjwt-impl</artifactId>
-      <scope>runtime</scope>
-    </dependency>
-    <dependency>
-      <groupId>io.jsonwebtoken</groupId>
-      <artifactId>jjwt-jackson</artifactId>
-      <scope>runtime</scope>
-    </dependency>
-
     <!-- bcrypt（DefaultCost=10） -->
     <dependency>
       <groupId>org.springframework.security</groupId>

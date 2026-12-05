@@ -30,9 +30,9 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
  * <p>测试对象是<b>已完整迁移的数据库</b>（{@link PostgresTenantIsolationInfra} 负责
  * 干净容器 + V1~V14）。它不验证业务行为，只回答三个问题：</p>
  * <ol>
- *   <li>57 张表的代理键是否统一为 {@code bigint} 且无数据库默认值；</li>
+ *   <li>56 张表的代理键是否统一为 {@code bigint} 且无数据库默认值；</li>
  *   <li>租户列、时间列、软删列与部分唯一索引是否统一；</li>
- *   <li>RLS 是否 57 张表全部启用/强制，策略名是否与租户分类一致；</li>
+ *   <li>RLS 是否 56 张表全部启用/强制，策略名是否与租户分类一致；</li>
  *   <li>所有字符串 {@code *_id} 引用是否都在 {@code schema-exceptions.json} 登记。</li>
  * </ol>
  *
@@ -45,7 +45,7 @@ class SchemaBaselineContractTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     /** 方案 §2.1 的物理表数 + V3 的 5 张 JobRunr 系统表 + V4 的 job_outbox；{@code flyway_schema_history} 不计入。 */
-    private static final int APP_TABLE_COUNT = 63;
+    private static final int APP_TABLE_COUNT = 62;
 
     /** V11 把 5 张无租户列的表补齐后，含 {@code tenant_id} 的表为 53 张（方案 §2.1 的 48 为 V11 前口径）。 */
     private static final int TENANT_TABLE_COUNT = 54;
@@ -56,7 +56,7 @@ class SchemaBaselineContractTest {
 
     /** 无 {@code tenant_id} 的表：认证系统通道、公共护照、全局设置、租户自身、JobRunr 系统表。 */
     private static final Set<String> TABLES_WITHOUT_TENANT =
-            Set.of("auth_tokens", "passports", "system_settings", "tenants",
+            Set.of("passports", "system_settings", "tenants",
                     "jobrunr_migrations", "jobrunr_jobs", "jobrunr_recurring_jobs",
                     "jobrunr_backgroundjobservers", "jobrunr_metadata");
 

@@ -2,7 +2,7 @@ package com.ragagent.auth.service.account;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.auth.config.JwtProperties;
+import com.ragagent.auth.config.AuthSecretProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.text.UnicodeText;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
  * OIDC state 编解码。
  *
  * state = base64url_nopad(json).base64url_nopad(hmac-sha256)，
- * json 字段序 nonce, redirect_uri, iat；密钥 = env JWT_SECRET
+ * json 字段序 nonce, redirect_uri, iat；密钥 = env RAGAGENT_AUTH_OIDC_STATE_SECRET
  * （trim 后非空），否则随机 32B base64(Std)（构造时一次定案）。
  *
  * verify：必须恰好 2 段、HMAC 相等、redirect_uri trim 后非空、iat != 0、
@@ -41,8 +41,8 @@ public class OidcStateCodec {
 
     private final byte[] signingKey;
 
-    public OidcStateCodec(JwtProperties properties) {
-        String env = properties.secret();
+    public OidcStateCodec(AuthSecretProperties properties) {
+        String env = properties.oidcStateSecret();
         String secret;
         if (env != null && !env.trim().isEmpty()) {
             secret = env.trim();

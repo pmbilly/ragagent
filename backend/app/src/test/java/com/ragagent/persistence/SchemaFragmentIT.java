@@ -73,14 +73,14 @@ class SchemaFragmentIT {
     }
 
     @Test
-    @DisplayName("基础域：10 表、bigint 代理键、timestamptz、无 uuid/sequence 默认")
+    @DisplayName("基础域：9 表、bigint 代理键、timestamptz、无 uuid/sequence 默认")
     void foundationFragmentMatchesContract() {
         applyFragments("10_foundation.sql");
 
         assertThat(tableNames()).contains(
-                "tenants", "users", "auth_tokens", "tenant_members", "tenant_invitations",
+                "tenants", "users", "tenant_members", "tenant_invitations",
                 "tenant_api_keys", "system_settings", "audit_logs", "passports", "customers");
-        for (String table : List.of("tenants", "users", "auth_tokens", "tenant_members",
+        for (String table : List.of("tenants", "users", "tenant_members",
                 "tenant_invitations", "tenant_api_keys", "system_settings", "audit_logs",
                 "passports", "customers")) {
             Column id = column(table, "id");

@@ -2,19 +2,27 @@ package com.ragagent.channel.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.channel.support.CustomerIdentityToken.Payload;
 import com.ragagent.channel.support.CustomerIdentityToken.Rejection;
 import com.ragagent.channel.support.CustomerIdentityToken.SecretView;
 import com.ragagent.channel.support.CustomerIdentityToken.Verification;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.util.Date;
-import javax.crypto.SecretKey;
+import java.util.Base64;
+import java.util.function.Consumer;
+import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
 
 /**
  * 客户身份断言（标准 JWS / HS256）的校验面：逐条钉住方案 §4.3 表格的每一行。
+ *
+ * <p>自定义 claim 的令牌由本测试**独立**按 JWS 规范手工签名（不复用生产 codec），
+ * 以证明宿主用任何 JWT 库签出的标准 JWS 都能被接受。</p>
  */
 class CustomerIdentityTokenTest {
 
@@ -22,6 +30,7 @@ class CustomerIdentityTokenTest {
     private static final String PREVIOUS = "es_previous-0123456789abcdef0123456789abcd";
     private static final String CHANNEL = "ch-1";
     private static final long NOW = Instant.now().getEpochSecond();
+    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private SecretView view(String current, String previous, OffsetDateTime prevExpiresAt) {
         return new SecretView(CHANNEL, current, previous, prevExpiresAt);
@@ -51,70 +60,60 @@ class CustomerIdentityTokenTest {
 
     @Test
     void rejectsWrongAudienceAsWrongChannel() {
-        // aud 是集合：只带错误渠道，避免"第一个 aud 恰好匹配"的假通过
-        SecretKey key = key(CURRENT);
-        io.jsonwebtoken.JwtBuilder b = io.jsonwebtoken.Jwts.builder();
-        b.audience().add("ch-other").and();
-        b.subject("u-1");
-        b.issuedAt(Date.from(Instant.ofEpochSecond(NOW)));
-        b.expiration(Date.from(Instant.ofEpochSecond(NOW + 300)));
-        b.signWith(key, io.jsonwebtoken.Jwts.SIG.HS256);
-        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null), b.compact()),
-                Rejection.wrong_channel);
+        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null),
+                standardToken(CURRENT, claims -> {
+                    claims.putArray("aud").add("ch-other");
+                })), Rejection.wrong_channel);
     }
 
     @Test
     void rejectsExpiredToken() {
-        io.jsonwebtoken.JwtBuilder b = builderWithBaseClaims(CURRENT);
-        b.issuedAt(Date.from(Instant.ofEpochSecond(NOW - 400)))
-                .expiration(Date.from(Instant.ofEpochSecond(NOW - 10)));
-        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null), b.compact()),
-                Rejection.expired);
+        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null),
+                standardToken(CURRENT, claims -> {
+                    claims.put("iat", NOW - 400);
+                    claims.put("exp", NOW - 10);
+                })), Rejection.expired);
     }
 
     @Test
     void rejectsLifetimeBeyondFiveMinutes() {
-        io.jsonwebtoken.JwtBuilder b = builderWithBaseClaims(CURRENT);
-        b.issuedAt(Date.from(Instant.ofEpochSecond(NOW)))
-                .expiration(Date.from(Instant.ofEpochSecond(NOW + 400)));
-        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null), b.compact()),
+        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null),
+                standardToken(CURRENT, claims -> claims.put("exp", NOW + 400))),
                 Rejection.lifetime_too_long);
     }
 
     @Test
     void rejectsIssuedTooFarInFuture() {
-        io.jsonwebtoken.JwtBuilder b = builderWithBaseClaims(CURRENT);
-        b.issuedAt(Date.from(Instant.ofEpochSecond(NOW + 120)))
-                .expiration(Date.from(Instant.ofEpochSecond(NOW + 400)));
-        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null), b.compact()),
-                Rejection.not_yet_valid);
+        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null),
+                standardToken(CURRENT, claims -> {
+                    claims.put("iat", NOW + 120);
+                    claims.put("exp", NOW + 400);
+                })), Rejection.not_yet_valid);
     }
 
     @Test
     void rejectsMissingIatAsMalformed() {
-        io.jsonwebtoken.JwtBuilder b = builderWithBaseClaims(CURRENT);
-        b.issuedAt((Date) null);
-        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null), b.compact()),
+        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null),
+                standardToken(CURRENT, claims -> claims.remove("iat"))),
                 Rejection.malformed);
     }
 
     @Test
     void rejectsBlankOversizedOrControlCharSubjects() {
-        assertThat(CustomerIdentityToken.verify(view(CURRENT, null, null),
-                signWithSubject("   ")).rejection()).isEqualTo(Rejection.invalid_subject);
-        assertThat(CustomerIdentityToken.verify(view(CURRENT, null, null),
-                signWithSubject("u".repeat(129))).rejection()).isEqualTo(Rejection.invalid_subject);
-        assertThat(CustomerIdentityToken.verify(view(CURRENT, null, null),
-                signWithSubject("u\u00001")).rejection()).isEqualTo(Rejection.invalid_subject);
-        assertThat(CustomerIdentityToken.verify(view(CURRENT, null, null),
-                signWithSubject("")).rejection()).isEqualTo(Rejection.invalid_subject);
+        for (String subject : new String[]{"   ", "u".repeat(129), "u\u00001", ""}) {
+            assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null),
+                    standardToken(CURRENT, claims -> claims.put("sub", subject))),
+                    Rejection.invalid_subject);
+        }
     }
 
     @Test
     void ignoresOversizedNameAndNonHttpPicture() {
-        io.jsonwebtoken.JwtBuilder b = builderWithBaseClaims(CURRENT);
-        b.claim("name", "n".repeat(300)).claim("picture", "javascript:alert(1)");
-        Verification v = CustomerIdentityToken.verify(view(CURRENT, null, null), b.compact());
+        Verification v = CustomerIdentityToken.verify(view(CURRENT, null, null),
+                standardToken(CURRENT, claims -> {
+                    claims.put("name", "n".repeat(300));
+                    claims.put("picture", "javascript:alert(1)");
+                }));
 
         assertThat(v.rejection()).isNull();
         assertThat(v.payload().displayName()).isEmpty();
@@ -123,9 +122,9 @@ class CustomerIdentityTokenTest {
 
     @Test
     void keepsHttpPictureWithinLimit() {
-        io.jsonwebtoken.JwtBuilder b = builderWithBaseClaims(CURRENT);
-        b.claim("picture", "https://host.example/a.png");
-        Verification v = CustomerIdentityToken.verify(view(CURRENT, null, null), b.compact());
+        Verification v = CustomerIdentityToken.verify(view(CURRENT, null, null),
+                standardToken(CURRENT, claims ->
+                        claims.put("picture", "https://host.example/a.png")));
 
         assertThat(v.rejection()).isNull();
         assertThat(v.payload().avatar()).isEqualTo("https://host.example/a.png");
@@ -152,7 +151,11 @@ class CustomerIdentityTokenTest {
     @Test
     void rejectsTamperedAndGarbageInput() {
         String token = validToken(CURRENT);
-        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null), token.substring(0, token.length() - 2)),
+        String[] parts = token.split("\\.");
+        char first = parts[2].charAt(0);
+        parts[2] = (first == 'A' ? 'B' : 'A') + parts[2].substring(1);
+        String tampered = String.join(".", parts);
+        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null), tampered),
                 Rejection.bad_signature);
         assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null), "not-a-jwt"),
                 Rejection.malformed);
@@ -162,7 +165,8 @@ class CustomerIdentityTokenTest {
 
     @Test
     void rejectsSignatureFromUnknownKey() {
-        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null), validToken("es_other-0123456789abcdef0123456789abcdef")),
+        assertRejected(CustomerIdentityToken.verify(view(CURRENT, null, null),
+                validToken("es_other-0123456789abcdef0123456789abcdef")),
                 Rejection.bad_signature);
     }
 
@@ -176,30 +180,39 @@ class CustomerIdentityTokenTest {
         assertThat(v.payload().displayName()).isEqualTo("宿主名");
     }
 
-    private SecretKey key(String secret) {
-        return new SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256");
+    // ── 独立标准 JWS 签名（测试侧，不复用生产 codec） ─────────────────────
+
+    private static String standardToken(String secret, Consumer<ObjectNode> customizer) {
+        ObjectNode claims = MAPPER.createObjectNode();
+        claims.putArray("aud").add(CHANNEL);
+        claims.put("sub", "u-1");
+        claims.put("iat", NOW);
+        claims.put("exp", NOW + 300);
+        customizer.accept(claims);
+        return signJws(secret, claims);
     }
 
-    private io.jsonwebtoken.JwtBuilder builderWithBaseClaims(String secret) {
-        SecretKey key = key(secret);
-        io.jsonwebtoken.JwtBuilder b = io.jsonwebtoken.Jwts.builder();
-        b.audience().add(CHANNEL).and();
-        b.subject("u-1");
-        b.issuedAt(Date.from(Instant.ofEpochSecond(NOW)));
-        b.expiration(Date.from(Instant.ofEpochSecond(NOW + 300)));
-        b.signWith(key, io.jsonwebtoken.Jwts.SIG.HS256);
-        return b;
+    private static String signJws(String secret, JsonNode claims) {
+        ObjectNode header = MAPPER.createObjectNode().put("alg", "HS256");
+        String signingInput = b64(write(header)) + "." + b64(write(claims));
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            return signingInput + "." + b64(mac.doFinal(signingInput.getBytes(StandardCharsets.US_ASCII)));
+        } catch (Exception e) {
+            throw new IllegalStateException("test JWS signer failed", e);
+        }
     }
 
-    private String signWithSubject(String subject) {
-        SecretKey key = key(CURRENT);
-        io.jsonwebtoken.JwtBuilder b = io.jsonwebtoken.Jwts.builder();
-        b.audience().add(CHANNEL).and();
-        b.subject(subject);
-        b.issuedAt(Date.from(Instant.ofEpochSecond(NOW)));
-        b.expiration(Date.from(Instant.ofEpochSecond(NOW + 300)));
-        b.signWith(key, io.jsonwebtoken.Jwts.SIG.HS256);
-        return b.compact();
+    private static byte[] write(JsonNode node) {
+        try {
+            return MAPPER.writeValueAsBytes(node);
+        } catch (Exception e) {
+            throw new IllegalStateException("test JWS serialization failed", e);
+        }
     }
 
+    private static String b64(byte[] bytes) {
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
 }

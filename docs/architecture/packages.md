@@ -66,7 +66,7 @@
 | `:app` | `com.ragagent.auth.apikey.repository` | API Key 仓储门面：对 auth.apikey.mapper 的读写封装与不存在异常转换。 |
 | `:app` | `com.ragagent.auth.apikey.service` | apikey · 服务：TenantAPIKeyService / ApiKeyAdminAdapter / TenantAPIKeyBootstrap…。 |
 | `:app` | `com.ragagent.auth.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
-| `:app` | `com.ragagent.auth.config` | 认证 · 配置：JwtProperties。 |
+| `:app` | `com.ragagent.auth.config` | 认证 · 配置：AuthSecretProperties（OIDC state 密钥）、SaTokenWiring（会话基座）。 |
 | `:app` | `com.ragagent.auth.controller` | auth 域控制器的 HTTP 端点与协作类。 |
 | `:app` | `com.ragagent.auth.controller.account` | 账户/登录/会话控制器：注册、登录、OIDC、会话刷新。 |
 | `:app` | `com.ragagent.auth.controller.filter` | 认证过滤器面： AuthFilter（请求鉴权入口）与 WsAuthService（WebSocket 握手鉴权）。 |
@@ -76,7 +76,7 @@
 | `:app` | `com.ragagent.auth.dto` | 认证 · 数据传输：UpdatePreferencesRequest / TenantInvitationResponse / InvitationLookupResponse…。 |
 | `:app` | `com.ragagent.auth.dto.account` | 账户/认证 DTO。 |
 | `:app` | `com.ragagent.auth.dto.tenant` | 租户管理 DTO。 |
-| `:app` | `com.ragagent.auth.mapper` | 认证 · 映射：TenantInvitationMapper / TenantMemberMapper / AuthTokenMapper…。 |
+| `:app` | `com.ragagent.auth.mapper` | 认证 · 映射：TenantInvitationMapper / TenantMemberMapper / UserMapper…。 |
 | `:app` | `com.ragagent.auth.repository` | 认证域仓储门面：会话令牌的查询、签发落库与吊销。 |
 | `:app` | `com.ragagent.auth.service` | 认证 · 服务：TenantInvitationService / TenantMemberService / TenantService…； |
 | `:app` | `com.ragagent.auth.service.account` | 账户服务：登录认证、JWT/OIDC、用户注册与会话。 |

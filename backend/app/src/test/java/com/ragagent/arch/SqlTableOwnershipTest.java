@@ -124,11 +124,11 @@ class SqlTableOwnershipTest {
     }
 
     @Test
-    @DisplayName("表属主清单自身一致：63 表唯一属主，共享目录/全局表已登记")
+    @DisplayName("表属主清单自身一致：62 表唯一属主，共享目录/全局表已登记")
     void ownershipManifestIsConsistent() {
         JsonNode ownership = DataAccessManifests.readJson(DataAccessManifests.OWNERSHIP_JSON);
         Map<String, String> owners = owners(ownership);
-        assertThat(owners.size()).as("基线应有 63 张表（57 应用 + 5 JobRunr + job_outbox）；新增表先登记属主").isEqualTo(63);
+        assertThat(owners.size()).as("基线应有 62 张表（56 应用 + 5 JobRunr + job_outbox）；新增表先登记属主").isEqualTo(62);
 
         Set<String> seen = new TreeSet<>();
         List<String> duplicates = new ArrayList<>();
@@ -142,7 +142,7 @@ class SqlTableOwnershipTest {
         for (String shared : List.of("models", "skills", "mcp_services", "custom_agents")) {
             assertThat(owners).as("共享目录表必须登记属主：%s", shared).containsKey(shared);
         }
-        for (String global : List.of("users", "auth_tokens", "passports", "system_settings")) {
+        for (String global : List.of("users", "passports", "system_settings")) {
             assertThat(owners).as("全局表必须登记属主：%s", global).containsKey(global);
         }
     }

@@ -9,8 +9,7 @@
   },
   "tables": [
     {"table": "audit_logs", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
-    {"table": "auth_tokens", "class": "D", "probeRegistry": false, "note": "refresh/logout/token 签发的认证系统通道"},
-    {"table": "chunk_revisions", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
+        {"table": "chunk_revisions", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
     {"table": "chunks", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
     {"table": "custom_agents", "class": "B", "tenantColumn": "tenant_id", "columnState": "present", "builtinColumn": "is_builtin", "probeRegistry": true},
     {"table": "customers", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},

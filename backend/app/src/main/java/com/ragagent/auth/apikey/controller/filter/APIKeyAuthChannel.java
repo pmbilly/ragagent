@@ -39,7 +39,7 @@ import org.springframework.stereotype.Component;
  * <p>external-user 的取值已在**边沿**解析完成（{@code AuthFilter} 读
  * X-External-User-ID / X-External-User-Token，头名是常量、刻意不读配置里的自定义头名）；
  * 本通道只消费解析后的值并做上限校验。
- * signed_token 校验为手写 HMAC-SHA256（jjwt 对 HS256 强制密钥 ≥ 256bit，
+ * signed_token 校验为手写 HMAC-SHA256（通用 JWT 库对 HS256 常强制密钥 ≥ 256bit，
  * 而契约要求接受任意长度密钥，故手工实现）。</p>
  */
 @Component
@@ -250,8 +250,8 @@ public class APIKeyAuthChannel {
     }
 
     /**
-     * HS256 手工校验（jjwt 强制 HS256 密钥 ≥ 256bit，而契约要求接受任意长度
-     * 密钥，故手写 HMAC）。
+     * HS256 手工校验（通用 JWT 库常强制 HS256 密钥 ≥ 256bit，而契约要求接受
+     * 任意长度密钥，故手写 HMAC）。
      * 校验链：三段式 → alg=HS256 → 签名 → aud 含 "ragagent" → exp 必需 →
      * TTL ≤ 24h → nbf → tenant_id 匹配 → sub 非空。失败返回 null。
      */

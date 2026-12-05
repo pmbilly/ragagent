@@ -52,7 +52,6 @@
    "tenant_invitations",
    "tenant_api_keys",
    "users",
-   "auth_tokens",
    "system_settings"
   ],
   "customer": [
@@ -108,7 +107,6 @@
  ],
  "globalTables": [
   "users",
-  "auth_tokens",
   "passports",
   "system_settings"
  ],

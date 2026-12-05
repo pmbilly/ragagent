@@ -5,10 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.ragagent.audit.domain.AuditLog;
 import com.ragagent.audit.mapper.AuditLogMapper;
-import com.ragagent.auth.domain.AuthToken;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
-import com.ragagent.auth.mapper.AuthTokenMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
 import com.ragagent.config.MybatisPlusConfig;
@@ -42,10 +40,10 @@ import org.springframework.test.context.DynamicPropertySource;
  * 认证/审计对象在真实 PostgreSQL（新 V1，bigint 主键）上的读写验证。
  *
  * <p>H2 的隐式类型转换会掩盖 varchar/bigint 绑定错误；本 IT 用应用角色 + 真实
- * {@code bigint} 列插入 User / AuthToken / TenantMember / AuditLog，断言
+ * {@code bigint} 列插入 User / TenantMember / AuditLog，断言
  * {@code ASSIGN_ID} 回填、外键引用与可空 actor 均成立。</p>
  *
- * <p>系统表（users/auth_tokens/audit_logs）走 {@link TenantSystemScope} 的 RLS 通道；
+ * <p>系统表（users/audit_logs）走 {@link TenantSystemScope} 的 RLS 通道；
  * 租户行由管理员连接播种（对应生产 DB_OWNER_USER 语义）。</p>
  */
 @SpringBootTest(classes = AuthIdIT.ItConfig.class,
@@ -71,8 +69,6 @@ class AuthIdIT {
     private UserMapper userMapper;
     @Autowired
     private TenantMemberMapper memberMapper;
-    @Autowired
-    private AuthTokenMapper tokenMapper;
     @Autowired
     private AuditLogMapper auditMapper;
 
@@ -119,7 +115,6 @@ class AuthIdIT {
         user.setUpdatedAt(user.getCreatedAt());
 
         TenantMember member = new TenantMember();
-        AuthToken token = new AuthToken();
         AuditLog audit = new AuditLog();
         audit.setTenantId(tenantId);
         audit.setAction("auth.id.it");
@@ -134,24 +129,17 @@ class AuthIdIT {
             member.setStatus("active");
             member.setJoinedAt(OffsetDateTime.now(ZoneOffset.UTC));
             memberMapper.insert(member);
-            token.setUserId(user.getId());
-            token.setToken("token-" + tenantId);
-            token.setTokenType("access");
-            token.setExpiresAt(OffsetDateTime.now(ZoneOffset.UTC).plusHours(1));
-            tokenMapper.insert(token);
             auditMapper.insert(audit);
         });
 
         assertThat(user.getId()).isNotNull().isPositive();
         assertThat(member.getId()).isNotNull().isPositive();
-        assertThat(token.getId()).isNotNull().isPositive();
         assertThat(audit.getId()).isNotNull().isPositive();
         assertThat(audit.getActorUserId()).isNull();
 
         TenantSystemScope.call("auth id it read", () -> {
             assertThat(userMapper.selectById(user.getId()).getUsername()).isEqualTo(user.getUsername());
             assertThat(memberMapper.selectById(member.getId()).getUserId()).isEqualTo(user.getId());
-            assertThat(tokenMapper.selectById(token.getId()).getUserId()).isEqualTo(user.getId());
             AuditLog read = auditMapper.selectById(audit.getId());
             assertThat(read.getTenantId()).isEqualTo(tenantId);
             assertThat(read.getActorUserId()).isNull();

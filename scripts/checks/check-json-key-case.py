@@ -287,16 +287,12 @@ BASELINE: dict[str, set[str]] = {
     # ── 读侧形态族（B143 落第 5 种形态时逐条复核；全是外部契约/数据值，非我们的 JSON 面）──
     # OIDC/JWT claim 名（IdP 定义，非我们的 JSON 面）
     'auth/apikey/controller/filter/APIKeyAuthChannel.java': {'tenant_id'},
+    # api-principal signed_token 的外部 JWT claim（APIKeyAuthChannel 消费端同族）
+    'auth/controller/tenant/TenantAPIPrincipalController.java': {'tenant_id'},
     # OAuth 响应字段（IdP 契约）
     'auth/controller/AuthSessionController.java': {'refresh_token'},
-    # JWT claim 名（IdP 契约）
-    'auth/service/account/JwtService.java': {'tenant_id'},
     # OIDC 标准参数名（协议契约）
     'auth/service/account/OidcStateCodec.java': {'redirect_uri'},
-    # JWT claim 名（IdP 契约）
-    'auth/service/account/UserService.java': {'user_id'},
-    # JWT claim 名（IdP 契约）
-    'auth/service/account/UserSessionService.java': {'user_id'},
     # websearch metadata（§15.3 ① 外部决定）
     'session/rag/support/ChatReferenceAssembler.java': {'published_at'},
     # 提示词模板变量（数据值，非 JSON 键）

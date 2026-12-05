@@ -1,6 +1,5 @@
 package com.ragagent.config;
 
-import com.ragagent.auth.config.JwtProperties;
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.stream.StreamProperties;
 import com.ragagent.retrieval.engine.EngineRegistry;
@@ -18,10 +17,10 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
- * 起服能力报告：把检索、JWT、存储、Redis 与流管理器的实际状态打成一行，并在
- * 存储不可写时直接失败。
+ * 起服能力报告：把检索、会话存储（Sa-Token/Redis）、本地存储、Redis 与流管理器的
+ * 实际状态打成一行，并在存储不可写时直接失败。
  *
- * <p>这些配置的缺省值大多是"静默降级"（检索关闭、JWT 随机、存储不可写），
+ * <p>这些配置的缺省值大多是"静默降级"（检索关闭、Redis 不可达、存储不可写），
  * 新人拿到的是"活着但什么都不能干"的系统。报告不改变行为，只让降级可见。</p>
  */
 @Component
@@ -33,7 +32,6 @@ public class StartupCapabilityReport implements InitializingBean {
 
     private final RetrievalDriverProperties retrieval;
     private final EngineRegistry engineRegistry;
-    private final JwtProperties jwt;
     private final StreamProperties stream;
     private final Environment environment;
     private final String storageBaseDir;
@@ -41,14 +39,12 @@ public class StartupCapabilityReport implements InitializingBean {
     public StartupCapabilityReport(
             RetrievalDriverProperties retrieval,
             EngineRegistry engineRegistry,
-            JwtProperties jwt,
             StreamProperties stream,
             Environment environment,
             @Value("${ragagent.storage.local-base-dir:${LOCAL_STORAGE_BASE_DIR:${user.home}/ragagent-data/files}}")
                     String storageBaseDir) {
         this.retrieval = retrieval;
         this.engineRegistry = engineRegistry;
-        this.jwt = jwt;
         this.stream = stream;
         this.environment = environment;
         this.storageBaseDir = storageBaseDir;
@@ -58,7 +54,6 @@ public class StartupCapabilityReport implements InitializingBean {
     public void afterPropertiesSet() {
         String driver = retrieval.driver();
         boolean retrievalConfigured = hasText(driver);
-        boolean jwtConfigured = hasText(jwt.secret());
         int engines = engineRegistry.getAllRetrieveEngineServices().size();
 
         verifyStorageWritable(storageBaseDir);
@@ -68,14 +63,10 @@ public class StartupCapabilityReport implements InitializingBean {
         } else if (engines == 0) {
             log.warn("[capabilities] RETRIEVE_DRIVER={} 但未注册任何引擎：检查引擎配置与依赖", driver);
         }
-        if (!jwtConfigured) {
-            log.warn("[capabilities] JWT_SECRET 未设置：本次进程随机生成，重启后所有登录态失效");
-        }
 
-        log.info("[capabilities] retrieval={} engines={} | jwt={} | storage={} | redis={} | stream={}",
+        log.info("[capabilities] retrieval={} engines={} | tokens=sa-token | storage={} | redis={} | stream={}",
                 retrievalConfigured ? driver : "OFF",
                 engines,
-                jwtConfigured ? "env" : "RANDOM",
                 Path.of(storageBaseDir).toAbsolutePath().normalize(),
                 redisTarget(),
                 stream.useRedis() ? "redis" : "memory");

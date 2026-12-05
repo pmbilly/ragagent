@@ -107,25 +107,6 @@ CREATE INDEX idx_users_tenant_id ON public.users (tenant_id);
 CREATE INDEX idx_users_is_system_admin ON public.users (is_system_admin);
 CREATE INDEX idx_users_deleted_at ON public.users (deleted_at);
 
--- ── 登录令牌（认证系统通道；不软删） ─────────────────────────────────────
-CREATE TABLE public.auth_tokens (
-    id bigint NOT NULL,
-    user_id bigint NOT NULL,
-    token text NOT NULL,
-    token_type character varying(50) NOT NULL,
-    expires_at timestamptz NOT NULL,
-    is_revoked boolean DEFAULT false NOT NULL,
-    created_at timestamptz DEFAULT now(),
-    updated_at timestamptz DEFAULT now(),
-    CONSTRAINT pk_auth_tokens PRIMARY KEY (id),
-    CONSTRAINT fk_auth_tokens_user FOREIGN KEY (user_id) REFERENCES public.users (id) ON DELETE CASCADE
-);
-
-CREATE INDEX idx_auth_tokens_user_id ON public.auth_tokens (user_id);
-CREATE INDEX idx_auth_tokens_token ON public.auth_tokens (token);
-CREATE INDEX idx_auth_tokens_token_type ON public.auth_tokens (token_type);
-CREATE INDEX idx_auth_tokens_expires_at ON public.auth_tokens (expires_at);
-
 -- ── 租户成员 ──────────────────────────────────────────────────────────────
 CREATE TABLE public.tenant_members (
     id bigint NOT NULL,

@@ -56,12 +56,6 @@ public final class TestSchema {
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
-        jdbc.execute("CREATE TABLE IF NOT EXISTS auth_tokens (" +
-                "id BIGINT PRIMARY KEY, user_id BIGINT NOT NULL, token TEXT NOT NULL," +
-                "token_type VARCHAR(50) NOT NULL, expires_at TIMESTAMP WITH TIME ZONE NOT NULL," +
-                "is_revoked BOOLEAN NOT NULL DEFAULT FALSE," +
-                "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
-                "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS models (" +
                 "id BIGINT PRIMARY KEY, code VARCHAR(64) NOT NULL, tenant_id BIGINT NOT NULL, name VARCHAR(255) NOT NULL," +
                 "display_name VARCHAR(255) NOT NULL DEFAULT '', type VARCHAR(50) NOT NULL, source VARCHAR(50) NOT NULL," +
@@ -977,7 +971,6 @@ public final class TestSchema {
 
     /** 清空全部数据（外键无依赖，任意顺序） */
     public static void resetData(JdbcTemplate jdbc) {
-        jdbc.execute("DELETE FROM auth_tokens");
         jdbc.execute("DELETE FROM tenant_members");
         // 邀请行（members 之前删，外键序无实际约束但保持惯例）
         jdbc.execute("DELETE FROM tenant_invitations");

@@ -397,12 +397,6 @@ CREATE POLICY tenant_isolation ON public.tenants FOR ALL
 
 
 -- ── D 类：全局身份/安全元数据（system-only） ──
-ALTER TABLE public.auth_tokens ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.auth_tokens FORCE ROW LEVEL SECURITY;
-CREATE POLICY system_only ON public.auth_tokens FOR ALL
-  USING (public.ragagent_system_scope())
-  WITH CHECK (public.ragagent_system_scope());
-
 ALTER TABLE public.passports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.passports FORCE ROW LEVEL SECURITY;
 CREATE POLICY system_only ON public.passports FOR ALL

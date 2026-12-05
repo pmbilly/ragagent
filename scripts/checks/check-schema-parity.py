@@ -118,6 +118,15 @@ def sql_tables() -> tuple[dict[str, list[str]], dict[str, list[str]]]:
         if path.name.startswith("V1__"):
             continue
         text = re.sub(r"--[^\n]*", "", path.read_text(encoding="utf-8"))
+        # DROP TABLE 是最终 schema 的一部分：V1 建表 + 后续迁移退役 ⇒ 测试库也不该有
+        for m in re.finditer(
+            r"DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:\w+\.)?[\"`]?(\w+)",
+            text,
+            re.IGNORECASE,
+        ):
+            name = m.group(1).lower()
+            v1.pop(name, None)
+            all_tables.pop(name, None)
         events = []
         for m in re.finditer(
             r"ALTER\s+TABLE\s+(?:\w+\.)?[\"`]?(\w+)[\"`]?[^;]*?ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?[\"`]?(\w+)",
