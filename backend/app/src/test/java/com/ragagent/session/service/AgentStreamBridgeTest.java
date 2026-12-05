@@ -191,6 +191,67 @@ class AgentStreamBridgeTest {
     }
 
     @Test
+    void knowledgeToolResultsFeedReferencesAndEmitEvent() {
+        Map<String, Object> data = Map.of(
+                "displayType", "search_results",
+                "count", 2,
+                "results", List.of(
+                        Map.of("chunkId", "c-1", "knowledgeId", "k-1", "knowledgeBaseId", "kb-1",
+                                "knowledgeTitle", "Doc A", "chunkIndex", 3, "content", "alpha"),
+                        Map.of("faqId", "f-1", "knowledgeId", "k-2", "knowledgeBaseId", "kb-1",
+                                "knowledgeTitle", "FAQ B", "index", 0, "content", "beta")));
+        emit(EventType.EVENT_AGENT_TOOL_RESULT, "e-tool",
+                new AgentToolResultData("tc-1", "knowledge_search", "", "", true, 1, 1, data));
+
+        assertThat(assistantMessage.getKnowledgeReferences()).hasSize(2);
+        SearchResult doc = assistantMessage.getKnowledgeReferences().get(0);
+        assertThat(doc.getId()).isEqualTo("c-1");
+        assertThat(doc.getKnowledgeId()).isEqualTo("k-1");
+        assertThat(doc.getChunkIndex()).isEqualTo(3);
+        SearchResult faq = assistantMessage.getKnowledgeReferences().get(1);
+        assertThat(faq.getId()).isEqualTo("f-1");
+        assertThat(faq.getChunkType()).isEqualTo("faq");
+
+        List<StreamEvent> events = appendedOfType(ResponseType.REFERENCES);
+        assertThat(events).hasSize(1);
+        assertThat((List<?>) events.get(0).getData().get("references")).hasSize(2);
+    }
+
+    @Test
+    void knowledgeToolResultReferencesDedupeById() {
+        Map<String, Object> data = Map.of(
+                "displayType", "grep_results",
+                "chunkResults", List.of(
+                        Map.of("chunkId", "c-9", "knowledgeId", "k-9", "knowledgeTitle", "Doc C")));
+        AgentToolResultData result = new AgentToolResultData(
+                "tc-9", "grep_chunks", "", "", true, 1, 1, data);
+        emit(EventType.EVENT_AGENT_TOOL_RESULT, "e-tool-1", result);
+        emit(EventType.EVENT_AGENT_TOOL_RESULT, "e-tool-2", result);
+
+        assertThat(assistantMessage.getKnowledgeReferences()).hasSize(1);
+        assertThat(appendedOfType(ResponseType.REFERENCES)).hasSize(1);
+    }
+
+    @Test
+    void toolResultReferencesDroppedWhenCitationsDisabled() {
+        Message quietMessage = new Message();
+        quietMessage.setId(MESSAGE_PK);
+        AgentStreamBridge quietBridge = new AgentStreamBridge(SESSION, MESSAGE, "req-3",
+                OffsetDateTime.now(),
+                new TurnMessageHandle(quietMessage, new TurnMessageGate(), false),
+                streamManager, bus);
+        quietBridge.subscribe();
+
+        Map<String, Object> data = Map.of(
+                "displayType", "search_results",
+                "results", List.of(Map.of("chunkId", "c-3", "knowledgeId", "k-3")));
+        bus.emitAndWait(Event.newEvent(EventType.EVENT_AGENT_TOOL_RESULT,
+                new AgentToolResultData("tc-3", "knowledge_search", "", "", true, 1, 1, data)));
+
+        assertThat(quietMessage.getKnowledgeReferences()).isEmpty();
+    }
+
+    @Test
     void referencesAreDroppedWhenCitationsDisabled() {
         Message quietMessage = new Message();
         quietMessage.setId(MESSAGE_PK);

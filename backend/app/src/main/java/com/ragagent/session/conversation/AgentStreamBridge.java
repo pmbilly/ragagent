@@ -12,6 +12,7 @@ import com.ragagent.agentengine.api.UserMessageInjectedData;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
+import com.ragagent.framework.eventbus.EventIds;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.framework.stream.StreamEvent;
@@ -270,6 +271,11 @@ public final class AgentStreamBridge {
         metadata.putAll(clientData);
 
         emitter.emit(evt.getId(), responseType, content, false, metadata, "Append tool result event to stream failed");
+        if (citationsEnabled && data.isSuccess()
+                && ToolResultReferenceExtractor.merge(resultData, knowledgeRefs, assistantMessage,
+                        messageGate)) {
+            emitReferences(EventIds.generateEventId("references"), knowledgeRefs);
+        }
         return null;
     }
 
@@ -355,12 +361,16 @@ public final class AgentStreamBridge {
             }
             assistantMessage.setKnowledgeReferences(knowledgeRefs);
         }
-        Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("references", List.copyOf(knowledgeRefs));
-
-        emitter.emit(evt.getId(), ResponseType.REFERENCES, "", false, payload,
-                "Append references event to stream failed");
+        emitReferences(evt.getId(), knowledgeRefs);
         return null;
+    }
+
+    /** 引用列表的 SSE 下发（handleReferences 与工具结果收口共用）。 */
+    private void emitReferences(String eventId, List<SearchResult> refs) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("references", List.copyOf(refs));
+        emitter.emit(eventId, ResponseType.REFERENCES, "", false, payload,
+                "Append references event to stream failed");
     }
 
     // ── handleMemoryRecalled ──────────────────────────────────

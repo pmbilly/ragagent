@@ -26,6 +26,7 @@
 - **P3-3 D-09**：`check-domain-contracts.py --write` 把基线 `6→40` 条边（276 类）。方案预估新增 34 条，实测 **37 条**——3 条基线边已因 `wiki` 内嵌 `knowledge`、`system` 并入 `auth` 而消失（`knowledge→wiki`/`system→auth`/`wiki→knowledge`），40−3=37。档位：39 条 level-ok（目标 api/dto；`channel→storage`/`knowledge→storage`/`session→storage` 的 fileserve/support 是 storage 公开面）+ 1 条 intra-family。陈旧登记清理：上述 3 条整边 + `session→agentmanagement` 的 `SessionAgentQaService`。红态探针：临时造 `favorite→knowledge.service` import → `✗ 域间依赖方向违规` → 还原。
 - **P3-4 AgentEngine 点检**：558 行构成表见 §11.1.1；最大内聚簇 127 行、移出后仍 ~431 行、重逻辑已在六个协作者 ⇒ 不满足拆分三判据，**登记不拆**。
 - **P3-5 ES 仓库点检**：482 行构成表见 §11.1.1；最大内聚簇 108 行、移出后仍 ~374 行，bulk/查询面已在 `IndexWriter`(319)/`SearchClient`(157) ⇒ 不满足三判据，**登记不拆**。
+- **P3-6 chunks/by-id 404**：复现证据——dev 库 agent 会话 assistant 消息 `knowledge_references=[]`（同租户 quick-answer classic 路径有 4~5 条且 `id` 就是 chunkId）；前端 `citationMarkdown` 注释已说明文档级标记必须经 refs 解析到真实 chunkId。修法：新增 `session/conversation/ToolResultReferenceExtractor`，从 `search_results`/`grep_results`/`knowledge_chunks_list` 提取引用（id=`chunkId`，FAQ 取 `faqId`，同时保留 `knowledgeId`），按 id 去重并入消息引用并补发 references 事件；桥接层只加一处收口调用。回归：`AgentStreamBridgeTest` 新增 3 条（chunkId+FAQ 映射 / 跨工具去重 / citations 关闭丢弃），14/14 绿；相关契约测试 116/116 绿。embed chunks 端点既有 `emb-pub-chunk-ok/404/403` 金片覆盖“带 chunkId → 200+内容”。
 
 ## 🚩 2026-12-05 P1-1 Sa-Token 执行（分支 `v0.12.5`）
 
