@@ -2,7 +2,7 @@
 
 > 编制日期：2026-12-04（2026-12-05 回填执行状态）
 > 方案依据：`blueprint-p0-p1-execution-plan-2026-12-04.md` §8（P1-2）
-> 状态：**JR-0 完成；JR-1 完成（基座 + outbox）；JR-2~4 未开工。** JR-1 关键结论：JobRunr OSS 不能加入 Spring 事务（Pro 功能），经用户拍板改为 outbox + JobRunr。
+> 状态：**JR-0~JR-4 全部完成（2026-12-05）。** JR-1 关键结论：JobRunr OSS 不能加入 Spring 事务（Pro 功能），经用户拍板改为 outbox + JobRunr；执行记录见 §8~§10（本文件头部保留编制时点的历史状态行，以 §10 完成态为准）。
 
 ## 8. JR-1 执行结果（2026-12-05）
 
@@ -127,12 +127,13 @@ JobRunr 的增量价值是：**入队与业务写库同事务**、开箱的重�
 
 - **relay**：独立 Bean（`JobOutboxRelay`）：
   - 启动后 daemon 调度（1s）扫 `job_outbox status='pending'`（`TenantSystemScope` 下按 `created_at` 升序，limit 100）；
-  - 每条通过 `JobRequestScheduler.enqueue(new OutboxJobRequest(outboxId, tenantId, jobType, payload))` 投 JobRunr；
-  - 成功后 `status='sent', sent_at=now()`；失败 `attempts+1, last_error`，attempts 超阈值置 `dead`（保留行供排查）；
+  - 每条经 `JobRequestScheduler.create(JobBuilder…withName/withLabels/withAmountOfRetries…)` 投 JobRunr，成功即 `status='dispatched'`（**sent/dead 由 worker 侧收口**）；
+  - **enqueue 失败**才 `attempts+1, last_error`，attempts 超阈值置 `dead`（保留行供排查）；
   - 与业务提交解耦：业务只写 outbox；relay 是 at-least-once，handler 幂等。
 - **handler**：单一 `OutboxJobRequestHandler implements JobRequestHandler<OutboxJobRequest>`：
-  - `OutboxJobRequest` 字段 `outboxId/tenantId/jobType/payload`；
+  - `OutboxJobRequest` 字段 `outboxId/tenantId/jobType/payload/maxRetries`；
   - 首行 `TenantContext.set(tenantId, ...)`，finally `clear()`；
+  - 成功 → `markSent`；**终态失败 → `markDead`（2026-12-05 修正：此前回 `pending` 会触发 relay 再入队、整个 JobRunr 生命周期重跑——maxRetries=3 时确定性失败任务最多执行 ~12 次、wiki 死信归档 3 行；重试预算已在 JobRunr 单轮内用完，轮间不再叠加）**；
   - 按 `jobType` 从注入的 `Map<String, OutboxTaskHandler>` 分派；未知类型记失败（不静默）。
 - **生产开关**：`jobrunr.background-job-server.enabled=${JOBRUNR_WORKER_ENABLED:true}`（JR-2 起的默认值；测试档仍 false）。
 

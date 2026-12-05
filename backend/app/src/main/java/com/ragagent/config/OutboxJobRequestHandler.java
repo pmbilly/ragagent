@@ -52,8 +52,10 @@ public class OutboxJobRequestHandler implements JobRequestHandler<OutboxJobReque
         } catch (RuntimeException e) {
             log.warn("outbox task failed: type={} outbox={}", request.jobType(), request.outboxId(), e);
             if (terminal) {
-                TenantSystemScope.run("outbox-mark-failed",
-                        () -> outbox.markFailed(request.outboxId(), e.getMessage(), request.maxRetries()));
+                // 终态失败直接 dead，不回 pending：回 pending 会触发 relay 再入队、整个
+                // JobRunr 生命周期重跑（重试预算在 JobRunr 单轮内已用完）。
+                TenantSystemScope.run("outbox-mark-dead",
+                        () -> outbox.markDead(request.outboxId(), e.getMessage()));
             }
             throw e;
         } finally {

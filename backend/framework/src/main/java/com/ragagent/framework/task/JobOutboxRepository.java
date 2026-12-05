@@ -47,6 +47,14 @@ public final class JobOutboxRepository {
              WHERE id = ? AND status IN ('pending', 'dispatched')
             """;
 
+    private static final String MARK_DEAD = """
+            UPDATE public.job_outbox
+               SET attempts = attempts + 1,
+                   last_error = ?,
+                   status = 'dead'
+             WHERE id = ? AND status IN ('pending', 'dispatched')
+            """;
+
     private final JdbcTemplate jdbc;
 
     public JobOutboxRepository(JdbcTemplate jdbc) {
@@ -79,5 +87,17 @@ public final class JobOutboxRepository {
     public void markFailed(long id, String error, int maxAttempts) {
         String reason = error == null ? "" : error.length() > 1000 ? error.substring(0, 1000) : error;
         jdbc.update(MARK_FAILED, reason, maxAttempts, id);
+    }
+
+    /**
+     * worker 终态失败：直接置 dead，**不回 pending**。
+     *
+     * <p>回 pending 会让 relay 再入队、整个 JobRunr 生命周期（1 + maxRetries 次执行）
+     * 重跑一遍——maxRetries=3 时确定性失败任务最多执行约 12 次，wiki 死信归档 3 行。
+     * JobRunr 单轮内已有自己的重试预算，轮与轮之间不再叠加。</p>
+     */
+    public void markDead(long id, String error) {
+        String reason = error == null ? "" : error.length() > 1000 ? error.substring(0, 1000) : error;
+        jdbc.update(MARK_DEAD, reason, id);
     }
 }

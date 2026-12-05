@@ -62,6 +62,36 @@ class OutboxJobRequestHandlerTest {
         assertThat(status(outboxId)).isEqualTo("dead");
     }
 
+    @Test
+    @DisplayName("预算内失败：行保持 dispatched，交由 JobRunr 单轮内重试")
+    void nonTerminalFailureKeepsRowDispatched() {
+        StubHandler stub = new StubHandler(true);
+        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository);
+        long outboxId = enqueue("probe");
+        repository.markDispatched(outboxId);
+
+        assertThatThrownBy(() -> handler.run(
+                new OutboxJobRequest(outboxId, TENANT, "probe", "{}", 3), 0))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(status(outboxId)).isEqualTo("dispatched");
+    }
+
+    @Test
+    @DisplayName("maxRetries=3 的终态失败直接置 dead（修复前回 pending 致整个 JobRunr 生命周期再跑）")
+    void terminalFailureWithRetryBudgetMarksDeadDirectly() {
+        StubHandler stub = new StubHandler(true);
+        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository);
+        long outboxId = enqueue("probe");
+        repository.markDispatched(outboxId);
+
+        assertThatThrownBy(() -> handler.run(
+                new OutboxJobRequest(outboxId, TENANT, "probe", "{}", 3), 3))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(status(outboxId))
+                .as("终态失败必须一次收口为 dead，不得回 pending 触发 relay 再入队")
+                .isEqualTo("dead");
+    }
+
     private long enqueue(String type) {
         writer.append(TENANT, type, "{}", null);
         Long id = jdbc.queryForObject(
