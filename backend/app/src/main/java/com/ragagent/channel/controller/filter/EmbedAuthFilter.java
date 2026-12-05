@@ -41,7 +41,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  *       is disabled"）；publish token 路径同理（禁用先于 token 比对，golden 钉死）；</li>
  *   <li>Origin 白名单（Origin 头优先，回落 Referer 解析；空清单全拒）→
  *       403 "origin not allowed"；</li>
- *   <li>三段限流（per-IP 每分钟 / 渠道全局每分钟 / 渠道全局每日）→ 429；</li>
+ *   <li>四段限流（per-IP 分钟 / 访客或客户分钟+每日 / 渠道全局分钟 / 渠道全局每日）→ 429；</li>
  *   <li>租户存在性 → 500 "workspace unavailable"。</li>
  * </ol>
  *
@@ -117,7 +117,8 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
             writePlain(response, request, 403, ChannelCode.ORIGIN_NOT_ALLOWED);
             return;
         }
-        if (!rateLimitAllowed(request, response, channelId, ch)) {
+        if (!rateLimitAllowed(request, response, channelId, ch,
+                resolved.customerId(), visitor)) {
             return;
         }
         if (!tenantPresent(request, response, ch)) {
@@ -178,20 +179,38 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
     }
 
     /**
-     * 三段限流（per-IP 每分钟 / 渠道全局每分钟 / 渠道全局每日）；命中已写 429 并返回 false。
+     * 四段限流（per-IP 分钟 / 访客或客户分钟+每日 / 渠道全局分钟 / 渠道全局每日）；
+     * 命中已写 429 并返回 false。
      *
-     * <p>换票（exchange）豁免 per-IP 桶：安全模式下它由宿主后端发出，所有访客共用同一个
-     * 源 IP，按 IP 计数会把整站页面打开数误当成单访客刷量；且该端点已被渠道密钥鉴权。
-     * 渠道全局每分钟与每日照常约束它。</p>
+     * <p>访客段按 {@code visitor:<channelId>:<visitorId>} 独立计数（登录客户用
+     * {@code customer:<channelId>:<customerId>}）：同 IP 多访客互不挤占，单访客刷量
+     * 不再只靠渠道全局兜底。没有访客标识的请求只受 per-IP 与渠道全局约束。</p>
+     *
+     * <p>换票（exchange）豁免 per-IP 与访客桶：安全模式下它由宿主后端发出，所有访客共用
+     * 同一个源 IP/无访客标识；且该端点已被渠道密钥鉴权。渠道全局每分钟与每日照常约束它。</p>
      */
     private boolean rateLimitAllowed(HttpServletRequest request, HttpServletResponse response,
-                                     String channelId, EmbedChannelEntity ch) throws IOException {
+                                     String channelId, EmbedChannelEntity ch,
+                                     String customerId, String visitor) throws IOException {
         boolean tokenMint = request.getRequestURI().endsWith("/exchange");
         if (!tokenMint) {
             String perMinuteKey = channelId + ":" + clientIp(request);
             if (!limiter.allow(perMinuteKey, EmbedRateLimiter.MINUTE_MILLIS, ch.getRateLimitPerMinute())) {
                 writePlain(response, request, 429, ChannelCode.RATE_LIMIT_EXCEEDED);
                 return false;
+            }
+            String visitorKey = visitorBucketKey(channelId, customerId, visitor);
+            if (!visitorKey.isEmpty()) {
+                if (!limiter.allow(visitorKey, EmbedRateLimiter.MINUTE_MILLIS,
+                        ch.getVisitorRateLimitPerMinute())) {
+                    writePlain(response, request, 429, ChannelCode.RATE_LIMIT_EXCEEDED);
+                    return false;
+                }
+                if (!limiter.allow(visitorKey, EmbedRateLimiter.DAY_MILLIS,
+                        ch.getVisitorRateLimitPerDay())) {
+                    writePlain(response, request, 429, ChannelCode.DAILY_LIMIT_EXCEEDED);
+                    return false;
+                }
             }
         }
         if (!limiter.allow(channelId + ":__global", EmbedRateLimiter.MINUTE_MILLIS,
@@ -326,6 +345,17 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
             }
         }
         return false;
+    }
+
+    /** 访客段桶键：登录客户优先（升级后不重复计 visitor）；无标识返回空串。 */
+    static String visitorBucketKey(String channelId, String customerId, String visitor) {
+        if (customerId != null && !customerId.isEmpty()) {
+            return "customer:" + channelId + ":" + customerId;
+        }
+        if (visitor != null && !visitor.isEmpty()) {
+            return "visitor:" + channelId + ":" + visitor;
+        }
+        return "";
     }
 
     private static String clientIp(HttpServletRequest request) {

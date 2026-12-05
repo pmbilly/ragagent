@@ -10,6 +10,7 @@ import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.qa.QaRequestAssembler.QaMode;
 import com.ragagent.session.qa.QaRequestAssembler.QaRequestContext;
 import com.ragagent.session.qa.agent.AgentResolver;
+import com.ragagent.session.qa.budget.TokenBudgetService;
 import com.ragagent.session.qa.knowledge.SessionQaResolution;
 import java.io.IOException;
 import org.springframework.beans.factory.ObjectProvider;
@@ -33,14 +34,17 @@ public final class QaEntryRunner {
     private final QaTurnExecutor executor;
     private final AgentResolver agentResolver;
     private final TenantConfigLookup tenantService;
+    private final TokenBudgetService tokenBudget;
 
     public QaEntryRunner(QaRequestParser qaRequestParser, QaTurnExecutor executor,
             AgentResolver agentResolver,
-            ObjectProvider<TenantConfigLookup> tenantServiceProvider) {
+            ObjectProvider<TenantConfigLookup> tenantServiceProvider,
+            TokenBudgetService tokenBudget) {
         this.qaRequestParser = qaRequestParser;
         this.executor = executor;
         this.agentResolver = agentResolver;
         this.tenantService = tenantServiceProvider.getIfAvailable();
+        this.tokenBudget = tokenBudget;
     }
 
     /** knowledge-chat 入口：绑定 → 解析 → NORMAL 模式执行。 */
@@ -55,6 +59,8 @@ public final class QaEntryRunner {
             String resourceUrls) {
         QaRequestBinder.requireQuery(request);
         ParsedRequest parsed = qaRequestParser.parseQARequest(rawSessionId, request, resourceUrls, "KnowledgeQA", agentResolver, currentTenant());
+        tokenBudget.checkInteractive(currentTenantId(), parsed.reqCtx().query,
+                TokenBudgetService.DEFAULT_COMPLETION_ALLOWANCE);
         return new PreparedQa(parsed.reqCtx(), QaMode.NORMAL, !request.disableTitle);
     }
 
@@ -65,6 +71,8 @@ public final class QaEntryRunner {
         QaRequestBinder.requireQuery(request);
         ParsedRequest parsed = qaRequestParser.parseQARequest(rawSessionId, request, resourceUrls, "AgentQA", agentResolver, currentTenant());
         QaRequestContext reqCtx = parsed.reqCtx();
+        tokenBudget.checkInteractive(currentTenantId(), reqCtx.query,
+                TokenBudgetService.DEFAULT_COMPLETION_ALLOWANCE);
 
         // agent 模式判定：customAgent.agent_mode > request.agent_enabled
         boolean agentModeEnabled = request.agentEnabled;
@@ -94,6 +102,11 @@ public final class QaEntryRunner {
      * 按 TenantContext 的 id 取实体，与 {@code SystemController} /
      * {@code HybridSearchPort} 同一写法。
      */
+    private static long currentTenantId() {
+        Long tid = TenantContext.currentTenantId();
+        return tid == null || tid <= 0 ? 0L : tid;
+    }
+
     private TenantStorageView currentTenant() {
         Long tid = TenantContext.currentTenantId();
         try {

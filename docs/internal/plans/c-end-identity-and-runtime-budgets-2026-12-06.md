@@ -473,8 +473,8 @@ cd frontend && pnpm run type-check && pnpm test && pnpm run check:api && pnpm ru
 | B2 IM 绑定 | done | （批 B 提交） | V8 两表 + 客户域端口/服务/管理端点 + IM `绑定 <code>` 指令；`customer:<id>` 主体接管绑定后的 IM 记忆 | 见 §10 偏差 D8/D9 |
 | B3 文件入库关闭 | done | （批 B 提交） | 附件异步入库路径与两个扩展名白名单常量删除；附件仍作本轮问答上下文 | 见 §10 偏差 D10 |
 | B4 隔离断言 | done | （批 B 提交） | 守卫 M3 假设修正 + M4（记忆端点不得收主体参数）；`CustomerRow` 字段集断言 | 见 §10 偏差 D11 |
-| C1 访客限流 | | | | |
-| C2 Token 预算 | | | | |
+| C1 访客限流 | done | （批 C 提交） | V9 两列 + 四段限流（访客/客户桶独立计数）；管理面板两输入 + 7 语种；金片仅新增两键 | 见 §10 偏差 D12 |
+| C2 Token 预算 | done（后端核心 + 平台页签） | （批 C 提交） | V10 账本 + risk_control_config；NORMAL/Agent 主链 usage 落 messages.usage 并记账（租户+主体两行）；预检 429（租户/用户/匿名访客）；80%/100% 审计；平台风控页签读写租户四档 + 全局默认 | 见 §10 偏差 D13~D16 |
 | FAQ 免调（已移除） | 不做 | — | 用户 2026-12-06 拍板去掉；现状与重启要点见 D15 | 后续产品项 |
 
 
@@ -494,3 +494,9 @@ cd frontend && pnpm run type-check && pnpm test && pnpm run check:api && pnpm ru
 | D9 | 绑定码唯一索引按方案保持全局 `code_hash`；签发冲突重试，查询天然按 TenantLine 收敛租户 | 方案原文如此；1e6 码空间 + 10 分钟过期 + 单次使用，碰撞重试即可。 |
 | D10 | B3 不新增"知识库入库已关闭"回执 | 附件仍被解析为本轮问答上下文（与 console/widget 一致），回执会误导用户以为附件不可用；D11 的实质是"不入 KB"，已由删除写入路径兑现。 |
 | D11 | B4 的 `CustomerMemoryIsolationIT` 以 H2 行为/字段集测试替代，未新建真 PG HTTP IT | 现有 `PostgresTenantIsolationIT` 已覆盖 RLS 矩阵；全应用上下文 + PG + MockMvc 的启动面显著大于本批收益。行为断言（主体隔离、字段集、无按 passport 查客户端点）均在 H2 层钉死。 |
+
+| D12 | C1 的 visitor 列拆为 V9 迁移（C2 账本为 V10），方案原文两处都写 V9 | 两个迁移文件版本必须唯一；语义与拆批无关。 |
+| D13 | 记账点收敛到 **QaTurnFinalizer 提交赢家**（NORMAL 与 Agent 共用），非流式插件单独记账；建议/标题本轮未接入 | 单点避免重复计数；NORMAL 的 usage 经流内插件聚合 → `AgentFinalAnswerData.usage`（`@JsonIgnore`，不进 SSE）→ messages.usage。建议与标题接入登记为后续（其 token 仍各自落原表/日志）。 |
+| D14 | 预检在 `QaEntryRunner.prepare*` 同步段抛出（HTTP 429 JSON 信封），未注入 SSE error 帧 | 该位置在 SseEmitter 返回前，能走统一错误渲染；SSE 内错误帧需要先建流再判预算，会让"早失败"退化为流内错误。 |
+| D15 | 告警邮箱只落 `system_settings` 键（不发信，D14 语义）；告警审计按实例内存去重 | 与 D14（只落库）一致；多实例可能各记一条审计。 |
+| D16 | 平台风控页签覆盖：全局默认 9 键沿用设置行 + 租户四档读写编辑器；租户侧用量展示（C2.6）未做 | 平台侧完整；租户侧只读用量为可选任务。 |

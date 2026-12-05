@@ -2,6 +2,7 @@ package com.ragagent.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import com.ragagent.TestSchema;
 import com.ragagent.config.OutboxJobRequest;
@@ -40,7 +41,8 @@ class OutboxJobRequestHandlerTest {
     @DisplayName("成功后 outbox 置 sent，handler 看到入队租户")
     void successMarksSent() {
         StubHandler stub = new StubHandler(false);
-        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository);
+        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository,
+                mock(com.ragagent.session.qa.budget.TokenBudgetService.class));
         long outboxId = enqueue("probe");
 
         handler.run(new OutboxJobRequest(outboxId, TENANT, "probe", "{\"x\":1}", 0), 0);
@@ -53,7 +55,8 @@ class OutboxJobRequestHandlerTest {
     @DisplayName("终态失败后 outbox 置 dead，异常继续上抛给 JobRunr")
     void terminalFailureMarksDead() {
         StubHandler stub = new StubHandler(true);
-        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository);
+        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository,
+                mock(com.ragagent.session.qa.budget.TokenBudgetService.class));
         long outboxId = enqueue("probe");
 
         assertThatThrownBy(() -> handler.run(
@@ -66,7 +69,8 @@ class OutboxJobRequestHandlerTest {
     @DisplayName("预算内失败：行保持 dispatched，交由 JobRunr 单轮内重试")
     void nonTerminalFailureKeepsRowDispatched() {
         StubHandler stub = new StubHandler(true);
-        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository);
+        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository,
+                mock(com.ragagent.session.qa.budget.TokenBudgetService.class));
         long outboxId = enqueue("probe");
         repository.markDispatched(outboxId);
 
@@ -80,7 +84,8 @@ class OutboxJobRequestHandlerTest {
     @DisplayName("maxRetries=3 的终态失败直接置 dead（修复前回 pending 致整个 JobRunr 生命周期再跑）")
     void terminalFailureWithRetryBudgetMarksDeadDirectly() {
         StubHandler stub = new StubHandler(true);
-        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository);
+        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository,
+                mock(com.ragagent.session.qa.budget.TokenBudgetService.class));
         long outboxId = enqueue("probe");
         repository.markDispatched(outboxId);
 

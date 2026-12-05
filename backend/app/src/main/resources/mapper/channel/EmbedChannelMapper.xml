@@ -8,7 +8,8 @@
 
     <sql id="cols">
         id, tenant_id, agent_id, name, enabled, publish_token, allowed_origins,
-        welcome_message, rate_limit_per_minute, rate_limit_per_day, primary_color, page_title,
+        welcome_message, rate_limit_per_minute, rate_limit_per_day,
+        visitor_rate_limit_per_minute, visitor_rate_limit_per_day, primary_color, page_title,
         header_title_mode, show_suggested_questions, show_thinking, widget_position,
         allow_web_search, allow_file_upload, default_locale, webhook_url, webhook_secret,
         launcher_icon, auth_mode, sso_secret, sso_secret_prev, sso_secret_prev_expires_at,
@@ -27,6 +28,8 @@
         <result column="welcome_message" property="welcomeMessage"/>
         <result column="rate_limit_per_minute" property="rateLimitPerMinute"/>
         <result column="rate_limit_per_day" property="rateLimitPerDay"/>
+        <result column="visitor_rate_limit_per_minute" property="visitorRateLimitPerMinute"/>
+        <result column="visitor_rate_limit_per_day" property="visitorRateLimitPerDay"/>
         <result column="primary_color" property="primaryColor"/>
         <result column="page_title" property="pageTitle"/>
         <result column="header_title_mode" property="headerTitleMode"/>
@@ -68,7 +71,8 @@
     <insert id="insertChannel">
         INSERT INTO embed_channels
             (id, tenant_id, agent_id, name, enabled, publish_token, allowed_origins,
-             welcome_message, rate_limit_per_minute, rate_limit_per_day, primary_color,
+             welcome_message, rate_limit_per_minute, rate_limit_per_day,
+             visitor_rate_limit_per_minute, visitor_rate_limit_per_day, primary_color,
              page_title, header_title_mode, show_suggested_questions, show_thinking,
              widget_position, allow_web_search, allow_file_upload, default_locale,
              webhook_url, webhook_secret, launcher_icon, auth_mode, sso_secret,
@@ -76,7 +80,8 @@
         VALUES
             (#{e.id}, #{e.tenantId}, #{e.agentId}, #{e.name}, #{e.enabled}, #{e.publishToken},
              #{e.allowedOrigins,typeHandler=com.ragagent.framework.persistence.JsonbRawStringTypeHandler},
-             #{e.welcomeMessage}, #{e.rateLimitPerMinute}, #{e.rateLimitPerDay}, #{e.primaryColor},
+             #{e.welcomeMessage}, #{e.rateLimitPerMinute}, #{e.rateLimitPerDay},
+             #{e.visitorRateLimitPerMinute}, #{e.visitorRateLimitPerDay}, #{e.primaryColor},
              #{e.pageTitle}, #{e.headerTitleMode}, #{e.showSuggestedQuestions}, #{e.showThinking},
              #{e.widgetPosition}, #{e.allowWebSearch}, #{e.allowFileUpload}, #{e.defaultLocale},
              #{e.webhookUrl}, #{e.webhookSecret}, #{e.launcherIcon}, #{e.authMode},
@@ -94,6 +99,8 @@
             welcome_message = #{e.welcomeMessage},
             rate_limit_per_minute = #{e.rateLimitPerMinute},
             rate_limit_per_day = #{e.rateLimitPerDay},
+            visitor_rate_limit_per_minute = #{e.visitorRateLimitPerMinute},
+            visitor_rate_limit_per_day = #{e.visitorRateLimitPerDay},
             primary_color = #{e.primaryColor},
             page_title = #{e.pageTitle},
             header_title_mode = #{e.headerTitleMode},

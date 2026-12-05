@@ -156,7 +156,9 @@ public enum TenantCode implements DomainCode {
     /** 400 Invalid request data */
     MANAGE_PARAMS(1001002073, 400),
     /** 400 Storage bucket name "{0}" is already used by another workspace; choose a different name for data isolation */
-    BUCKET_NAME_CONFLICT(1001002074, 400);
+    BUCKET_NAME_CONFLICT(1001002074, 400),
+    /** 404 tenant not found */
+    TENANT_NOT_FOUND(1001002075, 404);
 
     private final int code;
     private final int httpStatus;

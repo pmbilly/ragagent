@@ -1,7 +1,7 @@
 <!-- 由 scripts/generators/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-430 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+431 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -315,6 +315,7 @@
 | `:app` | `com.ragagent.session.mapper` | 会话 · 映射：TemporaryDocumentMapper / MessageSuggestionMapper / MessageMapper…。 |
 | `:app` | `com.ragagent.session.qa` | QA 轮的编排簇。 |
 | `:app` | `com.ragagent.session.qa.agent` | Agent 问答（AGENT 模式）簇。 |
+| `:app` | `com.ragagent.session.qa.budget` | 会话域 · 运行时预算：token 用量账本记录、预算预检与告警（平台风控）。 |
 | `:app` | `com.ragagent.session.qa.config` | QA 面的装配：QaWiring 把 chat 管线、租户配置、检索面与模型工厂接到运行端口。 |
 | `:app` | `com.ragagent.session.qa.knowledge` | 知识库问答（NORMAL 模式）簇。 |
 | `:app` | `com.ragagent.session.qa.sse` | 会话 · SSE 组装（传输无关）：事件 → 响应体（StreamResponseBuilder）、 重写与写出（StreamEventEmitter）、帧写出端口（SseFrameSink）。 |

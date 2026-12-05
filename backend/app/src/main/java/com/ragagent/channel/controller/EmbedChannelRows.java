@@ -33,7 +33,8 @@ public final class EmbedChannelRows {
     @JsonPropertyOrder({"agentId", "allowFileUpload", "allowWebSearch", "allowedOrigins", "authMode", "createdAt",
         "defaultLocale", "enabled", "hasSsoSecret", "hasSsoSecretPrev", "hasWebhookSecret", "headerTitleMode", "id", "launcherIcon",
         "name", "pageTitle", "primaryColor", "publishToken", "rateLimitPerDay", "rateLimitPerMinute",
-        "showSuggestedQuestions", "showThinking", "ssoSecretPrevExpiresAt", "tenantId", "updatedAt", "webhookUrl",
+        "showSuggestedQuestions", "showThinking", "ssoSecretPrevExpiresAt", "tenantId", "updatedAt",
+        "visitorRateLimitPerDay", "visitorRateLimitPerMinute", "webhookUrl",
         "welcomeMessage", "widgetPosition"})
     public record EmbedChannelRow(
             String agentId,
@@ -61,6 +62,8 @@ public final class EmbedChannelRows {
             OffsetDateTime ssoSecretPrevExpiresAt,
             @Schema(type = "string") Long tenantId,
             OffsetDateTime updatedAt,
+            int visitorRateLimitPerDay,
+            int visitorRateLimitPerMinute,
             String webhookUrl,
             String welcomeMessage,
             String widgetPosition) {
@@ -119,6 +122,8 @@ public final class EmbedChannelRows {
                 ch.getSsoSecretPrevExpiresAt(),
                 ch.getTenantId(),
                 ch.getUpdatedAt(),
+                ch.getVisitorRateLimitPerDay(),
+                ch.getVisitorRateLimitPerMinute(),
                 ch.getWebhookUrl(),
                 ch.getWelcomeMessage(),
                 ch.getWidgetPosition());

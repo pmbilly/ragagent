@@ -58,6 +58,9 @@ public final class AuditAction {
     /** IM 账号解绑：details 带 platform。 */
     public static final String CUSTOMER_IM_UNBOUND = "customer.im_unbound";
 
+    /** Token 预算跨阈值（80%/100%）：details 带 subjectKey/window/threshold/current。 */
+    public static final String TOKEN_BUDGET_THRESHOLD = "token.budget_threshold";
+
     // ── embed 渠道密钥（EmbedSsoSecretService / 管理面） ──────────────
 
     /** 轮换 SSO 签名密钥：details 带 graceSeconds / droppedPrevious。 */

@@ -163,6 +163,20 @@
               theme="column" class="form-number" />
             <p class="form-desc">{{ $t('embedPublish.rateLimitDayDesc') }}</p>
           </div>
+
+          <div class="form-item">
+            <label class="form-label">{{ $t('embedPublish.visitorRateLimitLabel') }}</label>
+            <t-input-number v-model="form.visitorRateLimitPerMinute" :disabled="!isAdmin" :min="1" :max="600"
+              theme="column" class="form-number" />
+            <p class="form-desc">{{ $t('embedPublish.visitorRateLimitDesc') }}</p>
+          </div>
+
+          <div class="form-item">
+            <label class="form-label">{{ $t('embedPublish.visitorRateLimitDayLabel') }}</label>
+            <t-input-number v-model="form.visitorRateLimitPerDay" :disabled="!isAdmin" :min="1" :max="1000000"
+              theme="column" class="form-number" />
+            <p class="form-desc">{{ $t('embedPublish.visitorRateLimitDayDesc') }}</p>
+          </div>
         </section>
       </div>
 
@@ -624,6 +638,8 @@ const defaultForm = () => ({
   welcomeMessage: '',
   rateLimitPerMinute: 30,
   rateLimitPerDay: 10000,
+  visitorRateLimitPerMinute: 20,
+  visitorRateLimitPerDay: 1000,
   primaryColor: getDefaultEmbedPrimaryColor(),
   launcherIcon: '',
   pageTitle: '',
@@ -996,6 +1012,8 @@ const fillFormFromChannel = (ch: EmbedChannel) => {
     welcomeMessage: ch.welcomeMessage,
     rateLimitPerMinute: ch.rateLimitPerMinute || 30,
     rateLimitPerDay: ch.rateLimitPerDay || 10000,
+    visitorRateLimitPerMinute: ch.visitorRateLimitPerMinute || 20,
+    visitorRateLimitPerDay: ch.visitorRateLimitPerDay || 1000,
     primaryColor: ch.primaryColor || getDefaultEmbedPrimaryColor(),
     launcherIcon: ch.launcherIcon || '',
     pageTitle: ch.pageTitle || '',
@@ -1119,6 +1137,8 @@ const saveForm = async () => {
       allowedOrigins: originsValidation.origins,
       rateLimitPerMinute: form.value.rateLimitPerMinute,
       rateLimitPerDay: form.value.rateLimitPerDay,
+      visitorRateLimitPerMinute: form.value.visitorRateLimitPerMinute,
+      visitorRateLimitPerDay: form.value.visitorRateLimitPerDay,
       primaryColor: form.value.primaryColor,
       launcherIcon: form.value.launcherIcon,
       pageTitle: form.value.pageTitle,
@@ -1388,6 +1408,8 @@ const toggleEnabled = async (ch: EmbedChannel, enabled: boolean) => {
     allowedOrigins: ch.allowedOrigins,
     rateLimitPerMinute: ch.rateLimitPerMinute,
     rateLimitPerDay: ch.rateLimitPerDay,
+    visitorRateLimitPerMinute: ch.visitorRateLimitPerMinute,
+    visitorRateLimitPerDay: ch.visitorRateLimitPerDay,
     primaryColor: ch.primaryColor,
     pageTitle: ch.pageTitle,
     headerTitleMode: ch.headerTitleMode || 'channel',

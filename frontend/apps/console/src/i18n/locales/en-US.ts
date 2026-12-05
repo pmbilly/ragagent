@@ -2161,6 +2161,10 @@ export default {
     rateLimitDesc: 'Requests per minute per visitor IP; exceeding it temporarily blocks access (default 30). Token minting comes from the host backend and does not count against this limit (the daily cap still applies).',
     rateLimitDayLabel: 'Daily request cap',
     rateLimitDayDesc: 'Channel-wide total requests allowed per day (across all visitor IPs); bounds abuse cost if the publish token is copied. Default 10000.',
+    visitorRateLimitLabel: 'Per-visitor requests per minute',
+    visitorRateLimitDesc: 'Counted per visitor (anonymous visitor or signed-in customer), so visitors sharing one IP do not throttle each other. Default 20.',
+    visitorRateLimitDayLabel: 'Per-visitor requests per day',
+    visitorRateLimitDayDesc: 'Maximum requests a single visitor may make per day. Default 1000.',
     publishTokenWarning: 'The publish token appears in plain text in the embed page source — anyone visiting the host site can read it. Treat it as a publishable key, not a secret: never embed an agent that exposes sensitive data, always configure the origin allowlist and request caps, and rotate the token immediately if it leaks.',
     primaryColor: 'Primary color',
     launcherIcon: 'Launcher icon',
@@ -3280,6 +3284,25 @@ export default {
       badgeOverrideTooltip: 'This value has been saved to the database by an administrator, overriding the environment variable and built-in default.',
       modifiedAt: 'Last modified: {value}',
       tagInputPlaceholder: 'Press Enter to add an entry, e.g. example.com / *.foo.com / 10.0.0.0/8',
+      riskControl: {
+        tenantLabel: 'Workspace',
+        tenantDesc: 'Pick a workspace to read its effective budgets (unoverridden fields follow global defaults).',
+        selectPlaceholder: 'Select a workspace',
+        enabled: 'Enable risk control',
+        enabledDesc: 'Off keeps usage metering but skips budget checks and alerts.',
+        tenantHourlyTokens: 'Workspace hourly token budget',
+        tenantDailyTokens: 'Workspace daily token budget',
+        userHourlyTokens: 'User hourly token budget',
+        userDailyTokens: 'User daily token budget',
+        userHourlyRequests: 'User hourly request limit',
+        userDailyRequests: 'User daily request limit',
+        zeroHint: '0 = unlimited',
+        save: 'Save',
+        saved: 'Saved',
+        saveFailed: 'Failed to save',
+        loadFailed: 'Failed to load',
+        saveHint: 'Takes effect immediately; unoverridden fields keep following global defaults.'
+      },
       priorityHint: {
         disclosure: 'Configuration source and priority',
         tier1: 'Items saved on this page (marked "Overridden") always win — the environment variable is ignored for them.',
@@ -3287,6 +3310,11 @@ export default {
         tier3: 'To put an item back under environment-variable control, click the "Reset" button on its row.'
       },
       sections: {
+        risk: {
+          tab: 'Platform risk control {count}',
+          title: 'Platform risk control',
+          description: 'Per-workspace token budgets (0 = unlimited); with the master switch off, usage is still metered but not enforced.'
+        },
         access: {
           tab: 'Accounts & access {count}',
           title: 'Accounts & access',

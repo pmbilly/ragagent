@@ -103,18 +103,19 @@
       "WebFetchTool",
       "WebSearchTool"
     ],
-    "auth→storage": [
-      "SystemController",
-      "TenantService",
-      "TenantStorageBackendAdapter"
-    ],
     "auth→audit": [
+      "AuditActorLookupAdapter",
       "SystemAdminController",
       "SystemAdminUserService",
       "SystemSettingService",
       "TenantAPIKeyController",
       "TenantInvitationService",
       "TenantMemberService"
+    ],
+    "auth→storage": [
+      "SystemController",
+      "TenantService",
+      "TenantStorageBackendAdapter"
     ],
     "channel→storage": [
       "EmbedAuthFilter",
@@ -141,13 +142,14 @@
     ],
     "channel→customer": [
       "EmbedChannelPresentation",
-      "EmbedChannelPublicController"
+      "EmbedChannelPublicController",
+      "EmbedPassportController",
+      "ImCustomerBindings"
     ],
     "channel→knowledge": [
       "EmbedChannelPublicController",
       "EmbedChannelService",
       "ImAttachmentPreparer",
-      "ImKnowledgeBridge",
       "ImTurnOrchestrator"
     ],
     "channel→audit": [
@@ -156,7 +158,10 @@
       "EmbedSsoSecretService"
     ],
     "customer→audit": [
-      "CustomerAdminService"
+      "CustomerAccountService",
+      "CustomerLifecycleService",
+      "ImBindingService",
+      "PassportAdminService"
     ],
     "datasource→knowledge": [
       "DataSourceController",
@@ -391,7 +396,9 @@
       "PluginSearch",
       "PluginSearchExecutor",
       "QaWebSearchParams",
-      "QaWiring"
+      "QaWiring",
+      "TokenBudgetService",
+      "UsageRecorder"
     ],
     "session→websearch": [
       "AgentToolWebBackends",
@@ -401,6 +408,9 @@
       "QaWebSearchParams",
       "QaWiring",
       "SessionService"
+    ],
+    "session→audit": [
+      "UsageRecorder"
     ],
     "session→customer": [
       "CustomerActivityAdapter",

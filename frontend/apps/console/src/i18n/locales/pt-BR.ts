@@ -2161,6 +2161,10 @@ export default {
     rateLimitDesc: 'Solicitações por minuto por IP do visitante; exceder bloqueia o acesso temporariamente (padrão 30). A emissão de tokens vem do backend do site e não conta neste limite (o limite diário continua valendo).',
     rateLimitDayLabel: 'Limite diário de requisições',
     rateLimitDayDesc: 'Total de requisições permitidas por dia em todo o canal (todos os IPs de visitantes); limita o custo de abuso se o token de publicação for copiado. Padrão 10000.',
+    visitorRateLimitLabel: 'Requisições por minuto por visitante',
+    visitorRateLimitDesc: 'Contado por visitante (anônimo ou cliente autenticado), para que visitantes no mesmo IP não se limitem entre si. Padrão 20.',
+    visitorRateLimitDayLabel: 'Requisições por dia por visitante',
+    visitorRateLimitDayDesc: 'Máximo de requisições de um único visitante por dia. Padrão 1000.',
     publishTokenWarning: 'O token de publicação aparece em texto plano no código-fonte da página embed — qualquer pessoa que visitar o site hospedeiro pode lê-lo. Trate-o como uma chave publicável, não como um segredo: nunca embeda um agente que exponha dados sensíveis, sempre configure a lista de origens permitidas e os limites de requisição, e rote o token imediatamente se vazar.',
     primaryColor: 'Cor primária',
     launcherIcon: 'Ícone do iniciador',
@@ -3280,6 +3284,25 @@ export default {
       badgeOverrideTooltip: 'Este valor foi salvo no banco de dados por um administrador, sobrescrevendo a variável de ambiente e o padrão interno.',
       modifiedAt: 'Última modificação: {value}',
       tagInputPlaceholder: 'Pressione Enter para adicionar uma entrada, ex. example.com / *.foo.com / 10.0.0.0/8',
+      riskControl: {
+        tenantLabel: 'Espaço',
+        tenantDesc: 'Selecione um espaço para ler os orçamentos efetivos (campos não sobrescritos seguem os padrões globais).',
+        selectPlaceholder: 'Selecione um espaço',
+        enabled: 'Ativar controle de risco',
+        enabledDesc: 'Desligado: mede o uso, mas não verifica orçamentos nem alerta.',
+        tenantHourlyTokens: 'Orçamento horário do espaço',
+        tenantDailyTokens: 'Orçamento diário do espaço',
+        userHourlyTokens: 'Orçamento horário por usuário',
+        userDailyTokens: 'Orçamento diário por usuário',
+        userHourlyRequests: 'Limite horário de requisições por usuário',
+        userDailyRequests: 'Limite diário de requisições por usuário',
+        zeroHint: '0 = ilimitado',
+        save: 'Salvar',
+        saved: 'Salvo',
+        saveFailed: 'Falha ao salvar',
+        loadFailed: 'Falha ao carregar',
+        saveHint: 'Aplica-se imediatamente; campos não sobrescritos seguem os padrões globais.'
+      },
       priorityHint: {
         disclosure: 'Fonte e prioridade da configuração',
         tier1: 'Itens salvos nesta página (marcados "Sobrescrito") sempre vencem — a variável de ambiente é ignorada para eles.',
@@ -3287,6 +3310,11 @@ export default {
         tier3: 'Para colocar um item de volta sob controle da variável de ambiente, clique no botão "Redefinir" em sua linha.'
       },
       sections: {
+        risk: {
+          tab: 'Controle de risco {count}',
+          title: 'Controle de risco',
+          description: 'Orçamentos de tokens por espaço (0 = ilimitado); com o interruptor geral desligado o uso continua sendo medido, mas sem bloqueio.'
+        },
         access: {
           tab: 'Contas e acesso {count}',
           title: 'Contas e acesso',

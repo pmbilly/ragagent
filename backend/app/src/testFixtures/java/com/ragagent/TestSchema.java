@@ -33,6 +33,7 @@ public final class TestSchema {
                 "storage_engine_config VARCHAR, default_storage_backend_id BIGINT," +
                 "chat_history_config VARCHAR, retrieval_config VARCHAR, memory_config VARCHAR," +
                 "api_principal_config VARCHAR," +
+                "risk_control_config VARCHAR," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
@@ -906,6 +907,19 @@ public final class TestSchema {
                 "expires_at TIMESTAMP WITH TIME ZONE NOT NULL," +
                 "used_at TIMESTAMP WITH TIME ZONE," +
                 "created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+        // Token 用量账本（V10）：租户 + 主体两维、小时/日桶。
+        jdbc.execute("CREATE TABLE IF NOT EXISTS token_usage_buckets (" +
+                "id BIGINT PRIMARY KEY," +
+                "tenant_id BIGINT NOT NULL," +
+                "subject_key VARCHAR(255) NOT NULL DEFAULT ''," +
+                "customer_id BIGINT," +
+                "bucket_kind VARCHAR(8) NOT NULL," +
+                "bucket_start TIMESTAMP WITH TIME ZONE NOT NULL," +
+                "prompt_tokens BIGINT NOT NULL DEFAULT 0," +
+                "completion_tokens BIGINT NOT NULL DEFAULT 0," +
+                "total_tokens BIGINT NOT NULL DEFAULT 0," +
+                "request_count INTEGER NOT NULL DEFAULT 0," +
+                "updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         // embed_channels（迁移 000060 全列）
         jdbc.execute("CREATE TABLE IF NOT EXISTS embed_channels (" +
                 "id BIGINT PRIMARY KEY," +
@@ -921,6 +935,8 @@ public final class TestSchema {
                 "sso_secret_prev_expires_at TIMESTAMP WITH TIME ZONE," +
                 "rate_limit_per_minute INTEGER NOT NULL DEFAULT 30," +
                 "rate_limit_per_day INTEGER NOT NULL DEFAULT 10000," +
+                "visitor_rate_limit_per_minute INTEGER NOT NULL DEFAULT 20," +
+                "visitor_rate_limit_per_day INTEGER NOT NULL DEFAULT 1000," +
                 "primary_color VARCHAR(32) NOT NULL DEFAULT ''," +
                 "page_title VARCHAR(255) NOT NULL DEFAULT ''," +
                 "header_title_mode VARCHAR(32) NOT NULL DEFAULT 'channel'," +
@@ -1077,6 +1093,8 @@ public final class TestSchema {
         jdbc.execute("DELETE FROM user_resource_favorites");
         // embed 管理面 + im channels 清单面
         jdbc.execute("DELETE FROM im_channels");
+        // Token 账本
+        jdbc.execute("DELETE FROM token_usage_buckets");
         // C 端客户域
         jdbc.execute("DELETE FROM im_binding_codes");
         jdbc.execute("DELETE FROM im_customer_bindings");

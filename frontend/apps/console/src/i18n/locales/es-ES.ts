@@ -2161,6 +2161,10 @@ export default {
     rateLimitDesc: 'Solicitudes por minuto por IP de visitante; al superarlo se bloquea el acceso temporalmente (30 por defecto). La emisión de tokens la realiza el backend del sitio y no cuenta en este límite (el tope diario sigue aplicando).',
     rateLimitDayLabel: 'Límite diario de peticiones',
     rateLimitDayDesc: 'Total de peticiones permitidas por día a nivel de canal (todas las IP de visitante); acota el coste de abuso si el token de publicación se copia. Por defecto 10000.',
+    visitorRateLimitLabel: 'Peticiones por minuto por visitante',
+    visitorRateLimitDesc: 'Se cuenta por visitante (anónimo o cliente autenticado), de modo que varios visitantes con la misma IP no se limitan entre sí. Por defecto 20.',
+    visitorRateLimitDayLabel: 'Peticiones por día por visitante',
+    visitorRateLimitDayDesc: 'Máximo de peticiones de un único visitante por día. Por defecto 1000.',
     publishTokenWarning: 'El token de publicación aparece en texto plano en el código fuente de la página embebida — cualquiera que visite el sitio host puede leerlo. Trátelo como una clave publicable, no como un secreto: nunca embeba un agente que exponga datos sensibles, configure siempre la lista de orígenes permitidos y los límites de peticiones, y rote el token de inmediato si se filtra.',
     primaryColor: 'Color principal',
     launcherIcon: 'Icono del lanzador',
@@ -3280,6 +3284,25 @@ export default {
       badgeOverrideTooltip: 'Este valor ha sido guardado en la base de datos por un administrador, anulando la variable de entorno y el valor por defecto integrado.',
       modifiedAt: 'Última modificación: {value}',
       tagInputPlaceholder: 'Presione Enter para añadir una entrada, p. ej. example.com / *.foo.com / 10.0.0.0/8',
+      riskControl: {
+        tenantLabel: 'Espacio',
+        tenantDesc: 'Selecciona un espacio para leer sus presupuestos efectivos (los campos no anulados siguen los valores globales).',
+        selectPlaceholder: 'Selecciona un espacio',
+        enabled: 'Activar control de riesgo',
+        enabledDesc: 'Apagado: se mide el uso, pero no se comprueban presupuestos ni se alerta.',
+        tenantHourlyTokens: 'Presupuesto horario del espacio',
+        tenantDailyTokens: 'Presupuesto diario del espacio',
+        userHourlyTokens: 'Presupuesto horario por usuario',
+        userDailyTokens: 'Presupuesto diario por usuario',
+        userHourlyRequests: 'Límite horario de peticiones por usuario',
+        userDailyRequests: 'Límite diario de peticiones por usuario',
+        zeroHint: '0 = sin límite',
+        save: 'Guardar',
+        saved: 'Guardado',
+        saveFailed: 'Error al guardar',
+        loadFailed: 'Error al cargar',
+        saveHint: 'Se aplica de inmediato; los campos no anulados siguen los valores globales.'
+      },
       priorityHint: {
         disclosure: 'Fuente y prioridad de la configuración',
         tier1: 'Los elementos guardados en esta página (marcados "Anulado") siempre ganan — la variable de entorno se ignora para ellos.',
@@ -3287,6 +3310,11 @@ export default {
         tier3: 'Para volver a poner un elemento bajo el control de la variable de entorno, haga clic en el botón "Restablecer" de su fila.'
       },
       sections: {
+        risk: {
+          tab: 'Control de riesgo {count}',
+          title: 'Control de riesgo',
+          description: 'Presupuestos de tokens por espacio (0 = sin límite); con el interruptor general apagado se sigue midiendo el uso pero no se bloquea.'
+        },
         access: {
           tab: 'Cuentas y acceso {count}',
           title: 'Cuentas y acceso',

@@ -6,7 +6,7 @@ import com.ragagent.channel.api.EmbedSessionGatePort;
 import com.ragagent.channel.dto.EmbedChannelRequest;
 import com.ragagent.channel.dto.SsoSecretRotateRequest;
 import com.ragagent.channel.service.embed.EmbedChannelService;
-import com.ragagent.channel.service.embed.EmbedChannelService.UpdateCommand;
+import com.ragagent.channel.service.embed.EmbedChannelUpdateCommand;
 import com.ragagent.channel.service.embed.EmbedSsoSecretService;
 import com.ragagent.channel.support.EmbedChannelValidations;
 import com.ragagent.channel.support.EmbedError;
@@ -74,6 +74,10 @@ public class EmbedChannelManagementController {
         input.setWelcomeMessage(EmbedChannelPresentation.orEmpty(req.welcomeMessage()));
         input.setRateLimitPerMinute(req.rateLimitPerMinute() == null ? 0 : req.rateLimitPerMinute());
         input.setRateLimitPerDay(req.rateLimitPerDay() == null ? 0 : req.rateLimitPerDay());
+        input.setVisitorRateLimitPerMinute(req.visitorRateLimitPerMinute() == null
+                ? 20 : req.visitorRateLimitPerMinute());
+        input.setVisitorRateLimitPerDay(req.visitorRateLimitPerDay() == null
+                ? 1000 : req.visitorRateLimitPerDay());
         input.setPrimaryColor(EmbedChannelPresentation.orEmpty(req.primaryColor()));
         input.setPageTitle(EmbedChannelPresentation.orEmpty(req.pageTitle()));
         input.setHeaderTitleMode(EmbedChannelPresentation.orEmpty(req.headerTitleMode()));
@@ -145,7 +149,7 @@ public class EmbedChannelManagementController {
         } catch (EmbedError e) {
             throw EmbedChannelPresentation.writeMgmtError(e);
         }
-        UpdateCommand cmd = new UpdateCommand();
+        EmbedChannelUpdateCommand cmd = new EmbedChannelUpdateCommand();
         cmd.name = EmbedChannelPresentation.orEmpty(req.name());
         cmd.welcomeMessage = req.welcomeMessage();
         cmd.primaryColor = req.primaryColor();
@@ -165,6 +169,10 @@ public class EmbedChannelManagementController {
         cmd.launcherIcon = req.launcherIcon();
         cmd.rateLimitPerMinute = req.rateLimitPerMinute() == null ? 0 : req.rateLimitPerMinute();
         cmd.rateLimitPerDay = req.rateLimitPerDay() == null ? 0 : req.rateLimitPerDay();
+        cmd.visitorRateLimitPerMinute = req.visitorRateLimitPerMinute() == null
+                ? 0 : req.visitorRateLimitPerMinute();
+        cmd.visitorRateLimitPerDay = req.visitorRateLimitPerDay() == null
+                ? 0 : req.visitorRateLimitPerDay();
         // ⚠️ golden 钉死：allowed_origins 缺键 → 列值整列覆写为 JSON "null"（allowlist 清空）
         cmd.allowedOriginsColumn = req.allowedOrigins() == null
                 ? "null" : req.allowedOrigins().toString();

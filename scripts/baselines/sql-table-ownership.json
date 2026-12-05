@@ -41,6 +41,7 @@
   ],
 
   "session": [
+   "token_usage_buckets",
    "sessions",
    "messages",
    "message_suggestion_sets",

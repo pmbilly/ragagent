@@ -60,6 +60,7 @@
     {"table": "tenant_members", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true, "note": "按 user 维度的跨空间成员关系走系统通道"},
     {"table": "tenants", "class": "C", "tenantColumn": "id", "columnState": "present", "probeRegistry": false},
     {"table": "user_kb_pins", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
+    {"table": "token_usage_buckets", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
     {"table": "user_resource_favorites", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},
     {"table": "users", "class": "D", "probeRegistry": true, "note": "全局身份表；tenant_id 只是 home 工作空间元数据，不参与 RLS 归属判断"},
     {"table": "vector_stores", "class": "A", "tenantColumn": "tenant_id", "columnState": "present", "probeRegistry": true},

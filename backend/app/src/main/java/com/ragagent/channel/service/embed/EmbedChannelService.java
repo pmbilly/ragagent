@@ -247,7 +247,7 @@ public class EmbedChannelService {
      * @param cmd 更新命令；其中 {@code allowedOriginsColumn} 是请求体里 allowed_origins 的
      *            raw JSON 文本（**缺键 = "null"**，整列覆写为 "null" 文本即清空 allowlist；null 表示不改动）
      */
-    public EmbedChannelEntity update(long tenantId, String id, UpdateCommand cmd) {
+    public EmbedChannelEntity update(long tenantId, String id, EmbedChannelUpdateCommand cmd) {
         EmbedChannelEntity ch = getOwned(tenantId, id);
         if (cmd.name != null && !cmd.name.isEmpty()) {
             ch.setName(trim(cmd.name));
@@ -295,12 +295,7 @@ public class EmbedChannelService {
         if (cmd.enabled != null) {
             ch.setEnabled(cmd.enabled);
         }
-        if (cmd.rateLimitPerMinute > 0) {
-            ch.setRateLimitPerMinute(cmd.rateLimitPerMinute);
-        }
-        if (cmd.rateLimitPerDay > 0) {
-            ch.setRateLimitPerDay(cmd.rateLimitPerDay);
-        }
+        applyRateLimits(ch, cmd);
         // ⚠️ golden 钉死：AllowedOrigins 列的 null 语义。缺键序列化成
         // "null" → 整列覆写为 null；
         // 显式 [] 会被校验拒成 400（"at least one allowed origin is required"），
@@ -317,7 +312,7 @@ public class EmbedChannelService {
     }
 
     /** update 的终局段：启用的身份模式必须有签名密钥；登录模式变化写审计。 */
-    private void finalizeUpdate(long tenantId, EmbedChannelEntity ch, UpdateCommand cmd,
+    private void finalizeUpdate(long tenantId, EmbedChannelEntity ch, EmbedChannelUpdateCommand cmd,
                                 String previousAuthMode) {
         // 历史匿名渠道切到「可升级/必须登录」且尚无 SSO 密钥：与 create 同口径自动生成，
         // 否则管理面没有先轮换再保存的入口（保存即 400 SSO secret is required）。
@@ -335,30 +330,6 @@ public class EmbedChannelService {
     }
 
     /** Update 的入参束。 */
-    public static final class UpdateCommand {
-        public String name;
-        public String welcomeMessage;
-        public String primaryColor;
-        public String pageTitle;
-        public String headerTitleMode;
-        public String authMode;
-        public String widgetPosition;
-        public String agentId;
-        public Boolean enabled;
-        public Boolean showSuggested;
-        public Boolean showThinking;
-        public Boolean allowWebSearch;
-        public Boolean allowFileUpload;
-        public String defaultLocale;
-        public String webhookUrl;
-        public String webhookSecret;
-        public String launcherIcon;
-        public int rateLimitPerMinute;
-        public int rateLimitPerDay;
-        /** 缺键 = "null"（整列覆写语义）；只有 handler 明确传 null 才是"不改动"。 */
-        public String allowedOriginsColumn;
-    }
-
     public void delete(long tenantId, String id) {
         EmbedChannelEntity ch = getOwned(tenantId, id);
         repo.softDelete(tenantId, ch.getId(), OffsetDateTime.now());
@@ -744,5 +715,21 @@ public class EmbedChannelService {
     public static long currentTenantOrZero() {
         Long tid = TenantContext.currentTenantId();
         return tid == null ? 0L : tid;
+    }
+
+    /** 限流列：0 = 未提供（保持原值）。 */
+    private static void applyRateLimits(EmbedChannelEntity ch, EmbedChannelUpdateCommand cmd) {
+        if (cmd.rateLimitPerMinute > 0) {
+            ch.setRateLimitPerMinute(cmd.rateLimitPerMinute);
+        }
+        if (cmd.rateLimitPerDay > 0) {
+            ch.setRateLimitPerDay(cmd.rateLimitPerDay);
+        }
+        if (cmd.visitorRateLimitPerMinute > 0) {
+            ch.setVisitorRateLimitPerMinute(cmd.visitorRateLimitPerMinute);
+        }
+        if (cmd.visitorRateLimitPerDay > 0) {
+            ch.setVisitorRateLimitPerDay(cmd.visitorRateLimitPerDay);
+        }
     }
 }

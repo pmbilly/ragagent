@@ -106,6 +106,35 @@ public final class SystemSettingRegistry {
                 "是否允许非超管用户主动创建空间。关闭后，普通用户只能通过邀请加入已有空间；"
                         + "跨空间超管仍可创建。修改后立即生效。",
                 false, List.of(), Boolean.TRUE);
+        spec("risk_control.enabled", "bool", "RAGAGENT_RISK_CONTROL_ENABLED", "risk",
+                "平台风控总开关：关闭后不做 token 预算预检与告警（用量仍记账）。"
+                        + "每次请求实时读取，修改后立即生效。默认 false。",
+                false, List.of(), Boolean.FALSE);
+        spec("risk_control.tenant_hourly_tokens", "int",
+                "RAGAGENT_RISK_CONTROL_TENANT_HOURLY_TOKENS", "risk",
+                "租户每小时 token 预算上限（0 = 不限）。租户级配置优先于本全局默认。", false, List.of(), 0L);
+        spec("risk_control.tenant_daily_tokens", "int",
+                "RAGAGENT_RISK_CONTROL_TENANT_DAILY_TOKENS", "risk",
+                "租户每日 token 预算上限（0 = 不限）。租户级配置优先于本全局默认。", false, List.of(), 0L);
+        spec("risk_control.user_hourly_tokens", "int",
+                "RAGAGENT_RISK_CONTROL_USER_HOURLY_TOKENS", "risk",
+                "用户每小时 token 预算上限（0 = 不限；匿名访客、登录客户、IM 用户统一按主体维度生效）。",
+                false, List.of(), 0L);
+        spec("risk_control.user_daily_tokens", "int",
+                "RAGAGENT_RISK_CONTROL_USER_DAILY_TOKENS", "risk",
+                "用户每日 token 预算上限（0 = 不限）。", false, List.of(), 0L);
+        spec("risk_control.user_hourly_requests", "int",
+                "RAGAGENT_RISK_CONTROL_USER_HOURLY_REQUESTS", "risk",
+                "用户每小时请求次数上限（0 = 不限；token 预算为主、次数为可选第二道上限）。",
+                false, List.of(), 0L);
+        spec("risk_control.user_daily_requests", "int",
+                "RAGAGENT_RISK_CONTROL_USER_DAILY_REQUESTS", "risk",
+                "用户每日请求次数上限（0 = 不限）。", false, List.of(), 0L);
+        spec("risk_control.alert_email", "string", "RAGAGENT_RISK_CONTROL_ALERT_EMAIL", "risk",
+                "预算告警通知邮箱（先落库，不发送；后续接入邮件服务后启用）。", false, List.of(), "");
+        spec("risk_control.alert_email_enabled", "bool",
+                "RAGAGENT_RISK_CONTROL_ALERT_EMAIL_ENABLED", "risk",
+                "预算告警邮件开关（先落库，不发送；后续接入邮件服务后启用）。", false, List.of(), Boolean.FALSE);
     }
 
     /** 已注册（合法）key 的有序视图（字典序）。 */

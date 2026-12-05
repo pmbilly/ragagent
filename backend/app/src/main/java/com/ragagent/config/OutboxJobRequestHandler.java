@@ -4,6 +4,7 @@ import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.framework.task.JobOutboxRepository;
 import com.ragagent.framework.task.OutboxTaskHandler;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.session.qa.budget.TokenBudgetService;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,9 +21,12 @@ public class OutboxJobRequestHandler implements JobRequestHandler<OutboxJobReque
 
     private final Map<String, OutboxTaskHandler> handlers;
     private final JobOutboxRepository outbox;
+    private final TokenBudgetService tokenBudget;
 
-    public OutboxJobRequestHandler(List<OutboxTaskHandler> handlers, JobOutboxRepository outbox) {
+    public OutboxJobRequestHandler(List<OutboxTaskHandler> handlers, JobOutboxRepository outbox,
+                                   TokenBudgetService tokenBudget) {
         this.outbox = outbox;
+        this.tokenBudget = tokenBudget;
         Map<String, OutboxTaskHandler> byType = new LinkedHashMap<>();
         for (OutboxTaskHandler handler : handlers) {
             OutboxTaskHandler previous = byType.put(handler.type(), handler);
@@ -46,6 +50,8 @@ public class OutboxJobRequestHandler implements JobRequestHandler<OutboxJobReque
         }
         TenantContext.set(request.tenantId(), null, null, false, null, false);
         boolean terminal = retry >= request.maxRetries();
+        // 后台任务只受租户预算约束（无用户主体）；超限按失败重试，终态进死信。
+        tokenBudget.checkBackground(request.tenantId());
         try {
             handler.handle(request.outboxId(), request.tenantId(), request.payload(), terminal);
             TenantSystemScope.run("outbox-mark-sent", () -> outbox.markSent(request.outboxId()));

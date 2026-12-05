@@ -156,6 +156,10 @@ public final class QaTurnExecutor {
                 if (data.isFallback()) {
                     am.setFallback(true);
                 }
+                // NORMAL 主链的 usage 由流式插件聚合后随终态帧带回；落库与账本走收尾方。
+                if (data.getUsage() != null) {
+                    am.setUsage(data.getUsage());
+                }
                 if (data.isDone()) {
                     // 终态帧只表示“流关闭”：outcome=FAILED 说明是异常/超时收束，不是业务成功
                     boolean failed = "FAILED".equals(data.getOutcome());

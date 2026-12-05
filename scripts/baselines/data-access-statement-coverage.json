@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-03",
  "note": "Task 0 机器盘点：source=annotation 的条目与 MapperSqlAnnotationsTest 双向对账；迁移后改 source 或删除条目，基线不得空转。",
- "total": 363,
+ "total": 365,
  "statements": [
   {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#getByIdAndTenant",
@@ -7421,6 +7421,40 @@
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "V8 IM 绑定"
+  },
+  {
+   "id": "com.ragagent.session.mapper.TokenUsageBucketMapper#addToBucket",
+   "domain": "session",
+   "file": "backend/app/src/main/java/com/ragagent/session/mapper/TokenUsageBucketMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "token_usage_buckets"
+   ],
+   "shape": [],
+   "length": 150,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/session/qa/budget/TokenBudgetServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "V10 token 预算"
+  },
+  {
+   "id": "com.ragagent.session.mapper.TokenUsageBucketMapper#usageSince",
+   "domain": "session",
+   "file": "backend/app/src/main/java/com/ragagent/session/mapper/TokenUsageBucketMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "token_usage_buckets"
+   ],
+   "shape": [],
+   "length": 150,
+   "tests": [
+    "backend/app/src/test/java/com/ragagent/session/qa/budget/TokenBudgetServiceTest.java"
+   ],
+   "pgEvidence": [],
+   "migrationTask": "V10 token 预算"
   }
  ],
  "removedStatements": [

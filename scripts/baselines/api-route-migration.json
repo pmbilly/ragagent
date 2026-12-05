@@ -9312,6 +9312,48 @@
    "action": "migrate",
    "status": "done",
    "notes": "新增路由（无 legacy）：IM 解绑"
+  },
+  {
+   "legacy": {
+    "method": "GET",
+    "path": "/api/admin/v1/system/risk-control/tenants/{id}"
+   },
+   "targets": [
+    {
+     "method": "GET",
+     "path": "/api/admin/v1/system/risk-control/tenants/{id}",
+     "group": "admin"
+    }
+   ],
+   "domain": "auth",
+   "controller": "SystemRiskControlController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：平台风控读租户预算"
+  },
+  {
+   "legacy": {
+    "method": "PUT",
+    "path": "/api/admin/v1/system/risk-control/tenants/{id}"
+   },
+   "targets": [
+    {
+     "method": "PUT",
+     "path": "/api/admin/v1/system/risk-control/tenants/{id}",
+     "group": "admin"
+    }
+   ],
+   "domain": "auth",
+   "controller": "SystemRiskControlController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：平台风控写租户预算"
   }
  ]
 }

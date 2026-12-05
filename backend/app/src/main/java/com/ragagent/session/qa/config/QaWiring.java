@@ -41,6 +41,7 @@ import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.dto.PipelineMessageImageView;
 import com.ragagent.session.dto.PipelineMessageView;
+import com.ragagent.session.qa.budget.UsageRecorder;
 import com.ragagent.session.rag.EventManager;
 import com.ragagent.session.rag.PipelineMessageStore;
 import com.ragagent.session.rag.plugin.PluginChatCompletion;
@@ -99,9 +100,12 @@ public class QaWiring {
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final ModelContextFactory modelContextFactory;
+    private final UsageRecorder usageRecorder;
 
-    public QaWiring(ModelContextFactory modelContextFactory) {
+    public QaWiring(ModelContextFactory modelContextFactory,
+                    UsageRecorder usageRecorder) {
         this.modelContextFactory = modelContextFactory;
+        this.usageRecorder = usageRecorder;
     }
 
     // ── 11 seam 的生产 adapter ────────────────────────────────────────────────
@@ -382,7 +386,7 @@ public class QaWiring {
         mgr.register(new PluginDataAnalysis(modelService, knowledgeService,
                 new DataAnalysisSessionFactoryAdapter()));
         mgr.register(new PluginIntoChatMessage(messageService));
-        mgr.register(new PluginChatCompletion(modelService, modelContextFactory));
+        mgr.register(new PluginChatCompletion(modelService, modelContextFactory, usageRecorder));
         mgr.register(new PluginChatCompletionStream(modelService, modelContextFactory));
         mgr.register(new PluginFilterTopK());
         mgr.register(new PluginQueryUnderstand(modelService, messageService, memoryService, config));

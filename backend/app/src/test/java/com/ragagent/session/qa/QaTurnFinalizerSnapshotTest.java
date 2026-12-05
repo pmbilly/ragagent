@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class QaTurnFinalizerSnapshotTest {
 
     private final QaTurnFinalizer finalizer =
-            new QaTurnFinalizer(null, null, null, null, (com.ragagent.memory.api.MemoryAccess) null);
+            new QaTurnFinalizer(null, null, null, null, (com.ragagent.memory.api.MemoryAccess) null, null);
 
     @Test
     void snapshotKeepsValuesWhenContextKeepsMutating() {

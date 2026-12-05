@@ -239,7 +239,9 @@ public enum SessionCode implements DomainCode {
     /** 404 Incomplete message not found */
     INCOMPLETE_MESSAGE_NOT_FOUND(1001018102, 404),
     /** 404 No stream events found */
-    NO_STREAM_EVENTS(1001018103, 404);
+    NO_STREAM_EVENTS(1001018103, 404),
+    /** 429 Token budget exceeded（平台风控预检） */
+    TOKEN_BUDGET_EXCEEDED(1001018104, 429);
 
     private final int code;
     private final int httpStatus;

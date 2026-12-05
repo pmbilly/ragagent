@@ -15,6 +15,8 @@ public record EmbedChannelRequest(
         String welcomeMessage,
         Integer rateLimitPerMinute,
         Integer rateLimitPerDay,
+        Integer visitorRateLimitPerMinute,
+        Integer visitorRateLimitPerDay,
         String primaryColor,
         String pageTitle,
         String headerTitleMode,

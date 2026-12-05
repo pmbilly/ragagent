@@ -8,6 +8,7 @@ import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.modelruntime.api.ChatOptions;
@@ -154,9 +155,13 @@ public final class PluginChatCompletionStream implements Plugin {
         String answerId = String.format("%s-answer", UUID.randomUUID().toString().substring(0, 8));
         AtomicBoolean thinkingOpen = new AtomicBoolean(false);
         AtomicBoolean answerCompleted = new AtomicBoolean(false);
+        TokenUsage usage = new TokenUsage();
 
         while (true) {
             StreamResponse response = takeQuietly(responseQueue);
+            if (response != null && response.getUsage() != null) {
+                usage.accumulate(response.getUsage());
+            }
             if (response == null) {
                 // 队列结束（生产者关闭 / 120s 无新 chunk / 线程中断）：收束。
                 // 终态帧必须补：轮侧只认「答案 done」完成消息并发 COMPLETE，缺了它
@@ -245,6 +250,10 @@ public final class PluginChatCompletionStream implements Plugin {
                 AgentFinalAnswerData data = new AgentFinalAnswerData();
                 data.setContent(content);
                 data.setDone(response.isDone());
+                if (response.isDone() && usage.getTotalTokens() > 0) {
+                    chatManage.getAnswer().setUsage(usage);
+                    data.setUsage(usage);
+                }
                 evt.setData(data);
                 try {
                     eventBus.emit(evt);
@@ -295,6 +304,10 @@ public final class PluginChatCompletionStream implements Plugin {
         data.setDone(true);
         if (failed) {
             data.setOutcome("FAILED");
+        }
+        TokenUsage usage = chatManage.getAnswer() == null ? null : chatManage.getAnswer().getUsage();
+        if (usage != null && usage.getTotalTokens() > 0) {
+            data.setUsage(usage);
         }
         evt.setData(data);
         try {

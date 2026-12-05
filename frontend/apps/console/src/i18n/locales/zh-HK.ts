@@ -2161,6 +2161,10 @@ export default {
     rateLimitDesc: '按訪客 IP 統計，每分鐘最多允許的嵌入介面請求次數；超出後暫時拒絕存取，預設 30。換票請求由宿主後端發出、不計入本項（仍受每日總上限約束）。',
     rateLimitDayLabel: '每日要求上限',
     rateLimitDayDesc: '頻道每天允許的總要求數（所有訪客 IP 合計）；在發布權杖被複製時可限制濫用成本。預設 10000。',
+    visitorRateLimitLabel: '每訪客每分鐘上限',
+    visitorRateLimitDesc: '按訪客（匿名訪客或已登入客戶）獨立統計，同一 IP 的多個訪客互不擠佔，預設 20。',
+    visitorRateLimitDayLabel: '每訪客每日上限',
+    visitorRateLimitDayDesc: '單一訪客每天允許的請求總數，預設 1000。',
     publishTokenWarning: '發布權杖會以明文出現在嵌入頁面原始碼中——造訪主機網站的任何人都能讀取。請將它視為可發布的金鑰而非機密：切勿嵌入暴露敏感資料的智能代理，務必設定來源允許清單與要求上限，一旦外洩立即輪換。',
     primaryColor: '主色',
     launcherIcon: '啟動器圖示',
@@ -3280,6 +3284,25 @@ export default {
       badgeOverrideTooltip: '此值已由管理員儲存至資料庫，覆寫了環境變數與內建預設值。',
       modifiedAt: '最後修改：{value}',
       tagInputPlaceholder: '按 Enter 以新增項目，例如 example.com / *.foo.com / 10.0.0.0/8',
+      riskControl: {
+        tenantLabel: '空間',
+        tenantDesc: '選擇空間後讀取其生效預算（未覆蓋的欄位沿用全域預設）。',
+        selectPlaceholder: '選擇空間',
+        enabled: '啟用風控',
+        enabledDesc: '關閉後不做預算預檢與告警（用量仍記賬）。',
+        tenantHourlyTokens: '空間每小時 token 預算',
+        tenantDailyTokens: '空間每日 token 預算',
+        userHourlyTokens: '用戶每小時 token 預算',
+        userDailyTokens: '用戶每日 token 預算',
+        userHourlyRequests: '用戶每小時請求上限',
+        userDailyRequests: '用戶每日請求上限',
+        zeroHint: '0 = 不限',
+        save: '儲存',
+        saved: '已儲存',
+        saveFailed: '儲存失敗',
+        loadFailed: '載入失敗',
+        saveHint: '儲存後立即生效；空間未覆蓋的欄位繼續沿用全域預設。'
+      },
       priorityHint: {
         disclosure: '設定來源與優先順序',
         tier1: '在本頁儲存的項目（標示為「已覆寫」）一律優先——系統會忽略其環境變數。',
@@ -3287,6 +3310,11 @@ export default {
         tier3: '若要讓項目重新受環境變數控制，請按一下該行的「重設」按鈕。'
       },
       sections: {
+        risk: {
+          tab: '平台風控 {count}',
+          title: '平台風控',
+          description: '按空間設置 token 預算（0 = 不限）；關閉總開關後仍記賬但不攔截。'
+        },
         access: {
           tab: '帳戶與存取 {count}',
           title: '帳戶與存取',

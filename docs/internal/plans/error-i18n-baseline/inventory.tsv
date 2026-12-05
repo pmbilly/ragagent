@@ -126,6 +126,7 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantMem
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantMemberController.java	282	of	TenantCode.CALLER_MISSING, 401
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/AuthAccountService.java	41	of	AppError.of(AuthCode.INVITE_FINALISE_FAILED, 500) .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/AuthAccountService.java	59	of	AppError.of(AuthCode.INVITATION_GONE, 410)
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/RiskControlConfigService.java	44	of	TenantCode.TENANT_NOT_FOUND, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantAPIPrincipalBinder.java	30	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400) .withDetails(JsonBodyErrors.EMPTY_BODY)
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantAPIPrincipalBinder.java	36	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400) .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantConfigurationService.java	74	of	TenantCode.CONFIG_KEY_UNSUPPORTED, 400
@@ -179,7 +180,7 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacEx
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacException.java	149	of	FrameworkCode.NOT_FOUND, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacException.java	150	expression	code, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRequestValidator.java	54	expression	AppError.of(code, 400).withDetails(details)
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantService.java	231	of	TenantCode.BUCKET_NAME_CONFLICT, 400, e.getValue()
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantService.java	251	of	TenantCode.BUCKET_NAME_CONFLICT, 400, e.getValue()
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	106	of	SystemCode.USER_LOOKUP_PARAMS, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	110	of	SystemCode.USER_NOT_FOUND, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	201	of	SystemCode.PW_RESET_PARAMS, 400
@@ -202,6 +203,7 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemCon
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	154	of	SystemCode.ADDR_BLANK, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	161	of	SystemCode.DOCREADER_SSRF, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	169	of	SystemCode.DOCREADER_UNREACHABLE, 503
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemRiskControlController.java	40	of	TenantCode.TENANT_NOT_FOUND, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	247	of	SystemCode.SETTING_UNKNOWN_KEY, 400, key
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	267	of	SystemCode.SETTING_UNKNOWN_KEY, 400, key
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	273	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected " + spec.type() + ": " + e.getMessage()
@@ -211,13 +213,13 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettin
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	562	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got " + SystemSettingRegistry.jsonTypeLabel(rawValue)
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	566	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got \"" + rawValue.asText() + "\""
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	570	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "concurrency must be at least 1"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java	236	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java	244	of	FrameworkCode.JSON_EMPTY_BODY, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	150	expression	code, status, args
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	156	of	ChannelCode.EMBED_CHANNEL_NOT_FOUND, 404
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	157	expression	e.code(), 400, e.args()
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	158	of	ChannelCode.EMBED_CHANNEL_DISABLED, 403
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	159	of	ChannelCode.OPERATION_FAILED, 500
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelRows.java	145	of	ChannelCode.UNAUTHORIZED, 401
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelRows.java	150	of	ChannelCode.UNAUTHORIZED, 401
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	213	of	ChannelCode.INVALID_REQUEST_BODY, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	217	of	ChannelCode.UNSUPPORTED_EVENT_TYPE, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	284	of	ChannelCode.SESSION_ID_REQUIRED, 400
@@ -1014,7 +1016,7 @@ app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionS
 app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	76	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
 app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	81	of	SessionCode.ACCESS_DENIED, 403
 app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	100	of	SessionCode.STOP_EVENT_WRITE_FAILED, 500
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaEntryRunner.java	75	of	SessionCode.QA_AGENT_ID_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaEntryRunner.java	83	of	SessionCode.QA_AGENT_ID_REQUIRED, 400
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	46	of	SessionCode.QA_FIELD_REQUIRED, 400, "query"
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	52	of	SessionCode.QA_FIELD_REQUIRED, 400, "query"
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	59	of	FrameworkCode.JSON_EMPTY_BODY, 400
@@ -1043,8 +1045,9 @@ app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.ja
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	305	of	SessionCode.QA_TAG_SCOPE_REQUIRED, 400
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	125	of	SessionCode.TURN_ALREADY_RUNNING, 409
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	127	of	SessionCode.TURN_PUBLISH_FAILED, 503
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	241	of	SessionCode.TURN_ALREADY_RUNNING, 409
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	245	of	SessionCode.TURN_ALREADY_RUNNING, 409
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnMessageWriter.java	43	of	SessionCode.TURN_PERSIST_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/qa/budget/TokenBudgetService.java	107	of	SessionCode.TOKEN_BUDGET_EXCEEDED, 429
 app	session	backend/app/src/main/java/com/ragagent/session/qa/knowledge/QaKnowledgeSearchExecutor.java	172	of	SessionCode.QA_PIPELINE_FAILED, 500
 app	session	backend/app/src/main/java/com/ragagent/session/qa/suggestion/MessageSuggestionRequestService.java	74	of	SessionCode.REQUEST_BODY_INVALID, 400
 app	session	backend/app/src/main/java/com/ragagent/session/qa/suggestion/MessageSuggestionRequestService.java	106	of	SessionCode.SUGGESTIONS_NOT_FOUND, 404

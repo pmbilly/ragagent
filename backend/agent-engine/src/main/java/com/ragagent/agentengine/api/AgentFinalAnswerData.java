@@ -1,5 +1,8 @@
 package com.ragagent.agentengine.api;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.ragagent.framework.stream.TokenUsage;
+
 
 
 /**
@@ -33,6 +36,15 @@ public class AgentFinalAnswerData {
      * 否则超时/ERROR+done 补的空终态帧会被当成成功。</p>
      */
     private String outcome;
+
+    /**
+     * 本轮 token 用量（内部事件字段，不进 SSE JSON）。
+     *
+     * <p>NORMAL 主链的流式插件把 usage 聚合后挂在这里，由轮收尾方落到
+     * {@code messages.usage} 与用量账本；Agent 轮次已有自己的 complete 通道。</p>
+     */
+    @JsonIgnore
+    private TokenUsage usage;
 
     public AgentFinalAnswerData() {
     }
@@ -74,5 +86,14 @@ public class AgentFinalAnswerData {
 
     public void setOutcome(String v) {
         outcome = v == null || v.isEmpty() ? null : v;
+    }
+
+    @JsonIgnore
+    public TokenUsage getUsage() {
+        return usage;
+    }
+
+    public void setUsage(TokenUsage v) {
+        usage = v;
     }
 }

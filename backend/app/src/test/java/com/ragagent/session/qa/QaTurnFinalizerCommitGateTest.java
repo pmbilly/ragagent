@@ -44,7 +44,8 @@ class QaTurnFinalizerCommitGateTest {
     private final MessageSuggestionService suggestionService = mock(MessageSuggestionService.class);
     private final MemoryAccess memoryExtraction = mock(MemoryAccess.class);
     private final QaTurnFinalizer finalizer = new QaTurnFinalizer(mock(SessionService.class),
-            messageService, suggestionService, mock(TemporaryDocumentService.class), memoryExtraction);
+            messageService, suggestionService, mock(TemporaryDocumentService.class), memoryExtraction,
+            null);
 
     private static Message assistantMessage() {
         Message m = new Message();

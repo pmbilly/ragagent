@@ -5,7 +5,8 @@
  * <p><b>种类</b>：产品能力<br>
  * <b>入口</b>：{@code KnowledgeQaController}、{@code SessionController}、{@code SessionStreamController}<br>
  * <b>对外契约面</b>：{@code SessionQaPort}、{@code EmbedSessionPort}<br>
- * <b>依赖</b>：{@code contract}、{@code platform}、{@code model-runtime}（仅 modelcontext 终态边）。</p>
+ * <b>依赖</b>：{@code contract}、{@code platform}、{@code audit :: api}（预算告警审计）、{@code model-runtime}
+ * （仅 modelcontext 终态边）。</p>
  *
  * <p>问答编排按入口形态分组在 {@code qa/}：{@code knowledge/}（知识库问答）、
  * {@code agent/}（Agent 问答）、{@code sse/}（流式组装）、{@code suggestion/}（消息建议）、
@@ -15,6 +16,7 @@
 @org.springframework.modulith.ApplicationModule(
         allowedDependencies = {
                 "agentmanagement :: api",
+                "audit :: api",
                 "agenttools :: api",
                 "agenttools :: runtime",
                 "auth :: api",

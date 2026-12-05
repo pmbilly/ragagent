@@ -50,7 +50,7 @@ class BusinessApplicationModulesVerifyTest {
             Map.entry("memory", Set.of("auth :: api", "customer :: api")),
             Map.entry("model", Set.of()),
             Map.entry("session", Set.of(
-                    "agentmanagement :: api", "agenttools :: api", "agenttools :: runtime", "auth :: api",
+                    "agentmanagement :: api", "agenttools :: api", "agenttools :: runtime", "audit :: api", "auth :: api",
                     "channel :: api", "customer :: api", "knowledge :: api", "knowledge :: wiki",
                     "mcp :: api", "memory :: api", "storage :: api", "storage :: fileserve",
                     "storage :: support", "websearch :: api")),

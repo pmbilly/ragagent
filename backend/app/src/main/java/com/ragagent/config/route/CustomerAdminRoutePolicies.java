@@ -24,5 +24,8 @@ final class CustomerAdminRoutePolicies {
         // 平台风控：护照查询与启停（仅系统管理员，租户角色再高也不放行）
         rbac.addSystemAdminRule("GET", "/api/admin/v1/system/passports");
         rbac.addSystemAdminRule("PUT", "/api/admin/v1/system/passports/*/status");
+        // 平台风控：租户预算读写
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/risk-control/tenants/*");
+        rbac.addSystemAdminRule("PUT", "/api/admin/v1/system/risk-control/tenants/*");
     }
 }

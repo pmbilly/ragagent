@@ -41,7 +41,8 @@ class JobOutboxExecutionIT {
 
         StubHandler stub = new StubHandler();
         OutboxJobRequestHandler requestHandler =
-                new OutboxJobRequestHandler(List.of(stub), repository);
+                new OutboxJobRequestHandler(List.of(stub), repository,
+                        org.mockito.Mockito.mock(com.ragagent.session.qa.budget.TokenBudgetService.class));
         JobActivator activator = new JobActivator() {
             @Override
             @SuppressWarnings("unchecked")

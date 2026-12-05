@@ -56,6 +56,11 @@ public class EmbedChannelEntity {
 
     private int rateLimitPerDay;
 
+    /** 与 DDL 默认一致：未显式赋值的新渠道也带访客限流。 */
+    private int visitorRateLimitPerMinute = 20;
+
+    private int visitorRateLimitPerDay = 1000;
+
     private String primaryColor;
 
     private String pageTitle;
@@ -121,6 +126,10 @@ public class EmbedChannelEntity {
     public void setRateLimitPerMinute(int rateLimitPerMinute) { this.rateLimitPerMinute = rateLimitPerMinute; }
     public int getRateLimitPerDay() { return rateLimitPerDay; }
     public void setRateLimitPerDay(int rateLimitPerDay) { this.rateLimitPerDay = rateLimitPerDay; }
+    public int getVisitorRateLimitPerMinute() { return visitorRateLimitPerMinute; }
+    public void setVisitorRateLimitPerMinute(int v) { visitorRateLimitPerMinute = v; }
+    public int getVisitorRateLimitPerDay() { return visitorRateLimitPerDay; }
+    public void setVisitorRateLimitPerDay(int v) { visitorRateLimitPerDay = v; }
     public String getPrimaryColor() { return primaryColor; }
     public void setPrimaryColor(String primaryColor) { this.primaryColor = primaryColor; }
     public String getPageTitle() { return pageTitle; }

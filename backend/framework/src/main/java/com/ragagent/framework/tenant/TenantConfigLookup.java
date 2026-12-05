@@ -40,6 +40,16 @@ public interface TenantConfigLookup {
     /** 网络搜索配置（{@code tenants.web_search_config}；租户不存在或配置为空返回 {@code null}）。 */
     Object webSearchConfig(long tenantId);
 
+    /**
+     * 风控配置（{@code tenants.risk_control_config}：token 预算四档 + 告警开关；
+     * 租户不存在或配置为空返回 {@code null}）。
+     *
+     * <p>默认 null：既有测试夹具按需覆写，不强制实现。</p>
+     */
+    default Object riskControlConfig(long tenantId) {
+        return null;
+    }
+
     /** 聊天历史配置（{@code tenants.chat_history_config}；租户不存在或配置为空返回 {@code null}）。 */
     Object chatHistoryConfig(long tenantId);
 

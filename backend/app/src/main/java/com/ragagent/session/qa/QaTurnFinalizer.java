@@ -13,6 +13,7 @@ import com.ragagent.session.domain.document.TemporaryDocument;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.qa.QaRequestAssembler.QaMode;
 import com.ragagent.session.qa.QaRequestAssembler.QaRequestContext;
+import com.ragagent.session.qa.budget.UsageRecorder;
 import com.ragagent.session.qa.knowledge.SessionQaResolution;
 import com.ragagent.session.qa.suggestion.MessageSuggestionService;
 import com.ragagent.session.support.MessageReferenceRewriter;
@@ -40,15 +41,21 @@ public final class QaTurnFinalizer {
     private final TemporaryDocumentService temporaryDocuments;
     private final MemoryAccess memoryExtraction;
 
+    /** Token 用量账本（测试接缝可传 null）。 */
+    private final UsageRecorder usageRecorder;
+
     @Autowired   // 多构造器（含测试接缝）⇒ 显式指定装配用的这一个
     public QaTurnFinalizer(SessionService sessionService, MessageService messageService, MessageSuggestionService suggestionService, TemporaryDocumentService temporaryDocuments,
-            org.springframework.beans.factory.ObjectProvider<MemoryAccess> memoryExtractionProvider) {
+            org.springframework.beans.factory.ObjectProvider<MemoryAccess> memoryExtractionProvider,
+            UsageRecorder usageRecorder) {
         this(sessionService, messageService, suggestionService, temporaryDocuments,
-                memoryExtractionProvider.getIfAvailable());
+                memoryExtractionProvider.getIfAvailable(), usageRecorder);
     }
 
     /** 测试接缝：直接给端口实例（不经 Spring 装配）。 */
-    public QaTurnFinalizer(SessionService sessionService, MessageService messageService, MessageSuggestionService suggestionService, TemporaryDocumentService temporaryDocuments, MemoryAccess memoryExtraction) {
+    public QaTurnFinalizer(SessionService sessionService, MessageService messageService, MessageSuggestionService suggestionService, TemporaryDocumentService temporaryDocuments, MemoryAccess memoryExtraction,
+            UsageRecorder usageRecorder) {
+        this.usageRecorder = usageRecorder;
         this.sessionService = sessionService;
         this.messageService = messageService;
         this.suggestionService = suggestionService;
@@ -180,6 +187,9 @@ public final class QaTurnFinalizer {
                 log.warn("complete assistant message re-persist failed", e);
             }
             return;
+        }
+        if (usageRecorder != null && assistantMessage.getUsage() != null) {
+            usageRecorder.record(assistantMessage.getUsage(), "qa");
         }
         final String content = assistantMessage.getContent();
         final String amId = IdCodec.format(assistantMessage.getId());

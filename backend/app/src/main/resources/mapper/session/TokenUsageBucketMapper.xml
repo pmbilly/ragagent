@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  Token 用量桶：A 类租户表，SQL 不手写 tenant_id（TenantLine 注入 + RLS 兜底）。
+  累加走单条 UPDATE（原子），桶不存在时由 repository 插入并处理并发冲突。
+-->
+<mapper namespace="com.ragagent.session.mapper.TokenUsageBucketMapper">
+
+    <update id="addToBucket">
+        UPDATE token_usage_buckets SET
+            prompt_tokens = prompt_tokens + #{prompt},
+            completion_tokens = completion_tokens + #{completion},
+            total_tokens = total_tokens + #{total},
+            request_count = request_count + 1,
+            customer_id = COALESCE(customer_id, #{customerId}),
+            updated_at = #{now}
+        WHERE subject_key = #{subjectKey} AND bucket_kind = #{kind} AND bucket_start = #{start}
+    </update>
+
+    <select id="usageSince" resultType="com.ragagent.session.domain.BucketUsage">
+        SELECT COALESCE(SUM(total_tokens), 0) AS total_tokens,
+               COALESCE(SUM(prompt_tokens), 0) AS prompt_tokens,
+               COALESCE(SUM(completion_tokens), 0) AS completion_tokens,
+               COALESCE(SUM(request_count), 0) AS request_count
+        FROM token_usage_buckets
+        WHERE subject_key = #{subjectKey} AND bucket_kind = #{kind} AND bucket_start &gt;= #{since}
+    </select>
+
+</mapper>

@@ -86,7 +86,7 @@
 
 | 插件 | 读 | 写 |
 |---|---|---|
-| PluginChatCompletionStream | `chatModelId`、`eventBus`、`history`、`sessionId`、`userContent` | — |
+| PluginChatCompletionStream | `chatModelId`、`eventBus`、`history`、`sessionId`、`usage`、`userContent` | `usage` |
 
 ### `FILTER_TOP_K`
 

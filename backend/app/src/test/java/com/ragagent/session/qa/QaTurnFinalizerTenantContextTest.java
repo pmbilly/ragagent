@@ -28,7 +28,8 @@ class QaTurnFinalizerTenantContextTest {
 
     private final QaTurnFinalizer finalizer = new QaTurnFinalizer(mock(SessionService.class),
             mock(MessageService.class), mock(MessageSuggestionService.class),
-            mock(TemporaryDocumentService.class), mock(MemoryAccess.class));
+            mock(TemporaryDocumentService.class), mock(MemoryAccess.class),
+            null);
 
     @AfterEach
     void clearContext() {

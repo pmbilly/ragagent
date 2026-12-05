@@ -5,6 +5,7 @@ import com.ragagent.modelruntime.api.ChatResponse;
 import com.ragagent.modelruntime.api.LlmChatClient;
 import com.ragagent.modelruntime.api.ModelContextFactory;
 import com.ragagent.modelruntime.api.ModelFactoryPort;
+import com.ragagent.session.qa.budget.UsageRecorder;
 import com.ragagent.session.rag.PipelineCommon;
 import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineLog;
@@ -24,10 +25,13 @@ public final class PluginChatCompletion implements Plugin {
 
     private final ModelFactoryPort modelService;
     private final ModelContextFactory modelContextFactory;
+    private final UsageRecorder usageRecorder;
 
-    public PluginChatCompletion(ModelFactoryPort modelService, ModelContextFactory modelContextFactory) {
+    public PluginChatCompletion(ModelFactoryPort modelService, ModelContextFactory modelContextFactory,
+                                UsageRecorder usageRecorder) {
         this.modelService = modelService;
         this.modelContextFactory = modelContextFactory;
+        this.usageRecorder = usageRecorder;
     }
 
     @Override
@@ -95,6 +99,10 @@ public final class PluginChatCompletion implements Plugin {
                 ? 0 : chatResponse.getUsage().getPromptTokens());
         PipelineLog.info("Completion", "output", out);
         chatManage.getAnswer().setChatResponse(chatResponse);
+        if (usageRecorder != null && chatResponse.getUsage() != null
+                && chatResponse.getUsage().getTotalTokens() > 0) {
+            usageRecorder.record(chatResponse.getUsage(), "qa_nonstream");
+        }
         return next.next();
     }
 }

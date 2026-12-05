@@ -1,5 +1,6 @@
 package com.ragagent.session.rag;
 
+import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.modelruntime.api.ChatResponse;
 
 /**
@@ -14,6 +15,8 @@ public final class AnswerState {
     private String userContent = "";
     private String renderedContexts = "";
     private ChatResponse chatResponse;
+    /** 本轮聚合 token 用量（流式插件写入，收尾方落到 messages.usage 与账本）。 */
+    private TokenUsage usage;
 
     public String getUserContent() {
         return userContent;
@@ -37,5 +40,13 @@ public final class AnswerState {
 
     public void setChatResponse(ChatResponse v) {
         chatResponse = v;
+    }
+
+    public TokenUsage getUsage() {
+        return usage;
+    }
+
+    public void setUsage(TokenUsage v) {
+        usage = v;
     }
 }

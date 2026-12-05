@@ -2910,7 +2910,31 @@ export default {
           tab: '账户与访问 {count}',
           title: '账户与访问',
           description: '管理系统管理员、公开注册与用户创建空间的规则。'
+        },
+        risk: {
+          tab: '平台风控 {count}',
+          title: '平台风控',
+          description: '按空间设置 token 预算（0 = 不限）；关闭总开关后仍记账但不拦截。'
         }
+      },
+      riskControl: {
+        tenantLabel: '空间',
+        tenantDesc: '选择空间后读取其生效预算（未覆盖的字段沿全局默认）。',
+        selectPlaceholder: '选择空间',
+        enabled: '启用风控',
+        enabledDesc: '关闭后不做预算预检与告警（用量仍记账）。',
+        tenantHourlyTokens: '空间每小时 token 预算',
+        tenantDailyTokens: '空间每日 token 预算',
+        userHourlyTokens: '用户每小时 token 预算',
+        userDailyTokens: '用户每日 token 预算',
+        userHourlyRequests: '用户每小时请求上限',
+        userDailyRequests: '用户每日请求上限',
+        zeroHint: '0 = 不限',
+        save: '保存',
+        saved: '已保存',
+        saveFailed: '保存失败',
+        loadFailed: '加载失败',
+        saveHint: '保存后立即生效；空间未覆盖的字段继续沿全局默认。'
       },
       priorityHint: {
         disclosure: '配置来源与优先级',
@@ -3960,6 +3984,10 @@ export default {
     rateLimitDesc: '按访客 IP 统计，每分钟最多允许的嵌入接口请求次数；超出后暂时拒绝访问，默认 30。换票请求由宿主后端发出、不计入本项（仍受每日总上限约束）。',
     rateLimitDayLabel: '每日请求总上限',
     rateLimitDayDesc: '整个渠道每天（跨所有访客 IP）允许的请求总数；用于限制发布 Token 被复制后被刷量的成本，默认 10000。',
+    visitorRateLimitLabel: '每访客每分钟上限',
+    visitorRateLimitDesc: '按访客（匿名访客或登录客户）独立统计，同一 IP 的多个访客互不挤占，默认 20。',
+    visitorRateLimitDayLabel: '每访客每日上限',
+    visitorRateLimitDayDesc: '单个访客每天允许的请求总数，默认 1000。',
     publishTokenWarning: '发布 Token 会以明文出现在嵌入页面源码中，任何访问该网站的人都能看到，请将其视为「可公开密钥」而非机密：切勿把含敏感数据的智能体做成嵌入渠道；务必配置域名白名单与请求上限；Token 泄露时可随时「重置 Token」作废旧值。',
     primaryColor: '主题色',
     launcherIcon: '浮标图片',
