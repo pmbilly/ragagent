@@ -212,11 +212,11 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettin
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	566	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got \"" + rawValue.asText() + "\""
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	570	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "concurrency must be at least 1"
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java	236	of	FrameworkCode.JSON_EMPTY_BODY, 400
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	149	expression	code, status, args
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	155	of	ChannelCode.EMBED_CHANNEL_NOT_FOUND, 404
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	156	expression	e.code(), 400, e.args()
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	157	of	ChannelCode.EMBED_CHANNEL_DISABLED, 403
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	158	of	ChannelCode.OPERATION_FAILED, 500
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	150	expression	code, status, args
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	156	of	ChannelCode.EMBED_CHANNEL_NOT_FOUND, 404
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	157	expression	e.code(), 400, e.args()
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	158	of	ChannelCode.EMBED_CHANNEL_DISABLED, 403
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	159	of	ChannelCode.OPERATION_FAILED, 500
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelRows.java	145	of	ChannelCode.UNAUTHORIZED, 401
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	213	of	ChannelCode.INVALID_REQUEST_BODY, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	217	of	ChannelCode.UNSUPPORTED_EVENT_TYPE, 400
@@ -226,6 +226,9 @@ app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInter
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	300	of	ChannelCode.SESSION_SIGNATURE_INVALID, 403
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	305	of	ChannelCode.INVALID_VISITOR_ID, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	341	of	ChannelCode.SESSION_NOT_FOUND, 404
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedPassportController.java	45	of	CustomerCode.SELF_DELETE_DISABLED, 403
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedPassportController.java	50	of	ChannelCode.TICKET_CUSTOMER_TOKEN_REQUIRED, 403
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedPassportController.java	59	of	CustomerCode.CUSTOMER_NOT_FOUND, 404
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	155	of	FrameworkCode.JSON_EMPTY_BODY, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	202	of	ChannelCode.CHANNEL_ID_REQUIRED, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	207	of	ChannelCode.DELETE_CHANNEL_FAILED, 500
@@ -238,6 +241,15 @@ app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterc
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	350	of	ConfigCode.WORKSPACE_CONTEXT_MISSING, 401
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	362	of	ConfigCode.WORKSPACE_MISMATCH, 403
 app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	101	of	CustomerCode.CUSTOMER_NOT_FOUND, 404
+app	customer	backend/app/src/main/java/com/ragagent/customer/controller/PassportAdminController.java	63	of	CustomerCode.PASSPORT_NOT_FOUND, 404
+app	customer	backend/app/src/main/java/com/ragagent/customer/controller/PassportOpenController.java	43	of	CustomerCode.REQUEST_BODY_INVALID, 400
+app	customer	backend/app/src/main/java/com/ragagent/customer/controller/PassportOpenController.java	52	of	CustomerCode.PASSPORT_NOT_FOUND, 404
+app	customer	backend/app/src/main/java/com/ragagent/customer/service/PassportAdminService.java	98	of	CustomerCode.REQUEST_BODY_INVALID, 400
+app	customer	backend/app/src/main/java/com/ragagent/customer/service/PassportAdminService.java	125	of	CustomerCode.REQUEST_BODY_INVALID, 400
+app	customer	backend/app/src/main/java/com/ragagent/customer/service/PassportAdminService.java	128	of	CustomerCode.REQUEST_BODY_INVALID, 400
+app	customer	backend/app/src/main/java/com/ragagent/customer/service/PassportAdminService.java	131	of	CustomerCode.REQUEST_BODY_INVALID, 400
+app	customer	backend/app/src/main/java/com/ragagent/customer/service/PassportAdminService.java	142	of	CustomerCode.REQUEST_BODY_INVALID, 400
+app	customer	backend/app/src/main/java/com/ragagent/customer/service/PassportAdminService.java	147	of	CustomerCode.REQUEST_BODY_INVALID, 400
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	109	of	DataSourceCode.WORKSPACE_CONTEXT_MISSING, 401
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	112	of	DataSourceCode.INVALID_REQUEST, 400
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	127	of	DataSourceCode.UNAUTHORIZED, 401

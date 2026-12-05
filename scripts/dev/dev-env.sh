@@ -46,6 +46,13 @@ env_value() {
 export SYSTEM_AES_KEY="${SYSTEM_AES_KEY:-$(env_value SYSTEM_AES_KEY)}"
 export REDIS_PASSWORD="${REDIS_PASSWORD:-$(env_value REDIS_PASSWORD)}"
 
+# 身份标识 HMAC 查找键（passport_identifiers）：必须跨重启稳定，否则既有标识哈希失配。
+# 与 JWT_SECRET 同款：.env 优先，缺省用固定 dev 值（仅本地；生产由部署环境注入）。
+export RAGAGENT_IDENTITY_HMAC_KEY="${RAGAGENT_IDENTITY_HMAC_KEY:-$(env_value RAGAGENT_IDENTITY_HMAC_KEY)}"
+export RAGAGENT_IDENTITY_HMAC_KEY="${RAGAGENT_IDENTITY_HMAC_KEY:-dev-identity-hmac-key-0123456789abcdef}"
+# dev 库存在存量 passport：启动时跑一次幂等迁移（已迁移行不会再被扫描）。
+export RAGAGENT_CUSTOMER_PASSPORT_MIGRATION_ENABLED="${RAGAGENT_CUSTOMER_PASSPORT_MIGRATION_ENABLED:-true}"
+
 # Go 二进制自己不读 .env（godotenv 只在容器入口用），host-run 必须显式导出。
 # 这些值在 .env 里与 dev PG 一致（同一个库，只是容器/宿主地址不同），直接取用。
 export DB_DRIVER="${DB_DRIVER:-$(env_value DB_DRIVER)}"

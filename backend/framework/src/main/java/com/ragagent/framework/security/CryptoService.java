@@ -56,10 +56,18 @@ public class CryptoService {
 
     /** value 语义：不改传入对象，内部拷贝 */
     public String encryptAESGCM(String plaintext, byte[] key) {
+        return encryptAESGCM(plaintext, key, ENC_PREFIX);
+    }
+
+    /**
+     * 指定密文前缀的加密：不同用途的密文可用独立前缀区分（如身份标识用 {@code pid:v1:}），
+     * 前缀只影响存储标记，算法与密钥口径不变。
+     */
+    public String encryptAESGCM(String plaintext, byte[] key, String prefix) {
         if (plaintext == null || plaintext.isEmpty() || key == null) {
             return plaintext;
         }
-        if (plaintext.startsWith(ENC_PREFIX)) {
+        if (plaintext.startsWith(prefix)) {
             return plaintext;
         }
         try {
@@ -72,7 +80,7 @@ public class CryptoService {
             byte[] combined = new byte[nonce.length + ciphertext.length];
             System.arraycopy(nonce, 0, combined, 0, nonce.length);
             System.arraycopy(ciphertext, 0, combined, nonce.length, ciphertext.length);
-            return ENC_PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(combined);
+            return prefix + Base64.getUrlEncoder().withoutPadding().encodeToString(combined);
         } catch (Exception e) {
             throw new IllegalStateException("AES-GCM encrypt failed", e);
         }
@@ -80,14 +88,19 @@ public class CryptoService {
 
     /** 无前缀按明文原样返回 */
     public String decryptAESGCM(String encrypted, byte[] key) {
+        return decryptAESGCM(encrypted, key, ENC_PREFIX);
+    }
+
+    /** 指定密文前缀的解密：无该前缀按明文原样返回。 */
+    public String decryptAESGCM(String encrypted, byte[] key, String prefix) {
         if (encrypted == null || encrypted.isEmpty() || key == null) {
             return encrypted;
         }
-        if (!encrypted.startsWith(ENC_PREFIX)) {
+        if (!encrypted.startsWith(prefix)) {
             return encrypted;
         }
         try {
-            byte[] data = Base64.getUrlDecoder().decode(encrypted.substring(ENC_PREFIX.length()));
+            byte[] data = Base64.getUrlDecoder().decode(encrypted.substring(prefix.length()));
             if (data.length < 12) {
                 throw new IllegalArgumentException("invalid encrypted data: too short");
             }

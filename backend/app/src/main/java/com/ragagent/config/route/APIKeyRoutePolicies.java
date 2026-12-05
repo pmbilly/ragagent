@@ -53,6 +53,17 @@ public final class APIKeyRoutePolicies {
         registerSystemRoutes(authorizer);
         registerFileRoutes(authorizer);
         registerAgentAndInfraRoutes(authorizer);
+        registerCustomerRoutes(authorizer);
+    }
+
+    /**
+     * C 端身份生命周期（宿主平台级注销）：破坏性操作只留给 full-access Key。
+     *
+     * <p>issuer 在服务内按 Key 所属租户收敛（只注销本域护照），因此这里不再叠加
+     * 租户/能力维度；未登记的路由 default-deny。</p>
+     */
+    private static void registerCustomerRoutes(RoutePolicyInterceptor a) {
+        a.registerGin("POST", "/api/open/v1/passports/delete", APIKeyRoutePolicy.fullAccess());
     }
 
     /**

@@ -314,6 +314,8 @@
 | GET | `/api/admin/v1/system/info` | VIEWER | `SystemController` |
 | GET | `/api/admin/v1/system/parser-engines` | VIEWER | `SystemController` |
 | POST | `/api/admin/v1/system/parser-engines/check` | ADMIN | `SystemController` |
+| GET | `/api/admin/v1/system/passports` | SYSTEM_ADMIN | `PassportAdminController` |
+| PUT | `/api/admin/v1/system/passports/{id}/status` | SYSTEM_ADMIN | `PassportAdminController` |
 | GET | `/api/admin/v1/tenants` | PUBLIC | `TenantCatalogController` |
 | POST | `/api/admin/v1/tenants` | PUBLIC | `TenantCatalogController` |
 | GET | `/api/admin/v1/tenants/all` | VIEWER | `TenantCatalogController` |
@@ -500,6 +502,7 @@
 | PUT | `/api/open/v1/models/{id}/credentials` | public/self-service | `ModelCredentialsController` |
 | DELETE | `/api/open/v1/models/{id}/credentials/{field}` | public/self-service | `ModelCredentialsController` |
 | POST | `/api/open/v1/models/{id}/debug` | public/self-service | `ModelDebugController` |
+| POST | `/api/open/v1/passports/delete` | public/self-service | `PassportOpenController` |
 | GET | `/api/open/v1/sessions` | public/self-service | `SessionController` |
 | POST | `/api/open/v1/sessions` | public/self-service | `SessionController` |
 | DELETE | `/api/open/v1/sessions/{id}` | public/self-service | `SessionController` |
@@ -554,6 +557,7 @@
 | GET | `/api/v1/embed/{channelId}/files` | PUBLIC | `EmbedInteractionController` |
 | POST | `/api/v1/embed/{channelId}/knowledge-chat/{sessionId}` | PUBLIC | `EmbedInteractionController` |
 | GET | `/api/v1/embed/{channelId}/messages/{sessionId}/load` | PUBLIC | `EmbedInteractionController` |
+| POST | `/api/v1/embed/{channelId}/passports/delete` | PUBLIC | `EmbedPassportController` |
 | GET | `/api/v1/embed/{channelId}/sessions` | PUBLIC | `EmbedChannelPublicController` |
 | POST | `/api/v1/embed/{channelId}/sessions` | PUBLIC | `EmbedChannelPublicController` |
 | POST | `/api/v1/embed/{channelId}/sessions/claim` | PUBLIC | `EmbedChannelPublicController` |

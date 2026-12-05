@@ -23,6 +23,12 @@
         LIMIT 1
     </select>
 
+    <select id="listActiveByPassport" resultType="com.ragagent.customer.domain.Customer">
+        SELECT <include refid="cols"/> FROM customers
+        WHERE passport_id = #{passportId} AND deleted_at IS NULL
+        ORDER BY tenant_id, id
+    </select>
+
     <select id="listPaged" resultType="com.ragagent.customer.domain.Customer">
         SELECT <include refid="cols"/> FROM customers
         WHERE deleted_at IS NULL

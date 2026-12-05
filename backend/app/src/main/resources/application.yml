@@ -88,6 +88,17 @@ ragagent:
     # 会话必须共享；静默回落内存 DAO = 用户随机掉线且零报错）。测试档不设此项
     # （application.yml 被测试配置整体替换，DAO 也被显式排除，逐测试隔离会话）。
     sa-token-redis-required: ${RAGAGENT_AUTH_SA_TOKEN_REDIS_REQUIRED:true}
+  identity:
+    # 身份标识查找键（HMAC-SHA256）与 AES 密文（SYSTEM_AES_KEY）成对使用：
+    # 前者保证等值查找不落明文，后者保证原文可解。生产缺键必须启动失败——
+    # 随机兜底会让重启后全部标识哈希失配（老客户全部变新用户）。
+    hmac-key: ${RAGAGENT_IDENTITY_HMAC_KEY:}
+    hmac-required: ${RAGAGENT_IDENTITY_HMAC_REQUIRED:true}
+  customer:
+    passport-migration:
+      # legacy passports.identifier（明文 tenantId:subject）→ passport_identifiers 的一次性迁移；
+      # 幂等，dev/prod 首次升级后打开跑一次即可（保持打开也不会重复处理）。
+      enabled: ${RAGAGENT_CUSTOMER_PASSPORT_MIGRATION_ENABLED:false}
   persistence:
     # off | auto：TenantLine 自动注入。默认 auto；缺上下文的普通查询直接抛错（不放行）
     tenant-line: "${RAGAGENT_TENANT_LINE:auto}"

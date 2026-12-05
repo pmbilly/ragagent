@@ -26,7 +26,7 @@ graph TD
 | `:model-runtime` | 26 家 LLM provider、Embedding / Rerank 客户端、模型上下文装配、抽取、Ollama | framework | `com.ragagent.{embedding,llm,modelcontext,modelruntime,rerank}`（24 个子包） |
 | `:retrieval-engine` | 三种启用向量/检索后端、混合检索融合、重排管线、索引写入 | framework · model-runtime | `com.ragagent.retrieval.*`（20 个子包） |
 | `:agent-engine` | ReAct 循环、工具注册表、技能、上下文压缩、预算与转向 | framework · model-runtime | `com.ragagent.agentengine.*`（13 个子包） |
-| `:app` | 17 个业务域；69 个业务控制器；持久层；应用入口与全局装配；只出不进 | 全部 | `com.ragagent` 根包、`config` 与 17 个业务域包根（342 个子包） |
+| `:app` | 17 个业务域；72 个业务控制器；持久层；应用入口与全局装配；只出不进 | 全部 | `com.ragagent` 根包、`config` 与 17 个业务域包根（342 个子包） |
 
 三条设计原则：
 
@@ -128,7 +128,7 @@ graph TD
 | `audit` / `customer` / `favorite` / `initialization` / `memory` / `vectorstore` | 各 1 | 各自单面 |
 | `agenttools` | 0 | 无独立 HTTP 面（内部工具能力） |
 
-合计 69 个业务控制器。域的完整清单：`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch`。
+合计 72 个业务控制器。域的完整清单：`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch`。
 
 ## 模块名与包名不完全对应（刻意）
 
@@ -138,7 +138,7 @@ graph TD
 - 这**不是**待修的错位；改包名会产生 3000 个主码文件的 diff，换不来行为收益。判据与理由见 `docs/internal/HANDOFF.md` 的模块/包映射说明。
 - 测试夹具包为 `com.ragagent.fixtures`；旧包名 `common` / `support` 已解散，守卫禁止回流。
 
-按模块名找代码失败时，先看 [`domain-index.md`](domain-index.md)（17 个业务域按 5 类能力组织：种类、入口、契约面、前端页面，由 `scripts/generators/gen-domain-index.py` 生成），再看 [`module-package-map.md`](module-package-map.md)（5 个模块的包根 + 17 个业务域的包/控制器数量，由 `scripts/generators/gen-module-map.py` 生成），最后看 [`packages.md`](packages.md)（由 `scripts/generators/gen-arch-index.py` 从 427 份 `package-info.java` 生成）。
+按模块名找代码失败时，先看 [`domain-index.md`](domain-index.md)（17 个业务域按 5 类能力组织：种类、入口、契约面、前端页面，由 `scripts/generators/gen-domain-index.py` 生成），再看 [`module-package-map.md`](module-package-map.md)（5 个模块的包根 + 17 个业务域的包/控制器数量，由 `scripts/generators/gen-module-map.py` 生成），最后看 [`packages.md`](packages.md)（由 `scripts/generators/gen-arch-index.py` 从 430 份 `package-info.java` 生成）。
 
 ## 构建约定
 

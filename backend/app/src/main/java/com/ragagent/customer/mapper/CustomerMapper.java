@@ -22,6 +22,9 @@ public interface CustomerMapper extends BaseMapper<Customer> {
     /** 按 (租户, 身份) 查有效客户档案；不存在返回 {@code null}。 */
     Customer findActive(@Param("tenantId") Long tenantId, @Param("passportId") Long passportId);
 
+    /** 跨租户列举某个 passport 名下的有效客户（平台级注销用；系统通道调用）。 */
+    List<Customer> listActiveByPassport(@Param("passportId") Long passportId);
+
     /** 按主键查有效客户（租户由 TenantLine/RLS 限定）。 */
     Customer findActiveById(@Param("tenantId") Long tenantId, @Param("id") Long id);
 

@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-03",
  "note": "Task 0 机器盘点：source=annotation 的条目与 MapperSqlAnnotationsTest 双向对账；迁移后改 source 或删除条目，基线不得空转。",
- "total": 349,
+ "total": 358,
  "statements": [
   {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#getByIdAndTenant",
@@ -7189,6 +7189,159 @@
    ],
    "pgEvidence": [],
    "migrationTask": "Task 3"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.CustomerMapper#listActiveByPassport",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/CustomerMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "customers"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V7 顾客身份地基"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.PassportIdentifierMapper#findActive",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/PassportIdentifierMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "passport_identifiers"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V7 顾客身份地基"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.PassportIdentifierMapper#listActiveByHash",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/PassportIdentifierMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "passport_identifiers"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V7 顾客身份地基"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.PassportIdentifierMapper#listActiveByPassport",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/PassportIdentifierMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "passport_identifiers"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V7 顾客身份地基"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.PassportIdentifierMapper#softDeleteByPassport",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/PassportIdentifierMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "passport_identifiers"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V7 顾客身份地基"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.PassportMapper#listLegacy",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/PassportMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "passports"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V7 顾客身份地基"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.PassportMapper#softDelete",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/PassportMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "passports"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V7 顾客身份地基"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.PassportMapper#updateIssuer",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/PassportMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "passports"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V7 顾客身份地基"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.PassportMapper#updateStatus",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/PassportMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "passports"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V7 顾客身份地基"
   }
  ],
  "removedStatements": [

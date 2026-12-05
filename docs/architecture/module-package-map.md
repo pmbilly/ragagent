@@ -8,11 +8,11 @@
 
 | 模块 | 主码包根 | 包数 | Java 文件 | 控制器 |
 |---|---|---:|---:|---:|
-| `:framework` | `framework` | 23 | 210 | 1 |
+| `:framework` | `framework` | 23 | 211 | 1 |
 | `:model-runtime` | `modelruntime` | 24 | 239 | 0 |
 | `:retrieval-engine` | `retrieval` | 20 | 149 | 0 |
 | `:agent-engine` | `agentengine` | 13 | 142 | 0 |
-| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 347 | 2332 | 69 |
+| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 350 | 2354 | 72 |
 
 ## 17 个业务域（:app）
 
@@ -22,8 +22,8 @@
 | `agenttools` | `com.ragagent.agenttools` | 68 | 0 |
 | `audit` | `com.ragagent.audit` | 36 | 1 |
 | `auth` | `com.ragagent.auth` | 209 | 13 |
-| `channel` | `com.ragagent.channel` | 187 | 5 |
-| `customer` | `com.ragagent.customer` | 24 | 1 |
+| `channel` | `com.ragagent.channel` | 190 | 6 |
+| `customer` | `com.ragagent.customer` | 43 | 3 |
 | `datasource` | `com.ragagent.datasource` | 173 | 2 |
 | `favorite` | `com.ragagent.favorite` | 20 | 1 |
 | `initialization` | `com.ragagent.initialization` | 22 | 1 |
@@ -59,5 +59,5 @@
 
 ## 相关
 
-- [`packages.md`](packages.md)：427 份 `package-info` 的包级职责索引。
+- [`packages.md`](packages.md)：430 份 `package-info` 的包级职责索引。
 - [`overview.md`](overview.md)：模块依赖图、设计原则、代码在哪。

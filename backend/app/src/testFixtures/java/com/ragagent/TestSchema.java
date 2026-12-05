@@ -841,13 +841,14 @@ public final class TestSchema {
                 "resource_id BIGINT NOT NULL," +
                 "created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP," +
                 "PRIMARY KEY (user_id, tenant_id, resource_type, resource_id))");
-        // C 端客户域（迁移 V4 全列）
+        // C 端客户域（迁移 V4 全列 + V7 issuer）
         jdbc.execute("CREATE TABLE IF NOT EXISTS passports (" +
                 "id BIGINT PRIMARY KEY," +
                 "kind VARCHAR(16) NOT NULL," +
                 "identifier VARCHAR(255) NOT NULL," +
                 "credential_hash VARCHAR(255)," +
                 "status VARCHAR(16) NOT NULL DEFAULT 'active'," +
+                "issuer VARCHAR(128) NOT NULL DEFAULT ''," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
@@ -861,6 +862,33 @@ public final class TestSchema {
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
+        // 全局身份标识子表（V7）：一人多标识，值加密 + 哈希查找。
+        jdbc.execute("CREATE TABLE IF NOT EXISTS passport_identifiers (" +
+                "id BIGINT PRIMARY KEY," +
+                "passport_id BIGINT NOT NULL," +
+                "kind VARCHAR(16) NOT NULL," +
+                "issuer VARCHAR(128) NOT NULL DEFAULT ''," +
+                "country_code VARCHAR(8) NOT NULL DEFAULT ''," +
+                "identifier_hash VARCHAR(64) NOT NULL," +
+                "identifier_enc VARCHAR NOT NULL," +
+                "display_name_enc VARCHAR," +
+                "created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP," +
+                "updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP," +
+                "deleted_at TIMESTAMP WITH TIME ZONE)");
+        // 注销留痕（V7）：租户级 tenant_id=租户，平台级 tenant_id=0。
+        jdbc.execute("CREATE TABLE IF NOT EXISTS customer_deletions (" +
+                "id BIGINT PRIMARY KEY," +
+                "level VARCHAR(16) NOT NULL," +
+                "tenant_id BIGINT NOT NULL," +
+                "passport_id BIGINT NOT NULL," +
+                "customer_id BIGINT," +
+                "issuer VARCHAR(128) NOT NULL DEFAULT ''," +
+                "identifier_hash VARCHAR(64) NOT NULL DEFAULT ''," +
+                "operator VARCHAR(128) NOT NULL DEFAULT ''," +
+                "reason VARCHAR(255) NOT NULL DEFAULT ''," +
+                "erased_memories BIGINT NOT NULL DEFAULT 0," +
+                "deleted_sessions INTEGER NOT NULL DEFAULT 0," +
+                "created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         // embed_channels（迁移 000060 全列）
         jdbc.execute("CREATE TABLE IF NOT EXISTS embed_channels (" +
                 "id BIGINT PRIMARY KEY," +
@@ -1033,6 +1061,8 @@ public final class TestSchema {
         // embed 管理面 + im channels 清单面
         jdbc.execute("DELETE FROM im_channels");
         // C 端客户域
+        jdbc.execute("DELETE FROM customer_deletions");
+        jdbc.execute("DELETE FROM passport_identifiers");
         jdbc.execute("DELETE FROM customers");
         jdbc.execute("DELETE FROM passports");
         jdbc.execute("DELETE FROM embed_channels");

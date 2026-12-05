@@ -122,6 +122,10 @@
   "backend/app/src/main/java/com/ragagent/session/repository/TemporaryDocumentRepository.java": {
    "tenantIdTokens": 0,
    "lambdaConditions": 7
+  },
+  "backend/app/src/main/java/com/ragagent/customer/repository/CustomerDeletionRepository.java": {
+   "tenantIdTokens": 1,
+   "lambdaConditions": 0
   }
  },
  "jdbcFiles": {

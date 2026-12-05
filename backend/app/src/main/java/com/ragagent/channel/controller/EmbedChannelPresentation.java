@@ -85,8 +85,9 @@ final class EmbedChannelPresentation {
                                        EmbedChannelEntity ch,
                                        CustomerIdentityToken.Payload payload) {
         try {
-            return customerAccountPort.ensure(ch.getTenantId(), payload.subject(),
-                    payload.displayName(), payload.avatar());
+            return customerAccountPort.ensure(ch.getTenantId(), new CustomerAccountPort.HostIdentity(
+                    payload.issuer(), payload.subject(), payload.displayName(), payload.avatar(),
+                    payload.phoneCountryCode(), payload.phone(), payload.email()));
         } catch (CustomerAccountPort.CustomerDisabledException e) {
             // plainError 恒抛（纯字符串错误信封）；下一行不可达
             plainError(ChannelCode.CUSTOMER_DISABLED, 403);

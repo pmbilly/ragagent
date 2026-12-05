@@ -576,6 +576,7 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("POST", "/api/v1/embed/*/agent-chat/*");
         rbac.addPublicRule("POST", "/api/v1/embed/*/exchange");
         rbac.addPublicRule("POST", "/api/v1/embed/*/knowledge-chat/*");
+        rbac.addPublicRule("POST", "/api/v1/embed/*/passports/delete");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/claim");
         rbac.addPublicRule("GET", "/api/v1/embed-frame-policy/*");

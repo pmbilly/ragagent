@@ -208,6 +208,50 @@
     {
       "method": "com.ragagent.auth.repository.UserRepository#listSystemAdmins",
       "purpose": "管理端系统管理员列表"
+    },
+    {
+      "method": "com.ragagent.customer.repository.CustomerDeletionRepository#insert",
+      "purpose": "注销留痕：平台级 tenant_id=0 需系统通道写入"
+    },
+    {
+      "method": "com.ragagent.customer.repository.CustomerRepository#listActiveByPassport",
+      "purpose": "平台级注销列举自然人在全部租户的客户档案"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportIdentifierRepository#findActive",
+      "purpose": "passport 标识按 HMAC 查找键定位"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportIdentifierRepository#insert",
+      "purpose": "首次登录/迁移写 passport 标识"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportIdentifierRepository#listActiveByHash",
+      "purpose": "平台风控按标识哈希查护照"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportIdentifierRepository#listActiveByPassport",
+      "purpose": "passport 标识按主身份列举"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportIdentifierRepository#softDeleteByPassport",
+      "purpose": "平台级注销软删 passport 标识"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportRepository#listLegacy",
+      "purpose": "legacy passport 标识迁移"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportRepository#softDelete",
+      "purpose": "平台级注销软删 passport"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportRepository#updateIssuer",
+      "purpose": "legacy passport 回填 issuer"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportRepository#updateStatus",
+      "purpose": "平台风控启停 passport"
     }
   ]
 }

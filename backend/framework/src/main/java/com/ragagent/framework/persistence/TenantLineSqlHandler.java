@@ -25,7 +25,7 @@ public final class TenantLineSqlHandler implements TenantLineHandler {
 
     /** D 类全局表 + tenants + JobRunr 系统表（S 类）：不注入。 */
     private static final Set<String> NO_TENANT_COLUMN_TABLES = Set.of(
-            "users", "passports", "system_settings", "tenants",
+            "users", "passports", "passport_identifiers", "system_settings", "tenants",
             "jobrunr_migrations", "jobrunr_jobs", "jobrunr_recurring_jobs",
             "jobrunr_backgroundjobservers", "jobrunr_metadata");
 

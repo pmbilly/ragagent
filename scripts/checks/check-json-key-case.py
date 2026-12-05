@@ -160,6 +160,9 @@ BASELINE: dict[str, set[str]] = {
     'channel/connector/wecom/WecomWebhookAdapter.java': {'access_token', 'expires_in'},
     'channel/connector/yunzhijia/YunzhijiaAdapter.java': {'group_id', 'group_type', 'operator_name', 'robot_id', 'robot_name', 'yunzhijia_format_type', 'yunzhijia_image_height', 'yunzhijia_image_width'},
     'channel/controller/ImChannelController.java': {'agent_id', 'agent_name', 'bot_identity', 'created_at', 'output_mode', 'session_mode', 'tenant_id', 'updated_at'},
+    # 宿主身份断言（JWS）的 claim：外部签名契约，沿用 OIDC phone_number 命名族；
+    # 读取侧只认这些字面键，改名会与已接入宿主的令牌失配。
+    'channel/support/CustomerIdentityToken.java': {'phone_country_code'},
     'channel/runtime/SlackAdapterCore.java': {'bot_id', 'channel_type', 'thread_ts'},
     'channel/runtime/ToolDisplay.java': {'data_analysis', 'data_schema', 'database_query', 'edit_sandbox_file', 'execute_skill_script', 'get_document_content', 'get_document_info', 'get_related_documents', 'grep_chunks', 'image_analysis', 'knowledge_graph_extract', 'knowledge_search', 'list_knowledge_chunks', 'list_sandbox_files', 'query_knowledge_graph', 'query_understand', 'read_sandbox_file', 'read_skill', 'search_knowledge', 'shell_exec', 'todo_write', 'web_fetch', 'web_search', 'wiki_read_page', 'wiki_read_source_doc', 'wiki_search', 'write_sandbox_file'},
     'channel/service/im/ImChannelRuntime.java': {'channel_id', 'source_instance'},

@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/v1/system/passports/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/system/admin/settings/{key}": {
         parameters: {
             query?: never;
@@ -1316,6 +1332,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/embed/{channelId}/passports/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["delete_10"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/embed/{channelId}/knowledge-chat/{sessionId}": {
         parameters: {
             query?: never;
@@ -1374,6 +1406,22 @@ export interface paths {
         get: operations["listTenants"];
         put?: never;
         post: operations["createTenant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/passports/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["delete_11"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4788,6 +4836,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/v1/system/passports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/system/parser-engines": {
         parameters: {
             query?: never;
@@ -5118,7 +5182,7 @@ export interface paths {
         get: operations["get_8"];
         put?: never;
         post?: never;
-        delete: operations["delete_10"];
+        delete: operations["delete_12"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5134,7 +5198,7 @@ export interface paths {
         get: operations["get_9"];
         put?: never;
         post?: never;
-        delete: operations["delete_11"];
+        delete: operations["delete_13"];
         options?: never;
         head?: never;
         patch?: never;
@@ -7283,6 +7347,21 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        PassportStatusRequest: {
+            status?: string;
+            reason?: string;
+        };
+        PassportViewVo: {
+            passportId?: string;
+            issuer?: string;
+            status?: string;
+            kind?: string;
+            countryCode?: string;
+            identifierHash?: string;
+            maskedIdentifier?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         UpdateSettingRequest: {
             value: unknown;
         };
@@ -8284,6 +8363,18 @@ export interface components {
             /** Format: int32 */
             claimed?: number;
         };
+        EmbedPassportDeleteRequest: {
+            reason?: string;
+        };
+        EmbedPassportDeleteResultVo: {
+            alreadyDeleted?: boolean;
+            /** Format: int32 */
+            tenantsAffected?: number;
+            /** Format: int64 */
+            memoriesErased?: number;
+            /** Format: int32 */
+            sessionsDeleted?: number;
+        };
         AttachmentUpload: {
             data?: string;
             fileName?: string;
@@ -8391,6 +8482,21 @@ export interface components {
             /** Format: date-time */
             deletedAt?: string;
             apiKey?: string;
+        };
+        PassportDeleteRequest: {
+            kind?: string;
+            identifier?: string;
+            countryCode?: string;
+            reason?: string;
+        };
+        PassportDeleteResultVo: {
+            alreadyDeleted?: boolean;
+            /** Format: int32 */
+            tenantsAffected?: number;
+            /** Format: int64 */
+            memoriesErased?: number;
+            /** Format: int32 */
+            sessionsDeleted?: number;
         };
         CreateKnowledgeBaseRequest: {
             name?: string;
@@ -11498,6 +11604,32 @@ export interface operations {
             };
         };
     };
+    setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PassportStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PassportViewVo"];
+                };
+            };
+        };
+    };
     getSetting: {
         parameters: {
             query?: never;
@@ -14450,6 +14582,32 @@ export interface operations {
             };
         };
     };
+    delete_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EmbedPassportDeleteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmbedPassportDeleteResultVo"];
+                };
+            };
+        };
+    };
     knowledgeChat: {
         parameters: {
             query: {
@@ -14566,6 +14724,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TenantCreateRespVo"];
+                };
+            };
+        };
+    };
+    delete_11: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PassportDeleteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PassportDeleteResultVo"];
                 };
             };
         };
@@ -20802,6 +20984,31 @@ export interface operations {
             };
         };
     };
+    search: {
+        parameters: {
+            query?: {
+                identifierHash?: string;
+                kind?: string;
+                countryCode?: string;
+                identifier?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PassportViewVo"][];
+                };
+            };
+        };
+    };
     listParserEngines: {
         parameters: {
             query?: never;
@@ -21257,7 +21464,7 @@ export interface operations {
             };
         };
     };
-    delete_10: {
+    delete_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -21303,7 +21510,7 @@ export interface operations {
             };
         };
     };
-    delete_11: {
+    delete_13: {
         parameters: {
             query?: never;
             header?: never;

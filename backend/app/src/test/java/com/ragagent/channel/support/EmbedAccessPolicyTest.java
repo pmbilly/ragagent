@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
  */
 class EmbedAccessPolicyTest {
 
-    private static final Payload PAYLOAD = new Payload("u-1", "Alice", "");
+    private static final Payload PAYLOAD = new Payload("u-1", "Alice", "", "", "", "", "");
 
     private EmbedAccessPolicy.Decision decide(String mode, boolean hasSecret,
                                               Payload payload, Rejection rejection) {

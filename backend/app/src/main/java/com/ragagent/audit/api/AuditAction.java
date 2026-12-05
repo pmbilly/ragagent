@@ -46,6 +46,12 @@ public final class AuditAction {
     /** 客户启停。 */
     public static final String CUSTOMER_STATUS_CHANGED = "customer.status_changed";
 
+    /** 身份合并：手机号命中已有 passport 后追加 host_sso 标识（不搬动数据）。 */
+    public static final String CUSTOMER_IDENTITY_LINKED = "customer.identity_linked";
+
+    /** 平台风控启停护照：details 带 from / to / reason。 */
+    public static final String PASSPORT_STATUS_CHANGED = "passport.status_changed";
+
     // ── embed 渠道密钥（EmbedSsoSecretService / 管理面） ──────────────
 
     /** 轮换 SSO 签名密钥：details 带 graceSeconds / droppedPrevious。 */

@@ -10,8 +10,8 @@
 | 种类 | 域数 | 文件 | 控制器 | 说明 |
 |---|---:|---:|---:|---|
 | **产品能力** | 6 | 1169 | 30 | 直接产生用户价值、按产品需求演进的业务能力。 |
-| **集成适配** | 5 | 735 | 18 | 对接外部系统/渠道，变更主要由第三方 API 与协议驱动。 |
-| **控制面** | 3 | 269 | 15 | 租户、身份、系统设置与审计，变更主要由安全合规驱动。 |
+| **集成适配** | 5 | 738 | 19 | 对接外部系统/渠道，变更主要由第三方 API 与协议驱动。 |
+| **控制面** | 3 | 288 | 17 | 租户、身份、系统设置与审计，变更主要由安全合规驱动。 |
 | **能力配置** | 2 | 90 | 5 | 模型/检索等运行时能力的配置面，本身不实现运行时。 |
 | **初始化向导** | 1 | 22 | 1 | 首次配置的编排面，只调契约端口，不承载业务规则。 |
 
@@ -25,14 +25,14 @@
 | `agenttools` | 产品能力 | 68 | — | — | `views/chat（工具结果渲染）` |
 | `agentmanagement` | 产品能力 | 53 | 2 | — | `views/agent` |
 | `favorite` | 产品能力 | 20 | 1 | — | `views/agent · views/knowledge（列表置顶/收藏）` |
-| `channel` | 集成适配 | 187 | 5 | — | `views/embed · views/settings（挂件渠道与 IM 渠道面板，合并批不改前端）` |
+| `channel` | 集成适配 | 190 | 6 | — | `views/embed · views/settings（挂件渠道与 IM 渠道面板，合并批不改前端）` |
 | `mcp` | 集成适配 | 184 | 5 | — | `views/settings/McpSettings.vue` |
 | `datasource` | 集成适配 | 173 | 2 | — | `views/knowledge/settings/DataSourceSettings.vue` |
 | `storage` | 集成适配 | 114 | 3 | — | `views/settings/StorageBackendSettings.vue` |
 | `websearch` | 集成适配 | 77 | 3 | — | `views/settings/WebSearchSettings.vue` |
 | `auth` | 控制面 | 209 | 13 | — | `views/auth · views/settings/TenantMembers.vue · views/settings/panels/PlatformAPIKeys.vue · views/settings/panels` |
+| `customer` | 控制面 | 43 | 3 | — | `views/settings（客户管理分区，C5 落地）` |
 | `audit` | 控制面 | 36 | 1 | — | `views/settings/panels/SystemAuditLog.vue` |
-| `customer` | 控制面 | 24 | 1 | — | `views/settings（客户管理分区，C5 落地）` |
 | `model` | 能力配置 | 59 | 4 | — | `views/settings/ModelSettings.vue` |
 | `vectorstore` | 能力配置 | 31 | 1 | — | `views/settings/VectorStoreSettings.vue` |
 | `initialization` | 初始化向导 | 22 | 1 | — | `views/settings/OllamaSettings.vue · views/settings/ParserEngineSettings.vue` |
@@ -49,14 +49,14 @@
 | `agenttools` | —（无 HTTP 面） | — |
 | `agentmanagement` | `AgentController`、`SkillController` | — |
 | `favorite` | `UserFavoriteController` | — |
-| `channel` | `EmbedChannelManagementController`、`EmbedChannelPublicController`、`EmbedInteractionController`、`ImCallbackController`、`ImChannelController` | — |
+| `channel` | `EmbedChannelManagementController`、`EmbedChannelPublicController`、`EmbedInteractionController`、`EmbedPassportController`、`ImCallbackController`、`ImChannelController` | — |
 | `mcp` | `AgentToolApprovalController`、`McpCredentialsController`、`McpOAuthController`、`McpServiceAdminController`、`McpServiceController` | — |
 | `datasource` | `DataSourceController`、`DataSourceCredentialsController` | — |
 | `storage` | `FileProxyController`、`StorageBackendController`、`StorageEngineController` | — |
 | `websearch` | `WebSearchController`、`WebSearchProviderController`、`WebSearchProviderCredentialsController` | — |
 | `auth` | `AuthController`、`AuthOidcController`、`AuthOpenController`、`AuthSessionController`、`SystemAdminController`、`SystemController`、`TenantAPIKeyController`、`TenantAPIPrincipalController`、`TenantCatalogController`、`TenantInvitationController`、`TenantKVController`、`TenantMemberController`、`TenantOpenController` | — |
+| `customer` | `CustomerAdminController`、`PassportAdminController`、`PassportOpenController` | — |
 | `audit` | `AuditLogController` | — |
-| `customer` | `CustomerAdminController` | — |
 | `model` | `ModelController`、`ModelCredentialsController`、`ModelDebugController`、`ModelOllamaController` | — |
 | `vectorstore` | `VectorStoreController` | — |
 | `initialization` | `InitializationController` | — |

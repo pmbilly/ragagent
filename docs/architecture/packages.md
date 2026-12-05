@@ -1,7 +1,7 @@
 <!-- 由 scripts/generators/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-427 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+430 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -125,8 +125,11 @@
 | `:app` | `com.ragagent.customer.adapter` | C 端客户域 · 适配器：契约端口的实现装配。 |
 | `:app` | `com.ragagent.customer.api` | C 端客户域 · 对外契约：其他域只依赖本包（跨能力种类只允许 api/dto）。 |
 | `:app` | `com.ragagent.customer.controller` | C 端客户域 · HTTP 管理面：客户列表 / 详情 / 启停。 |
+| `:app` | `com.ragagent.customer.controller.vo` | C 端客户域 · HTTP 出参：平台护照视图与注销结果。 |
 | `:app` | `com.ragagent.customer.domain` | C 端客户域 · 领域模型：Passport、Customer。 |
+| `:app` | `com.ragagent.customer.dto` | C 端客户域 · 请求体：平台风控启停与宿主注销入参。 |
 | `:app` | `com.ragagent.customer.mapper` | C 端客户域 · 仓储：PassportMapper、CustomerMapper。 |
+| `:app` | `com.ragagent.customer.migration` | C 端客户域 · 数据迁移：legacy passport 标识（明文 tenantId:subject）迁入标识子表的幂等 Runner。 |
 | `:app` | `com.ragagent.customer.repository` | customer 域的仓储门面：service 层经这里的薄转发访问 mapper，不直连持久层。 |
 | `:app` | `com.ragagent.customer.service` | C 端客户域 · 服务：宿主身份到 customer 档案的归一与落库。 |
 | `:app` | `com.ragagent.datasource` | 数据源连接器域：外部知识源（Notion/Feishu/Yuque/RSS/IMA/GitLab 等）的抓取、游标推进、 同步编排与数据源配置面。 |

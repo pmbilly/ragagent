@@ -9186,6 +9186,90 @@
    "status": "done",
    "infrastructure": true,
    "notes": "组外基础设施例外（WP3d-3 定目标）；组外基础设施最终态（保留）"
+  },
+  {
+   "legacy": {
+    "method": "GET",
+    "path": "/api/admin/v1/system/passports"
+   },
+   "targets": [
+    {
+     "method": "GET",
+     "path": "/api/admin/v1/system/passports",
+     "group": "admin"
+    }
+   ],
+   "domain": "customer",
+   "controller": "PassportAdminController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：平台风控按标识哈希查护照"
+  },
+  {
+   "legacy": {
+    "method": "PUT",
+    "path": "/api/admin/v1/system/passports/{id}/status"
+   },
+   "targets": [
+    {
+     "method": "PUT",
+     "path": "/api/admin/v1/system/passports/{id}/status",
+     "group": "admin"
+    }
+   ],
+   "domain": "customer",
+   "controller": "PassportAdminController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：平台风控启停护照"
+  },
+  {
+   "legacy": {
+    "method": "POST",
+    "path": "/api/open/v1/passports/delete"
+   },
+   "targets": [
+    {
+     "method": "POST",
+     "path": "/api/open/v1/passports/delete",
+     "group": "open"
+    }
+   ],
+   "domain": "customer",
+   "controller": "PassportOpenController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：宿主平台级注销（API Key full-access）"
+  },
+  {
+   "legacy": {
+    "method": "POST",
+    "path": "/api/v1/embed/{channelId}/passports/delete"
+   },
+   "targets": [
+    {
+     "method": "POST",
+     "path": "/api/v1/embed/{channelId}/passports/delete",
+     "group": "visitor"
+    }
+   ],
+   "domain": "customer",
+   "controller": "EmbedPassportController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：客户自助注销（默认关闭）"
   }
  ]
 }

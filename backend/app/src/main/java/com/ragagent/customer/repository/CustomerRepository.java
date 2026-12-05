@@ -2,6 +2,7 @@ package com.ragagent.customer.repository;
 
 import com.ragagent.customer.domain.Customer;
 import com.ragagent.customer.mapper.CustomerMapper;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.springframework.stereotype.Repository;
@@ -28,6 +29,12 @@ public class CustomerRepository {
     /** 按主键查有效客户（带租户限定）。 */
     public Customer findActiveById(Long tenantId, Long id) {
         return mapper.findActiveById(tenantId, id);
+    }
+
+    /** 跨租户列举某个 passport 名下的有效客户（系统通道）。 */
+    @IgnoreTenant(purpose = "平台级注销列举自然人在全部租户的客户档案")
+    public List<Customer> listActiveByPassport(Long passportId) {
+        return mapper.listActiveByPassport(passportId);
     }
 
     /** 管理面分页：状态为空表示不过滤，最近创建在前。 */

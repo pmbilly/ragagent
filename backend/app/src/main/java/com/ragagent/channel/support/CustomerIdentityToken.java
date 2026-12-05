@@ -16,7 +16,11 @@ import java.time.OffsetDateTime;
  *   <li>{@code sub} = 宿主域内稳定用户 id（必填，1–128 字符，无控制字符）；</li>
  *   <li>{@code iat}/{@code exp} 必填：{@code exp} 未过期，且 {@code exp - iat ≤ 300} 秒，
  *       {@code iat} 最多比当前时间晚 60 秒（时钟偏差容忍）；</li>
- *   <li>{@code iss} 可选（宿主自定义）；{@code jti} 不校验（断言不进浏览器，无需防重放）；</li>
+ *   <li>{@code iss} 可选（宿主身份域/品牌方；缺省由客户域回落 {@code tenant:<tenantId>}，
+ *       显式给出时同一 issuer 下跨租户共享 passport）；</li>
+ *   <li>{@code phone} + {@code phone_country_code} 可选（区号纯数字 1–8 位；<b>只给号码
+ *       不给区号按缺失处理</b>，不猜默认国家）；{@code email} 可选；</li>
+ *   <li>{@code jti} 不校验（断言不进浏览器，无需防重放）；</li>
  *   <li>{@code name}（可选展示名，超 255 忽略）、{@code picture}（可选头像，须 http(s) 且
  *       ≤500 字符，否则忽略）；</li>
  *   <li>密钥字节：控制台展示的密钥串**原样按 UTF-8 取字节**，不做 base64 解码。</li>
@@ -45,6 +49,9 @@ public final class CustomerIdentityToken {
     private static final int MAX_SUBJECT_LENGTH = 128;
     private static final int MAX_NAME_LENGTH = 255;
     private static final int MAX_PICTURE_LENGTH = 500;
+    private static final int MAX_ISSUER_LENGTH = 128;
+    private static final int MAX_PHONE_LENGTH = 32;
+    private static final int MAX_EMAIL_LENGTH = 255;
 
     private CustomerIdentityToken() {
     }
@@ -65,6 +72,8 @@ public final class CustomerIdentityToken {
         lifetime_too_long,
         /** sub 缺失/空白/超长/含控制字符。 */
         invalid_subject,
+        /** iss 超长或含控制字符（显式声明的身份域不合规）。 */
+        invalid_issuer,
         /** 渠道为 anonymous 模式（调用方 L4 消费；本类不判定）。 */
         mode_anonymous
     }
@@ -79,8 +88,9 @@ public final class CustomerIdentityToken {
         }
     }
 
-    /** 断言载荷：宿主用户 id 与可选展示信息（忽略型 claim 不合法时为空串）。 */
-    public record Payload(String subject, String displayName, String avatar) {
+    /** 断言载荷：宿主用户 id、可选展示信息与可选身份事实（忽略型 claim 不合法时为空串）。 */
+    public record Payload(String subject, String displayName, String avatar,
+                          String issuer, String phoneCountryCode, String phone, String email) {
     }
 
     /** 校验结果：payload 与 rejection 恰有一个非空。 */
@@ -156,7 +166,14 @@ public final class CustomerIdentityToken {
         if (subject.isEmpty() || subject.length() > MAX_SUBJECT_LENGTH || hasControlChars(subject)) {
             return Verification.reject(Rejection.invalid_subject);
         }
-        return Verification.of(new Payload(subject, displayName(claims), avatar(claims)));
+        // ⑥ iss：可选；显式给出时必须合规（不合规拒绝，而不是回落租户域——那会把用户写进另一个身份空间）
+        String issuer = claims.path("iss").asText("").trim();
+        if (!issuer.isEmpty()
+                && (issuer.length() > MAX_ISSUER_LENGTH || hasControlChars(issuer))) {
+            return Verification.reject(Rejection.invalid_issuer);
+        }
+        return Verification.of(new Payload(subject, displayName(claims), avatar(claims),
+                issuer, countryCode(claims), phone(claims), email(claims)));
     }
 
     private static Rejection rejectionOf(Hs256Jws.Failure failure) {
@@ -190,6 +207,25 @@ public final class CustomerIdentityToken {
         String picture = str(claims.get("picture"));
         boolean http = picture.startsWith("http://") || picture.startsWith("https://");
         return http && picture.length() <= MAX_PICTURE_LENGTH ? picture : "";
+    }
+
+    /** 手机号 claim：trim 后 ≤32 且无控制字符，否则按缺失（归一化在客户域做）。 */
+    private static String phone(JsonNode claims) {
+        String phone = str(claims.get("phone")).trim();
+        return phone.length() <= MAX_PHONE_LENGTH && !hasControlChars(phone) ? phone : "";
+    }
+
+    /** 区号 claim：trim 后 ≤8 且无控制字符，否则按缺失。 */
+    private static String countryCode(JsonNode claims) {
+        String code = str(claims.get("phone_country_code")).trim();
+        return code.length() <= 8 && !hasControlChars(code) ? code : "";
+    }
+
+    /** 邮箱 claim：≤255、含 @、无控制字符，否则按缺失。 */
+    private static String email(JsonNode claims) {
+        String email = str(claims.get("email")).trim();
+        return email.length() <= MAX_EMAIL_LENGTH && email.indexOf('@') > 0
+                && !hasControlChars(email) ? email : "";
     }
 
     private static String str(JsonNode value) {

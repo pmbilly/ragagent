@@ -13,8 +13,9 @@ import java.time.OffsetDateTime;
  * 也让 C 端专属字段（配额、IM 绑定）不污染员工表。</p>
  *
  * <h2>唯一性</h2>
- * <p>{@code (kind, identifier)} 在未软删的行上唯一：同一宿主用户在同租户无论从哪个渠道进来，
- * 都归到同一条 passport，从而复用同一份客户档案与记忆。</p>
+ * <p>唯一性落在标识子表 {@link PassportIdentifier}：同一 issuer 下同一标识只对应一条 passport，
+ * 同一自然人的多个标识（宿主 sub / 手机号 / 邮箱）挂在同一条 passport 上，从而复用客户档案与记忆。
+ * 本表的 {@code identifier} 是 legacy 列（迁移前 {@code tenantId:subject} 明文），新行为不透明占位。</p>
  *
  * <h2>落库行为</h2>
  * <ul>
@@ -43,6 +44,9 @@ public class Passport {
     private String credentialHash;
 
     private String status;
+
+    /** 签发方/身份域：{@code tenant:<tenantId>} 或宿主自定义 {@code iss}；legacy 行为空串。 */
+    private String issuer;
 
     private OffsetDateTime createdAt;
 
@@ -88,6 +92,14 @@ public class Passport {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getIssuer() {
+        return issuer;
+    }
+
+    public void setIssuer(String issuer) {
+        this.issuer = issuer;
     }
 
     public OffsetDateTime getCreatedAt() {

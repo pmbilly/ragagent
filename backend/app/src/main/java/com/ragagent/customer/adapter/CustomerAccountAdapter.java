@@ -18,8 +18,8 @@ public class CustomerAccountAdapter implements CustomerAccountPort {
     }
 
     @Override
-    public String ensure(long tenantId, String subject, String displayName, String avatar) {
-        return IdCodec.format(service.ensure(tenantId, subject, displayName, avatar));
+    public String ensure(long tenantId, HostIdentity identity) {
+        return IdCodec.format(service.ensure(tenantId, identity));
     }
 
     @Override
@@ -30,5 +30,10 @@ public class CustomerAccountAdapter implements CustomerAccountPort {
     @Override
     public boolean isActive(long tenantId, String customerId) {
         return service.isActive(tenantId, IdCodec.required(customerId, "customerId"));
+    }
+
+    @Override
+    public SelfDeleteResult deleteSelf(long tenantId, String customerId, String reason) {
+        return service.deleteSelf(tenantId, IdCodec.required(customerId, "customerId"), reason);
     }
 }

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  全局身份标识：D 类系统表，业务查询一律显式 deleted_at IS NULL；
+  BaseMapper 只用于按主键读写（系统通道语义不变）。
+-->
+<mapper namespace="com.ragagent.customer.mapper.PassportIdentifierMapper">
+
+    <sql id="cols">
+        id, passport_id, kind, issuer, country_code, identifier_hash, identifier_enc,
+        display_name_enc, created_at, updated_at, deleted_at
+    </sql>
+
+    <select id="findActive" resultType="com.ragagent.customer.domain.PassportIdentifier">
+        SELECT <include refid="cols"/> FROM passport_identifiers
+        WHERE issuer = #{issuer} AND kind = #{kind} AND country_code = #{countryCode}
+          AND identifier_hash = #{identifierHash} AND deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+    <select id="listActiveByPassport" resultType="com.ragagent.customer.domain.PassportIdentifier">
+        SELECT <include refid="cols"/> FROM passport_identifiers
+        WHERE passport_id = #{passportId} AND deleted_at IS NULL
+        ORDER BY id
+    </select>
+
+    <select id="listActiveByHash" resultType="com.ragagent.customer.domain.PassportIdentifier">
+        SELECT <include refid="cols"/> FROM passport_identifiers
+        WHERE identifier_hash = #{identifierHash} AND deleted_at IS NULL
+        ORDER BY id
+        LIMIT #{limit}
+    </select>
+
+    <update id="softDeleteByPassport">
+        UPDATE passport_identifiers SET deleted_at = #{now}, updated_at = #{now}
+        WHERE passport_id = #{passportId} AND deleted_at IS NULL
+    </update>
+
+</mapper>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""主键写入守卫：自定义 Insert 必须显式携带 id（V1 代理键无 DB 默认）。
+"""主键写入守卫：自定义 Insert 必须显式携带 id（全部迁移的代理键无 DB 默认）。
 
 背景（2026-12-03 实锤）：
   V1 基线把 51 张表的 id 统一成 `bigint NOT NULL` 且**没有 DB 默认值**；应用侧用
@@ -11,7 +11,7 @@
 判据（硬零）：
   R1 扫描 backend/*/src/main 的 Java 与 resources/mapper/**/*.xml 中的
      INSERT/MERGE INTO <table> (<列集>)：
-     目标表在 V1 里 id 无 DB 默认，而列集不含 id → 红。
+     目标表在全部迁移（V1 起）里 id 无 DB 默认，而列集不含 id → 红。
      列集里出现常量/动态拼接（如 "(" + COLS + ")"）无法静态判定 → 跳过；
      XML 的 <include refid> 会先展开（同文件内），无法解析的保持原样并跳过。
      注解 SQL 迁 XML 后本守卫必须继续有效——只扫 Java 会让 R1 静默失明。
@@ -22,16 +22,16 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-BASELINE = ROOT / "build/generated-migrations/V1__baseline.sql"
+VERSIONED = sorted((ROOT / "migrations/versioned").glob("V*.sql"))
 BACKEND = ROOT / "backend"
 MAPPER_ROOT = ROOT / "backend/app/src/main/resources/mapper"
 
 CONSTRAINT_HEADS = {"primary", "constraint", "foreign", "unique", "key", "check", "index"}
 
 
-def v1_id_columns() -> dict[str, bool]:
+def id_columns() -> dict[str, bool]:
     """table -> id 列是否有 DB 默认（identity/serial/default/nextval）。缺 id 列的表不登记。"""
-    sql = re.sub(r"--[^\n]*", "", BASELINE.read_text(encoding="utf-8"))
+    sql = "\n".join(re.sub(r"--[^\n]*", "", p.read_text(encoding="utf-8")) for p in VERSIONED)
     out: dict[str, bool] = {}
     for m in re.finditer(r"CREATE\s+TABLE\s+(?:public\.)?(\w+)\s*\((.*?)\n\);", sql, re.S | re.I):
         name = m.group(1).lower()
@@ -116,10 +116,10 @@ def scan_mapper_xml(id_tables: dict[str, bool], findings: list[str]) -> None:
 
 
 def main() -> int:
-    if not BASELINE.is_file():
-        print(f"✗ 找不到 V1 基线：{BASELINE}")
+    if not VERSIONED:
+        print("✗ 找不到迁移脚本：migrations/versioned/V*.sql")
         return 1
-    id_tables = v1_id_columns()
+    id_tables = id_columns()
     findings: list[str] = []
     files = [p for p in BACKEND.rglob("*.java") if "/src/main/" in p.as_posix()]
     for path in sorted(files):

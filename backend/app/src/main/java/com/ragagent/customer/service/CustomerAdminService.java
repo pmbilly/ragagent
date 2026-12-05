@@ -1,17 +1,12 @@
 package com.ragagent.customer.service;
 
-import com.ragagent.audit.api.AuditAction;
-import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.customer.api.CustomerActivityPort;
-import com.ragagent.customer.api.CustomerMemoryErasurePort;
 import com.ragagent.customer.api.CustomerMemoryStatsPort;
-import com.ragagent.customer.api.CustomerSessionErasurePort;
 import com.ragagent.customer.domain.Customer;
 import com.ragagent.customer.domain.Passport;
 import com.ragagent.customer.repository.CustomerRepository;
 import com.ragagent.customer.repository.PassportRepository;
 import com.ragagent.framework.persistence.IdCodec;
-import com.ragagent.framework.tenant.TenantContext;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -35,25 +30,19 @@ public class CustomerAdminService {
 
     private final CustomerRepository customerRepository;
     private final PassportRepository passportRepository;
-    private final CustomerMemoryErasurePort memoryErasurePort;
     private final CustomerMemoryStatsPort memoryStatsPort;
     private final CustomerActivityPort activityPort;
-    private final CustomerSessionErasurePort sessionErasurePort;
-    private final AuditWritePort auditWritePort;
+    private final CustomerLifecycleService lifecycleService;
 
     public CustomerAdminService(CustomerRepository customerRepository, PassportRepository passportRepository,
-                                CustomerMemoryErasurePort memoryErasurePort,
                                 CustomerMemoryStatsPort memoryStatsPort,
                                 CustomerActivityPort activityPort,
-                                CustomerSessionErasurePort sessionErasurePort,
-                                AuditWritePort auditWritePort) {
+                                CustomerLifecycleService lifecycleService) {
         this.customerRepository = customerRepository;
         this.passportRepository = passportRepository;
-        this.memoryErasurePort = memoryErasurePort;
         this.memoryStatsPort = memoryStatsPort;
         this.activityPort = activityPort;
-        this.sessionErasurePort = sessionErasurePort;
-        this.auditWritePort = auditWritePort;
+        this.lifecycleService = lifecycleService;
     }
 
     /** 分页结果。 */
@@ -120,34 +109,15 @@ public class CustomerAdminService {
     }
 
     /**
-     * 删除客户：擦记忆 → 软删会话与消息 → 软删客户 → 写审计。
+     * 删除客户：擦记忆 → 软删会话与消息 → 软删客户 → 写注销留痕 + 审计。
      *
      * <p>顺序刻意如此：任何一步抛错都会让客户保留，可重试；客户行软删放在最后，
-     * 保证"看不见的客户"其数据一定已经清干净。</p>
+     * 保证"看不见的客户"其数据一定已经清干净。删除语义在 {@link CustomerLifecycleService}。</p>
      */
     public DeleteOutcome delete(long tenantId, long id) {
         Customer customer = requireOwned(tenantId, id);
-        String formattedId = IdCodec.format(customer.getId());
-        long memories = memoryErasurePort.eraseAll(tenantId, formattedId);
-        int sessions = sessionErasurePort.deleteSessions(tenantId, formattedId);
-        customerRepository.softDelete(tenantId, id, OffsetDateTime.now());
-        auditWritePort.logBestEffort(new AuditWritePort.AuditRecord(
-                tenantId,
-                nullToEmpty(TenantContext.currentUserId()),
-                nullToEmpty(TenantContext.currentRole()),
-                AuditAction.CUSTOMER_DELETED,
-                "customer",
-                formattedId,
-                "",
-                "",
-                "",
-                "success",
-                "{\"memoriesErased\":" + memories + ",\"sessionsDeleted\":" + sessions + "}"));
-        return new DeleteOutcome(memories, sessions);
-    }
-
-    private static String nullToEmpty(String value) {
-        return value == null ? "" : value;
+        CustomerLifecycleService.DeleteOutcome outcome = lifecycleService.deleteCustomer(customer);
+        return new DeleteOutcome(outcome.memoriesErased(), outcome.sessionsDeleted());
     }
 
     private Customer requireOwned(long tenantId, long id) {
