@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  IM ↔ 客户绑定：A 类租户表，SQL 不手写 tenant_id（TenantLine 注入 + RLS 兜底）；
+  软删显式 deleted_at IS NULL。
+-->
+<mapper namespace="com.ragagent.customer.mapper.ImCustomerBindingMapper">
+
+    <select id="findActive" resultType="com.ragagent.customer.domain.ImCustomerBinding">
+        SELECT id, tenant_id, platform, openid, customer_id, bound_at, deleted_at
+        FROM im_customer_bindings
+        WHERE platform = #{platform} AND openid = #{openid} AND deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+    <update id="softDelete">
+        UPDATE im_customer_bindings SET deleted_at = #{now}
+        WHERE customer_id = #{customerId} AND platform = #{platform} AND openid = #{openid}
+          AND deleted_at IS NULL
+    </update>
+
+</mapper>

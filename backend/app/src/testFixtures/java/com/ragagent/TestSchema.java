@@ -889,6 +889,23 @@ public final class TestSchema {
                 "erased_memories BIGINT NOT NULL DEFAULT 0," +
                 "deleted_sessions INTEGER NOT NULL DEFAULT 0," +
                 "created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+        // IM ↔ 客户绑定（V8）：绑定码只存哈希、一次使用。
+        jdbc.execute("CREATE TABLE IF NOT EXISTS im_customer_bindings (" +
+                "id BIGINT PRIMARY KEY," +
+                "tenant_id BIGINT NOT NULL," +
+                "platform VARCHAR(32) NOT NULL," +
+                "openid VARCHAR(255) NOT NULL," +
+                "customer_id BIGINT NOT NULL," +
+                "bound_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP," +
+                "deleted_at TIMESTAMP WITH TIME ZONE)");
+        jdbc.execute("CREATE TABLE IF NOT EXISTS im_binding_codes (" +
+                "id BIGINT PRIMARY KEY," +
+                "tenant_id BIGINT NOT NULL," +
+                "customer_id BIGINT NOT NULL," +
+                "code_hash VARCHAR(64) NOT NULL," +
+                "expires_at TIMESTAMP WITH TIME ZONE NOT NULL," +
+                "used_at TIMESTAMP WITH TIME ZONE," +
+                "created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         // embed_channels（迁移 000060 全列）
         jdbc.execute("CREATE TABLE IF NOT EXISTS embed_channels (" +
                 "id BIGINT PRIMARY KEY," +
@@ -1061,6 +1078,8 @@ public final class TestSchema {
         // embed 管理面 + im channels 清单面
         jdbc.execute("DELETE FROM im_channels");
         // C 端客户域
+        jdbc.execute("DELETE FROM im_binding_codes");
+        jdbc.execute("DELETE FROM im_customer_bindings");
         jdbc.execute("DELETE FROM customer_deletions");
         jdbc.execute("DELETE FROM passport_identifiers");
         jdbc.execute("DELETE FROM customers");

@@ -52,6 +52,8 @@
 | DELETE | `/api/admin/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
 | GET | `/api/admin/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
 | PUT | `/api/admin/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
+| POST | `/api/admin/v1/customers/{id}/im-bindings/code` | ADMIN | `CustomerImBindingController` |
+| DELETE | `/api/admin/v1/customers/{id}/im-bindings/{platform}/{openid}` | ADMIN | `CustomerImBindingController` |
 | GET | `/api/admin/v1/datasource` | VIEWER | `DataSourceController` |
 | POST | `/api/admin/v1/datasource` | ADMIN | `DataSourceController` |
 | GET | `/api/admin/v1/datasource/logs/{logId}` | VIEWER | `DataSourceController` |

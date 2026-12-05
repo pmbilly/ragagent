@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-03",
  "note": "Task 0 机器盘点：source=annotation 的条目与 MapperSqlAnnotationsTest 双向对账；迁移后改 source 或删除条目，基线不得空转。",
- "total": 358,
+ "total": 363,
  "statements": [
   {
    "id": "com.ragagent.agentmanagement.mapper.CustomAgentMapper#getByIdAndTenant",
@@ -7342,6 +7342,85 @@
    "tests": [],
    "pgEvidence": [],
    "migrationTask": "V7 顾客身份地基"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.ImCustomerBindingMapper#findActive",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/ImCustomerBindingMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "im_customer_bindings"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V8 IM 绑定"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.ImCustomerBindingMapper#softDelete",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/ImCustomerBindingMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "im_customer_bindings"
+   ],
+   "shape": [
+    "soft_delete"
+   ],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V8 IM 绑定"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.ImBindingCodeMapper#findByHash",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/ImBindingCodeMapper.java",
+   "source": "xml",
+   "kind": "Select",
+   "tables": [
+    "im_binding_codes"
+   ],
+   "shape": [],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V8 IM 绑定"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.ImBindingCodeMapper#markUsed",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/ImBindingCodeMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "im_binding_codes"
+   ],
+   "shape": [],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V8 IM 绑定"
+  },
+  {
+   "id": "com.ragagent.customer.mapper.ImBindingCodeMapper#expireUnused",
+   "domain": "customer",
+   "file": "backend/app/src/main/java/com/ragagent/customer/mapper/ImBindingCodeMapper.java",
+   "source": "xml",
+   "kind": "Update",
+   "tables": [
+    "im_binding_codes"
+   ],
+   "shape": [],
+   "length": 150,
+   "tests": [],
+   "pgEvidence": [],
+   "migrationTask": "V8 IM 绑定"
   }
  ],
  "removedStatements": [

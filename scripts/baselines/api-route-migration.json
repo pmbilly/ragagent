@@ -9270,6 +9270,48 @@
    "action": "migrate",
    "status": "done",
    "notes": "新增路由（无 legacy）：客户自助注销（默认关闭）"
+  },
+  {
+   "legacy": {
+    "method": "POST",
+    "path": "/api/admin/v1/customers/{id}/im-bindings/code"
+   },
+   "targets": [
+    {
+     "method": "POST",
+     "path": "/api/admin/v1/customers/{id}/im-bindings/code",
+     "group": "admin"
+    }
+   ],
+   "domain": "customer",
+   "controller": "CustomerImBindingController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：签发 IM 绑定码"
+  },
+  {
+   "legacy": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/customers/{id}/im-bindings/{platform}/{openid}"
+   },
+   "targets": [
+    {
+     "method": "DELETE",
+     "path": "/api/admin/v1/customers/{id}/im-bindings/{platform}/{openid}",
+     "group": "admin"
+    }
+   ],
+   "domain": "customer",
+   "controller": "CustomerImBindingController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：IM 解绑"
   }
  ]
 }

@@ -17,6 +17,9 @@ final class CustomerAdminRoutePolicies {
         rbac.addRule("GET", "/api/admin/v1/customers/*", TenantRole.ADMIN, false);
         rbac.addRule("PUT", "/api/admin/v1/customers/*", TenantRole.ADMIN, false);
         rbac.addRule("DELETE", "/api/admin/v1/customers/*", TenantRole.ADMIN, false);
+        // IM 绑定：签发绑定码 / 解绑（跨段路径，放在 /customers/* 之后不影响首命中）
+        rbac.addRule("POST", "/api/admin/v1/customers/*/im-bindings/code", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/customers/*/im-bindings/*/*", TenantRole.ADMIN, false);
 
         // 平台风控：护照查询与启停（仅系统管理员，租户角色再高也不放行）
         rbac.addSystemAdminRule("GET", "/api/admin/v1/system/passports");

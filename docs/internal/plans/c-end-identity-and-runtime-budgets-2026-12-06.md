@@ -469,10 +469,10 @@ cd frontend && pnpm run type-check && pnpm test && pnpm run check:api && pnpm ru
 | A3 加密 | done | （本提交） | HMAC-SHA256 + `pid:v1:` AES-GCM；等价类/跨国不撞/密文随机可还原 8 条单测 | 见 §10 偏差 D3 |
 | A4 注销 | done | （本提交） | 租户级留痕 + 平台级跨租户注销；宿主 open 端点；embed 自助端点默认 403；H2 单测覆盖两级留痕 | 见 §10 偏差 D5/D6 |
 | A5 风控 | done | （本提交） | passport status 在 ensure/isActive/findProfile 生效；平台查询/启停端点 + sysadmin 规则；停用文案 7 语种 | — |
-| B1 IM 主体隔离 | | | | |
-| B2 IM 绑定 | | | | |
-| B3 文件入库关闭 | | | | |
-| B4 隔离断言 | | | | |
+| B1 IM 主体隔离 | done | （批 B 提交） | 四处主体统一 `ImPrincipals`；同租户两 openid → 两个 memory subject（H2 单测） | — |
+| B2 IM 绑定 | done | （批 B 提交） | V8 两表 + 客户域端口/服务/管理端点 + IM `绑定 <code>` 指令；`customer:<id>` 主体接管绑定后的 IM 记忆 | 见 §10 偏差 D8/D9 |
+| B3 文件入库关闭 | done | （批 B 提交） | 附件异步入库路径与两个扩展名白名单常量删除；附件仍作本轮问答上下文 | 见 §10 偏差 D10 |
+| B4 隔离断言 | done | （批 B 提交） | 守卫 M3 假设修正 + M4（记忆端点不得收主体参数）；`CustomerRow` 字段集断言 | 见 §10 偏差 D11 |
 | C1 访客限流 | | | | |
 | C2 Token 预算 | | | | |
 | FAQ 免调（已移除） | 不做 | — | 用户 2026-12-06 拍板去掉；现状与重启要点见 D15 | 后续产品项 |
@@ -489,3 +489,8 @@ cd frontend && pnpm run type-check && pnpm test && pnpm run check:api && pnpm ru
 | D5 | 宿主 open 注销的 issuer 固定映射 `tenant:<API Key 租户>`；自定义 `iss` 宿主本批无法自助注销 | 仓内没有租户级 issuer 配置，新增跨域端口超出本批；默认 issuer（绝大多数宿主不签 `iss`）不受影响。后续可加 `tenants.customer_config.issuer` + auth→customer 端口。 |
 | D6 | embed 自助注销按配置开关实现完整链路（默认 403），未只留空壳 | 全链路成本低（复用平台注销），且避免"开启开关后不可用"的假能力。 |
 | D7 | `/api/open/v1/passports/delete` 的 snake JWT claim `phone_country_code` 计入 `check-json-key-case` 基线 | 属宿主签名断言的外部协议面（OIDC `phone_number` 命名族），非自有 DTO。 |
+
+| D8 | B2 绑定表由**客户域**持有（`customer` 属主），渠道域经 `ImBindingPort` 访问 | 表里是 customer_id 与绑定码，写属主是客户域；渠道只做指令入口，避免渠道直写客户表。 |
+| D9 | 绑定码唯一索引按方案保持全局 `code_hash`；签发冲突重试，查询天然按 TenantLine 收敛租户 | 方案原文如此；1e6 码空间 + 10 分钟过期 + 单次使用，碰撞重试即可。 |
+| D10 | B3 不新增"知识库入库已关闭"回执 | 附件仍被解析为本轮问答上下文（与 console/widget 一致），回执会误导用户以为附件不可用；D11 的实质是"不入 KB"，已由删除写入路径兑现。 |
+| D11 | B4 的 `CustomerMemoryIsolationIT` 以 H2 行为/字段集测试替代，未新建真 PG HTTP IT | 现有 `PostgresTenantIsolationIT` 已覆盖 RLS 矩阵；全应用上下文 + PG + MockMvc 的启动面显著大于本批收益。行为断言（主体隔离、字段集、无按 passport 查客户端点）均在 H2 层钉死。 |

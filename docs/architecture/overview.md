@@ -26,7 +26,7 @@ graph TD
 | `:model-runtime` | 26 家 LLM provider、Embedding / Rerank 客户端、模型上下文装配、抽取、Ollama | framework | `com.ragagent.{embedding,llm,modelcontext,modelruntime,rerank}`（24 个子包） |
 | `:retrieval-engine` | 三种启用向量/检索后端、混合检索融合、重排管线、索引写入 | framework · model-runtime | `com.ragagent.retrieval.*`（20 个子包） |
 | `:agent-engine` | ReAct 循环、工具注册表、技能、上下文压缩、预算与转向 | framework · model-runtime | `com.ragagent.agentengine.*`（13 个子包） |
-| `:app` | 17 个业务域；72 个业务控制器；持久层；应用入口与全局装配；只出不进 | 全部 | `com.ragagent` 根包、`config` 与 17 个业务域包根（342 个子包） |
+| `:app` | 17 个业务域；73 个业务控制器；持久层；应用入口与全局装配；只出不进 | 全部 | `com.ragagent` 根包、`config` 与 17 个业务域包根（342 个子包） |
 
 三条设计原则：
 
@@ -128,7 +128,7 @@ graph TD
 | `audit` / `customer` / `favorite` / `initialization` / `memory` / `vectorstore` | 各 1 | 各自单面 |
 | `agenttools` | 0 | 无独立 HTTP 面（内部工具能力） |
 
-合计 72 个业务控制器。域的完整清单：`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch`。
+合计 73 个业务控制器。域的完整清单：`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch`。
 
 ## 模块名与包名不完全对应（刻意）
 

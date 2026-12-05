@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  IM 绑定码：A 类租户表，SQL 不手写 tenant_id（TenantLine 注入 + RLS 兜底）。
+-->
+<mapper namespace="com.ragagent.customer.mapper.ImBindingCodeMapper">
+
+    <select id="findByHash" resultType="com.ragagent.customer.domain.ImBindingCode">
+        SELECT id, tenant_id, customer_id, code_hash, expires_at, used_at, created_at
+        FROM im_binding_codes
+        WHERE code_hash = #{codeHash}
+        LIMIT 1
+    </select>
+
+    <update id="markUsed">
+        UPDATE im_binding_codes SET used_at = #{now}
+        WHERE id = #{id} AND used_at IS NULL
+    </update>
+
+    <update id="expireUnused">
+        UPDATE im_binding_codes SET used_at = #{now}
+        WHERE customer_id = #{customerId} AND used_at IS NULL
+    </update>
+
+</mapper>

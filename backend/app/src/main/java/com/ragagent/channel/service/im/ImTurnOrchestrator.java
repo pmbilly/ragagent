@@ -31,7 +31,6 @@ import com.ragagent.framework.stream.StreamManager;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
-import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
 import com.ragagent.knowledge.api.parser.DocReaderParsePort;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -41,6 +40,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -81,7 +81,9 @@ public class ImTurnOrchestrator {
     final ImTurnStopService stopService;
     /** 消息入口闸门：去重与限流（两张进程内回落表由本类独占）。 */
     final ImInboundGuard inboundGuard;
-    /** IM ↔ 知识库域接面：命令的 KB/检索读取 + 附件异步入库。 */
+    /** IM 绑定入口（端口可缺席：裁剪部署不装配客户域）。 */
+    private ImCustomerBindings customerBindings;
+    /** IM ↔ 知识库域只读接面：命令的 KB/检索读取（附件不入库）。 */
     final ImKnowledgeBridge knowledgeBridge;
     /** 渠道运行时：adapter 注册表 + 生命周期 + 选主/配置广播。 */
     final ImChannelRuntime channelRuntime;
@@ -107,7 +109,6 @@ public class ImTurnOrchestrator {
             ImOutboundFormatter outboundFormatter,
             ImInboundGuard inboundGuard,
             ObjectProvider<DocReaderParsePort> docReaders,
-            ObjectProvider<KnowledgeContentWritePort> knowledgeServices,
             @Value("${im.workers:5}") int workers,
             @Value("${im.max-queue:50}") int maxQueue,
             @Value("${im.max-per-user:3}") int maxPerUser,
@@ -127,11 +128,11 @@ public class ImTurnOrchestrator {
         this.qaQueue.start();
         this.stopService = new ImTurnStopService(store, qaQueue, inflight, () -> streamManagerRef);
         this.inboundGuard = inboundGuard;
-        this.knowledgeBridge = new ImKnowledgeBridge(knowledgeServices);
+        this.knowledgeBridge = new ImKnowledgeBridge();
         this.streamPipeline = new ImStreamPipeline(qaRequests, sessionQaPort, outboundFormatter,
                 stopService, this::runFallbackNonStream, eventBusFactory);
         this.qaRunner = new ImQaRunner(qaRequests, attachmentPreparer, outboundFormatter,
-                stopService, knowledgeBridge, streamPipeline, eventBusFactory);
+                stopService, streamPipeline, eventBusFactory);
         this.channelRuntime = new ImChannelRuntime(channels, channelStates, qaQueue,
                 store, pubSub, this::handleMessage);
         ImCommandSet.registerDefaults(this.cmdRegistry,
@@ -160,8 +161,8 @@ public class ImTurnOrchestrator {
     /**
      * IM 消息总入口：去重 → 限长 → 适配器解析 → 限流 → 空消息提示 → 会话解析 →
      * 命令分派 → QA 排队。全程绑定渠道租户的合成身份
-     * （"system-<tenantID>" 合成用户 + viewer 最小权限——
-     * 组织共享 KB 的解析要求非空 UserID）。
+     * （{@code im_user:<platform>:<openid>} + viewer 最小权限——
+     * 组织共享 KB 的解析要求非空 UserID；按 openid 隔离保证记忆不串人）。
      */
     public void handleMessage(IncomingMessage msg, String channelId) {
         TenantContextSnapshot previous =
@@ -173,9 +174,7 @@ public class ImTurnOrchestrator {
         if (TenantContext.currentTenantId() == null) {
             // 回调线程无认证上下文——绑渠道租户（QA 管线的仓库查询要求租户在上下文）。
             long tid = channelTenantIdOrThrow(channelId);
-            TenantContext.set(tid, new TenantContext.Principal(
-                    TenantContext.PrincipalTypes.IM_USER, "system-" + tid),
-                    "viewer", false, "system-" + tid, false);
+            ImPrincipals.bind(tid, msg.platform, msg.userId);
         }
         if (msg.messageId != null && !msg.messageId.isEmpty() && inboundGuard.isDuplicate(msg.messageId)) {
             log.info("[IM] Skipping duplicate message: {}", msg.messageId);
@@ -214,10 +213,18 @@ public class ImTurnOrchestrator {
         String threadId = ImTypes.SESSION_MODE_THREAD.equals(channel.getSessionMode())
                 ? msg.threadId : "";
 
-        boolean isCommand = cmdRegistry.isRegistered(msg.content);
+        boolean isBind = customerBindings != null && customerBindings.looksLike(msg.content);
+        boolean isCommand = cmdRegistry.isRegistered(msg.content) || isBind;
         if (!isCommand && !inboundGuard.rateLimitAllow(ImInboundGuard.makeRateKey(channelId, msg.userId, msg.chatId, threadId))) {
             log.warn("[IM] Rate limited: channel={} user={} chat={}", channelId, msg.userId, msg.chatId);
             sendReplyQuiet(adapter, msg, new ReplyMessage("您的消息发送过于频繁，请稍后再试。", false, true));
+            return;
+        }
+
+        if (isBind) {
+            String status = customerBindings.bind(channel.getTenantId(), msg.platform,
+                    msg.userId, msg.content);
+            sendReplyQuiet(adapter, msg, new ReplyMessage(bindReply(status), false, true));
             return;
         }
 
@@ -268,6 +275,8 @@ public class ImTurnOrchestrator {
         String userKey = ImFormat.makeUserKey(channelId, msg.userId, msg.chatId, threadId);
         QaQueue.QaRequest req = new QaQueue.QaRequest(userKey, msg);
         ImQaTask task = new ImQaTask(msg, session, agent, adapter, channel, channelId, userKey);
+        task.bindCustomer(customerBindings == null ? ""
+                : customerBindings.customerId(tenantId, msg.platform, msg.userId));
         task.bind(req);
         req.attach(task);
         try {
@@ -279,6 +288,18 @@ public class ImTurnOrchestrator {
         }
     }
 
+
+    /** 绑定指令回执：只回状态，不泄露客户身份。 */
+    private static String bindReply(String status) {
+        return switch (status == null ? "" : status) {
+            case "ok" -> "绑定成功，本 IM 账号将与客户账号共用记忆。";
+            case "not_found" -> "绑定码无效，请在控制台重新生成。";
+            case "expired" -> "绑定码已过期，请在控制台重新生成。";
+            case "used" -> "绑定码已被使用，请重新生成。";
+            case "already_bound" -> "该 IM 账号已绑定其他客户，请先在控制台解绑。";
+            default -> "绑定功能未启用。";
+        };
+    }
 
     /** 空消息的提示语（按原始消息类型给出指引）。 */
     record EmptyHint(String hint, boolean present) {
@@ -372,10 +393,10 @@ public class ImTurnOrchestrator {
         stopService.unbindInflight(userKey);
     }
 
-    /** 附件异步入库。实现见 {@link ImKnowledgeBridge#ingestAttachmentToKnowledgeBase}。 */
-    void ingestAttachmentToKnowledgeBase(ImChannelEntity channel,
-            ImAttachmentPreparer.Prepared prepared) {
-        knowledgeBridge.ingestAttachmentToKnowledgeBase(channel, prepared);
+    /** 绑定入口走 setter 注入：构造器参数面已满（队列/运行时/解析器显式装配）。 */
+    @Autowired(required = false)
+    public void setCustomerBindings(ImCustomerBindings bindings) {
+        this.customerBindings = bindings;
     }
 
     private volatile StreamManager streamManagerRef;

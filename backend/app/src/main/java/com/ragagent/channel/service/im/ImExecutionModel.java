@@ -28,7 +28,7 @@ final class ImInflightEntry {
 /** QA 输入束（qaRequest 的业务字段 + 在途登记句柄）。 */
 record ImQaAttach(IncomingMessage msg, SessionView session, AgentLookup.AgentView agent,
         Adapter adapter, ImChannelEntity channel, String channelId, String userKey,
-        ImInflightEntry inflight) {
+        String customerId, ImInflightEntry inflight) {
 }
 
 record ImQaOutcome(String answer, Exception error) {
@@ -44,6 +44,8 @@ final class ImQaTask {
     final ImChannelEntity channel;
     final String channelId;
     final String userKey;
+    /** 绑定的客户 id（空串 = 未绑定，主体按 openid 隔离）。 */
+    private String customerId = "";
 
     ImQaTask(IncomingMessage msg, SessionView session, AgentLookup.AgentView agent,
             Adapter adapter, ImChannelEntity channel, String channelId, String userKey) {
@@ -64,11 +66,20 @@ final class ImQaTask {
         this.queueReq = r;
     }
 
+    void bindCustomer(String id) {
+        this.customerId = id == null ? "" : id;
+    }
+
+    String customerId() {
+        return customerId;
+    }
+
     long tenantId() {
         return channel.getTenantId();
     }
 
     ImQaAttach attach(ImInflightEntry entry) {
-        return new ImQaAttach(msg, session, agent, adapter, channel, channelId, userKey, entry);
+        return new ImQaAttach(msg, session, agent, adapter, channel, channelId, userKey,
+                customerId, entry);
     }
 }

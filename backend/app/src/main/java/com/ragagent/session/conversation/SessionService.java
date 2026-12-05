@@ -115,7 +115,10 @@ public class SessionService {
         String type = principal.type();
         return switch (type) {
             // IM 用户的会话由渠道托管；只要确实带着渠道平台就放行。
-            case TenantContext.PrincipalTypes.IM_USER ->
+            // 绑定客户（CUSTOMER 主体）同样由渠道托管：imPlatform 只由 IM 链路服务端写入，
+            // 挂件客户态不带它，因此不会放大挂件的读面。
+            case TenantContext.PrincipalTypes.IM_USER,
+                 TenantContext.PrincipalTypes.CUSTOMER ->
                     imPlatform != null && !imPlatform.trim().isEmpty();
             // API 主体只能读**自己这个 owner** 名下的 API 会话。
             case TenantContext.PrincipalTypes.API_TENANT,

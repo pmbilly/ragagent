@@ -45,10 +45,10 @@ class SchemaBaselineContractTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     /** 当前物理表数：5 张 JobRunr 系统表 + {@code job_outbox}；{@code flyway_schema_history} 不计入。 */
-    private static final int APP_TABLE_COUNT = 64;
+    private static final int APP_TABLE_COUNT = 66;
 
-    /** 含 {@code tenant_id} 的表为 55 张。 */
-    private static final int TENANT_TABLE_COUNT = 55;
+    /** 含 {@code tenant_id} 的表为 57 张。 */
+    private static final int TENANT_TABLE_COUNT = 57;
 
     /** 允许 {@code tenant_id IS NULL} 的平台内置语义表。 */
     private static final Set<String> NULLABLE_TENANT_TABLES =

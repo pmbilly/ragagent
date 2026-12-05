@@ -41,6 +41,19 @@ class MemoryCustomerSubjectTest {
         assertThat(MemoryScopes.resolve().subjectId()).isEqualTo("embed_visitor:visitor-9");
     }
 
+
+    @Test
+    void imUsersInSameTenantGetDistinctSubjects() {
+        bind(TenantContext.PrincipalTypes.IM_USER, "slack:U-1");
+        String first = MemoryScopes.resolve().subjectId();
+        bind(TenantContext.PrincipalTypes.IM_USER, "slack:U-2");
+        String second = MemoryScopes.resolve().subjectId();
+
+        assertThat(first).isEqualTo("im_user:slack:U-1");
+        assertThat(second).isEqualTo("im_user:slack:U-2");
+        assertThat(first).isNotEqualTo(second);
+    }
+
     @Test
     void customerSubjectIsTrimmedAndRejectsBlank() {
         bind(TenantContext.PrincipalTypes.CUSTOMER, "  cus-2  ");

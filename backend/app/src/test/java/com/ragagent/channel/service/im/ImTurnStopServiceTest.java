@@ -112,7 +112,7 @@ class ImTurnStopServiceTest {
         SessionView session = new SessionView();
         session.setId("sess-1");
         ImQaAttach attach = new ImQaAttach(null, session, null, null,
-                channel("1", "user"), "1", "ch1:u1:c1", entry);
+                channel("1", "user"), "1", "ch1:u1:c1", "", entry);
 
         ops.bindInflight(attach, "msg-9");
 

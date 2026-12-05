@@ -39,6 +39,7 @@
    "im_channel_sessions",
    "embed_channels"
   ],
+
   "session": [
    "sessions",
    "messages",
@@ -57,6 +58,8 @@
   "customer": [
    "customers",
    "customer_deletions",
+   "im_binding_codes",
+   "im_customer_bindings",
    "passport_identifiers",
    "passports"
   ],

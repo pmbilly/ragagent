@@ -6,7 +6,7 @@
 ## 统计
 
 - 域内（可评估内联）：**13**
-- 域间（解耦）：**45**
+- 域间（解耦）：**46**
 - 装配点实现（不参与内联判定）：**6**
 - 跨模块（必要）：**7**
 
@@ -43,13 +43,14 @@
 | `GlobalFileServicePort` | `GlobalFileServiceAdapter` | backend/app | session | 域间（解耦） |
 | `GrepChunkQueryPort` | `GrepChunkQueryAdapter` | backend/app | session | 域间（解耦） |
 | `HybridSearchPort` | `HybridSearchService` | backend/retrieval-engine | knowledge、session | 跨模块（必要） |
+| `ImBindingPort` | `ImBindingAdapter` | backend/app | channel、customer | 域间（解耦） |
 | `KnowledgeBaseBatchQueryPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
 | `KnowledgeBaseCatalogPort` | `KnowledgeBaseCatalogAdapter` | backend/app | agentmanagement | 域间（解耦） |
 | `KnowledgeBaseQueryPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
 | `KnowledgeBaseReadPort` | `KnowledgeBaseReadAdapter` | backend/app | datasource、initialization、session | 域间（解耦） |
 | `KnowledgeBaseWritePort` | `KnowledgeBaseWriteAdapter` | backend/app | datasource、initialization | 域间（解耦） |
 | `KnowledgeBatchQueryPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
-| `KnowledgeContentWritePort` | `KnowledgeContentWriteAdapter` | backend/app | channel、datasource、session | 域间（解耦） |
+| `KnowledgeContentWritePort` | `KnowledgeContentWriteAdapter` | backend/app | datasource、session | 域间（解耦） |
 | `KnowledgeDeletePort` | `KnowledgeDeleteAdapter` | backend/app | datasource、session | 域间（解耦） |
 | `KnowledgeDocumentQueryPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
 | `KnowledgeEntryReadPort` | `KnowledgeEntryReadAdapter` | backend/app | session | 域间（解耦） |

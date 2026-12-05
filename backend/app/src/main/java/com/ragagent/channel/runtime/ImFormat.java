@@ -310,14 +310,6 @@ public final class ImFormat {
         return parts[parts.length - 1].toLowerCase();
     }
 
-    /** 文件消息入库支持的扩展名。 */
-    public static final java.util.Set<String> SUPPORTED_KB_FILE_EXTS = java.util.Set.of(
-            "pdf", "txt", "docx", "doc",
-            "md", "markdown",
-            "png", "jpg", "jpeg", "gif",
-            "csv", "xlsx", "xls",
-            "pptx", "ppt");
-
     /** IM 平台标识 → Knowledge.Channel 常量。 */
     public static String imPlatformToChannel(String platform) {
         switch (platform == null ? "" : platform.toLowerCase(java.util.Locale.ROOT)) {

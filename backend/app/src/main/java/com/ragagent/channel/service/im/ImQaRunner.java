@@ -34,19 +34,17 @@ final class ImQaRunner {
     private final ImAttachmentPreparer attachmentPreparer;
     private final ImOutboundFormatter outboundFormatter;
     private final ImTurnStopService stopService;
-    private final ImKnowledgeBridge knowledgeBridge;
     private final ImStreamPipeline streamPipeline;
     private final EventBusFactory eventBusFactory;
 
     ImQaRunner(ImQaRequests qaRequests,
             ImAttachmentPreparer attachmentPreparer, ImOutboundFormatter outboundFormatter,
-            ImTurnStopService stopService, ImKnowledgeBridge knowledgeBridge,
+            ImTurnStopService stopService,
             ImStreamPipeline streamPipeline, EventBusFactory eventBusFactory) {
         this.qaRequests = qaRequests;
         this.attachmentPreparer = attachmentPreparer;
         this.outboundFormatter = outboundFormatter;
         this.stopService = stopService;
-        this.knowledgeBridge = knowledgeBridge;
         this.streamPipeline = streamPipeline;
         this.eventBusFactory = eventBusFactory;
     }
@@ -55,9 +53,7 @@ final class ImQaRunner {
 
     void executeQARequest(ImQaTask task) {
         // 队列 worker 是独立虚拟线程：租户上下文必须显式携带。
-        TenantContext.set(task.tenantId(), new TenantContext.Principal(
-                TenantContext.PrincipalTypes.IM_USER, "system-" + task.tenantId()),
-                "viewer", false, "system-" + task.tenantId(), false);
+        ImPrincipals.bind(task.tenantId(), task.msg.platform, task.msg.userId, task.customerId());
         QaQueue.QaRequest req = task.queueReq();
         ImInflightEntry entry = new ImInflightEntry(req, () -> {
             req.cancel();
@@ -86,8 +82,6 @@ final class ImQaRunner {
                         new ReplyMessage("❌ 无法读取此附件，请重试或改用文字描述。", false, true));
                 return;
             }
-            // 附件异步入渠道绑定的知识库（后台工作，无用户可见通知）
-            knowledgeBridge.ingestAttachmentToKnowledgeBase(attach.channel(), prepared);
             boolean streamDisabled = "full".equals(attach.channel().getOutputMode());
 
             if (streamDisabled) {
@@ -242,12 +236,9 @@ final class ImQaRunner {
             complete.countDown();
         });
 
-        // 租户上下文：IM 回调无 JWT——显式注入合成身份
-        // （"system-<tenantID>" + TenantContext.IM_USER principal）。
+        // 租户上下文：IM 回调无 JWT——显式注入按 openid 隔离的合成身份。
         long imTenant = attach.channel().getTenantId();
-        TenantContext.set(imTenant, new TenantContext.Principal(
-                TenantContext.PrincipalTypes.IM_USER, "system-" + imTenant), "viewer",
-                false, "system-" + imTenant, false);
+        ImPrincipals.bind(imTenant, attach.msg().platform, attach.msg().userId, attach.customerId());
         try {
             QaRequestPayload qaReq = qaRequests.buildIMQARequest(session, attach.msg().content,
                     assistantMsg.getId(), userMsg.getId(), agent, attach.msg().quote, attach.inflight());

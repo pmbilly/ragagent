@@ -90,11 +90,9 @@ final class ImStreamPipeline {
         // 在途登记：跨实例 /stop 的 IDs 映射 + stop watcher（与 runQA 路径同款）
         stopService.bindInflight(attach, assistantMsg.getId());
 
-        // 租户上下文（同 runQA）。
+        // 租户上下文（同 runQA）：按平台 openid 隔离主体。
         long tenantId = attach.channel().getTenantId();
-        TenantContext.set(tenantId, new TenantContext.Principal(
-                TenantContext.PrincipalTypes.IM_USER, "system-" + tenantId), "viewer",
-                false, "system-" + tenantId, false);
+        ImPrincipals.bind(tenantId, msg.platform, msg.userId, attach.customerId());
         try {
             QaRequestPayload qaReq = qaRequests.buildIMQARequest(session, msg.content,
                     assistantMsg.getId(), userMsg.getId(), agent, msg.quote, attach.inflight());
@@ -176,9 +174,7 @@ final class ImStreamPipeline {
         assistantMsg.setCompleted(true);
         // 落库需要租户上下文（上面的 finally 已清空），这里重设并在结束时清理；
         // 否则助手消息存不进内容，下一轮读历史时为空。
-        TenantContext.set(tenantId, new TenantContext.Principal(
-                TenantContext.PrincipalTypes.IM_USER, "system-" + tenantId), "viewer",
-                false, "system-" + tenantId, false);
+        ImPrincipals.bind(tenantId, msg.platform, msg.userId, attach.customerId());
         try {
             sessionQaPort.updateMessage(assistantMsg);
         } catch (Exception e) {

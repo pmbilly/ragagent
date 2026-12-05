@@ -52,6 +52,12 @@ public final class AuditAction {
     /** 平台风控启停护照：details 带 from / to / reason。 */
     public static final String PASSPORT_STATUS_CHANGED = "passport.status_changed";
 
+    /** IM 账号绑定客户档案：details 带 platform。 */
+    public static final String CUSTOMER_IM_BOUND = "customer.im_bound";
+
+    /** IM 账号解绑：details 带 platform。 */
+    public static final String CUSTOMER_IM_UNBOUND = "customer.im_unbound";
+
     // ── embed 渠道密钥（EmbedSsoSecretService / 管理面） ──────────────
 
     /** 轮换 SSO 签名密钥：details 带 graceSeconds / droppedPrevious。 */
