@@ -114,6 +114,8 @@ export function useEmbedBridge(channelId: Ref<string>) {
   /** 当前访问者身份（空 customerId = 匿名）；required 模式匿名时挂件显示登录态。 */
   const viewerCustomerId = ref('')
   const viewerDisplayName = ref('')
+  /** 客户头像（SSO picture claim 落库；空串 = 不渲染）。 */
+  const viewerAvatar = ref('')
   /** 渠道要求登录而当前匿名（config.authMode === 'required' 且票未绑客户）。 */
   const loginRequired = ref(false)
 
@@ -220,6 +222,7 @@ export function useEmbedBridge(channelId: Ref<string>) {
         const previousCustomer = viewerCustomerId.value
         viewerCustomerId.value = viewer?.customerId || ''
         viewerDisplayName.value = viewer?.displayName || ''
+        viewerAvatar.value = viewer?.avatar || ''
         if (previousCustomer && previousCustomer !== viewerCustomerId.value) {
           writeStoredSession(id, null)
           sessionId.value = ''
@@ -419,6 +422,7 @@ export function useEmbedBridge(channelId: Ref<string>) {
       sessionSig.value = ''
       viewerCustomerId.value = ''
       viewerDisplayName.value = ''
+      viewerAvatar.value = ''
       bootstrapped = false
     })
 
@@ -479,6 +483,7 @@ export function useEmbedBridge(channelId: Ref<string>) {
     hostContext,
     viewerCustomerId,
     viewerDisplayName,
+    viewerAvatar,
     loginRequired,
     ensureSession,
     selectSession,

@@ -32,6 +32,14 @@
           :variant="chatLoadingHistory ? 'conversation' : bootVariant"
         />
         <template v-else>
+        <!-- 登录客户头像：匿名不带该元素（空串），不改变原有头部占位 -->
+        <img
+          v-if="!heroHeader && viewerAvatar"
+          class="embed-header__viewer"
+          :src="viewerAvatar"
+          :alt="viewerDisplayName || ''"
+          :title="viewerDisplayName || ''"
+        />
         <!-- 头像与标题淡入淡出：hero 态（欢迎屏）不需要它们，但切换不能瞬变 -->
         <Transition name="header-fade">
           <span v-if="!heroHeader" class="embed-header__badge" :style="badgeStyle">
@@ -232,6 +240,8 @@ const {
   restoringSession,
   hostContext,
   loginRequired,
+  viewerDisplayName,
+  viewerAvatar,
   ensureSession,
   selectSession,
   startNewSession,
@@ -651,6 +661,16 @@ watch(headerTitle, (title) => {
     &:hover {
       color: var(--td-brand-color);
     }
+  }
+
+  /* 登录客户头像：只在有值时出现，尺寸小于 agent 徽标以免抢主视觉 */
+  &__viewer {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--td-component-stroke);
   }
 
   &__title {

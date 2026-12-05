@@ -28,6 +28,7 @@
 - **P3-5 ES 仓库点检**：482 行构成表见 §11.1.1；最大内聚簇 108 行、移出后仍 ~374 行，bulk/查询面已在 `IndexWriter`(319)/`SearchClient`(157) ⇒ 不满足三判据，**登记不拆**。
 - **P3-6 chunks/by-id 404**：复现证据——dev 库 agent 会话 assistant 消息 `knowledge_references=[]`（同租户 quick-answer classic 路径有 4~5 条且 `id` 就是 chunkId）；前端 `citationMarkdown` 注释已说明文档级标记必须经 refs 解析到真实 chunkId。修法：新增 `session/conversation/ToolResultReferenceExtractor`，从 `search_results`/`grep_results`/`knowledge_chunks_list` 提取引用（id=`chunkId`，FAQ 取 `faqId`，同时保留 `knowledgeId`），按 id 去重并入消息引用并补发 references 事件；桥接层只加一处收口调用。回归：`AgentStreamBridgeTest` 新增 3 条（chunkId+FAQ 映射 / 跨工具去重 / citations 关闭丢弃），14/14 绿；相关契约测试 116/116 绿。embed chunks 端点既有 `emb-pub-chunk-ok/404/403` 金片覆盖“带 chunkId → 200+内容”。
 - **P3-7 审计展示名**：UI 已存在（平台 `SystemAuditLog`、租户 `TenantMembers` 审计 tab、KB 活动流）。`AuditLogItemVo` 增可选 `actorDisplayName`（`NON_EMPTY`，既有 15 键字节不变）。展示名走 D25 端口反转：`audit.api.AuditActorLookupPort`（audit 声明）+ `auth.adapter.AuditActorLookupAdapter`（auth 实现，username→email 回退），避免 `audit ⇄ auth` 包级环；解析下沉 `AuditActorNameResolver`（一页一次批量 IN，目录失败降级空表）。前端三处优先展示 `actorDisplayName`，顺带修 `TenantMembers` 的 `actor_userId` snake/camel 混用。验收：Audit 定向 21/21、审计相关契约 63/63、前端 861 + `check:api` + type-check 绿；OpenAPI 快照语义 diff 仅新增 `actorDisplayName`。
+- **P3-8 客户头像**：后端 `/viewer` 与 `EmbedViewer` 类型本已带 `avatar`（方案 F-10 的“无消费面”已过时）。本批在 `useEmbedBridge` 增 `viewerAvatar`（identity reset 同步清空），挂件头部在非 hero 态按 `<img :src>` 渲染（空串不占位，`alt/title` 用 displayName），未新增外链放行。验收：前端 862 + type-check + build 绿；source 守卫钉住“只走 img src、不得 v-html”。
 
 ## 🚩 2026-12-05 P1-1 Sa-Token 执行（分支 `v0.12.5`）
 

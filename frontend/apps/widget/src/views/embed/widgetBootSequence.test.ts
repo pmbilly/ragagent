@@ -27,6 +27,12 @@ test('首帧不再转圈：静态段直接按 localStorage 画骨架', () => {
   assert.match(html, /eb-boot-welcome[\s\S]*eb-intro-avatar/, '无会话时画迎宾骨架（含头像占位）')
 })
 
+test('登录客户头像只在有值时渲染，且必须走 img src', () => {
+  assert.match(page, /v-if="!heroHeader && viewerAvatar"/)
+  assert.match(page, /:src="viewerAvatar"/)
+  assert.doesNotMatch(page, /v-html[^>]*viewerAvatar/, '头像不得走 v-html')
+})
+
 test('宿主遮罩只画转圈，并在静态骨架就绪时立即交接', () => {
   assert.match(html, /type: 'shell_ready'/, '嵌入页解析出静态骨架后要立刻通知宿主')
   assert.match(widget, /case 'shell_ready':[\s\S]{0,80}hideBootShield\(\)/)
