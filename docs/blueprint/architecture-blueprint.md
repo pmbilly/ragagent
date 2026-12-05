@@ -3,7 +3,7 @@
 > **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
 
 **日期**：2026-11-09
-**状态**：待审批
+**状态**：待审批 → 第一阶段已执行完毕，终态对账见 §11（2026-12-05）
 **来源**：与用户的需求讨论（本次会话），参考工程 furnace-framework、infra-aia-customer、bff-aia-cms、furnace-framework-doc/standards/three-layer-arch.md
 
 # 1. 目的
@@ -99,6 +99,8 @@
 | D25 | 跨域读取 | 一律走属主域的 `api`，下级域需要上级数据时由上级实现下级声明的 Provider | 只读 QueryRepository 跨域 join：Modulith 看不到 SQL 依赖，表结构变更穿透到其他域；数据库视图：多一层 schema 契约，工具链都看不到 |
 | D26 | MCP 协议客户端 | 官方 Java SDK `mcp-core` 的同步客户端，前提是半天验证通过：每一跳 SSRF 校验与按用户身份注入 OAuth 令牌都能接入 | 继续自研：要自行补齐取消通知、`list_changed`、进度、结构化输出、断线续传，并跟进每版协议 |
 | D27 | OAuth 客户端 | 后台 OIDC 登录与 MCP 授权共用 Nimbus `oauth2-oidc-sdk` | 两处各自手写：同一套协议步骤写两遍，共 6,000 余行 |
+
+> D1~D27 的执行终态与偏差裁决见 §11.2（2026-12-05）。
 
 ## 4.3 分阶段
 
@@ -207,6 +209,8 @@ contract 解散后的归属：
 | 基础域 | tenant、auth、system、storage、model、vectorstore、websearch、audit | system 吸收 initialization |
 | 业务域 | knowledge、wiki、datasource、agent、mcp、memory、favorite、customer、channel、moderation、lead、handoff | agent 即现 agentmanagement；channel 合并现 im 与 embedchannel；后四个为新域 |
 | 编排域 | session、agenttools | 会话问答编排知识、Agent、客户、内容安全；agenttools 为 Agent 工具的实现 |
+
+> 域模型终态为 17 域，与上表的三处差异（knowledge.wiki 内嵌 / tenant+system 并入 auth / initialization 独立）终裁见 §11.3。
 
 新增 C 端域，均为【第二阶段】：
 
@@ -497,6 +501,8 @@ spike 中可复用的结论保留：model-runtime 流终态是两帧 done，先�
 
 # 7. 验收标准
 
+> **终态对账（2026-12-05）**：八条逐条结论与证据见 §11.1；其中 #6 判据修订见 §11.2 ADR-A，#7 为 ADR-B 附带，#8 见 ADR-B。
+
 1. 仓库中不存在 contract 模块，主码无 Ops、Support、Helper、Facade 后缀类。
 2. 主码无 `@RequestBody String`、无 Go 兼容工具方法。
 3. app 主码无手写 `tenant_id` 查询条件，所有租户表开启行级安全，并有跨租户访问被拒的测试。retrieval-engine 中服务于索引的谓词例外，见第 6 节第 3 步。
@@ -534,3 +540,102 @@ spike 中可复用的结论保留：model-runtime 流终态是两帧 done，先�
 4. Spring Boot 3.5 与 Jackson 2 已无开源安全补丁。需要自行跟踪 Spring、Jackson、Tomcat 的 CVE 并升级补丁版本，或购买商业支持。
 5. 阻塞工具在客户端断开后会继续跑到结束，现有引擎与 agentscope 都如此。断连只降级为无头监控，不触发取消。需要"断连即停"的工具要自行实现协作取消，本次不改变现有行为。
 6. 托管 PostgreSQL 对 PGroonga 的支持因云厂商而异，AWS RDS 的扩展清单中没有 PGroonga。SaaS 部署若计划使用托管数据库，需先核实目标云厂商，否则改用自建 PostgreSQL。
+
+# 11. 第一阶段执行终态（2026-12-05）
+
+> 本章是对 §7 验收标准与 §4.2 设计决策的 **dated 终态对账**（2026-12-05），不重写 §1~§10 的历史快照叙述。所有读数均为当日实跑；后续批次变化以各自提交说明与 `docs/internal/HANDOFF.md` 台账为准。
+
+## 11.1 验收对账（§7 八条）
+
+**当日基线**（2026-12-05，分支 `v0.12.6` 起点）：`mvn -B clean verify` BUILD SUCCESS，app 4707/0/0/1、framework 236、model-runtime 299（跳 1）、retrieval-engine 158、agent-engine 168；`scripts/run-guards.sh` 64 守卫全绿；真 PG IT failsafe 44/0/0/0 + 租户报告硬门槛 20+9；前端 861 + type-check + check:api + build；`ci-smoke` 绿。
+
+| # | 终态 | 证据要点 |
+|---|---|---|
+| 1 | 达成 | `backend/` 五模块（framework/model-runtime/retrieval-engine/agent-engine/app）无 `contract` 模块；主码 `Ops/Support/Helper/Facade` 后缀类 **0**（2026-12-05 实测）；8 个 Support 改名 `8429e5b86`、14 个 Ops 改名 `3037c86ae`；ArchUnit 四后缀禁令无白名单 `92fe963bf` |
+| 2 | 达成 | 主码 `rawBody`/`trimGo`/`GoJsonBindError` **0**（2026-12-05 实测）；`orGoZero→orZeroTime` `2b56e3d71`；同族 Go 助手（`parseGoDuration*`/`isGoBlank`/`formatGoFloatF` 等）清理 `eb3a4f18e` |
+| 3 | 达成 | 手写租户谓词批 `fab7ab0d9`（`legacyStatements` 199→0）；V1 57 表 `ENABLE ROW LEVEL SECURITY` + 69 条 `CREATE POLICY`；跨租户拒绝 PG IT 20 + 租户报告硬门槛 20+9 持续在门（2026-12-05 读数 failsafe 44/0/0/0） |
+| 4 | 达成（双态登记） | 十位业务码 + `app-messages` 919 键 × 7 语种 + `messages` 31 键；en-US 为默认手写源，其余 6 语种机器初稿；**工程完成 ≠ 发布完成**（人工校对未完成，口径见 `docs/internal/plans/error-i18n-baseline/proofing-status.md`） |
+| 5 | 达成 | `frontend/packages/api-client/src/schema.d.ts` 由 `backend/app/src/test/resources/contracts/openapi-snapshot.json` 生成；`check:api` 逐字对拍；46 条动态叶子类型显式登记（`scripts/baselines/api-type-aliases.baseline.json`） |
+| 6 | 判据修订（ADR-A） | 结构规则由 Spring Modulith 1.4.14 `verify()`（17 域零违例、无 OPEN、无违例基线）+ ArchUnit 1.4.2 承接；64 条 Python 守卫只保留在契约/文档/文本卫生/棘轮面，每条有红态探针；判据从「`check-*.py` 清零」改为「结构规则零 Python 化，其余守卫允许脚本形态」 |
+| 7 | 判据修订（ADR-B 附带） | P0-1 用户 2026-12-04 拍板跳过（检索回归门禁不固化）；质量证据留存：`deploy/search-benchmark` 70 例 × 6 语种对拍，`pgroonga-bigram` keyword recall@10 = 0.906 vs `paradedb-current` 0.578，泰语 0→1.0；端到端冒烟 `ci-smoke` 持续在门 |
+| 8 | 判据修订（ADR-B） | Playwright 界面 e2e 不建（用户 2026-12-04 拍板）；判据改为 API 冒烟（`ci-smoke`）+ 真 PG IT（failsafe 44 + 租户报告硬门槛 20+9）+ 检索离线基准记录；修订理由：录制对象（旧系统）已不存在，原文判据失效 |
+
+## 11.2 设计决策终态与 ADR 追记
+
+D1~D27 一张终态表（“达成”=按原选落地；“修订”=经用户拍板改形态；“偏离/简化”=未按原选落地且保留登记）。需要展开的决策以 ADR-A~M 追记，其余只给一行终态与指针。
+
+| 编号 | 决策点 | 蓝图原选 | 落地终态 | 证据/指针 |
+|---|---|---|---|---|
+| D1 | 线格式 | 全面放开 REST 重设计 | 达成：396 条路由迁移台账全 `done`；主码零 Go 兼容壳 | `scripts/baselines/api-route-migration.json` |
+| D2 | 多语言范围 | 前后端可见文案全部多语言，提示词一套 | 达成：7 语种；错误资源 919+31 键；提示词单套 | §11.1 #4 |
+| D3 | 开场问题与欢迎语 | 多语言结构，缺失回落 default | **偏离**：`questionSuggestions.starters.items` 为单语言字符串列表，未建多语言结构；欢迎语同为单语言 | `AgentConfigJson`/`AgentSuggestedQuestions` |
+| D4 | 租户形态 | SaaS 与私有部署共用代码 | 达成：部署形态由环境区分，无代码分叉 | `deploy/` |
+| D5 | 隔离机制 | 租户插件自动注入 + RLS 兜底 | 达成：`TenantLineInnerInterceptor` + V1 57 表 RLS | `V1__baseline.sql`、`fab7ab0d9` |
+| D6 | 库级隔离 | 按部署形态，大客户单独部署 | 达成（部署策略；无动态分库代码） | `docs/` 部署文档 |
+| D7 | 基础设施 | 按 furnace 设计重写 Boot 3 版 | 达成：Boot 3.5.16 + Modulith 1.4.14 + ArchUnit 1.4.2 | `pom.xml` |
+| D8 | 模块结构 | 引擎 Maven 模块 + 域包 + Modulith；contract 解散 | 达成：五模块；17 域；`contract` 不存在 | `BusinessApplicationModulesVerifyTest` |
+| D9 | 文档解析 | fork WeKnora docreader 进仓、OCR 并入、自建镜像钉版本 | **偏离**：仓库仅 `docreader/docreader.proto`；prod compose 仍 `wechatopenai/weknora-docreader:latest`；本批用户明确排除修复（见 §11.3） | `deploy/docker-compose.prod.yml:51` |
+| D10 | 前端拆分 | console 与 widget 两个应用 | 达成：`frontend/apps/{console,widget}` + `packages/` | `frontend/` |
+| D11 | 后端拆分 | 一个 jar，部署分 api/worker 两种角色 | **简化**：单 jar 成立；未拆 api/worker 进程，后台任务由 `JOBRUNR_WORKER_ENABLED` 控制同进程 JobRunr worker | `application.yml` |
+| D12 | 营销形态 | 被动应答 | 达成（产品范围；无主动触达代码） | 蓝图 2.2 |
+| D13 | 转人工 | 渠道原生接待 + 第三方客服 | 未实现（第二阶段） | 蓝图 4.3 |
+| D14 | 域内分层 | 参照 infra-aia-customer 包约定 | 达成：`controller/service/repository/domain/api` 等包约定 | 各域包结构 |
+| D15 | 对象模型 | 两条边界，BO 按需 | 达成：HTTP VO 与域对象两界；无全链 VO→BO→Entity | 各域 `controller/vo` 与 `api` |
+| D16 | Boot/Jackson | 3.5.16 + Jackson 2（BOM 2.21.4） | 达成：Boot 3.5.16，Jackson 2 由 BOM 管理 | `pom.xml` |
+| D17 | 检索引擎 | pgvector/ES/Milvus 三上线，其余 6 停用迁入 | 达成：9 引擎包；3 注册上线，6 停用不注册 | `EngineTypes`/`VectorStoreEngineCatalog` |
+| D18 | PG 关键词检索 | PGroonga 替换 ParadeDB | 达成：`ragagent/postgres:17-pgvector-pgroonga`；基准见 §11.1 #7 | `deploy/search-benchmark` |
+| D19 | 后台任务 | PostgreSQL 存储，JobRunr 开源版 | **修订（ADR-H）**：OSS 的 SQL Storage 不加入 Spring 事务，改为事务性 outbox + JobRunr 投递 | V4/V5、HANDOFF JR-1/JR-2 |
+| D20 | 认证与权限 | Sa-Token | 达成（ADR-M）：1.46.0 双 StpLogic，不引 starter，V6 删 `auth_tokens` | `sa-token-migration-2026-11-22.md` §10 |
+| D21 | 客户身份范围 | 全平台统一身份，passport+customer | 达成：passport/customer 表与端点；控制台客户管理页在 | `TenantCustomers.vue`、V1 |
+| D22 | 表结构 | 重新设计新 V1 基线 | 达成：57 表单一 V1（51 bigint 代理键 + 6 复合键） | `V1__baseline.sql` |
+| D23 | 分阶段 | 一阶段纯重构，界面零变化；删引擎为唯一例外 | 达成：阶段一完成；停用引擎按 D17 为“迁入停用”而非删除 | §11.1 |
+| D24 | Agent 循环 | 保留自研 agent-engine | 达成：agent-engine 保留，41 项能力清单未删 | 蓝图 5.10.1 |
+| D25 | 跨域读取 | 一律走属主域 `api`/Provider | 达成：跨域 `.domain.` 实体 import 0；`owner` 档 0 | `check-domain-contracts.py` |
+| D26 | MCP 客户端 | 官方 Java SDK（前提：每跳 SSRF + OAuth 注入） | **修订（ADR-I）**：spike 否定，退回自研；cancelled 已补齐 20/20 | `docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md` |
+| D27 | OAuth 客户端 | Nimbus `oauth2-oidc-sdk` | **修订（ADR-J）**：当前无适用 JOSE 流程；P2 实现 OIDC code exchange/discovery 时采用 | `2026-12-05-nimbus-oidc-assessment.md` |
+
+**ADR-A（修订验收 #6）**：结构边界由 Spring Modulith 1.4.14 `verify()`（17 域零违例、无 OPEN、无 `:: *`、无违例基线）+ ArchUnit 1.4.2 承接；64 条 Python 守卫只管契约/文档/文本卫生/棘轮，每条有红态探针。判据从「`check-*.py` 清零」改为「结构规则零 Python 化；其余守卫允许脚本形态」。
+
+**ADR-B（修订验收 #8，#7 附带）**：Playwright 界面 e2e 不建（用户拍板 2026-12-04）。一阶段验收判据改为：API 冒烟（`ci-smoke`）+ 真 PG IT（failsafe 44 + 租户报告硬门槛 20+9）+ 检索离线基准记录。修订理由：录制对象（旧系统）已不存在，原文判据失效；用户已裁决。P0-1（检索回归门禁固化）同步跳过，离线 benchmark 保留。
+
+**ADR-C：pnpm 翻案，回归蓝图选型**（2026-12-05 用户拍板）：5.9 原选 pnpm；FS-S0 落 npm workspaces 属无正式裁决的漂移。本批 P3-11 迁回 pnpm（锁文件/补丁机制/CI/Dockerfile 同步），完成后偏离清零，本 ADR 退化为回归记录并回填执行 SHA。
+
+**ADR-D：MapStruct 全量翻案，回归蓝图选型**（2026-12-05 用户拍板）：5.9/D14 原选 MapStruct（与 furnace 一致）。本批 P3-12 把 12 目录 30 类 1,845 行手写装配全量迁 `@Mapper`；验收红线=VO 不变⇒金片/OpenAPI 零漂移。完成后偏离清零并回填执行 SHA。
+
+**ADR-E：自研分布式锁代 Redisson**（引用 `docs/internal/plans/p1-lock-cache-events-decisions-2026-12-04.md` ADR-LK-0，重评条件在案）。
+
+**ADR-F：两级缓存不立项**（同文件 ADR-CA-0）。
+
+**ADR-G：Modulith events 不引入**（同文件 ADR-EV-0；任务型提交后动作已由事务性 outbox 覆盖）。
+
+**ADR-H：JobRunr OSS 落地形态为事务性 outbox**（D19 修订：OSS 的 SQL Storage 不加入 Spring 事务〔Pro 功能〕，经用户拍板改为 `job_outbox` 同事务写行 + relay 投递；V3~V5）。
+
+**ADR-I：MCP 官方 SDK 退回自研**（D26 终态；spike 证据：逐跳 SSRF 与 `notifications/cancelled` 不支持，`docs/optimization/spikes/2026-12-04-mcp-java-sdk-spike.md`；cancelled 已在自研客户端补齐 20/20）。
+
+**ADR-J：Nimbus 暂不适用**（D27 终态；OIDC code exchange/discovery 未实现、MCP 无 JWT 校验，当前无可替换的 JOSE 流程；会话 JWS 为 framework 自研 `Hs256Jws`，jjwt 已全删）。**重评路径（2026-12-05 补）**：P2 实现后台 OIDC 登录（code exchange/discovery）时按 D27 直接采用 Nimbus——届时本 ADR 收敛为「前置功能补齐后回归蓝图选型」。
+
+**ADR-K：可观测栈**（§5.9 修订：自维护 otlp-proto 已换官方 `opentelemetry-proto:1.3.2-alpha` jar（1.7 走 protobuf 4.x 不兼容）；维持 Langfuse 装饰器 + Micrometer，不引入全套 OTel SDK）。
+
+**ADR-L：gRPC 去 starter**（net.devh 移除，显式 grpc 1.66.0 四件套直用，`DocReaderClient` 单 channel）。
+
+**ADR-M：Sa-Token 落地形态**（D20 终态：双 StpLogic `web`/`web-refresh`、不引 starter、`sa-token-redis-required` fail-fast 护栏、V6 删 `auth_tokens`；后续 `sa-token-migration-2026-11-22.md` §10）。
+
+## 11.3 偏离与重评条件汇总
+
+**域模型终裁（17 域）**：`blueprint 5.4` 的 phase-1 清单为 19 域（8 基础 + 9 业务 + 2 编排），实际 17 域 = knowledge 吸收 wiki、auth 吸收 tenant+system、initialization 独立成域（原蓝图把 initialization 并入 system）。三处差异均为实现期收敛，不改变依赖方向与公开面；`moderation`/`lead`/`handoff` 仍属第二阶段，不在 17 域内。
+
+| 偏离/缺口 | 现状证据 | 重评触发 |
+|---|---|---|
+| docreader 未 fork 进仓、OCR 未并入、prod 镜像未钉版本 | 仅 `docreader/docreader.proto`；`docker-compose.prod.yml` 用 `wechatopenai/weknora-docreader:latest`；用户 2026-12-05 明确排除本批 | 需要固定解析质量、离线部署或上游 breaking 时 |
+| 开场问题/欢迎语单语言（D3） | `questionSuggestions.starters.items` 为字符串列表 | 多语言租户要求开场问题本地化时（蓝图 4.3 第二阶段） |
+| api/worker 未拆进程（D11） | 单 jar + `JOBRUNR_WORKER_ENABLED` 同进程 worker | 需要独立扩缩容 worker 时 |
+| outbox `dedupe_key` 部分唯一索引只盖 `pending`/`dispatched` | `uq_job_outbox_pending_dedupe`（V5）；HANDOFF §11.1 #23 | 出现实际重复同步问题（修触发层，不改 dedupe 层） |
+| `Hs256Jws.verify` 对缺失 `exp`/`nbf` 放行 | HANDOFF §11.1 #24；当前唯一 verify 消费方 `CustomerIdentityToken` 自补 exp 必填 | 新增 verify 消费方时 |
+| runtime 任务操作端点恒 503、`allowed_actions` 恒空 | HANDOFF §11.1 #25 | 运营需要界面化任务操作且临时 dashboard 不可接受时 |
+| ES/Milvus 不受 RLS 保护 | 蓝图 §10.1 维持；隔离靠 KB 归属校验 | 启用 ES/Milvus 多租户集群或数据敏感度上升时 |
+| Playwright e2e 不建（ADR-B） | 用户 2026-12-04 拍板 | 第二阶段前端重构/新 UI 时重新评估 |
+| 检索回归门禁未固化（P0-1 跳过） | 离线 benchmark 资产保留 | 需要 CI 自动召回守护时 |
+
+## 11.4 第二阶段接手面
+
+第二阶段的范围与优先级见 `docs/internal/plans/blueprint-gap-assessment-and-next-optimization-2026-12-04.md` §8-P2；当前活状态与批次记录以 `docs/internal/HANDOFF.md` 顶部为准。本蓝图不展开二阶段规划。
