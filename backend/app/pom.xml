@@ -352,14 +352,18 @@
       </plugin>
       <!-- 迁移目录就地同步（copy-resources 不删旧文件）⇒ 先清空再拷贝。
            否则「删掉/回退某个迁移」后，陈旧副本仍会被 Flyway 当成待执行脚本应用，
-           造成开发库 schema 与仓库不一致、且再次启动时 validate 失败。 -->
+           造成开发库 schema 与仓库不一致、且再次启动时 validate 失败。
+           prune 绑 generate-resources 而不是 initialize：javadoc mojo 在 verify 分叉项目生命周期
+           跑到 generate-sources 为止，会把 initialize 重跑一遍（目录被删）却不会重跑
+           process-resources 的 sync（目录不回填）。generate-resources 紧邻 sync 之前，
+           正常构建顺序不变，javadoc 分叉也不会再删目录。 -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-clean-plugin</artifactId>
         <executions>
           <execution>
             <id>prune-generated-migrations</id>
-            <phase>initialize</phase>
+            <phase>generate-resources</phase>
             <goals>
               <goal>clean</goal>
             </goals>

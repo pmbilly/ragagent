@@ -14,6 +14,15 @@
 - 完整约定见 [`AGENTS.md`](../../AGENTS.md)；快慢分层见 `docs/24-测试体系与质量门禁.md` §24.9。
 - **不要用 `mvn test` 替代全量门**；fast 档不是交付依据。
 
+## 🚩 2026-12-05 第一阶段关账 + P3 卫生批（分支 `v0.12.6`）
+
+**状态**：进行中。方案：`docs/internal/plans/stage1-closeout-and-p3-hygiene-2026-12-05.md`。
+
+- **P0 基线**：`mvn -B clean verify` app 4707/0/0/1 · framework 236 · model-runtime 299（跳 1）· retrieval 158 · agent 168；64 守卫；前端 type-check 通过。与方案 F-11 完全一致。
+- **DOC-1**（`fbb9bd006`）：蓝图追加 §11 第一阶段终态（§7 八条对账 + D1~D27 终态表 + ADR-A~M + 偏离汇总 + 二阶段指针），并加 4 处 dated 内嵌标注；方案文档同 commit 入库。
+- **P3-1 D-06**：`backend/app/pom.xml` 的 `prune-generated-migrations` 由 `initialize` 改绑 `generate-resources`，消除 javadoc 分叉"重跑 prune、不重跑 sync"导致的目录丢失。验证：两次 `mvn -B clean verify` 结束后 `build/generated-migrations` 均含 V1~V6；verify 后直接 `ci-smoke` 通过、`run-guards.sh` 64 绿。
+- **红线顺带修复**：`836ad5aa3`（docs comments）改了 `V1__baseline.sql` 两行注释，Flyway checksum 由 -379391668 漂到 -2115991921，dev 库 validate 失败；已按 `b3cf132a1` 原文恢复（checksum 与 dev 库一致），单独提交 `56508c62a`（`fix(migrations)`）。
+
 ## 🚩 2026-12-05 P1-1 Sa-Token 执行（分支 `v0.12.5`）
 
 - 用户拍板 GO 后从 `v0.12.4` 开分支执行：`UserTokenService` 双 StpLogic（web 24h / web-refresh 7d）接管 login/refresh/logout/validate；登出/改密/成员移除吊销双逻辑全部会话；refresh 轮换保留 `refresh token is revoked` 文案。
@@ -63,7 +72,7 @@
 - **Boot 3.5.16（BM-1）**：Spring 6.2 方法校验 `getAllValidationResults`→`getParameterValidationResults`；Jackson 2.21 非法 JSON `column 4→1`；OpenAPI 三处中文 description 修正（历史双重编码）并重生成 `schema.d.ts`。
 - **Modulith 1.4.14（BM-2~5）**：`spring-modulith-api` compile / `core` test；ArchUnit 1.3.0→1.4.2；17 域 `@ApplicationModule` + 显式 `allowedDependencies`；公开面 `api`、`wiki`、`runtime`、`support`、`fileserve`；`McpWiring`→`mcp.config`；初始 3086 违例→0。
 - **最终门禁（BM-7）**：`BusinessApplicationModulesVerifyTest` 无过滤 `verify()` + 17 域矩阵/公开面精确断言；三组红态演练（跨域实现、删除 allowedDep、模块环）均红后恢复；最终 `mvn -B clean verify` app **4730/0/0/1**，framework 241、model-runtime 299（跳 1）、retrieval 158、agent-engine 168；62 守卫；前端 861；PG IT 41；冒烟；镜像 jar+迁移。
-- **偏差/后续**：`knowledge.wiki.api` 新增 `wiki` 公开面；ArchUnit 随 Modulith 升 1.4.2；D-06 `mvn clean verify` 末尾 javadoc 分叉会删 `build/generated-migrations`（独立守卫/冒烟前恢复）；D-08 架构测试外网 DTD 偶发超时；D-09 域间契约基线仍 6 条（未整份重写）。
+- **偏差/后续**：`knowledge.wiki.api` 新增 `wiki` 公开面；ArchUnit 随 Modulith 升 1.4.2；D-06 已修（2026-12-05：prune 改绑 `generate-resources`，verify 后目录留存）；D-08 架构测试外网 DTD 偶发超时；D-09 域间契约基线仍 6 条（未整份重写）。
 - **下一步 Sa-Token**：复用已稳定的 auth/customer/channel/session 边界，先盘点 JWT/API Key/RBAC/WebSocket/Embed/IM/租户上下文，再做灰度切换；不得回灌本批。
 
 ## 🚩 2026-12-03 数据访问治理专项（分支 `v0.12.2`）

@@ -14,8 +14,6 @@
 | 冒烟 | `bash scripts/dev/ci-smoke.sh` | 真实 jar；`/health` 200，API 文档默认 404 |
 
 - **不要用 `mvn test` 替代全量门**；fast 档只用于本地迭代，不能作为交付依据。
-- `mvn clean verify` 末尾的 javadoc 分叉会删 `build/generated-migrations`；跑独立冒烟前先执行：
-  `mkdir -p build/generated-migrations && cp migrations/versioned/V*.sql build/generated-migrations/`
 - 改代码后需要重启 dev 后端：`bash scripts/dev/java-server-down.sh && bash scripts/dev/java-server-up.sh`。
 - 未收到明确指令**不要推送、不要发版**；收尾只到本地 commit。
 
