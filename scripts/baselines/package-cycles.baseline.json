@@ -30,5 +30,11 @@
   "common_beans": {},
   "common_persistence": {
     "(mapper/repository 子包)": 0
+  },
+  "package_scc_justification": {
+    "modelruntime.embedding|modelruntime.embedding.provider": "插件模式内聚：父包是 Embedder API 与 EmbedderFactory，子包是各厂商实现；子包反向引用父包共享类型（EmbedQueryContext/EmbedderPooler/EmbeddingHttp/EmbeddingVectors）。R9 头注 2026-10-18 已登记为允许内聚环。把工厂拆出父包会把实现类暴露给装配层，非纯等价卫生收益。",
+    "modelruntime.rerank|modelruntime.rerank.provider": "插件模式内聚：父包是 Reranker API 与 RerankerFactory，子包是各厂商实现；子包反向引用父包共享类型（RankResultCodec/RerankHttp/RerankerConfig）。R9 头注 2026-10-18 已登记为允许内聚环；拆工厂会让装配层直连 provider 包。",
+    "retrieval.engine|retrieval.engine.doris|retrieval.engine.elasticsearch|retrieval.engine.milvus|retrieval.engine.opensearch|retrieval.engine.pgvector|retrieval.engine.qdrant|retrieval.engine.sqlite|retrieval.engine.tencentvectordb|retrieval.engine.weaviate": "插件模式内聚：父包是 EngineFactory/EngineRegistry/共享类型，9 个 engine 子包是各引擎实现；子包反向引用 EngineTypes/RetrieveEngineRepository。R9 头注 2026-10-18 已登记为允许内聚环。解环需把工厂提到新包并改外部装配进口，超出纯等价卫生范畴。",
+    "storage.api|storage.fileserve|storage.provider|storage.service|storage.support": "storage 域内分层内聚：api 是端口面，fileserve/provider/service/support 是实现分层；回边由共享类型 StoragePaths/OpenedFile 造成，二者都在 fileserve 公开面（NamedInterface fileserve）。下沉到 api 会改动 3 个外部域与 15 处 import、并改公开面归属，超出本批纯等价约束。维持基线；若后续 storage 拆 Maven 模块再解。"
   }
 }
