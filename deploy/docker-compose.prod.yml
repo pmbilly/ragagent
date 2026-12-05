@@ -83,6 +83,7 @@ services:
       # 公网地址：把 local:// / resource:// 引用签成可外链的 /r/{token}（IM 发图、对外分享依赖它）
       APP_EXTERNAL_URL: ${APP_EXTERNAL_URL:-}
       SYSTEM_AES_KEY: ${SYSTEM_AES_KEY:?SYSTEM_AES_KEY 未设置}
+      RAGAGENT_IDENTITY_HMAC_KEY: ${RAGAGENT_IDENTITY_HMAC_KEY:?RAGAGENT_IDENTITY_HMAC_KEY 未设置}
       # 会话令牌存 Redis；本项只给 OIDC state 签名，缺省进程内随机
       RAGAGENT_AUTH_OIDC_STATE_SECRET: ${RAGAGENT_AUTH_OIDC_STATE_SECRET:-}
       SPRINGDOC_ENABLED: "false"

@@ -48,6 +48,7 @@ echo "==> smoke: $(basename "$JAR") on :$PORT"
     REDIS_PORT="${REDIS_PORT:-16379}" \
     JWT_SECRET="${JWT_SECRET:-ci-smoke-jwt-secret-0123456789abcdef}" \
     SYSTEM_AES_KEY="${SYSTEM_AES_KEY:-0123456789abcdef0123456789abcdef}" \
+    RAGAGENT_IDENTITY_HMAC_KEY="${RAGAGENT_IDENTITY_HMAC_KEY:-ci-smoke-identity-hmac-key-0123456789}" \
     LOCAL_STORAGE_BASE_DIR="$STORAGE_DIR" \
     RETRIEVE_DRIVER="${RETRIEVE_DRIVER:-}" \
     DOCREADER_ADDR="${DOCREADER_ADDR:-}" \
