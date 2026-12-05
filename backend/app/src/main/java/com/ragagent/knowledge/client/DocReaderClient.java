@@ -10,6 +10,7 @@ import io.grpc.ManagedChannelBuilder;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
+import jakarta.annotation.PreDestroy;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,9 @@ public class DocReaderClient {
     /** blocking/asyncStub 可被 {@link #reconnect} 原子换绑（volatile 保可见性）。 */
     private volatile DocReaderGrpc.DocReaderBlockingStub blocking;
     private volatile DocReaderGrpc.DocReaderStub asyncStub;
+
+    /** 当前 channel：{@link #reconnect} 换绑后旧 channel 必须关闭，否则 event loop 泄漏。 */
+    private volatile ManagedChannel channel;
 
     /** 远端可达性。 */
     private volatile boolean connected;
@@ -75,6 +79,7 @@ public class DocReaderClient {
                 .usePlaintext()
                 .maxInboundMessageSize(64 * 1024 * 1024)
                 .build();
+        this.channel = channel;
         this.blocking = DocReaderGrpc.newBlockingStub(channel);
         this.asyncStub = DocReaderGrpc.newStub(channel);
         // DOCREADER_ADDR 缺省时构造用 localhost:50051 兜底——但连接判据是
@@ -217,6 +222,7 @@ public class DocReaderClient {
      */
     public void reconnect(String addr) {
         synchronized (reconnectLock) {
+            ManagedChannel newChannel = null;
             try {
                 String host = addr;
                 int port = 50051;
@@ -225,21 +231,57 @@ public class DocReaderClient {
                     host = addr.substring(0, idx);
                     port = Integer.parseInt(addr.substring(idx + 1));
                 }
-                ManagedChannel channel = ManagedChannelBuilder.forAddress(host, port)
+                newChannel = ManagedChannelBuilder.forAddress(host, port)
                         .usePlaintext()
                         .maxInboundMessageSize(64 * 1024 * 1024)
                         .build();
-                DocReaderGrpc.DocReaderBlockingStub newBlocking = DocReaderGrpc.newBlockingStub(channel);
+                DocReaderGrpc.DocReaderBlockingStub newBlocking = DocReaderGrpc.newBlockingStub(newChannel);
                 // 探活：真连一次 ListEngines（空 overrides），失败即判定重连失败
                 newBlocking.withDeadlineAfter(5, TimeUnit.SECONDS)
                         .listEngines(Docreader.ListEnginesRequest.newBuilder().build());
+                ManagedChannel old = this.channel;
                 this.blocking = newBlocking;
-                this.asyncStub = DocReaderGrpc.newStub(channel);
+                this.asyncStub = DocReaderGrpc.newStub(newChannel);
+                this.channel = newChannel;
                 this.connected = true;
+                // 旧 channel 只做不阻塞的 graceful 关闭：在途调用收完即止，
+                // 新调用已走新 channel；不关则每次重连泄漏一个 netty event loop。
+                if (old != null && old != newChannel) {
+                    old.shutdown();
+                }
             } catch (RuntimeException e) {
+                // 探活失败的新 channel 同样不能泄漏
+                if (newChannel != null) {
+                    newChannel.shutdown();
+                }
                 throw new IllegalStateException("gRPC connect failed: " + e.getMessage(), e);
             }
         }
+    }
+
+    /**
+     * Bean 销毁钩子：优雅关闭当前 channel（等 5 秒，超时强杀）。
+     * 修复前本类无任何关闭路径——netty event loop 与 socket 随重启累积、无上界。
+     */
+    @PreDestroy
+    public void shutdown() {
+        ManagedChannel current = this.channel;
+        if (current == null || current.isShutdown()) {
+            return;
+        }
+        try {
+            if (!current.shutdown().awaitTermination(5, TimeUnit.SECONDS)) {
+                current.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
+            }
+        } catch (InterruptedException e) {
+            current.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** 测试读口：当前 channel 的生命周期状态断言用。 */
+    ManagedChannel channelForTest() {
+        return channel;
     }
 
     /**

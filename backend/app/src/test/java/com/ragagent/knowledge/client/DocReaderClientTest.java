@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.ragagent.knowledge.config.DocReaderProperties;
 import docreader.DocReaderGrpc;
 import docreader.Docreader;
+import io.grpc.ManagedChannel;
 import io.grpc.Server;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
@@ -29,11 +30,15 @@ import org.junit.jupiter.api.Test;
 class DocReaderClientTest {
 
     private Server server;
+    private Server server2;
 
     @AfterEach
     void stopServer() {
         if (server != null) {
             server.shutdownNow();
+        }
+        if (server2 != null) {
+            server2.shutdownNow();
         }
     }
 
@@ -95,6 +100,52 @@ class DocReaderClientTest {
                 .hasMessageContaining("missing meta");
     }
 
+    @Test
+    @DisplayName("Bean 销毁：channel 被关闭（修复前无任何关闭路径，event loop 泄漏）")
+    void shutdownClosesChannel() throws IOException {
+        DocReaderClient client = start(FakeDocReader.normal("x"), Duration.ofSeconds(10));
+
+        client.shutdown();
+
+        assertThat(client.channelForTest().isShutdown()).isTrue();
+    }
+
+    @Test
+    @DisplayName("reconnect：换绑新 channel 并关闭旧的（修复前旧 channel 泄漏）")
+    void reconnectClosesOldChannel() throws IOException {
+        DocReaderClient client = start(FakeDocReader.normal("a"), Duration.ofSeconds(10));
+        ManagedChannel old = client.channelForTest();
+
+        server2 = NettyServerBuilder.forPort(0).addService(FakeDocReader.normal("b")).build().start();
+        client.reconnect("localhost:" + server2.getPort());
+
+        assertThat(old.isShutdown()).as("旧 channel 必须被关闭").isTrue();
+        assertThat(client.channelForTest()).isNotSameAs(old);
+        assertThat(client.channelForTest().isShutdown()).isFalse();
+        // 新通道可用：listEngines 走新 stub 正常返回
+        assertThat(client.listEngines(java.util.Map.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("reconnect 探活失败：新 channel 不得泄漏，且原 channel 不受影响")
+    void failedReconnectLeaksNoChannel() throws Exception {
+        DocReaderClient client = start(FakeDocReader.normal("a"), Duration.ofSeconds(10));
+        ManagedChannel before = client.channelForTest();
+
+        // 无人监听的端口：探活必失败
+        int closedPort;
+        try (var probe = new java.net.ServerSocket(0)) {
+            closedPort = probe.getLocalPort();
+        }
+        assertThatThrownBy(() -> client.reconnect("localhost:" + closedPort))
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(client.channelForTest()).isSameAs(before);
+        assertThat(before.isShutdown()).isFalse();
+        DocReaderClient.ParseResult result = client.read(new byte[] {1}, "a.pdf", "pdf", "t", null);
+        assertThat(result.markdown()).isEqualTo("a");
+    }
+
     private DocReaderClient start(FakeDocReader fake, Duration timeout) throws IOException {
         server = NettyServerBuilder.forPort(0).addService(fake).build().start();
         DocReaderProperties properties =
@@ -123,6 +174,13 @@ class DocReaderClientTest {
                 StreamObserver<Docreader.ReadResponse> responseObserver) {
             responseObserver.onNext(Docreader.ReadResponse.newBuilder()
                     .setMarkdownContent(unaryMarkdown).build());
+            responseObserver.onCompleted();
+        }
+
+        @Override
+        public void listEngines(Docreader.ListEnginesRequest request,
+                StreamObserver<Docreader.ListEnginesResponse> responseObserver) {
+            responseObserver.onNext(Docreader.ListEnginesResponse.newBuilder().build());
             responseObserver.onCompleted();
         }
 
