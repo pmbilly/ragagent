@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 覆盖 {@link KnowledgeBaseBindingService#ensureDefaults}。
  *
- * <p>2026-09-25 线上抓回（用户报"导入文档后新建提问看不到推荐问题"）：DB 里**零值**的
+ * <p>线上样本：DB 里**零值**的
  * `indexing_strategy`（四标志全 false，如 FAQ 型 `faq-golden-kb`）在 Java 读出
  * vector/keyword=false ⇒ `capabilities()` 全假 ⇒ 被 quick-answer 的能力过滤丢弃 ⇒
  * `/agents/{id}/suggested-questions`（无 KB 范围）返回空数组 ✗；读路径应调

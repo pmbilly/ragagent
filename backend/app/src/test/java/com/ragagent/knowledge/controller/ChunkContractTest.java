@@ -475,7 +475,7 @@ class ChunkContractTest {
     @Test
     void questionDeleteWithoutModelMatchesGo() throws Exception {
         String path = "/api/admin/v1/chunks/by-id/" + C4 + "/questions";
-        // 录制序此前已创建过一个问题（chunk-q-create）；先同样创建一个并取回其 id
+        // 录制序已创建过一个问题（chunk-q-create）；先同样创建一个并取回其 id
         MvcResult created = mockMvc.perform(jsonBody(put(path), owner,
                 "{\"question\":\"新问题?\"}")).andReturn();
         Matcher cm = Pattern.compile(
@@ -631,7 +631,7 @@ class ChunkContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }

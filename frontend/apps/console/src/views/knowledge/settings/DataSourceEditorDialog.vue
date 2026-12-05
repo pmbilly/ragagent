@@ -189,7 +189,7 @@ const selectedResourceIds = ref<string[]>([])
 const expandedResourceIds = ref(new Set<string>())
 // Lazy loading: parents whose children have already been fetched, and parents
 // currently being fetched. Used to load hierarchical sources (e.g. Feishu wiki)
-// one level at a time instead of traversing the whole tree up front (#1672).
+// one level at a time instead of traversing the whole tree up front.
 const loadedChildrenIds = ref(new Set<string>())
 const loadingChildrenIds = ref(new Set<string>())
 // True when the initial listing already returned the whole tree (connectors like

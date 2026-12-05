@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  * i18n 资源结构骨架测试（B0）：约束 app {@code i18n/app-messages*.properties} 八件套的
  * 形态——UTF-8 可解析、无重复 key、key 形如 {@code code_<10位数字>}、
  * 各 locale 的 key 集合与默认文件一致（en_US 允许为空=继承默认）、占位符集合一致。
- * 业务 key 在后续批次迁入；本测试只锁结构，不关心具体文案。
+ * 本测试只锁结构，不关心具体文案。
  */
 class AppMessagesStructureTest {
 

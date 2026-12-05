@@ -41,7 +41,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
  * 服务层用 Mockito 桩。
  * 租户/角色上下文由测试手工写入 {@link TenantContext}。</p>
  *
- * <p><b>三条断言直接抄自运行中 dev server 的实测</b>（2026-09-18）：</p>
+ * <p><b>三条断言钉住运行中 dev server 的契约</b>：</p>
  * <ul>
  *   <li>空页响应体是 {@code {"items":[],"nextCursor":0}}——
  *       空列表序列化成 {@code []} 而不是 {@code null}（列表端点恒输出数组）；</li>

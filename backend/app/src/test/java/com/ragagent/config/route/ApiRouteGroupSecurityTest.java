@@ -18,7 +18,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.method.HandlerMethod;
 
 /**
- * REST 三组安全边界负向测试（REST 三组 API 实施方案 WP2C）。
+ * REST 三组安全边界负向测试。
  *
  * <p>直接驱动 {@link RoutePolicyInterceptor} 与 {@link AuthFilter} 的分派逻辑，
  * 锁死组间主体越权路径：</p>

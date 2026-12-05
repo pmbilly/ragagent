@@ -102,9 +102,8 @@ class ArchitectureRulesTest {
     static final JavaClasses MAIN = new ClassFileImporter()
             // 多模块布局：**不能用 location.asURI()** —— ArchUnit 对 jar 内的类求 asURI
             // 会抛异常，而"抛异常的导入选项"被当作**排除**，于是 :common（在 :boot 的
-            // 类路径上以 jar 形态出现）被整段排除，A7 基线条目随即报"已不再违例"（实测踩到，
-            // 探针四变体定位：asURI 版命中 0、Location.contains 版命中 1）。
-            // 改用 Location.contains 排除测试类。
+            // 类路径上以 jar 形态出现）被整段排除，A7 基线条目会误报"已不再违例"；
+            // 用 Location.contains 排除测试类，覆盖 jar/目录两种形态。
             // 测试夹具也是测试基建（EmbeddedRedis / TestSchema / 金片加载器），不属于 A1 的治理对象。
             // 四种形态都要排：Gradle 的 classes/java/test 与 <模块>-test-fixtures.jar；
             // Maven 的 target/test-classes（reactor 内直接引目录）与 <模块>-tests.jar。
@@ -119,7 +118,7 @@ class ArchitectureRulesTest {
      *
      * <p>键是 {@code 属主全名#方法名}——<b>刻意不用 {@code JavaMethod.getFullName()}</b>：
      * 后者带参数类型（{@code ...install(java.util.function.Function)}），按它建集合会让规则
-     * <b>永远绿</b>（实测：探针类照样通过，属"空转规则"）。</p>
+     * <b>永远绿</b>（探针类照样通过，属"空转规则"）。</p>
      */
     private static final Set<String> INSTALL_TARGETS = Set.of(
             RequestLanguages.class.getName() + "#installLanguage",
@@ -192,8 +191,8 @@ class ArchitectureRulesTest {
     @DisplayName("A4：install*（启动期写入查找面/快照）只许装配层（*.config 包）调用")
     void installOnlyFromWiring() {
         // 注意：这里必须是 classes().should(customCondition)，不能用 noClasses().should(...)
-        // ——后者会把条件取反，自定义条件里手写的 violation 会被反转成通过（实测踩坑：
-        // 该规则曾一度「永远绿」，靠探针类才暴露）。
+        // ——后者会把条件取反，自定义条件里手写的 violation 会被反转成通过；
+        // 靠探针类兜住"永远绿"假阳性）。
         classes()
                 .should(new ArchCondition<>("调用启动期 install* 且不在装配层") {
                     @Override
@@ -248,7 +247,7 @@ class ArchitectureRulesTest {
     // ── A6 禁 @Lazy 注入 ────────────────────────────────────────────────────
 
     /**
-     * 棘轮基线：已清空（2026-10-05 解环专项落地）。拆法：
+     * 棘轮基线：零基线纯禁令。约束：
      * 门面 helper 下沉 {@code KnowledgeAccessService}（子服务不再回注门面）；
      * enqueue 端口外提为 {@code KnowledgeProcessingQueue}（提交方不再依赖 worker 类型）；
      * worker 的摘要触发改同步领域事件 {@code KnowledgeProcessedEvent}（订阅方
@@ -382,9 +381,7 @@ class ArchitectureRulesTest {
 
     /**
      * 棘轮基线：唯一保留项 {@code MessageRepository.update}——字符串 UpdateWrapper 是
-     * 作者实测后的刻意选择：jsonb 列必须靠三参 {@code set(col, val, "typeHandler=…")}
-     * 显式挂处理器，方法注释里记载了 H2 下退化形态的具体报错。其余存量（含全限定名
-     * 形式，grep 之前漏数的）已于 2026-10-05 分三批 + knowledge 硬文件全部 Lambda 化。
+     * 刻意选择：jsonb 列必须靠三参 {@code set(col, val, "typeHandler=…")}
      */
     private static final Set<String> STRING_WRAPPER_BASELINE = Set.of(
             "com.ragagent.session.repository.MessageRepository");
@@ -412,7 +409,7 @@ class ArchitectureRulesTest {
     // ── A9 .last( 只许纯字符串字面量 ────────────────────────────────────────
 
     /**
-     * 棘轮基线：已清空（2026-10-05）——13 文件 23 处拼接全部迁 {@code PageRequests}：
+     * 棘轮基线：零基线纯禁令——分页拼接统一走 {@code PageRequests}：
      * 手搓分页 → {@code range}、任意 offset → {@code atOffset}、行帽 → {@code cap}。
      * 本规则现为零基线纯禁令；{@code .last("LIMIT 1")} 等纯字面量仍合法。
      */
@@ -561,7 +558,7 @@ class ArchitectureRulesTest {
                 .because("依赖方向必须 controller → service → repository/mapper；"
                         + "service 回头引用 controller 即分层倒挂")
                 .check(MAIN);
-        // `..domain.access..`（落位，方案 §8.8.2）：**访问守卫**面——`ChunkAccessGuard` /
+        // `..domain.access..`：**访问守卫**面——`ChunkAccessGuard` /
         // `FaqGuard` / `KnowledgeAccessGuard` 的职责就是"代表域校验访问"，必须查 service 侧状态；
         // 它是守卫/适配面而非数据模型，故从本规则的域模型面中排除（其余 `..domain..` 不变）。
         noClasses().that().resideInAPackage("..domain..")
@@ -615,7 +612,7 @@ class ArchitectureRulesTest {
      *
      * <p>为什么必须按注解判而非按名字：本仓有 40+ 个 {@code extends BaseMapper} 的映射接口，
      * 其中两个以 {@code Repository} 结尾——按名字判会把它们当成"留在 mapper 包的门面"，
-     * 让 A11b 带着两条**假阳性**长期占着基线（B267 现场核对时逐条读注解才发现）。</p>
+     * 让按名字判的规则带着两条**假阳性**长期占着基线。</p>
      */
     private static boolean isMyBatisMapper(JavaClass clazz) {
         if (clazz.isAnnotatedWith("org.apache.ibatis.annotations.Mapper")) {
@@ -684,7 +681,7 @@ class ArchitectureRulesTest {
         // （渠道不再随应用启动、停机钩子不再执行），而编译与 4,700+ 全量测试**全部照绿**。
         // 这类失效没有任何运行期报错，只能靠本规则兜住。
         //
-        // 口径：方法所在类必须被 Spring 扫到。（探针实测修正过一次判据：只认 @Component 派生会把
+        // 口径：方法所在类必须被 Spring 扫到。（只认 @Component 派生会把
         // @ConfigurationProperties 类误报——它们经 @ConfigurationPropertiesScan 注册，同样是 bean，
         // 且 A2 已保证这类类落在扫描名单覆盖的包内，两条规则正好接上。）
         // 由 @Bean 方法返回的生命周期对象不在此列——那是 SmartLifecycle 语义，不是方法注解。
@@ -714,9 +711,6 @@ class ArchitectureRulesTest {
      * A16 棘轮基线：{@code ..service..} 包内仍直接依赖边界层
      * （{@code controller} / {@code mapper} / {@code task} / {@code client} / {@code channel}）的类。
      *
-     * <p><b>已清零（2026-10-19，L36~L44c）</b>：立规时存量 69 类，按「碰到哪域归哪域」
-     * 逐域收敛——门面化（mapper → repository）、端口化（task/client → 自有接口）、
-     * 落点纠偏（适配器 → api、装配 → config）三条路走完。本规则现为零基线纯禁令。</p>
      */
     private static final Set<String> SERVICE_BOUNDARY_BASELINE = Set.of();
 
@@ -724,10 +718,6 @@ class ArchitectureRulesTest {
      * A17 棘轮基线：{@code ..service..} 包内仍直接依赖具体技术实现
      * （MyBatis / Redis / Servlet / Langfuse）的类。
      *
-     * <p><b>已清零（2026-10-19，L37~L45）</b>：立规时存量 60 类。收敛路径——
-     * MyBatis/Redis 走 repository 门面或运行面外提；langfuse 走域内观测门面
-     * （返回自有 Scope/SpanHandle，不泄露框架类型）；装饰器收进运行面入口。
-     * 本规则现为零基线纯禁令。</p>
      */
     private static final Set<String> SERVICE_TECH_BASELINE = Set.of();
 
@@ -869,11 +859,11 @@ class ArchitectureRulesTest {
      * A18a 棘轮基线（状态所有权）：{@code com.ragagent.agent} 包内**回引 {@code AgentEngine}**
      * 的协作者（phase / assembler / emitter 形态）。
      *
-     * <p><b>逐条分类（2026-11-29，WP1 登记 9 条；同日第二批收尾切片后收紧为 8 条）</b>
+     * <p><b>基线分类</b>
      * ——剩余条目均为<b>引擎内部依赖</b>：全部落在
      * agent-engine 模块、{@code AgentEngine} 同包（{@code com.ragagent.agent}）、包私有
      * 构造由引擎自装配；不存在跨域消费，也无法靠「公开类型归属」消除（它们读的都是
-     * 引擎运行态，见下）。故本批不消除任何条目，只按状态所有权原则锁死只减不增：</p>
+     * 引擎运行态，见下）。故按状态所有权原则锁死只减不增：</p>
      * <ul>
      *   <li>{@code AgentEngineHandleAdapter} —— <b>合法单一回引点</b>（契约句柄适配器）：
      *       把引擎宽面收窄成域侧 4 方法（setMemoryPrompt/setSteerSink/setCancellationSource/execute）；</li>
@@ -883,12 +873,9 @@ class ArchitectureRulesTest {
      *       {@code withinIterationBudget}，ReActIteration 还写 {@code steerOverruns} 计数）；</li>
      *   <li>{@code ContextDebugEmitter} / {@code ConversationAssembler} ——
      *       运行态读写协作者：读 {@code lastUsage}/{@code appConfig}/{@code memoryPrompt}。</li>
-     *   <li>{@code SteerIntake} 已于 2026-11-29 第二批收尾切片移出基线：改为只持
-     *       {@code EventBusInterface}，sink 由每次 drain 显式传入（setSteerSink 晚绑定
-     *       语义保持），不再回引引擎。</li>
      * </ul>
      *
-     * <p><b>登记理由</b>（方案 §9.1 / §12.2「状态所有权」）：协作者只许接自己需要的窄端口——
+     * <p><b>登记理由</b>（状态所有权）：协作者只许接自己需要的窄端口——
      * 回引整个引擎会让运行态变成"谁都能写"，单测也被迫整机装配。若将来这些阶段改接窄端口，
      * 基线条目过期，ratchet 的 stale 断言会强制收紧。</p>
      */
@@ -900,7 +887,7 @@ class ArchitectureRulesTest {
             "com.ragagent.agentengine.react.ObservePhase",
             "com.ragagent.agentengine.react.ReActIteration",
             "com.ragagent.agentengine.react.ThinkPhase",
-            // R5c（2026-10-16）登记：`AgentEngineHandleAdapter` 是**契约句柄的唯一适配器**——
+            // 契约句柄适配器：`AgentEngineHandleAdapter` 是**契约句柄的唯一适配器**——
             // 它的职责正是在边界上把 AgentEngine 的宽面收窄成域侧需要的 4 个方法
             // （setMemoryPrompt/setSteerSink/setCancellationSource/execute，且 execute 归 void）。
             // 属"合法的单一回引点"：若把它算违例，等于禁止句柄模式本身。
@@ -910,8 +897,8 @@ class ArchitectureRulesTest {
      * A18b 棘轮基线：运行态包（agent / chatpipeline / session.controller）里仍带
      * **公共可变实例字段**的类。
      *
-     * <p>登记理由（方案 §12.2「状态所有权」）：公共可变字段 = 多个写入者，无法回答
-     * "这个字段的 writer 是谁"；运行态应单一 writer。实测存量见下（只许减、新增即红）。
+     * <p>登记理由（状态所有权）：公共可变字段 = 多个写入者，无法回答
+     * "这个字段的 writer 是谁"；运行态应单一 writer。存量见下（只许减、新增即红）。
      * 注：内嵌 DTO/视图载体（解析结果、工具结果行）不在本规则治理范围
      * （只查顶层类）——它们是数据形状，不是运行态。</p>
      */
@@ -919,7 +906,7 @@ class ArchitectureRulesTest {
             // skill 定义载体：带 loaded / frontmatterRepaired 运行标记——收编为不可变 model +
             // 独立状态容器的候选（阶段 6 消化）。其余命中都在内嵌 DTO（不在治理范围）。
             "com.ragagent.agentengine.api.Skill",
-            // 2026-11-22 WP4：grep_chunks 结果行自 framework.content 迁入 agenttools.api——
+            // grep_chunks 结果行在 agenttools.api——
             // 数据形状载体（检索打分→结果行的单写者回填路径），非运行态协作者。
             "com.ragagent.agenttools.api.GrepChunkHit");
 
@@ -974,11 +961,11 @@ class ArchitectureRulesTest {
      * （A19 立规时 10 个 —— 4 个实体已于 A③-⑩ 收口，其余 guard 与 {@code SpanTracker}
      * 已随后续重构收敛或删除）。
      *
-     * <p>两类登记理由：① ~~4 个实体直接 import 其他域 {@code mapper} 里的
+     * <p>两类登记理由：① 四个实体通过 {@code @TableField} 引用
      * {@code JsonbRawStringTypeHandler}（{@code CustomAgentEntity} / {@code EmbedChannelEntity} /
-     * {@code ChannelSessionEntity} / {@code ImChannelEntity}）~~ —— **2026-10-14 A③-⑩ 已收口**：
-     * 该处理器归位 L1 {@code com.ragagent.framework.persistence}（三方共用），实体只留
-     * {@code @TableField} 注解引用 ⇒ 基线相应收紧 4 条；② {@code @Component} 的领域守卫 /
+     * {@code ChannelSessionEntity} / {@code ImChannelEntity}）——处理器归位
+     * {@code com.ragagent.framework.persistence}（三方共用），实体只留
+     * {@code @TableField} 注解引用；② {@code @Component} 的领域守卫 /
      * 接线类（{@code FaqGuard} + {@code ConnectorHttpWiring}）——收敛方向＝改由装配层注入，
      * 或搬去域外的接线面。**基线只许减不许增**。</p>
      *
@@ -1027,7 +1014,7 @@ class ArchitectureRulesTest {
     @Test
     @DisplayName("A20：每个 common 契约端口恰有一个域侧实现（装配契约：提供方唯一）")
     void eachContractPortHasExactlyOneImplementation() {
-        // 契约模式（B264 起）：跨域调用一律经 `common/<域>/XxxPort`，实现方是该域的 api/ 适配器
+        // 契约模式：跨域调用一律经 `common/<域>/XxxPort`，实现方是该域的 api/ 适配器
         // （如 knowledge/api/ChunkPort）。实现方唯一是这套模式能让 @Lazy 环消失、装配面
         // 可审计的前提：0 个 = 契约悬空（调用方拿到 NoSuchBean 才发现）；≥2 个 = 提供方不唯一，
         // 契约失去"单点替换"语义。
@@ -1087,10 +1074,9 @@ class ArchitectureRulesTest {
      * <p>域清单**显式列举**（单段域包的 service/mapper）：不用 `com.ragagent.*.service..`
      * 通配——那会把适配包**自己的**`agentmanagement.service/mapper` 也算成违规（假阳性）。</p>
      *
-     * <p><b>清单维护（2026-11-29，WP1）</b>：本名单 = {@code PackageRestructureBoundaryTest}
+     * <p><b>清单</b>：本名单 = {@code PackageRestructureBoundaryTest}
      * 的 {@code DOMAINS}（17 域）摘去两个适配包自身，由 R-3 对账测试双向锁死——
-     * 旧清单 9 域失真（wiki/im/system/embedchannel/settings/approval/evaluation/skill/tenant
-     * 均已不存在）、漏 channel/customer 的教训。包级可见供 R-3 对账。</p>
+     * 与真实域集合同源；包级可见供 R-3 对账。</p>
      */
     static final String[] FORBIDDEN_DOMAIN_PACKAGES = {
             "session", "knowledge", "memory", "datasource", "model", "storage",
@@ -1134,10 +1120,9 @@ class ArchitectureRulesTest {
      * A21a 基线：controller 包（含子包）里仍落着的 **Spring 构造型 Service Bean**。
      *
      * <p>判据：类名以 {@code Service} 结尾 + 带 {@code @Component}/{@code @Service} 派生注解
-     * + 包路径含 {@code ..controller..} 段。{@code TenantCatalogController} 曾把三个租户
-     * 协作者以 package-private 类 + 手工 {@code new} 的形式放在 controller 包里——既进不了
-     * 容器（生命周期/AOP 失效），也让 controller 包膨胀出业务编排；已迁
-     * {@code auth.service} 并容器化（WP3）。登记理由：</p>
+     * + 包路径含 {@code ..controller..} 段。controller 包内手工 {@code new} 的租户
+     * 协作者既进不了容器（生命周期/AOP 失效），也让 controller 包膨胀出业务编排；
+     * 当前统一由 {@code auth.service} 容器化装配。登记理由：</p>
      * <ul>
      *   <li>{@code auth.controller.filter.WsAuthService} —— WS 握手与 Bearer 双入口共用的
      *       认证装配 helper，落 filter 子包；迁移涉及鉴权链路，属后续专项。</li>

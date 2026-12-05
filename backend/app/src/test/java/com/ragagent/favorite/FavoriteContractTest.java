@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * 用户收藏 3 端点契约测试（对照 golden 逐字节比对）。
  *
  * golden 录制：scripts/record-fav-cprev-golden.sh（fav-*.json）。响应走统一外壳
- * {@code {code,message,data}}（docs/api/README.md）：列表金片由裸数组改为
+ * {@code {code,message,data}}（docs/api/README.md）：列表金片用
  * 外壳包裹；add 的 201 与 remove 的 200 各有一条新金片（204/空体已退役）。
  *
  * 场景顺序严格按录制脚本（同请求序列有状态依赖）：
@@ -232,7 +232,7 @@ class FavoriteContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }

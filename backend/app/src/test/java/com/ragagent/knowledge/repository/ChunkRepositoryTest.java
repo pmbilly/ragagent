@@ -387,7 +387,7 @@ class ChunkRepositoryTest {
                 "SELECT content FROM chunk_revisions WHERE id = ?", String.class, rev.getId()))
                 .isEqualTo("old-content");
 
-        // 该更新路径不跳零值：把 content 改成空串同样生效
+        // 该更新路径不跳零值：content 空串同样生效
         loaded.setContent("");
         loaded.setContentRevision(3);
         repo.saveChunkRevision(loaded, buildRevision(TENANT, K1, c.getId(), 2, "newtext", true), 2);

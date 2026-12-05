@@ -58,7 +58,7 @@ class ProviderRegistryTest {
 
     /**
      * detectProvider 匹配表（含顺序敏感用例），并补充
-     * 容易踩坑的用例（azure vs openai、litellm 占位符、local→generic）。
+     * 容易出错的用例（azure vs openai、litellm 占位符、local→generic）。
      */
     @ParameterizedTest(name = "{0} → {1}")
     @CsvSource({

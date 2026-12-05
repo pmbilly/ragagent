@@ -33,12 +33,12 @@ import org.mockito.ArgumentCaptor;
  * <b>两条 UPDATE 的 WHERE 子句</b>上：递减必须钳在零、晋升必须"无 SELECT、无条件尝试"——
  * 先 SELECT 再决定曾导致 pending_subtasks_count 卡死。</p>
  *
- * <p><b>为什么必须自预热 lambda 缓存</b>（2026-10-10 补，修的是本仓的存量红 ✗）：
+ * <p><b>为什么必须自预热 lambda 缓存</b>：
  * {@code Knowledge::getId} 这类 lambda 由 MyBatis-Plus 的<b>静态</b>缓存解析（{@code LambdaUtils}），
  * 而该缓存的初始化发生在 MyBatis 启动装配里 ⇒ 这是**纯单测**（无 Spring 上下文）时无人预热，
  * {@code new LambdaUpdateWrapper<>()} 会抛 {@code can not find lambda cache for this entity}；
  * 又恰好被实现的 {@code catch (RuntimeException)} 吞掉 ⇒ 表现为"zero interactions"（6 例全红 ✓）。
- * 此前它偶发能绿，只因同 fork 里先跑过 Spring 测试 ⇒ **顺序依赖的假绿** ✗（{@code maxParallelForks=4}
+ * 若同 fork 里先跑过 Spring 测试会掩盖该问题 ⇒ **顺序依赖的假绿** ✗（{@code maxParallelForks=4}
  * 后更容易落在未预热的 fork）。故在 {@link BeforeAll} 里显式初始化 TableInfo，测试自给自足。</p>
  */
 class KnowledgeFinalizeAdapterTest {

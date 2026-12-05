@@ -46,13 +46,13 @@ class KnowledgeQaContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
+        // 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
         var resource = new org.springframework.core.io.ClassPathResource("contracts/qa46d-" + name + ".json");
         String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
     }
 
-    /** 错误体契约：code/message/details 语义断言（键序已归一，PR4；success 键已退役）。 */
+    /** 错误体契约：code/message/details 语义断言（键序已归一）。 */
     private void assertEnvelope(String goldenName, int expectedCode, String expectedMessage) throws Exception {
         var root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(golden(goldenName));
         assertTrue(root.path("error").path("code").asInt() == expectedCode, goldenName + " code");

@@ -46,7 +46,7 @@ class RedisDistributedLockTest {
 
     @Test
     void closeDoesNotDeleteOthersLock() throws Exception {
-        // RedisWikiFinalizeLock 旧实现的缺陷：TTL 到期后锁被另一个持有者重建，
+        // RedisWikiFinalizeLock 的缺陷场景：TTL 到期后锁被另一个持有者重建，
         // 原持有者 DEL 会删掉新持有者的锁。统一端口用 token 比对 DEL 防住。
         Optional<DistributedLock.LockHandle> first = lock.tryLock("k", Duration.ofMillis(100));
         assertThat(first).isPresent();

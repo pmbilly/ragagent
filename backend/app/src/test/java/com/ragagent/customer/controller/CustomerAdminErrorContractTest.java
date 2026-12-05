@@ -34,7 +34,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
  * <p>验证四件事——① 业务码错误在边界按请求语言渲染（无头 = en-US、zh-CN = 中文、
  * 其余五语种各取一次）；② 404 的对外响应码 / HTTP 状态 / 信封形态**逐字节不变**
  * （404+1001030002，{@code @ApiResult} 外壳 {@code {code,message,data}}）；请求体语法错误
- * 自 typed {@code @RequestBody} 起统一走框架校验码 1001001011（B 类变更，见方案台账）；
+ * 请求体语法错误统一走框架校验码 1001001011；
  * ③ wire 前缀仍为对外响应码（{@code error code: 1001030002, ...}）；④ 渲染走真实
  * properties 资源（framework 通用 + app 业务域两组 basename）。</p>
  */

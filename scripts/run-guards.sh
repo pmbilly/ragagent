@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # 守卫的**单一入口**——CI 的 guards job 与本地都跑这一份，口径不可能漂移。
 #
-# 为什么要有它：B168 实测漏检一次真失败 ✗——本地手敲 `python3 scripts/checks/check-json-key-case.py`
-# 少了 CI 的 `--strict`（该守卫默认只**报告**并退出 0，加了 --strict 才是闸门）⇒ 本地全绿、
-# CI 全红。**教训固化**：凡是"本地怎么验证"，都必须能在这一份里找到同一行 —— 加守卫/改开关
+# 本地校验与 CI 必须同口径：同一守卫只在这一份入口登记，不手敲单条命令
+# 每条守卫在这里固定参数（如 `--strict`：默认只报告并退出 0，加 `--strict` 才是闸门）
+# 凡是"本地怎么验证"，都必须能在这一份里找到同一行 —— 加守卫/改开关
 # 只改这里，CI 与本地自动同频。
 #
 # 用法：bash scripts/run-guards.sh      （退出码非 0 = 有守卫失败；逐条都跑，不早退）
@@ -91,9 +91,9 @@ run 'RLS 策略（每表 ENABLE+FORCE+分类策略；角色/函数/授权/收紧
 run 'i18n 错误清单（inventory.tsv 与源码扫描一致；expression 只许 allowlist 内）' python3 scripts/tools/error-i18n-inventory.py --allowlist --check
 
 echo
-# 汇总行**自计数**（B267 结项实测的漂移）：加第 12 个守卫时头注释/README/CI 都改了，唯独这里
-# 的硬编码「十一守卫全绿」没人看（绿行的文案没人读）⇒ 数字漂了一个批次。此后 count 由 run()
-# 自增，加守卫只需在下面加一行 run 调用，文案不用动。
+# 汇总行由 run() 自计数，加守卫只加一行 run 调用即可。
+# 总数取自实际执行次数。
+# 文案无需同步修改。
 if [ "$fail" -ne 0 ]; then
     echo '✗ 守卫未全绿（逐条结果见上）'
     exit 1

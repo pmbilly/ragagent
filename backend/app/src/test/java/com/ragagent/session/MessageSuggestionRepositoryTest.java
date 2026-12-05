@@ -112,7 +112,7 @@ class MessageSuggestionRepositoryTest {
     @Test
     void expiredLeaseCanBeTakenOver() {
         var first = repo.acquireGeneration(candidate(6001L), false);
-        // 直接把租约改成过去，模拟上一轮生成卡死
+        // 租约设在过去，模拟上一轮生成卡死
         jdbc.update("UPDATE message_suggestion_sets SET lease_until = ? WHERE id = ?",
                 OffsetDateTime.now().minusMinutes(1), first.set().getId());
 

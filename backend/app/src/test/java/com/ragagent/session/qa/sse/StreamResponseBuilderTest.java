@@ -34,7 +34,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 class StreamResponseBuilderTest {
 
     /** 与线上一致：默认 mapper（本类型不含时间字段，无需 JacksonConfig 的 OffsetDateTime 覆盖）。 */
-    // 契约载荷（ToolResult/ResponseType 等）的线格式由 mixin 模块承载（B268-A②）
+    // 契约载荷（ToolResult/ResponseType 等）的线格式由 mixin 模块承载
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private static String write(StreamResponse response) throws Exception {
@@ -64,7 +64,7 @@ class StreamResponseBuilderTest {
         assertThat(json).contains("\"knowledgeBaseId\":\"kb-1\"");
         // data 直通：库内 snake 键 + 未知键原样带出
         // 重建结果**自身**（不是 data 直通）必须真的带上这些字段——
-        // 若读者按错的键形状读，这里会全空（B135b1 修复的正是这个静默缺陷）
+        // 若读者按错的键形状读，这里会全空。
         JsonNode rebuilt = MAPPER.readTree(json).path("knowledgeReferences").path(0);
         assertThat(rebuilt.path("knowledgeId").asText()).isEqualTo("kb-1");
         assertThat(rebuilt.path("chunkIndex").asInt()).isEqualTo(3);

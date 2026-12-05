@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 /**
  * 契约测试：auth 注册族 9 端点，对照 golden 逐字节比对。
  *
- * golden 来源：dev server 录制（2026-09-19，scripts/record-reg-golden.sh，
+ * golden 来源：dev server 录制（scripts/record-reg-golden.sh，
  * 46 条 reg-*.json；其中 reg-mode-set-invite-only / reg-mode-restore 属系统批端点，
  * 本测试只借它们切换状态、不做字节比对）。
  *
@@ -339,7 +339,7 @@ class AuthRegisterContractTest {
     private long currentTenantId(String bearer) throws Exception {
         MvcResult me = mockMvc.perform(get("/api/admin/v1/auth/me")
                 .header("Authorization", bearer)).andReturn();
-        // PR4：键序归一后邻接正则不可靠 → Jackson 直取
+        // 键序归一后邻接正则不可靠 → Jackson 直取
         var __root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(raw(me));
         // 统一外壳下先下钻 data（旧形态无壳也通）
         if (__root.isObject() && __root.has("code") && __root.has("data")) {
@@ -378,7 +378,7 @@ class AuthRegisterContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }

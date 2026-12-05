@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 /**
  * web_search / web_fetch 工具钉。
  *
- * <p>此前 {@code registerTools} 对这两个名字只落 {@code default → "Unknown tool"}。
+ * <p>{@code registerTools} 对这两个名字必须落到具体工具（不是 {@code default → "Unknown tool"}）。
  * schema 与描述按录制原字节钉住（见下方常量）；行为用 stub fetcher/backend 实弹。</p>
  */
 class WebToolsRecordingTest {

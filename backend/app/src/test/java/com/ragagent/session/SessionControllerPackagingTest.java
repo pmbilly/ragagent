@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * 阶段 5：`controller` 包只做**协议适配**（路由 + 请求/响应壳），编排类另放。
  *
  * <p>验收口径：`controller` 包内无 `Executor` / `Parser` / `Orchestrator` 类——这三类名字
- * 正是"业务编排藏在控制器包里"的信号（QA 轮的解析、SSE 编排、整轮执行此前都在这儿）。</p>
+ * 正是"业务编排藏在控制器包里"的信号（QA 轮的解析、SSE 编排、整轮执行都属此类）。</p>
  */
 class SessionControllerPackagingTest {
 

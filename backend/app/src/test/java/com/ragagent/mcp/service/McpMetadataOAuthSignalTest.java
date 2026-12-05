@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 刷新失败归一：**"上游要求 OAuth 授权"的信号必须保留**。
  *
- * <p>实案（2026-10-03 点检）：tencent-docs 未授权时，元数据刷新只回通用文案
+ * <p>实案：tencent-docs 未授权时，元数据刷新只回通用文案
  * "Failed to refresh MCP tools. Check the connection and try again."，
  * 用户看不出要先去授权（真正原因只写在后端日志里）。</p>
  */

@@ -15,14 +15,12 @@ import org.junit.jupiter.api.Test;
 /**
  * agent 配置树的**键名守卫**：主代码里不许再出现"以 snake 字面量读写 agent 配置"的地方。
  *
- * <p><b>为什么需要它</b>：{@code custom_agents.config} 的键已迁到 camel（= Java 字段名）后，
- * 仍有读取点按 snake 取值——{@code ModelService.agentBindings} 就是漏网的一个（它扫 agent 配置算
- * "模型被谁引用"，键名不对 ⇒ 绑定**静默丢失**，而当时 4711 条测试全绿、毫无提示）。这类缺陷只有
- * 源码级扫描能兜住。</p>
+ * <p><b>为什么需要它</b>：{@code custom_agents.config} 的键沿用 camel（= Java 字段名），
+ * 按 snake 取值会让绑定**静默丢失**——{@code ModelService.agentBindings} 扫 agent 配置算
+ * "模型被谁引用"时即受此影响。这类缺陷只有源码级扫描能兜住。</p>
  *
- * <p><b>键表来源</b>：直接解析 {@code migrations/versioned/V1__baseline.sql} 的【存档】原 V3 的键映射块
- * （原 {@code V3__agent_config_keys_camel.sql} 已折叠进 V1）的映射——迁移与守卫共用一份键表，
- * 避免两处各自维护而漂移。</p>
+ * <p><b>键表来源</b>：直接解析 {@code migrations/versioned/V1__baseline.sql} 的【存档】键映射块——
+ * 迁移与守卫共用一份键表，避免两处各自维护而漂移。</p>
  *
  * <p><b>白名单（合法使用 snake 的面，非"agent 配置键"）</b>：追踪/span 载荷、LLM 请求体、DB 列名与
  * 表名、提示词占位符名、第三方协议面、租户配置 jsonb、事件载荷等——见 {@link #ALLOWED_PREFIXES}。</p>

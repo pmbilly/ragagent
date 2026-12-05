@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- *（方案 §12.2 头两条）：**契约面纯度**+ **跨域边界**+ **当前模块布局的 DAG 方向**。
+ * **契约面纯度**+ **跨域边界**+ **当前模块布局的 DAG 方向**。
  *
  * <p>为什么单开一个类：`ArchitectureRulesTest` 已 1000+ 行（大文件棘轮盯的是主源码，但规则
  * 文件也不该无限膨胀）；这三条规则与 contracts 面同批引入，单独成篇便于演进。</p>
@@ -32,7 +32,7 @@ class ContractBoundaryRulesTest {
     /**
      * R1 · 契约面只依赖 JDK。
      *
-     * <p>方案 §8.1：`contracts` 零 Spring / MyBatis / Redis / Jackson / Langfuse / 云 SDK——
+     * <p>`contracts` 零 Spring / MyBatis / Redis / Jackson / Langfuse / 云 SDK——
      * wire 序列化由 `controller` / `dto` 承担。只要契约面沾上框架，跨模块的"公开 API"就
      * 变成框架耦合，模块提取（阶段 6）会一路被拖住。</p>
      */
@@ -93,7 +93,7 @@ class ContractBoundaryRulesTest {
      *
      * <p>`contracts` 面的宿主是 `:common`，因此 `:common` 是底座：它**不得**反向依赖
      * `:engine` / `:domains` / `:boot`；`:engine` 是第二层，不得依赖 `:domains` / `:boot`
-     * （方案 §8 的模块 DAG 在现状布局下的可执行切片）。</p>
+     * （模块 DAG 的可执行切片）。</p>
      */
     @Test
     @DisplayName("B258-R3：模块 DAG 方向（common 不反向依赖；engine 不依赖 domains）")
@@ -128,7 +128,7 @@ class ContractBoundaryRulesTest {
      *
      * <p><b>纠错记录</b>：起草时把 `com.ragagent.modelruntime.embedding` 当成业务域，于是把检索引擎/
      * Langfuse 装饰器误判成 4 处违例；查实 `embedding` 是 **engine 模块自己的包**（与
-     * domains 侧同名包不是一回事）。业务域清单现改为按模块实际目录派生（domains 有、
+     * domains 侧同名包不是一回事）。业务域清单按模块实际目录派生（domains 有、
      * engine 无），避免同名包假阳性。</p>
      */
     private static final Set<String> DAG_DOWNWARD_BASELINE = Set.of();
@@ -146,8 +146,8 @@ class ContractBoundaryRulesTest {
     /**
      * ArchUnit 对数组类型给出 JVM 描述符（{@code [Lcom.x.Y;} / {@code [F}）——归一化成类名再判。
      *
-     * <p><b>B268-A② 现场修正（假阳性）</b>：原始类型数组的描述符剥掉方括号后是单字母
-     * （{@code [F} = {@code float[]}），旧实现会得到 {@code "F"} 且不以 {@code java.} 开头 ⇒
+     * <p><b>原始类型数组归一化（假阳性防护）</b>：原始类型数组的描述符剥掉方括号后是单字母
+     * （{@code [F} = {@code float[]}），若直接得到 {@code "F"} 且不以 {@code java.} 开头 ⇒
      * 把 {@code SearchParams.queryEmbedding}（{@code float[]}）误判成"契约面引入框架依赖" ✗。
      * 单字母即原始类型，归 JDK。</p>
      */

@@ -19,7 +19,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
 
 /**
- * 客户身份断言（标准 JWS / HS256）的校验面：逐条钉住方案 §4.3 表格的每一行。
+ * 客户身份断言（标准 JWS / HS256）的校验面：逐条钉住契约表的每一行。
  *
  * <p>自定义 claim 的令牌由本测试**独立**按 JWS 规范手工签名（不复用生产 codec），
  * 以证明宿主用任何 JWT 库签出的标准 JWS 都能被接受。</p>

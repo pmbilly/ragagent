@@ -14,9 +14,9 @@ import org.junit.jupiter.api.Test;
 /**
  * **检索编排只依赖中立类型**（`EngineTypes.IndexWithScore` / `EngineTypes.RetrieveResult`）。
  *
- * <p>此前编排（`HybridSearchService` / `HybridFusionService` / `HybridResultAssembler` / `RetrievalObs`）
- * 直接说 `PgVectorRetrieveRepository.IndexHit` / `RetrieveResult`——那是**具体向量库适配器**的
- * 行形状；结果每换一个引擎都要在编排里映射一次（`toPgShape`），上层与 pg 实现绑死。</p>
+ * <p>编排（{@code HybridSearchService} / {@code HybridFusionService} / {@code HybridResultAssembler} / {@code RetrievalObs}）
+ * 只依赖中立类型，不依赖 {@code PgVectorRetrieveRepository.IndexHit} / {@code RetrieveResult}
+ * 这些具体向量库适配器行形状；换引擎无需在编排里做映射。</p>
  *
  * <p>本测试只扫 `retrieval` 包**本层**（不含 `retrieval.engine` 适配层——适配器当然知道自己的
  * 行形状）。</p>

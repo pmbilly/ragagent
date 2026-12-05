@@ -40,12 +40,12 @@ import org.springframework.context.ApplicationEventPublisher;
  * 钉住三类窗口的语义结论：
  *
  * <ol>
- *   <li><b>存在→消失</b>：二次读见缺失 → 安全中止（比旧版单次判空更严格，取消/删除立即生效）；</li>
+ *   <li><b>存在→消失</b>：二次读见缺失 → 安全中止（比单次判空更严格，取消/删除立即生效）；</li>
  *   <li><b>旧代次快照→二代次行</b>：worker 持旧行继续，但终态写入经代次 CAS
  *       （{@code failIfProcessing} 按 parseAttempt）→ 0 行 no-op，终态不被旧代次改写——
  *       代次安全不依赖双读；</li>
- *   <li><b>首读缺失→二次读见重建行</b>：旧实现会对 null 快照继续派生（NPE → 虚假失败收口）；
- *       修复后按 null 快照直接中止，不再产生无主的失败记录。</li>
+ *   <li><b>首读缺失→二次读见重建行</b>：null 快照直接中止，
+ *       不再产生无主的失败记录。</li>
  * </ol>
  */
 class KnowledgeProcessWorkerDoubleReadTest {

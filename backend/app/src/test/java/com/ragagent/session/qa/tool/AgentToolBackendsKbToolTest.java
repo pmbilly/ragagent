@@ -33,10 +33,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * 工具接线钉（2026-09-23 接线批：工作包 1 KB 五件 + 工作包 2a 会话/记忆/DB 三件）。
+ * 工具接线钉：KB 五件 + 会话/记忆/DB 三件。
  *
- * <p>此前 {@code registerTools} 对这些名字只落 {@code default → "Unknown tool"}——
- * 工具类与执行面都已就位但从未构造。本测试钉住「可构造且名字一致」+ 关键映射。</p>
+ * <p>registerTools 对这些名字必须落到具体工具，而不是 {@code default → "Unknown tool"}——
+ * 本测试钉住「可构造且名字一致」+ 关键映射。</p>
  */
 class AgentToolBackendsKbToolTest {
 

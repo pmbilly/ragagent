@@ -21,9 +21,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * DocReader 客户端流路径的失败语义（整改方案 K3）。
+ * DocReader 客户端流路径的失败语义。
  *
- * <p>三处缺口（修复前实测红）：① 异步 UNIMPLEMENTED 被 {@code onError} 丢弃 ⇒ 不回退 unary；
+ * <p>三处语义缺口：① 异步 UNIMPLEMENTED 被 {@code onError} 丢弃 ⇒ 不回退 unary；
  * ② meta 后错误被吞 ⇒ 返回"部分成功"；③ 超时只表现为误导性的 "first frame missing meta"。
  * 测试用真实 Netty 回环端口 + 假 DocReader 服务，覆盖真实客户端路径（不 mock 通道）。</p>
  */

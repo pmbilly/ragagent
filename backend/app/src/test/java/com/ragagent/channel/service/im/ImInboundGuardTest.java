@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 /**
  * {@link ImInboundGuard} 的语义钉子：自 {@code ImTurnOrchestrator} 外提时逐字搬迁，
  * 这里把「单实例回落形态」的口径固化成断言——去重（同一 messageID 只处理一次）与
- * 限流（窗口内配额）在**未接 Redis** 时走进程内形态（该分支此前无直接覆盖）。
+ * 限流（窗口内配额）在**未接 Redis** 时走进程内形态。
  *
  * <p>Redis 分支的 SETNX / 计数语义由 {@code ImRedisStoreTest} 覆盖（那里测的是
  * Redis 侧同名方法），本类只钉门面侧的编排口径。</p>

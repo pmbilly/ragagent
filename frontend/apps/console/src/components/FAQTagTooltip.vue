@@ -89,7 +89,7 @@ const updatePosition = async () => {
     left = vw - tooltipRect.width - padding
   }
   if (top < padding) {
-    // 如果上方空间不足，改为下方显示
+    // top 定位上方空间不足时，在下方显示
     if (placement === 'top') {
       top = rect.bottom + 8
     } else {

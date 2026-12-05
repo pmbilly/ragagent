@@ -37,9 +37,8 @@ import org.junit.jupiter.api.Test;
  * （rec.jsonl 的 mcp_stub/req_NN 组）；本测试用同一应答脚本驱动 Java 的
  * McpClientManager → DefaultMcpClient → McpToolWrapper，再逐字节回放比对。</p>
  *
- * <p>initialize 报文曾与参照端有差异（旧常量 2024-11-05，且键序把
- * capabilities 放在 clientInfo 之前），现按 mcp-go v0.52.0 的形态对齐——protocolVersion 是
- * {@code 2025-11-25}、键序 protocolVersion→clientInfo→capabilities。故 <b>initialize 也纳入
+ * <p>initialize 报文按当前协议版本钉住：protocolVersion 是
+ * {@code 2025-11-25}，键序 protocolVersion→clientInfo→capabilities；故 <b>initialize 也纳入
  * 逐字节比对</b>（数值 id 两端都从 1 起步，可整串比）；tools/list / tools/call /
  * notifications/initialized 照旧比对。</p>
  */

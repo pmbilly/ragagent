@@ -74,7 +74,7 @@ class ModelDebugContractTest {
     private static final Pattern ELAPSED = Pattern.compile("\"elapsedMs\":\\d+");
     private static final Pattern MODEL_ID = Pattern.compile("\"modelId\":\"[^\"]*\"");
 
-    /** 1x1 PNG（与录制脚本 TINY_PNG_B64 相同，70 字节）。 */
+    /** 1x1 PNG（与录制脚本常量相同，70 字节）。 */
     private static final byte[] TINY_PNG = Base64.getDecoder().decode(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
     private static final byte[] TINY_MP3 = "fake-mp3-bytes".getBytes(StandardCharsets.UTF_8);
@@ -474,7 +474,7 @@ class ModelDebugContractTest {
 
     /** 掩码：elapsedMs + 模型外部 ID。 */
     private static String mask(String s) {
-        // PR4 语义比较入口：键序/转义归一后再掩码
+        // 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = MODEL_ID.matcher(s).replaceAll("\"modelId\":\"<model>\"");
         return ELAPSED.matcher(out).replaceAll("\"elapsedMs\":0");

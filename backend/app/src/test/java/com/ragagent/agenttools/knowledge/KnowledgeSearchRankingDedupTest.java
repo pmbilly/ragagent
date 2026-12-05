@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Test;
 /**
  * 去重语义：多键（id / parent / kb#index）+ 内容签名，且<b>同 ID 保留最高分</b>。
  *
- * <p>反例（旧实现的确定缺口，方案 A6）：同 id=x 输入 [(0.1), (0.9)] —— 第一遍
- * seen 在 0.1 时登记 x，0.9 被 continue 丢弃；第二遍"留最高分"永远看不到被丢弃的
- * 高分项 ⇒ 终值仍是 0.1。修复 = 同 ID 保最高分移到多键去重之前。</p>
+ * <p>反例：同 id=x 输入 [(0.1), (0.9)] —— 第一遍
+ * seen 在 0.1 时登记 x，0.9 被 continue 丢弃；第二遍"留最高分"必须能看到被丢弃的
+ * 高分项，终值应为 0.9。同 ID 保最高分先于多键去重。</p>
  */
 class KnowledgeSearchRankingDedupTest {
 

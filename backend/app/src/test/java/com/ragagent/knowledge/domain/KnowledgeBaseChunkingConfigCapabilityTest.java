@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>背景：`chunkingConfig` 是 KB 保存/更新面自由可写的 jsonb，但主摄取
  * （{@code KnowledgeProcessWorker}）只消费其中一部分——`enableParentChild` 系列、
- * `tableMetadataInstructions` 没有进摄取链路。此前两处"静默"：
+ * `tableMetadataInstructions` 没有进摄取链路。两处"静默"：
  * <ol>
  *   <li>JSON 损坏 → {@code from()} 回落空默认，摄取悄悄按 512/80 跑完；</li>
  *   <li>未生效的字段照收不误，视图原样回显，用户无法分辨"生效了"和"被忽略"。</li>

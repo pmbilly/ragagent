@@ -8,7 +8,7 @@ import com.ragagent.channel.support.CustomerIdentityToken.Rejection;
 import org.junit.jupiter.api.Test;
 
 /**
- * 登录模式 × 身份断言的九格矩阵（方案 §3.2）：表驱动逐格钉死。
+ * 登录模式 × 身份断言的九格矩阵：表驱动逐格钉死。
  */
 class EmbedAccessPolicyTest {
 

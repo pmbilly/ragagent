@@ -7,8 +7,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 回归锚点：{@code llmContext} 传 null 必须当空历史处理——安装器的 installer run 正是这样调的，旧实现在入口日志
- * 就 NPE（{@code Cannot invoke "java.util.List.size()" because "llmContext" is null}），
+ * 回归锚点：{@code llmContext} 传 null 必须当空历史处理——安装器的 installer run 正是这样调的；
+ * 若入口日志直接调用 {@code llmContext.size()} 会 NPE（{@code Cannot invoke "java.util.List.size()" because "llmContext" is null}），
  * 导致真实 LLM 安装第一次就失败。
  */
 class AgentEngineNullContextTest {

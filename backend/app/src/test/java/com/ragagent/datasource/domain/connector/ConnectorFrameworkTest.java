@@ -328,9 +328,8 @@ class ConnectorFrameworkTest {
      * {@code GET /api/admin/v1/datasource/types} 的响应体，必须能被按契约读回。
      * 用严格映射器往返，任何"多吐一个键"（漏 {@code @JsonIgnore}）都会被抓到。
      *
-     * <p>本模块刻意把这条断言放在自己的测试里，而不是写进共享的
-     * {@code JsonContractRoundTripTest}——与上一轮 datasource 领域类型的处置一致
-     * （{@code DataSourceJsonTest} 也是模块内自持）。</p>
+     * <p>本模块把这条断言放在自己的测试里，而不是写进共享的
+     * {@code JsonContractRoundTripTest}（{@code DataSourceJsonTest} 同样模块内自持）。</p>
      */
     @Test
     void connectorMetadataRoundTrips() {

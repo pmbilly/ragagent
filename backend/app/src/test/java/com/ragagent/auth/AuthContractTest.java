@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.MvcResult;
 /**
  * 契约测试：auth 登录 + AuthFilter 全链，对照 golden 逐字节比对。
  *
- * golden 来源：dev server 录制（2026-09-17，见 scripts/record-golden.sh）。
+ * golden 来源：dev server 录制（见 scripts/record-golden.sh）。
  * 动态字段（token / refresh_token / 时间戳）两侧做同一种掩码后再比对；
  * 静态 golden（4xx/401/409/400）直接逐字节断言。
  *
@@ -230,7 +230,7 @@ class AuthContractTest {
 
     /** 与 golden 比对前对动态字段做同一种掩码 */
     private static String mask(String s) {
-        // PR4 语义比较入口：键序/转义归一后再掩码
+        // 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = s.replaceAll("\"token\":\"[^\"]*\"", "\"token\":\"<masked>\"");
         out = out.replaceAll("\"refreshToken\":\"[^\"]*\"", "\"refreshToken\":\"<masked>\"");

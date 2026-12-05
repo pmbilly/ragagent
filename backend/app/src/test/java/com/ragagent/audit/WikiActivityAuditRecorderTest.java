@@ -23,9 +23,9 @@ import org.junit.jupiter.api.Test;
  * Wiki 活动埋点的落库实现测试（{@code RecordWikiContentActivity} /
  * {@code recordKBActivity}）。
  *
- * <p>这是本轮的"接上既有桩"验证：{@code WikiActivityAudit} 此前只有接口没有实现 bean，
- * 6 处埋点全部退化成 debug 日志；{@link WikiActivityAuditRecorder} 补上之后
- * 这些埋点才会真正产出 {@code wiki.content_changed} 审计行。</p>
+ * <p>本测试钉住 {@code WikiActivityAudit} 的实现 bean：
+ * 6 处埋点必须产出 {@code wiki.content_changed} 审计行；
+ * 未接实现时这些埋点会退化成 debug 日志。</p>
  */
 class WikiActivityAuditRecorderTest {
 

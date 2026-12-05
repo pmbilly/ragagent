@@ -152,7 +152,7 @@ class OtlpHttpExporterTest {
 
         byte[] bytes = new OtlpHttpExporter(config()).buildRequest(List.of(recorded)).toByteArray();
         String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-        // 录制于 vendored proto（2026-12-05，切换官方 opentelemetry-proto jar 前）；换产物必须逐字节一致。
+        // 录制产物必须逐字节一致。
         assertEquals("913b11bb28e690146bf1c11843c6968b765317a01d85adc3b23c9c2feab2229b", hash);
         assertEquals(431, bytes.length);
     }

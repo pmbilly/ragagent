@@ -24,12 +24,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * embed_channels 的认证三列在真 SQL 上必须往返。
  *
- * <p>回归背景（2026-11-24 实测）：C2a/C2b-1 给表加了 {@code auth_mode} / {@code sso_secret} /
- * {@code sso_secret_prev}，实体、迁移、行视图都改了，但 {@link EmbedChannelMapper} 的
- * INSERT / UPDATE 是**显式列清单**，漏了这三列 —— 结果是「轮换 SSO 密钥返回 200 但库里没写」、
- * 「authMode 永久回落 anonymous」。契约测试用的是内存行视图，抓不到这类持久化缺口。</p>
+ * <p>认证三列 {@code auth_mode} / {@code sso_secret} /
+ * {@code sso_secret_prev} 必须进入 {@link EmbedChannelMapper} 的 INSERT / UPDATE 显式列清单；
+ * 漏列会导致「轮换 SSO 密钥返回 200 但库里没写」、
+ * 「authMode 永久回落 anonymous」。契约测试用内存行视图覆盖不到这层持久化。</p>
  *
- * <p>2026-11-25（L1）起三列经 {@link EmbedSecretCodec} 加密落库：本类同时钉住「装了
+ * <p>三列经 {@link EmbedSecretCodec} 加密落库：本类同时钉住「装了
  * {@code SYSTEM_AES_KEY} 时库里是密文、轮换窗口仍可用、明文行按未配置处理」与
  * 「轮换/吊销只写三列的定向 UPDATE」。</p>
  */

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# dev server「陈旧」检测（B186；X4 起改看 Maven 的 target/classes）。
+# dev server「陈旧」检测：比较进程启动时刻与 Maven 的 target/classes 产物时刻。
 #
-# 背景（B184 记录、B186 再次实测）：`scripts/dev/java-server-up.sh` 起的是运行副本
+# 背景：`scripts/dev/java-server-up.sh` 起的是运行副本
 # `~/.ragagent/run/app.jar`，而 `mvn package` 会就地重写 `backend/*/target/classes`
 # 与 `backend/app/target/app-*.jar` ⇒ 磁盘产物已更新、进程仍是旧代码，
-# 表现为"改了没生效"，历史上另有两种症状：全端点点 500（`ClassNotFoundException`）、
+# 表现为"改了没生效"，也可能出现全端点点 500（`ClassNotFoundException`）、
 # 某条"少走"的功能路径卡住（`NoClassDefFoundError`，前端工具卡片一直转圈）。
 #
 # 本脚本判断「正在跑的 dev server 是否比刚构建的产物更旧」；`mvn verify` 收尾时由

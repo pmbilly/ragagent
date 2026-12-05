@@ -13,7 +13,7 @@
 set -euo pipefail
 
 # JDK 21：Maven 构建与 Spring Boot 运行都要求 JAVA_HOME/PATH 指向 21。
-# 踩过的坑：脚本里若依赖调用者已配好 PATH，换一个 shell 就会得到
+# 依赖调用者 PATH 时，换一个 shell 会得到
 # "Unable to locate a Java Runtime"（Homebrew 的 openjdk 不在默认 PATH）。
 if [ -z "${JAVA_HOME:-}" ] && [ -d /opt/homebrew/opt/openjdk@21 ]; then
   export JAVA_HOME="/opt/homebrew/opt/openjdk@21"
@@ -73,10 +73,10 @@ export APP_EXTERNAL_URL="${APP_EXTERNAL_URL:-$(env_value APP_EXTERNAL_URL)}"
 # 页面「应用版本」：手动维护在 .env；未配置时由 java-server-up.sh 回落到 git 短 sha。
 export APP_VERSION="${APP_VERSION:-$(env_value APP_VERSION)}"
 
-# Langfuse 可观测（B228 自建栈起）。**不注入 = 静默 disabled**：启动日志只有一行
+# Langfuse 可观测（自建栈）：**不注入 = 静默 disabled**，启动日志只有一行
 # "[Langfuse] disabled (no LANGFUSE_PUBLIC_KEY/SECRET_KEY)"，之后所有链路都无记录
-# ⇒ 走查/调试时表现为"明明提了问，Langfuse 里什么都没有"（2026-10-12 实测踩到）。
-# 按 key 取（沿用坑 1：不整份 source .env，避免覆盖 localhost 地址）。
+# ⇒ 走查/调试时表现为"明明提了问，Langfuse 里什么都没有"。
+# 按 key 取（不整份 source .env，避免覆盖 localhost 地址）。
 export LANGFUSE_HOST="${LANGFUSE_HOST:-$(env_value LANGFUSE_HOST)}"
 export LANGFUSE_PUBLIC_KEY="${LANGFUSE_PUBLIC_KEY:-$(env_value LANGFUSE_PUBLIC_KEY)}"
 export LANGFUSE_SECRET_KEY="${LANGFUSE_SECRET_KEY:-$(env_value LANGFUSE_SECRET_KEY)}"
@@ -89,7 +89,7 @@ export NEO4J_URI="${NEO4J_URI:-$(env_value NEO4J_URI)}"
 export NEO4J_USERNAME="${NEO4J_USERNAME:-$(env_value NEO4J_USERNAME)}"
 export NEO4J_PASSWORD="${NEO4J_PASSWORD:-$(env_value NEO4J_PASSWORD)}"
 
-# 注：指令型技能自 B57 起**入库**（skills 表，平台级），宿主技能目录
+# 注：指令型技能**入库**（skills 表，平台级），宿主技能目录
 # （ragagent.skills.host-dirs / RAGAGENT_SKILLS_HOST_DIRS）已退役，不再注入。
 
 

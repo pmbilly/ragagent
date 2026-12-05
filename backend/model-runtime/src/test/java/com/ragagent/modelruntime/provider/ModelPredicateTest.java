@@ -64,7 +64,7 @@ class ModelPredicateTest {
 
     // ---------------- OpenAIProvider ----------------
 
-    /** 全表用例（issue #1283） */
+    /** 全表用例。 */
     @ParameterizedTest(name = "isOpenAIReasoningOrGPT5Model({0}) = {1}")
     @CsvSource({
             "'', false",

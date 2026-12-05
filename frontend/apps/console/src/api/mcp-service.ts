@@ -71,7 +71,7 @@ export async function getMCPServiceResources(id: string): Promise<MCPResource[]>
   return Array.isArray(response) ? response : []
 }
 
-/** Persisted per-tool human-approval flags (issue #1173) */
+/** Persisted per-tool human-approval flags */
 export async function getMCPToolApprovals(serviceId: string): Promise<MCPToolApprovalRow[]> {
   // 裸数组（§14.9n M4）
   const response: any = await get(`/api/admin/v1/mcp-services/${serviceId}/tool-approvals`)
@@ -89,7 +89,7 @@ export async function setMCPToolEnabled(serviceId: string, toolName: string, ena
 }
 
 // ----------------------------------------------------------------------------
-// Credential subresource (issue #988 follow-up).
+// Credential subresource.
 //
 // Secrets travel through a dedicated /credentials endpoint instead of the
 // main MCP PUT body. "Is this configured?" metadata is embedded on the main

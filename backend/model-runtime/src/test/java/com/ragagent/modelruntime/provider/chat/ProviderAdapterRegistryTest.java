@@ -270,7 +270,7 @@ class ProviderAdapterRegistryTest {
     }
 
     /**
-     * 验收项：**全 provider 表下出站恰好一个 token 字段**（Issue #3014：同时带
+     * 验收项：**全 provider 表下出站恰好一个 token 字段**（同时带
      * max_tokens 与 max_completion_tokens 会被火山 Ark 之类的网关直接拒绝）。
      */
     @Test

@@ -13,7 +13,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
  * 方法不允许 → 405（而非 catch-all 的 500）。
  *
  * <p>回归背景：GET 打到仅 {@code @PostMapping} 的路由，Spring 抛
- * {@link HttpRequestMethodNotSupportedException}，此前落 catch-all ⇒ 回 500 且打 ERROR 日志 ✗。</p>
+ * {@link HttpRequestMethodNotSupportedException} 不得落 catch-all（否则回 500 且打 ERROR 日志 ✗）。</p>
  */
 class GlobalExceptionHandlerMethodNotAllowedTest {
 

@@ -110,7 +110,7 @@ class MessageRepositoryTest {
     @Test
     void updateSkipsZeroValuedFields() {
         // 这是本模块最容易"顺手修好"的地方：update 只写非零字段，
-        // 所以把 content 改成空串、把 is_completed 改成 false 都**不会生效**。
+        // 所以 content 空串、is_completed false 都**不会生效**。
         Message m = message(Message.ROLE_ASSISTANT, "original", "r1");
         m.setCompleted(true);
         repo.update(m);

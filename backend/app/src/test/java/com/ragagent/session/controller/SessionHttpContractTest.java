@@ -673,7 +673,7 @@ class SessionHttpContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }

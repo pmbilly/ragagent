@@ -480,7 +480,7 @@ class DataSourceServiceTest {
                 .hasMessage("changing knowledge base is not allowed");
     }
 
-    /** 请求里空白的 knowledge_base_id 会被库里的值补上（不是"改成空"）。 */
+    /** 请求里空白的 knowledge_base_id 会被库里的值补上。 */
     @Test
     void updateFillsBlankKnowledgeBaseIdFromStoredRow() {
         DataSource ds = newDataSource(DataSourceConstants.CONNECTOR_TYPE_RSS, null, null);
@@ -592,7 +592,7 @@ class DataSourceServiceTest {
     }
 
     /**
-     * 反向对称：原本是 error 的源校验通过后回到 active。
+     * 反向对称：error 源校验通过后回到 active。
      *
      * <p>⚠️ 但 <b>error_message 不会从库里清掉</b>——落库语义：update 跳过零值字段，
      * 置空 error_message 根本不会进那条 SET；

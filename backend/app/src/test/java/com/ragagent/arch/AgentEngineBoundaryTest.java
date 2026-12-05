@@ -16,7 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Agent 引擎边界守门（A 阶段成果的棘轮，2026-10-12）：
+ * Agent 引擎边界守门：
  *
  * <ol>
  *   <li><b>B0 扫描面自检</b>：扫描到的引擎侧源码文件数必须过阈值——防止路径漂移让守卫静默空转；</li>
@@ -33,8 +33,7 @@ import org.junit.jupiter.api.Test;
  * Chunk 实体→L1 {@code ChunkFacts}、MCP 编排抽端口外移）。但"0 边"目前只是<b>既成事实</b>——
  * 新工具顺手 import 一个业务域类型不会被任何东西拦住。包不构成编译边界，故用本条脚本级守卫钉住。</p>
  *
- * <p>背景与决策见 {@code docs/superpowers/plans/2026-10-12-agent-module-extraction-plan.md}（阶段 A/B）
- * 与 {@code docs/agent-module-guide.md}。</p>
+ * <p>背景与决策见 {@code docs/agent-module-guide.md}。</p>
  */
 class AgentEngineBoundaryTest {
 
@@ -70,9 +69,9 @@ class AgentEngineBoundaryTest {
     private static final Set<String> ALLOWED_TOP_LEVEL = Set.of(
             // 工具适配包改名后与 agent 平级（原 agent.tools 因同属 agent.* 隐式通过）；
             // 真正的解耦（引擎不反向依赖工具实现）见/。
-            // R5a（2026-10-16）：`agent` 已切出模块 `:agent-engine`、工具面早在 A 阶段迁出为
-            // `agenttools`（业务域）⇒ **本清单不再放行任何业务域**：`agenttools` 已移除（实测 0 引用，
-            // 属收紧）；`chatpipeline`/`webfetch` 随 R4b 归位（session/websearch 域）⇒ 一并摘除。
+            // 当前布局：`agent` 独立为 `:agent-engine`、工具面为
+            // `agenttools`（业务域）⇒ **本清单不放行任何业务域**：
+            // `chatpipeline`/`webfetch` 归位 session/websearch 域 ⇒ 一并排除。
             "agent",        // 自身
             "common",       // L1（:common 主包）
             "framework",    // L1 底座（原 platform 面：event/stream/tracing.langfuse 均在此）

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 分包重构期（2026-11-19 起）的域间边界规则。
+ * 域间边界规则。
  *
  * <p>与 {@link ArchitectureRulesTest} 的分工：那个类守住已经定型的代码级约定（A1~A20），
  * 这个类守域间边界与清单对账——都是<b>棘轮</b>，基线只许减不许增。</p>
@@ -27,11 +27,10 @@ import org.junit.jupiter.api.Test;
  *       只许减。注解 SQL 绕开实体 resultMap（jsonb/TypeHandler 不生效），且迁移时
  *       无法被 Wrapper 规则约束；本次不要求清零（存量 300+ 方法，属数据访问专项），
  *       只保证分包重构不会顺手再添。</li>
- *   <li><b>域清单对账（2026-11-29，WP1）</b>：实际顶层包集合 ↔ 人工批准域清单双向对账——
+ *   <li><b>域清单对账</b>：实际顶层包集合 ↔ 人工批准域清单双向对账——
  *       新增域未登记、登记域消失、两份清单（{@link #DOMAINS} 与
- *       {@link ArchitectureRulesTest} 的 B257 域名单）不同源，任何一样都红。
- *       旧清单含 9 个已消失的域（wiki/im/system/embedchannel/settings/approval/
- *       evaluation/skill/tenant）且漏 {@code channel}/{@code customer}，规则对真实结构失明。</li>
+ *       {@link ArchitectureRulesTest} 的禁用业务域清单）不同源，任何一样都红。
+ *       两份清单必须与真实域集合同源，失明即红。</li>
  * </ol>
  *
  * <p>规则都<b>不引入新依赖</b>：用 ArchUnit 已导入的 {@code MAIN} 集合表达，
@@ -43,9 +42,9 @@ class PackageRestructureBoundaryTest {
      * 17 个业务域（<b>人工维护</b>的批准清单，不从包结构生成）；
      * 与 app 模块（组合根）的真实顶层包双向对账（见 {@link #topLevelPackagesMatchApprovedDomains()}）。
      *
-     * <p>2026-11-29（WP1）换锚：摘除已消失的 wiki / im（并 channel）/ system /
-     * embedchannel（并 channel）/ tenant（并 auth）/ settings / approval / evaluation /
-     * skill，纳入真实的 {@code channel} / {@code customer}。</p>
+     * <p>清单只列当前真实业务域；
+     * {@code channel} / {@code customer} 为业务域，
+     * 组合根装配层 {@code config} 不计入。</p>
      */
     private static final Set<String> DOMAINS = Set.of(
             "agentmanagement", "agenttools", "audit", "auth", "channel", "customer", "datasource",
@@ -63,59 +62,13 @@ class PackageRestructureBoundaryTest {
             Set.of("repository", "mapper", "domain", "service", "controller", "adapter");
 
     /**
-     * 跨域直连基线：<b>已清零（2026-11-29，WP1）</b>——零容忍，新增即红。
-     *
-     * <p>历史条目与清零路径：</p>
-     * <ul>
-     *   <li>{@code knowledge -> wiki.service} / 反向四条（P3-0）：wiki 改注入
-     *       {@code contract.knowledge.ChunkPort} / {@code KnowledgeFinalizePort}，
-     *       knowledge 改注入 {@code contract.wiki.WikiIngestPort} / {@code WikiKnowledgeFinalizer}。</li>
-     *   <li>{@code session -> agentmanagement.service}（WP1）：唯一边是四个 session 类 import
-     *       {@code AgentConfigJson}——它是 agent config jsonb 的契约语义，属公开 API 面，
-     *       移入 {@code agentmanagement.api} 后边消失（纯移动，无行为变化）。</li>
-     * </ul>
+     * 跨域直连：<b>零容忍</b>——新增即红。
      */
     private static final Set<String> CROSS_DOMAIN_BASELINE = Set.of();
 
     /**
      * 注解 SQL 基线：主码里带 {@code @Select/@Insert/@Update/@Delete} 的方法数。
      *
-     * <p>2026-11-25 上调 282 → 299（登记）：C 端客户域（customer 两 mapper、session 的
-     * 客户/访客历史查询）与 embed 渠道两批（SSO 密钥定向 UPDATE、登录改归 claim）沿用
-     * 各域既有的注解 Mapper 风格，共 +17 个方法；改走 XML 属后续统一动作，不随本批做。</p>
-     *
-     * <p>2026-12-03 下调 299 → 295：Task 1 favorite 四条语句迁
-     * {@code resources/mapper/favorite/UserResourceFavoriteMapper.xml}；每迁一个域同步下调。</p>
-     *
-     * <p>2026-12-03 下调 295 → 293：Task 2 删除 {@code ModelUsageMapper} 两条跨域直查，
-     * 引用关系收回属主域的 {@code ModelReferenceProvider}。</p>
-     *
-     * <p>2026-12-03 下调 293 → 292：Task 2 删除 {@code AgentQuestionMapper} 五条跨域直查，
-     * 四条语句迁入 knowledge（表属主），{@code findKbs} 改走 KnowledgeBaseRepository 的
-     * BaseMapper 查询（不再产生注解语句）。</p>
-     *
-     * <p>2026-12-03 下调 292 → 272：Task 3 vectorstore 6 + websearch 6 + customer 7 +
-     * passport 1 条语句迁 XML（jsonb 两向映射；customer 手写租户条件清零）。</p>
-     *
-     * <p>2026-12-03 下调 272 → 241：Task 4 auth 14（API Key 12 + Tenant 1 + User 1）+
-     * datasource 12 + CustomAgent 5 迁 XML；新增 TenantMapper.adjustStorageUsed 落在 XML
-     * （配额适配器去 JdbcTemplate，不产生新注解）。</p>
-     *
-     * <p>2026-12-03 下调 241 → 217：Task 5 channel 24 条（IM 10 / Embed 8 / ChannelSession 6）
-     * 迁 XML；ImChannel 跨 agent 列表改本表查询 + agentmanagement api。</p>
-     *
-     * <p>2026-12-03 下调 217 → 195：Task 5 session 22 条（Session 12 / Message 7 /
-     * MessageSuggestion 3）迁 XML；其中 3 条 im_channel_sessions 跨域读登记为 legacy 例外。</p>
-     *
-     * <p>2026-12-03 下调 195 → 169：Task 6 mcp 26 条（metadata 7 / service 6 / approval 5 /
-     * OAuth token 5 / client 3）迁 XML。</p>
-     *
-     * <p>2026-12-03 下调 169 → 138：Task 8 knowledge 31 条（Chunk 6 / KnowledgeTag 25）
-     * 迁 XML；KnowledgeSpanRepository 的 JDBC 语句另迁 KnowledgeSpanMapper XML。</p>
-     *
-     * <p>2026-12-03 下调 138 → 0：Task 7 wiki 53 + Task 9/10 memory 85 迁 XML
-     * （含 MemoryItemEmbeddingMapper 的 bytea/halfvec）。注解 SQL 清零终态；后续新增
-     * 自定义 SQL 必须走 XML。</p>
      *
      * <p>只拦增量：分包重构（移动包、合并 Ops）不应该改变这个数字。</p>
      */
@@ -163,7 +116,7 @@ class PackageRestructureBoundaryTest {
     }
 
     /**
-     * R-3：实际顶层包集合 ↔ 批准域清单，双向对账（2026-11-29，WP1）。
+     * R-3：实际顶层包集合 ↔ 批准域清单，双向对账。
      *
      * <p>三个失败面：</p>
      * <ul>
@@ -171,10 +124,10 @@ class PackageRestructureBoundaryTest {
      *       {@link #NON_DOMAIN_PACKAGES} ——先论证它是域还是非域面，登记后再动结构；</li>
      *   <li><b>登记域消失</b>：{@link #DOMAINS} 里的域在磁盘上不存在——清单已失真，
      *       依赖它的规则（R-1 的 from/to 判定）对真实结构失明；</li>
-     *   <li><b>清单不同源</b>：{@code ArchitectureRulesTest} 的 B257 域名单
+     *   <li><b>清单不同源</b>：{@code ArchitectureRulesTest} 的禁用业务域清单
      *       （agenttools/agentmanagement 不得直连的业务域 service/mapper）与
-     *       {@link #DOMAINS} 脱钩——两份清单各管一条规则，不同源则一处换锚另一处漂移
-     *       （旧清单 9 域失真正是这么发生的）。</li>
+     *       {@link #DOMAINS} 脱钩——两份清单各管一条规则，不同源即红；
+     *       禁用清单必须与真实域集合同源。</li>
      * </ul>
      *
      * <p>批准清单是<b>人工维护</b>的约束常量，不从当前包结构生成期望值——
@@ -207,8 +160,8 @@ class PackageRestructureBoundaryTest {
                         + "（合并/解散走 NON_DOMAIN_PACKAGES 或直接摘除，并同步消费方基线）")
                 .isEmpty();
 
-        // B257 域名单（ArchitectureRulesTest）必须与 DOMAINS 同源：适配包自身在
-        // DOMAINS 里（它们有跨域边界要管），但在 B257 名单里排除（适配包自己的
+        // 禁用业务域清单（ArchitectureRulesTest）必须与 DOMAINS 同源：适配包自身在
+        // DOMAINS 里（它们有跨域边界要管），但在禁用名单里排除（适配包自己的
         // service/mapper 不算"业务域"——那会假阳性自指）。
         Set<String> expectedForbidden = new TreeSet<>(DOMAINS);
         expectedForbidden.removeAll(Set.of("agentmanagement", "agenttools"));

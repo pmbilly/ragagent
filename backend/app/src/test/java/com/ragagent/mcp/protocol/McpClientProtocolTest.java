@@ -92,7 +92,7 @@ class McpClientProtocolTest {
                 InitializeResult result = client.initialize(ctx());
 
                 assertEquals(McpProtocol.PROTOCOL_VERSION, result.protocolVersion());
-                // 线上报文逐字节：协议版本照 mcp-go v0.52.0（2025-11-25），键序
+                // 线上报文逐字节：协议版本 v0.52.0（2025-11-25），键序
                 // protocolVersion→clientInfo→capabilities（照 SDK 的 params 字段序）
                 String initBody = server.requestBodies.stream()
                         .filter(b -> b.contains("\"method\":\"initialize\""))

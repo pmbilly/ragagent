@@ -6,7 +6,7 @@
  * needs the Viewer-safe status list to pick a usable provider. The store's
  * ensureStorageEngine therefore downgrades a permission rejection on the
  * config call to "no admin config" instead of failing the whole editor
- * dependency chain (#2991).
+ * dependency chain.
  *
  * The rejected value carries a non-enumerable `status` property (see
  * `withHttpStatus` in utils/request.ts); only 401/403 mean "this caller

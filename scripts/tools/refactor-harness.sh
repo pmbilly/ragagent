@@ -52,7 +52,7 @@ PYEOF
 
 # ── ⑤ 文档 + 提交（两关都过才提交；推送等用户明确指令，本模板不做） ──────
 if [ "$(cat /tmp/tests_ok)" = "ok" ] && [ -f /tmp/faith_ok ]; then
-  # [填这里]：§11 总览表加一行 + §14.3 计数刷新（实测值）
+  # [填这里]：§11 总览表加一行 + §14.3 计数刷新（按当前计数填写）
   git add -A domains/src docs/internal/HANDOFF.md && git commit -q -F /tmp/msg.txt
   git --no-pager log --oneline -1
 else

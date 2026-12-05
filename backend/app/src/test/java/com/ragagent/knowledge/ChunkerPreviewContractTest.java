@@ -208,7 +208,7 @@ class ChunkerPreviewContractTest {
 
     /** 响应体按 UTF-8 字节解码（getContentAsString 缺 charset 时按 ISO-8859-1，中文/全角破折号会花）。 */
     private static String raw(MvcResult r) {
-        // PR4 语义比较：与 golden 同侧归一
+        // 语义比较：与 golden 同侧归一
         return ContractJson.semantic(
                 new String(r.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8));
     }

@@ -170,7 +170,7 @@ class TaskQueueRepositoryTest {
         pendingRepo.claimBatch(WikiIngestConstants.TASK_TYPE, WikiIngestConstants.TASK_SCOPE, KB, 10,
                 staleBefore());
 
-        // 把认领时间改成"很久以前"，模拟崩溃 worker
+        // 认领时间设为"很久以前"，模拟崩溃 worker
         jdbc.update("UPDATE task_pending_ops SET claimed_at = ? WHERE dedup_key = 'k1'",
                 OffsetDateTime.now().minus(WikiIngestConstants.CLAIM_STALE_AFTER).minusMinutes(1));
 

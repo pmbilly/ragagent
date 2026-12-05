@@ -815,7 +815,7 @@ class TenantMemberContractTest {
 
     /** 创建响应 data.id（邀请行的自增 id，掩码后与 golden 对齐）。 */
     private static String extractInvitationId(String body) {
-        // PR4：键序归一后邻接正则不可靠 → Jackson 直取
+        // 键序归一后邻接正则不可靠 → Jackson 直取
         try {
             var __root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(body);
             // 统一外壳下先下钻 data（旧形态无壳也通）
@@ -851,7 +851,7 @@ class TenantMemberContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
@@ -863,7 +863,7 @@ class TenantMemberContractTest {
      * 顺序刻意：先 invite_url（内含 token=，避免被其它规则撕开）、再会话令牌。
      */
     private static String mask(String s) {
-        // PR4 语义比较入口：键序/转义归一后再掩码
+        // 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = INVITE_URL.matcher(s).replaceAll("\"inviteUrl\":\"<inviteUrl>\"");
         out = JWT.matcher(out).replaceAll("\"token\":\"<jwt>\"");

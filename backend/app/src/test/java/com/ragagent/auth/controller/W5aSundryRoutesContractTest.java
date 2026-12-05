@@ -188,7 +188,7 @@ class W5aSundryRoutesContractTest {
     // ── 3) KB 标签 ──────────────────────────────────────────────────────────
 
     private String tagsFace() throws Exception {
-        // 新契约（2026-09-29）：KB 创建响应为裸对象，向量库视图内联在 vectorStore 中，
+        // KB 创建响应为裸对象，向量库视图内联在 vectorStore 中，
         // 不再需要"剥 vector_store_engine_type"的部署态补丁
         MvcResult r = expect(201, postJson("/api/admin/v1/knowledge-bases", owner,
                 "{\"name\":\"w5a-tag-kb\",\"description\":\"w5a 标签批\",\"type\":\"document\"}"),
@@ -407,7 +407,7 @@ class W5aSundryRoutesContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }

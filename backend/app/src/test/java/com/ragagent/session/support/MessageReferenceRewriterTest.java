@@ -21,8 +21,8 @@ import org.junit.jupiter.api.Test;
 /**
  * 消息历史响应的存储引用重写（MessageReferenceRewriter）。
  *
- * <p>2026-09-30 从 storage/support/RewriterTest 搬来：被测代码搬到了会话侧（消 session ⇄ storage 环），
- * 用例随之搬家，断言逐字保留。</p>
+ * <p>被测代码位于会话侧，
+ * 断言逐字保留。</p>
  */
 class MessageReferenceRewriterTest {
 

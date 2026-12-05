@@ -72,7 +72,7 @@ class ChunkQuestionServiceTest {
         TestSchema.createTables(jdbc);
         TestSchema.resetData(jdbc);
         TenantContext.set(TENANT, TenantContext.webUserPrincipal("5001"), "owner", false, "5001", false);
-        // 2026-09-25 接线批：deleteGeneratedQuestion 经 ModelRuntimeAssembler.getEmbeddingModel
+        // deleteGeneratedQuestion 经 ModelRuntimeAssembler.getEmbeddingModel
         // 建真实 embedder——构造期做 base URL SSRF 校验，桩 URL（127.0.0.1:1）需注白名单
         whitelistSnapshot = SsrfGuard.snapshotWhitelist();
         ssrfGuard.reloadWhitelist("127.0.0.1,::1,localhost");
@@ -146,7 +146,7 @@ class ChunkQuestionServiceTest {
         m.setType("embedding");
         m.setSource("remote");
         m.setStatus("active");
-        // 2026-09-22 接线后 syncChunkIndex / regenerateChunkQuestions 会真实出站：
+        // syncChunkIndex / regenerateChunkQuestions 会真实出站：
         // baseUrl 指向 127.0.0.1:1 的不可达端口，让出站快速确定性地失败（测试禁真实网络）。
         ModelParameters p = new ModelParameters();
         p.setBaseUrl("http://127.0.0.1:1/v1");

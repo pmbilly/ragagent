@@ -2384,7 +2384,7 @@ const defaultFormData = {
     selectedSkills: [] as string[],
     // 技能脚本运行在哪份空间沙箱配置上。留空表示禁用脚本执行。
     // 知识库设置：新建智能体默认选择 "全部知识库"，
-    // 让用户无需先去勾选 KB 即可上手；如有需要可改为 "selected" / "none"。
+    // 让用户无需先去勾选 KB 即可上手；可选值为 "selected" / "none"。
     kbSelectionMode: 'all' as 'all' | 'selected' | 'none',
     knowledgeBases: [] as string[],
     retrieveKbOnlyWhenMentioned: false,

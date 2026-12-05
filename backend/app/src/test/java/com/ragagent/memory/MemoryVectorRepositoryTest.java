@@ -227,7 +227,7 @@ class MemoryVectorRepositoryTest {
     /**
      * <b>本模块最关键的一条</b>：候选集是主体的全部向量，与重要度无关。
      *
-     * <p>旧实现按重要度列出一批条目再给它们打分，于是重要度低但匹配的记忆永远够不到。</p>
+     * <p>候选集不受重要度筛选影响，重要度低但匹配的记忆也能进入打分。</p>
      */
     @Test
     void searchItemsByVectorIgnoresImportanceEntirely() {

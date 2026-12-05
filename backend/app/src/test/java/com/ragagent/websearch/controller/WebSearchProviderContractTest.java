@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 /**
- * web-search-providers 11 条 + 旧版 /web-search/providers 的契约测试。
+ * web-search-providers 11 条 + /web-search/providers 的契约测试。
  * golden：scripts/record-infra-config-golden.sh（43 个 wsp-* 文件）。
  *
  * <p>种子：仅跨租户 wsp 行（tenant 10000，固定 hex id）；其余行经 API 按录制顺序创建

@@ -473,7 +473,7 @@ class TenantCatalogContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
@@ -494,7 +494,7 @@ class TenantCatalogContractTest {
         out = SSRF_HOSTNAME_TAIL.matcher(out).replaceAll("<ssrf-host>");
         return out;
     }
-    // ── 补测：GET /tenants/search 与 /tenants/all（2026-10-02 补齐）──
+    // ── GET /tenants/search 与 /tenants/all ──
 
     /** search：裸分页形态 {items,total,page,pageSize}；keyword 命中与不命中两种。 */
     @org.junit.jupiter.api.Test

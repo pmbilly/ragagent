@@ -89,7 +89,7 @@ export const useEditorResourcesStore = defineStore('editorResources', () => {
         // while every creator — Contributors included — needs the status list
         // to pick a usable provider. A permission rejection on the config
         // call must therefore degrade to "no admin config", not break the
-        // whole editor dependency chain (#2991).
+        // whole editor dependency chain.
         getStorageEngineConfig().catch((error: unknown) => {
           if (isStorageConfigDenied(error)) return null
           throw error

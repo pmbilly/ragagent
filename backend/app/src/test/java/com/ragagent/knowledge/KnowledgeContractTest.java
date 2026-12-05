@@ -312,7 +312,7 @@ class KnowledgeContractTest {
         GoldenContract.check("doc-delete.json", KnowledgeContractTest::mask, deleted.getResponse().getContentAsString(StandardCharsets.UTF_8));
     }
 
-    // ── 隐藏库过滤（2026-10-03 点检发现） ──────────────────────────────────
+    // ── 隐藏库过滤 ─────────────────────────────────────────────────────────
 
     /**
      * 列表必须排除系统托管/隐藏库（{@code is_temporary = true}）。
@@ -387,7 +387,7 @@ class KnowledgeContractTest {
     }
 
     private static String mask(String s) {
-        // PR4 语义比较入口：键序/转义归一后再掩码
+        // 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = UUID_KEY_PATTERN.matcher(s).replaceAll("\"$1\":\"<id>\"");
         out = NUMERIC_ID_KEY_PATTERN.matcher(out).replaceAll("\"$1\":\"<id>\"");

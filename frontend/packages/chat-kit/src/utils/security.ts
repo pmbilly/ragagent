@@ -444,7 +444,7 @@ export function createSafeImage(src: string, alt: string = '', title: string = '
 const PROTECTED_FILE_RETRY_COOLDOWN_MS = 5000;
 
 /**
- * 将 Markdown 里通过 /files 代理的图片，改为用带鉴权 Header 的 fetch 拉取后再显示。
+ * 将 Markdown 里通过 /files 代理的图片以带鉴权 Header 的 fetch 拉取后再显示。
  * 用于避免在 URL 中暴露 token。
  */
 /**

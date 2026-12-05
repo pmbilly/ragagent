@@ -155,7 +155,7 @@ class SystemContractTest {
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         String java = raw(r);
-        // PR4：外壳与键集改树断言（键序已归一）
+        // 外壳与键集改树断言（键序已归一）
         {
             var root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(java);
             // 统一外壳下先下钻 data（旧形态无壳时保持原样）
@@ -236,7 +236,7 @@ class SystemContractTest {
         }
         assertThat(java).doesNotContain("markitdown").doesNotContain("opendataloader");
         // 未连接 → builtin 不可用；simple 恒可用；unavailableReason 恒输出（录制探针无 json tag）
-        // PR4：相邻键子串在键序归一后不可靠 → 树断言
+        // 相邻键子串在键序归一后不可靠 → 树断言
         {
             var root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(java);
             // 统一外壳下先下钻 data
@@ -550,7 +550,7 @@ class SystemContractTest {
         GoldenContract.check("adm-key-list.json", SystemContractTest::mask, raw(list));
 
         // 平台 key 打 settings（无 platform 能力 → 403 门禁文案）
-        // PR4：键序归一后邻接正则不可靠 → Jackson 直取
+        // 键序归一后邻接正则不可靠 → Jackson 直取
         String key = new com.fasterxml.jackson.databind.ObjectMapper()
                 .readTree(raw(created)).path("data").path("token").asText();   // 外壳下钻
         assertThat(key).startsWith("sk-");
@@ -570,7 +570,7 @@ class SystemContractTest {
         assertEquals(400, dbad.getResponse().getStatus(), raw(dbad));
         GoldenContract.check("adm-key-delete-badid.json", raw(dbad));
 
-        // PR4：键序归一后邻接正则不可靠 → Jackson 直取
+        // 键序归一后邻接正则不可靠 → Jackson 直取
         long delId = new com.fasterxml.jackson.databind.ObjectMapper()
                 .readTree(raw(created)).path("data").path("id").asLong();   // 外壳下钻
         MvcResult del = mockMvc.perform(delete("/api/admin/v1/system/admin/api-keys/" + delId)
@@ -772,7 +772,7 @@ class SystemContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
@@ -786,7 +786,7 @@ class SystemContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
+        // 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
         var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
         if (!resource.exists()) {
             resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");

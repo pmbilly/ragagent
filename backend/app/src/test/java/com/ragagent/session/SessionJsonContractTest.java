@@ -98,7 +98,7 @@ class SessionJsonContractTest {
 
     @Test
     void sessionEmitsNoDuplicateBooleanKeys() {
-        // 字段曾叫 isPinned：Jackson 的字段隐式名是 "isPinned"、getter 的隐式名是 "pinned"，
+        // isPinned 字段的 Jackson 字段隐式名是 "isPinned"、getter 的隐式名是 "pinned"，
         // 两者对不上就会各生成一个属性。线格式键是 "pinned"（§1.24：不带 is 前缀）。
         Session s = new Session();
         s.setId(9001L);

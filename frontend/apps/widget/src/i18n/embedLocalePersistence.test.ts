@@ -82,7 +82,7 @@ test('派生语言不落持久值；显式选择才落；跟随模式可清除�
 test('宿主页面语言：严格归一化（认不出返回 null）+ 从 hostLocale 参数读取', () => {
   installStubs('?hostLocale=zh-CN', 'en-US')
 
-  // 严格归一化：认不出的语言不落到 zh-CN（否则宿主写 lang="de" 会被强行改成中文）
+  // 严格归一化：认不出的语言不落到 zh-CN（否则宿主写 lang="de" 会被当作中文处理）
   assert.equal(mod.matchEmbedLocale('zh-CN'), 'zh-CN')
   assert.equal(mod.matchEmbedLocale('zh-Hans'), 'zh-CN')
   assert.equal(mod.matchEmbedLocale('EN-us'), 'en-US')

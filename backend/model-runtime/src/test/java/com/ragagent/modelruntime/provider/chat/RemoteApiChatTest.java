@@ -49,7 +49,7 @@ import org.junit.jupiter.api.Test;
  */
 class RemoteApiChatTest {
 
-    // TokenUsage 的线格式（snake 键 + NON_DEFAULT 省略）自 B268-A② 起由契约 mixin 模块承载
+    // TokenUsage 的线格式（snake 键 + NON_DEFAULT 省略）由契约 mixin 模块承载
     private static final ObjectMapper MAPPER = new ObjectMapper()
             .registerModules(JsonMappers.contractModules());
 
@@ -245,7 +245,7 @@ class RemoteApiChatTest {
     }
 
     // ------------------------------------------------------------------
-    // reasoning_content 往返（issue #1302）
+    // reasoning_content 往返
     // ------------------------------------------------------------------
 
     @Test

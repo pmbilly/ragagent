@@ -563,7 +563,7 @@ watch(
   { immediate: true },
 )
 
-// 切换空间后角色可能变化，原本可见的 admin-only 面板可能消失。
+// 切换空间后角色可能变化，admin-only 面板可能不再可见。
 // 如果 currentSection 落到了不再显示的 key 上，就回退到第一个可见项。
 watch(navItems, (items) => {
   if (!items.some((item) => item.key === currentSection.value)) {
@@ -690,7 +690,7 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-/* 左侧导航栏：略紧凑于最初版，字号与留白适中 */
+/* 左侧导航栏：紧凑布局，字号与留白适中 */
 .settings-sidebar {
   width: 208px;
   background-color: var(--td-bg-color-settings-modal);

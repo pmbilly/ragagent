@@ -15,9 +15,9 @@ import org.junit.jupiter.api.Test;
 /**
  * 「搬移中」防线的行为契约（{@link ChunkAccessGuard#rejectMovingKnowledge}）。
  *
- * <p><b>背景</b>：这条防线曾有两份实现——{@code ChunkAccessGuard} 的严格版与
- * {@code KnowledgeFolderService} 的宽松副本；两者规则相同但**严格度不同**：同一份形态异常的
- * metadata，走文件夹路由被**静默放行**、走编辑路由报 500。2026-09-30 统一到严格版并删除副本，
+ * <p><b>背景</b>：{@code ChunkAccessGuard} 的严格版是唯一实现；
+ * 形态异常的 metadata 在不同路由上必须一致处理：
+ * 编辑路由报 500，文件夹路由也不得静默放行。
  * 本测试把行为钉死，防止再出现"异常态放行"的分支。
  *
  * <p><b>为什么值得专门测</b>：防线失效不会抛错、也不会有日志——搬移进行中的文档会被直接清空，

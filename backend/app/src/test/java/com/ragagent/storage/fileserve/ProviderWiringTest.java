@@ -30,7 +30,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
  * 以及 {@code storageurl.StorageBackendResolver} 桥的失败分支。
  *
  * <p>用 {@code cos} 作代表：它的构造函数不触网（不探桶），
- * 因此能在无凭据/无网络的 CI 上验证"完备配置 → 真服务"这条此前恒
+ * 因此能在无凭据/无网络的 CI 上验证"完备配置 → 真服务"这条恒为
  * {@code cloudUnavailable} 的路径。oss/tos 构造函数要探桶，属部署态自检。</p>
  */
 class ProviderWiringTest {
@@ -146,7 +146,7 @@ class ProviderWiringTest {
         // minio：accessKeyId / secretAccessKey
         assertRowCredentialsBind(mapper, engineMapper, crypto, "minio", "AK-minio", "SK-minio");
 
-        // s3：accessKey / secretKey（此前这里恒为「无凭据」，行校验还恰好不报错）
+        // s3：accessKey / secretKey（该行恒为「无凭据」，行校验恰好不报错）
         assertRowCredentialsBind(mapper, engineMapper, crypto, "s3", "AK-s3", "SK-s3");
 
         // cos：secretId / secretKey

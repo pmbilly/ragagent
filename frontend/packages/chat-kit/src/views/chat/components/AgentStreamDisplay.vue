@@ -111,7 +111,7 @@
                 </div>
               </div>
 
-              <!-- MCP tool human approval (issue #1173) -->
+              <!-- MCP tool human approval -->
               <div v-else-if="event.type === 'toolApprovalRequired'" class="tool-event">
                 <ToolApprovalCard :pending-id="event.pendingId" :service-name="event.serviceName || ''"
                   :mcp-tool-name="event.mcpToolName || ''" :description="event.description"

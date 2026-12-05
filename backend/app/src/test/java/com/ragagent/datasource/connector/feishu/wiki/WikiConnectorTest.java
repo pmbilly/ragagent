@@ -360,7 +360,7 @@ class WikiConnectorTest {
             // logging.level.com.ragagent 设成 WARN，而 Logback 的级别过滤发生在
             // **appender 之前**——不设的话本用例在"单跑这个包"时通过（没有 Spring
             // 上下文，级别还是 Logback 默认值），而一旦与任何 @SpringBootTest 同批跑
-            // （例如整个 com.ragagent.datasource.*），级别被上下文改成 WARN，
+            // （例如整个 com.ragagent.datasource.*），级别在 Spring 上下文中为 WARN，
             // INFO 事件根本到不了 appender，断言拿到空串。
             // 这就是约定 §7.5 说的"单跑绿、全量红"那一类隐藏耦合。
             ch.qos.logback.classic.Level previousLevel = engineLogger.getLevel();

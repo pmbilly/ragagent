@@ -58,7 +58,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * 提示词合成的录制常量断言（时间参数化为固定日期 2026-09-20）。
+ * 提示词合成的录制常量断言（时间参数化为固定日期）。
  *
  * <p>完整输出锁定：KB 目录 XML（含注入攻击夹具与截断）、全量系统提示词三条路径
  * （自定义模板/legacy/技能安装）、占位符渲染、技能元数据、工具与接地指引。</p>
@@ -212,7 +212,7 @@ class AgentPromptsTest {
                 List.of(), true, "2026-09-20", "Chinese (Simplified)")).isEqualTo(STR_PHS_FULL);
         assertThat(AgentPrompts.renderPromptPlaceholdersWithStatus(
                 "T={{web_search_status}}", List.of(), false, "2026-09-20", "")).isEqualTo(STR_PHS_DISABLED);
-        // 录制常量 STR_PHS_AUTOFILL = "auto 2026-09-20 Sunday 2026-09-19"（录制日 09-20）。
+        // 录制常量 STR_PHS_AUTOFILL = "auto 2026-09-20 Sunday 2026-09-19"。
         // {{current_week}}/{{yesterday}} 由墙钟现算兜底（{{current_time}} 才走显式参数），
         // 录制常量只在录制当天可复现（曾因此出过墙钟 flake）。此处按当日现算期望值，
         // 继续钉住替换接线、星期名英文全称与日期格式。
@@ -408,7 +408,7 @@ class AgentPromptsTest {
                 "Create the requested slides using the selected skill.");
         for (String prompt : new String[] {pure, rag, custom}) {
             assertThat(prompt).contains("Content grounding (answers and deliverables):");
-            // 文案精简（2026-10-24）：解释性 bullet 已删，保留的底线仍必须在位
+            // 解释性 bullet 不在底线内，保留的底线仍必须在位
             assertThat(prompt).contains("Follow current source restrictions");
             assertThat(prompt).contains("navigation hints, not evidence");
             assertThat(prompt).contains("Do not invent sources, claim unperformed searches");

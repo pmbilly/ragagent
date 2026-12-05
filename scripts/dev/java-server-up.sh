@@ -5,7 +5,7 @@
 #   scripts/dev/java-server-up.sh
 #   SSRF_WHITELIST_EXTRA=mcp.example.com scripts/dev/java-server-up.sh
 #
-# ⚠️ **改完代码必须重启本脚本起的服务**（2026-10-10 实测，B184）：这里起的是
+# ⚠️ **改完代码必须重启本脚本起的服务**：这里起的是
 # `backend/app/target/*.jar` 的**一次性快照**，重新构建只会替换磁盘上的 jar，进程仍跑旧代码
 # （表现为"改了没生效"，与业务代码无关）。停掉重启即可；
 # 在服务运行中跑 `mvn package` / `mvn verify` 后记得重启。
@@ -29,10 +29,10 @@ echo "    log      = ${LOG}"
 
 cd "${RAGAGENT_ROOT}"
 
-# 起服前挡一道（B216，2026-10-10 实测踩到）：端口被**旧进程**占用时，新 bootRun 会启动失败
+# 起服前挡一道：端口被**旧进程**占用时，新 bootRun 会启动失败
 # 退出，而下面的 wait_for_port 会**打到旧进程**上 ⇒ 脚本照样打印 "ready" ✗。
-# 后果比"起不来"更坏：旧进程正处在 §上文的陈旧 jar 状态（全端点 500），于是
-# `curl` 拿到的 500 会被误读成"刚改的代码炸了"——B215 实测把一次环境问题误判成代码 bug。
+# 旧进程可能正处于陈旧 jar 状态（全端点 500），于是
+# `curl` 拿到的 500 是旧进程的环境状态，不是本次新代码的结果。
 if lsof -ti :"${JAVA_PORT}" >/dev/null 2>&1; then
     echo "✗ 端口 ${JAVA_PORT} 已被占用 —— 旧服务仍在跑，本次启动会被它挡住："
     lsof -ti :"${JAVA_PORT}" | sed 's/^/      pid /'
@@ -55,8 +55,8 @@ mvn -B -q -DskipTests -Dmaven.javadoc.skip=true -pl backend/app -am package >> "
     || { echo "✗ 构建失败，见 ${LOG}"; exit 1; }
 
 # 运行副本：任何一次 mvn package/install 都会覆盖 backend/app/target/*.jar，
-# 运行中的进程若直接指向它，懒加载类会 ClassNotFoundException（本地踩过 3 次）。
-# 放在用户主目录：不进仓库、mvn clean 也碰不到（本地已踩过 target/ 下的副本被 clean 删掉）
+# 运行中的进程若直接指向它，懒加载类可能抛 ClassNotFoundException。
+# 放在用户主目录：不进仓库、mvn clean 也碰不到；target/ 下的副本会被 clean 删除。
 RUN_DIR="${HOME}/.ragagent/run"
 mkdir -p "${RUN_DIR}"
 cp -f backend/app/target/app-0.0.1-SNAPSHOT.jar "${RUN_DIR}/app.jar"

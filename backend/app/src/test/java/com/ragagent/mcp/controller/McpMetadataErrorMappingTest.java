@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>钉子：OAuth 授权场景**不得**落到刷新的通用文案
  * （"Failed to refresh MCP tools. Check the connection and try again."）——
- * 那是 2026-10-03 点检暴露的问题。</p>
+ * 该场景必须保留 OAuth 授权提示，不能落到通用文案。</p>
  */
 class McpMetadataErrorMappingTest {
 

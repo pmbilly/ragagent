@@ -44,9 +44,9 @@ import org.springframework.web.servlet.HandlerMapping;
  * 长期记忆 HTTP 层的契约测试（16 个端点）。
  *
  * <h2>期望值来源</h2>
- * <p>golden 均为对运行中的服务打真实请求后落盘录制：错误面（{@code memory-not-found.json} 等）
- * 录于契约换锚前；成功面在 <b>2026-10-01 契约换锚</b>后重录——信封退役、键名 camelCase、
- * 列表改 {@code {items,page,pageSize,total}}、创建 201 / 删除类 204。文件都在
+ * <p>golden 均为对运行中的服务打真实请求后落盘录制；
+ * 当前成功面使用统一外壳与 camelCase 键名，
+ * 列表为 {@code {items,page,pageSize,total}}、创建 201 / 删除类 204。文件都在
  * {@code app/src/testFixtures/resources/contracts/memory-*.json}。</p>
  *
  * <p>录制序（顺序会影响响应内容——列表顺序、计数）：</p>
@@ -742,14 +742,14 @@ class MemoryHttpContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     /** 两侧同掩码：主体、bigint 对象 ID、时间戳。 */
     private static String mask(String s) {
-        // PR4 语义比较入口：键序/转义归一后再掩码
+        // 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = SUBJECT_PATTERN.matcher(s).replaceAll("\"subjectId\":\"<subject>\"");
         out = ID_PATTERN.matcher(out).replaceAll("\"$1\":\"<id>\"");

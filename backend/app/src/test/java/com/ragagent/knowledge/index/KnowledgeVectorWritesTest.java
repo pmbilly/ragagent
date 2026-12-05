@@ -13,9 +13,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 知识写链的向量店路由网关（R3b 后口径）：本类只剩**域判定 + 转交**——
- * 绑定解析（归属校验、失败分类、虚拟线程下的显式租户）已随行为沉到 retrieval-engine 的
- * {@code IndexEngineGateway}，断言随迁至该模块的 {@code IndexEngineGatewayTest}。
+ * 知识写链的向量店路由网关：本类只守**域判定 + 转交**——
+ * 绑定解析由 retrieval-engine 的 {@code IndexEngineGateway} 承担，
+ * 对应断言见该模块的 {@code IndexEngineGatewayTest}。
  */
 class KnowledgeVectorWritesTest {
 

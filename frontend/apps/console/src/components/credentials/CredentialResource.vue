@@ -2,12 +2,10 @@
   CredentialResource — per-field "configured / unconfigured / editing" card.
 
   Why this component exists:
-    The previous UX (PR #990) showed a password input pre-filled with a redacted
-    placeholder plus a red "Remove this credential" checkbox below it. That
-    conflated three distinct user intents (preserve / replace / clear) into a
-    single form field, and bundled credential changes with unrelated config
-    edits in the same submit. Users could accidentally wipe a working key by
-    toggling the wrong checkbox.
+    Preserve / replace / clear are three distinct user intents and need
+    explicit controls instead of a single form field. Credential changes must
+    not be bundled with unrelated config edits, where toggling the wrong
+    checkbox could wipe a working key.
 
     This component splits credentials out as an independent resource:
       - Read-only "configured" badge by default, derived from the `meta` prop.

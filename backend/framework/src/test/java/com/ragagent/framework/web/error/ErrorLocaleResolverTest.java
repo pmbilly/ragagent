@@ -7,7 +7,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** 错误响应 Locale 解析：方案 §4.4 全表 + 系统 Locale 干扰。 */
+/** 错误响应 Locale 解析全表 + 系统 Locale 干扰。 */
 class ErrorLocaleResolverTest {
 
     private final ErrorLocaleResolver resolver = new ErrorLocaleResolver();

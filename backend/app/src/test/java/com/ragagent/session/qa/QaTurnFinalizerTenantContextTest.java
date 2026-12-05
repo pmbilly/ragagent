@@ -20,9 +20,9 @@ import org.junit.jupiter.api.Test;
 /**
  * A5：{@code runWithTenant} 在**新线程（身份为空）**上必须能用调用方快照补齐身份。
  *
- * <p>旧实现只做 capture → withTenantId → replay → restore：新线程的 capture 是空身份，
- * 于是 body 里看到的 principal/userId 全是 null——owner 推导成 {@code ""}、下游
- * 索引/建议/记忆 SessionNotFound。STOP watcher / 消费线程都属于这类调用点。</p>
+ * <p>身份快照必须按 capture → withTenantId → replay → restore 传递；
+ * 新线程 capture 为空时，body 里看到的 principal/userId 不能是 null——
+ * 否则 owner 推导成 {@code ""}、下游索引/建议/记忆 SessionNotFound。STOP watcher / 消费线程都属于这类调用点。</p>
  */
 class QaTurnFinalizerTenantContextTest {
 

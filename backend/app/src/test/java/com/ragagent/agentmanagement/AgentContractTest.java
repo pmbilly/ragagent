@@ -127,7 +127,7 @@ class AgentContractTest {
     }
 
     /**
-     * 2026-09-23 修复钉住：无 DB 行的内建 agent 走 virtualAgent 合成——
+     * 无 DB 行的内建 agent 走 virtualAgent 合成——
      * 合成行必须带 config 字符串，否则运行时消费面（KnowledgeQaController.resolveAgent /
      * SandboxTerminalController 只取 row 并重新 parse row.getConfig()）拿到空配置，
      * agent_mode/allowed_tools/kb_selection_mode 全丢（本测试租户无内建 DB 行）。
@@ -211,9 +211,9 @@ class AgentContractTest {
                 404, "ag-update-missing.json");
 
         // ── 7) delete 家族 ──
-        // 2026-10-10：DELETE 由 204 改为 200 + 统一外壳
+        // DELETE 返回 200 + 统一外壳
         // {code:0,message:"Agent deleted successfully",data:null}（204 的空体与「外壳恒存在」冲突）；
-        // 同时把此前**无任何引用的** ag-delete.json 钉进测试 ✓。
+        // ag-delete.json 金片覆盖删除成功响应。
         assertGolden(delH("/api/admin/v1/agents/" + agKbref, bearer), 200, "ag-delete.json");
         assertGolden(delH("/api/admin/v1/agents/" + agKbref, bearer), 404, "ag-delete-again.json");
         assertGolden(delH("/api/admin/v1/agents/builtin-quick-answer", bearer), 403,
@@ -415,7 +415,7 @@ class AgentContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }

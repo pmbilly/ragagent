@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
  * {@link LlmTransport#parseDurationSeconds}（四个子用例）的超时语义。
  *
  * <p>withLlmTimeout 返回父 deadline 的剩余时长；测试不直接改环境变量（跨环境不可靠），
- * 改为直接测等价的纯函数 {@link LlmTransport#parseDurationSeconds}
+ * 直接测等价的纯函数 {@link LlmTransport#parseDurationSeconds}
  * （默认值本身仍由环境变量决定）。</p>
  */
 class LlmTransportTest {

@@ -34,20 +34,20 @@ import org.junit.jupiter.api.Test;
  * {@link #hasRenamedAnnotation}。<b>不再有面级放行表</b>：外部协议面的冗余注解（43 处）也已清掉，
  * 剩下的全是上面四类。</p>
  *
- * <p>B269 判例补录（字节级序快照实证）：</p>
+ * <p>字节级序快照验证：</p>
  * <ul>
  *   <li><b>record 分量不受序锚保护</b>——record 序 = 规范构造器序 = 声明序，与注解显隐无关；
- *       混改名 record 文件里的同名注解照样可删（B269① 已删 97 处，快照零差）。</li>
+ *       混改名 record 文件里的同名注解照样可删（快照零差）。</li>
  *   <li><b>class 面删同名必重排</b>——混改名 class 删任一同名注解触发全类型字段序重排
  *       （WikiNode {@code title} 前跳 / DocxBlock {@code block_id} 移尾），且 setter-only 字段会
  *       <b>整键消失</b>（{@code AuthServerMetadata.issuer}）——与有无序列化出口无关，继续整文件保护。</li>
  *   <li>未知键容忍由 mapper 层统一承担（{@code WebConfig} 的 builder 自定义器 +
  *       {@code JsonMappers.lenient()} 双路径显式禁用 {@code FAIL_ON_UNKNOWN_PROPERTIES}），
- *       逐类 {@code ignoreUnknown=true} 已在 B269② 全数摘除——Jackson 2 默认严格，
+ *       逐类 {@code ignoreUnknown=true} 不再使用——Jackson 2 默认严格，
  *       所以这两条禁用是承重的，不是冗余。</li>
  * </ul>
  *
- * <p>基线 <b>0</b>（不是棘轮——我们自己的面已清零，从第一天起就是"新增即红"）。</p>
+ * <p>基线 <b>0</b>（零容忍，新增即红）。</p>
  */
 class JsonPropertyHygieneTest {
 
@@ -116,14 +116,14 @@ class JsonPropertyHygieneTest {
                 continue;
             }
             if (renamed && !inRecordHeader[i]) {
-                continue;   // 字段序锚——record 分量除外（序=声明序与注解无关，B269① 快照实证）
+                continue;   // 字段序锚——record 分量除外（序=声明序与注解无关，字节序快照钉住）
             }
             Member member = memberAfter(lines, i, ann.start());
             if (member == null || !member.name.equals(keyName)) {
                 continue;
             }
             if (!jacksonAutoDetects(member, inRecordHeader[i], body)) {
-                continue;   // 注解是唯一可见性来源 ⇒ 必要（实测：删了会 400）
+                continue;   // 注解是唯一可见性来源 ⇒ 必要（删了会 400）
             }
             offenders.add(rel + ":" + (i + 1) + "  键 " + keyName
                     + " = 隐式属性名且 Jackson 自会探测（删掉注解即可，零行为变化）");
@@ -141,7 +141,7 @@ class JsonPropertyHygieneTest {
      * （Go 队列载荷断言期望 {@code tenant_id…chat_model_id,language}，删后 {@code language}
      * 跳到最前）。这类冗余注解实为「字段序锚」，一并保留。
      *
-     * <p><b>record 分量例外</b>（B269① 快照实证）：record 序 = 规范构造器序 = 声明序，改名不重排——
+     * <p><b>record 分量例外</b>（字节序快照钉住）：record 序 = 规范构造器序 = 声明序，改名不重排——
      * 混改名文件里的 record 分量同名注解仍可删（见 {@link #collect} 的豁免）。</p>
      */
     private static boolean hasRenamedAnnotation(List<String> lines, boolean[] inRecordHeader) {
@@ -171,9 +171,9 @@ class JsonPropertyHygieneTest {
      * getter/setter 去 {@code get}/{@code set} 并首字母小写，布尔 {@code isXxx()} ⇒ {@code xxx}。
      * 解析不出返回 {@code null}（宁可漏报也不误报）。
      *
-     * <p><b>多行注解感知</b>（B269③ 修复）：注解参数可跨行（如 {@code @JsonInclude(value = CUSTOM,}
+     * <p><b>多行注解感知</b>：注解参数可跨行（如 {@code @JsonInclude(value = CUSTOM,}
      * 换行 {@code valueFilter = X.class) Foo foo)}）——按括号深度消费到配对 {@code )}，
-     * 取同行剩余作为成员声明。修复前 {@code tracing} 族注解因盲区漏检。</p>
+     * 覆盖 {@code tracing} 族注解的跨行写法。</p>
      */
     private static Member memberAfter(List<String> lines, int i, int start) {
         String rest = lines.get(i).substring(start);

@@ -78,7 +78,7 @@ class DefaultStorageBackendProvisionerTest {
         // S3_USE_SSL 未设置 → 缺省真；S3_FORCE_PATH_STYLE="true" → 显式写出
         assertThat(config.path("useSsl").asBoolean()).isTrue();
         assertThat(config.path("forcePathStyle").asBoolean()).isTrue();
-        // 凭据必须**加密落库**：此前供给器直接 toString() 写库，私钥是明文
+        // 凭据必须**加密落库**：避免 toString() 写库造成私钥明文
         assertThat(config.path("accessKeyId").asText()).startsWith("enc:v1:");
         assertThat(config.path("secretAccessKey").asText()).startsWith("enc:v1:");
 

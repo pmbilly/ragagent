@@ -318,7 +318,7 @@ class ModelContractTest {
     }
 
     private static String mask(String s) {
-        // PR4 语义比较入口：键序/转义归一后再掩码
+        // 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = MODEL_ID_PATTERN.matcher(s).replaceAll("\"id\":\"<id>\"");
         out = TS_PATTERN.matcher(out).replaceAll("<ts>");

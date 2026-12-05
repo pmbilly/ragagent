@@ -782,7 +782,7 @@ class KnowledgeOperationsContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
@@ -791,7 +791,7 @@ class KnowledgeOperationsContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
+        // 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
         var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
         if (!resource.exists()) {
             resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");

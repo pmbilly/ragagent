@@ -80,7 +80,7 @@ class RedisStreamManagerTest {
      *
      * <p>⚠️ 读数用毫秒精度（PTTL），且调用方用**长 TTL**（≥2min）建 manager：
      * 全量慢跑时秒级取整可能让 renew 前后落在同一秒（after==before 假红）、
-     * 短 TTL 键可能撑不到断言就过期（读数 -2 假红）——两种形态都实测到过。</p>
+     * 短 TTL 键可能撑不到断言就过期（读数 -2 假红）。</p>
      */
     private void assertRefreshesLiveRunTtl(String liveRunKey, Runnable action) {
         Long before = template.getExpire(liveRunKey, TimeUnit.MILLISECONDS);
@@ -178,7 +178,7 @@ class RedisStreamManagerTest {
 
     @Test
     void appendEventRefreshesTheLiveRunTtl() {
-        // 2min TTL：全量慢跑下键必须撑到断言（5s 时实测过期 → -2 假红）
+        // 2min TTL：全量慢跑下键必须撑到断言（短 TTL 会过期 → -2 假红）
         RedisStreamManager m = manager(Duration.ofMinutes(2));
         m.setLiveRun("sess-1", "assist-1", "req-1");
         sleep(2000);

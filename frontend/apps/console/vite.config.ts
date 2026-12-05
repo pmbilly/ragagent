@@ -97,14 +97,12 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           // Vite 的 __vitePreload 辅助函数：谁跟它同块，谁就被所有用到动态 import 的
-          // 分块静态引入。之前它落在 vendor-mermaid / vendor-highlight 里，把 1.1 MB
-          // 拖进首屏；给重库命名后它又落进文档预览块（945 KB，含 xlsx）。单独成块最稳。
+          // 分块静态引入。单独成块可避免把大型异步依赖拖进首屏。
           if (id.includes('vite/preload-helper')) return 'vendor-preload'
           if (!id.includes('node_modules')) return
-          // mermaid / highlight.js 不单独命名分块：它们只在动态 import 里用到，
-          // 交给 Rollup 自然拆成异步块。此前给它们起了名字，Vite 的 __vitePreload
-          // 辅助函数被塞进这两个块里，导致任何用到预加载的模块都要静态引入它们——
-          // 结果是 770 KB 的 mermaid 和 351 KB 的 highlight 在首屏就下载。
+          // mermaid / highlight.js 只在动态 import 里用到，交给 Rollup 自然拆成异步块；
+          // 不为它们单独命名分块，避免 __vitePreload 被塞进这两个块后，
+          // 任何用到预加载的模块都静态引入它们（mermaid 770 KB、highlight 351 KB）。
           if (id.includes('marked') || id.includes('katex')) {
             return 'vendor-markdown'
           }

@@ -19,9 +19,9 @@ import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactor
 /**
  * 端口分配探针：并发启动多个实例必须拿到互不相同的端口。
  *
- * <p>这是 {@code EmbeddedRedis} 那道文件锁的**红态探针**——旧实现用
+ * <p>这是 {@code EmbeddedRedis} 那道文件锁的**红态探针**——探测式分配用
  * {@code new ServerSocket(0)} 探端口，并发下会撞同一端口，进而出现"借用别人的实例、
- * 对方关进程后连接全断"。改回探测式分配时本用例会红。</p>
+ * 当前文件锁分配必须保证并发拿到不同端口。</p>
  */
 class EmbeddedRedisPortAllocationTest {
 

@@ -1,7 +1,7 @@
 /**
  * 阻断 tdesign-icons-vue-next 对外网 CDN 的 iconfont 请求。
  *
- * 背景（issue #867 / #897）：
+ * 背景：
  *   tdesign-icons-vue-next 的 Icon / IconFont 组件在 onMounted 时会通过
  *   `checkScriptAndLoad` / `checkLinkAndLoad` 往 document 里注入指向
  *   `https://tdesign.gtimg.com/icon/<version>/fonts/index.(js|css)` 的

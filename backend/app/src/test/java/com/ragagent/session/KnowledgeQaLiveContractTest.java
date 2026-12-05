@@ -40,7 +40,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * </ol>
  *
  * <p>每个测试用独立会话 id；StreamManager 的 live run 存活跨测试，隔离靠会话而非清理顺序。
- * NORMAL 模式撞 live run 的形态是"200 流中断"（帧已写出、advice 无法回写 JSON，与旧实现同构），
+ * NORMAL 模式撞 live run 的形态是"200 流中断"（帧已写出、advice 无法回写 JSON），
  * 不在本类断言面内。</p>
  */
 @SpringBootTest

@@ -243,7 +243,7 @@ const requestLogin = () => postEmbedLoginRequested(channelId.value)
 // 存量会话被服务端判定失效（或换绑 agent）时，骨架形态回落欢迎页
 // 只在「校验过 → 结束」且确实没有可用会话时回落欢迎骨架。
 // 不能 immediate：setup 瞬间 restoringSession 还是 false、sessionId 还是空，
-// 会把刚按 localStorage 判好的 conversation 形态误改成 welcome。
+// 会把刚按 localStorage 判好的 conversation 形态错判为 welcome。
 watch(restoringSession, (restoring, previous) => {
   if (previous && !restoring && !sessionId.value) {
     bootVariant.value = 'welcome'

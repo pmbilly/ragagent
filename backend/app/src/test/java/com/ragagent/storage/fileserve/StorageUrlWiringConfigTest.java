@@ -16,7 +16,7 @@ import org.springframework.beans.factory.ObjectProvider;
  *
  * <p>IM 出站的 {@link Rewriter} 用 {@code ObjectProvider<Resolver>} 取依赖：容器里没有
  * {@code Resolver} 时拿到 null，重写被**静默跳过**，飞书里图片只能退化成文件名
- * （2026-11-07 线上实测：日志里一条 {@code storage URL rewrite} 都没有）。</p>
+ * （日志里一条 {@code storage URL rewrite} 都没有）。</p>
  */
 class StorageUrlWiringConfigTest {
 

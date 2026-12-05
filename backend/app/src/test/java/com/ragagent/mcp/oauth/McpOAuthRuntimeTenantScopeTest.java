@@ -23,8 +23,8 @@ import org.junit.jupiter.api.Test;
  * {@code McpOAuthSupportImpl.createRuntime} → {@code OAuthRepository.getClient}。</p>
  *
  * <p>这两个用例是 <b>characterization</b>：第一条证明调用线程能取到租户；第二条证明换成裸虚拟
- * 线程后取不到。P0-1 在 {@code connectClient} 外包 {@code TenantScope} 后，第二条应改为
- * 断言目标租户——改动时只需翻转期望值，不用重写测试。</p>
+ * 线程后取不到，且断言目标租户。
+ * 改动时只需翻转期望值，不用重写测试。</p>
  */
 class McpOAuthRuntimeTenantScopeTest {
 

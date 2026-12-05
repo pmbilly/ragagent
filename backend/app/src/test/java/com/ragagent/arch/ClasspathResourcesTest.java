@@ -17,7 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * classpath 资源存在性断言（对应 phase4 方案 §5.2 风险 #2）。
+ * classpath 资源存在性断言。
  *
  * <h2>为什么需要它</h2>
  * <p>主源码共 14 处 classpath 资源读取，其中 **9 处缺资源不报错**——写法是

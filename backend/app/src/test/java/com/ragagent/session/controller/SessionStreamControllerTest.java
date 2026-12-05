@@ -78,7 +78,7 @@ class SessionStreamControllerTest {
 
     /** 控制器测试用的普通 mapper（帧字节形态由 {@code JsonSseFrameSinkTest} 覆盖）。 */
     private static ObjectMapper streamMapper() {
-        // 契约载荷（ResponseType 等）的线格式由 mixin 模块承载（B268-A②）
+        // 契约载荷（ResponseType 等）的线格式由 mixin 模块承载
         return JsonMappers.lenient();
     }
 
@@ -295,7 +295,7 @@ class SessionStreamControllerTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         String body = invoke(MESSAGE_ID, null, response);
 
-                // F8 钉：SseEmitter 化后的线上值（旧实现的 charset 后缀已消失——spec 合法，SseContract 契约表本就无 charset）
+                // 当前 Content-Type 线上值（spec 合法，SseContract 契约表本就无 charset）
         assertThat(response.getHeader("Content-Type")).isEqualTo("text/event-stream");
         assertThat(response.getHeader("X-Accel-Buffering")).isEqualTo("no");
         assertThat(body).contains("\"responseType\":\"agentQuery\"");

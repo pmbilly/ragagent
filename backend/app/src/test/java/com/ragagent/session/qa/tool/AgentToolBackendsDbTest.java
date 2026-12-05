@@ -14,7 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 工具接线批的适配器冒烟（H2 真实库）：grep_chunks 的 scope/regex/计数回填、
- * 分页 total、标签聚合——这些是新写的 SQL/映射面，此前零覆盖。
+ * 分页 total、标签聚合——这些是 SQL/映射面的当前契约。
  *
  * <p>SQL 方言：PG {@code ~*} / H2 {@code REGEXP_LIKE(...,'i')}（见
  * {@code AgentToolBackends.regexDialect}）。</p>

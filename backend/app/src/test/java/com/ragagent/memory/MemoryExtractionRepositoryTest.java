@@ -105,7 +105,7 @@ class MemoryExtractionRepositoryTest {
         // 于是 `now - scheduled < 1ms` 仍成立、shouldSend 为 false，**测试随机红**。
         // （这个坑就是这么发现的：单跑绿、全量红。）
         //
-        // 改成确定性造法：直接把 extract_scheduled_at 推到窗口之外。
+        // 确定性造法：直接把 extract_scheduled_at 推到窗口之外。
         repo.enqueuePendingSession(scope, 9001L, Duration.ofSeconds(90));
         assertThat(jdbc.update("UPDATE memory_subjects SET extract_scheduled_at = ?",
                 OffsetDateTime.now().minusSeconds(300))).isEqualTo(1);

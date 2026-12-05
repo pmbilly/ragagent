@@ -16,8 +16,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * 置顶（user_kb_pins）的租户隔离：写入必须带 tenant_id，且跨租户互不可见。
  *
- * <p>此前实体没有 tenant_id 字段，生产列是 {@code NOT NULL} 无默认 ⇒ 真 PG 上点置顶会失败；
- * H2 测试库也没建该列，所以问题一直没暴露。本测试锁住三点：插入落库的租户、同租户可读、
+ * <p>生产列 tenant_id 是 {@code NOT NULL} 无默认 ⇒ 真 PG 上点置顶必须显式带租户；
+ * H2 测试库也按该约束建列。本测试锁住三点：插入落库的租户、同租户可读、
  * 跨租户不可见也不可删。</p>
  */
 @SpringBootTest

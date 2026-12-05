@@ -119,7 +119,7 @@ class DataSourceHttpContractTest {
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
     /**
-     * ⚠️ <b>键名字符集必须含大写</b>：掩码按键名匹配，换锚（下划线 → camelCase）后
+     * ⚠️ <b>键名字符集必须含大写</b>：掩码按键名匹配；camelCase 键名下
      * {@code [a-z_]+} 会漏掉 {@code knowledgeBaseId}/{@code dataSourceId} 这类键，
      * 夹具里就会混进真实 UUID 与逐次变化的真实时间戳（第三次踩同一个坑，见 §13.13）。
      */
@@ -281,7 +281,7 @@ class DataSourceHttpContractTest {
      * 按 type 建索引逐字段比对连接器目录。
      *
      * <p>⚠️ <b>不能按下标比</b>：目录构建先遍历注册表（无固定序）再做<b>稳定</b>插入排序，
-     * 于是同优先级的条目顺序每次调用都不同——实测两次相邻调用里
+     * 于是同优先级的条目顺序每次调用都不同——相邻调用里
      * {@code feishu_drive}/{@code lark_drive} 就换了位置（golden 文件的
      * {@code ds-types.json} 与 {@code ds-types-viewer.json} 正是两次不同调用的产物，
      * 顺序确实不同）。能稳定断言的是"条数 + 每个 type 的字段 + priority 非递减"。</p>
@@ -408,7 +408,7 @@ class DataSourceHttpContractTest {
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-create.json", raw(r));
         // config 里只有 settings（resource_ids 为 null → 键省略）
-        // PR4：键序归一后邻接子串不可靠 → 树断言
+        // 键序归一后邻接子串不可靠 → 树断言
         {
             var root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(raw(r));
             root = root.path("data");   // 统一外壳下钻
@@ -948,7 +948,7 @@ class DataSourceHttpContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String raw(MvcResult r) throws Exception {
-        // PR4 语义比较：与 golden 同侧归一（非 JSON 文本原样）
+        // 语义比较：与 golden 同侧归一（非 JSON 文本原样）
         return ContractJson.semantic(RAW_SEMANTIC_MAPPER,
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
@@ -957,7 +957,7 @@ class DataSourceHttpContractTest {
             new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
+        // 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
         var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
         if (!resource.exists()) {
             resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
@@ -972,13 +972,13 @@ class DataSourceHttpContractTest {
      * <p>零值时间 {@code 0001-01-01T00:00:00Z} 刻意<b>不</b>掩码——它是"这个字段
      * 从未被赋值"的信号，掩掉就把两种形态混为一谈了。需要它的用例另行显式断言。</p>
      */
-    /** golden 比对的统一入口：换锚批一律走这里（键序/转义/掩码在 mask 里处理）。 */
+    /** golden 比对的统一入口：一律走这里（键序/转义/掩码在 mask 里处理）。 */
     private void assertGoldenBody(String name, String actual) throws Exception {
         GoldenContract.check(name, DataSourceHttpContractTest::mask, actual);
     }
 
     private static String mask(String s) {
-        // PR4 语义比较入口：键序/转义归一后再掩码
+        // 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         // 先把运行时那个临时端口的 feed 地址换回录制时的 18099，再掩 UUID 与时间戳
         String out = normalizeFeed(s);
