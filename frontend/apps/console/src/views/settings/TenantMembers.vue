@@ -433,8 +433,8 @@
                 <template #actor="{ row }">
                   <div class="audit-actor">
                     <span class="audit-actor-name">
-                      {{ row.actor_userId ? actorDisplayName(row.actor_userId) :
-                        $t('tenantMember.audit.systemActor') }}
+                      {{ row.actorDisplayName || (row.actorUserId ? actorDisplayName(row.actorUserId) :
+                        $t('tenantMember.audit.systemActor')) }}
                     </span>
                     <span v-if="row.actorRole" class="audit-actor-role">
                       {{ $t('tenantMember.role.' + row.actorRole) }}
@@ -470,7 +470,7 @@
                     <div class="audit-expanded-grid">
                       <div class="audit-expanded-cell">
                         <span class="audit-expanded-label">{{ $t('tenantMember.audit.expanded.actorId') }}</span>
-                        <span class="audit-expanded-value mono">{{ row.actor_userId || '—' }}</span>
+                        <span class="audit-expanded-value mono">{{ row.actorUserId || '—' }}</span>
                       </div>
                       <div v-if="row.targetUserId" class="audit-expanded-cell">
                         <span class="audit-expanded-label">{{ $t('tenantMember.audit.expanded.targetUserId') }}</span>

@@ -6,7 +6,7 @@
 ## 统计
 
 - 域内（可评估内联）：**13**
-- 域间（解耦）：**44**
+- 域间（解耦）：**45**
 - 装配点实现（不参与内联判定）：**6**
 - 跨模块（必要）：**7**
 
@@ -17,6 +17,7 @@
 | `AdminUserCommandPort` | `AdminUserAdapter` | backend/app | auth | 域内（可评估内联） |
 | `AdminUserPort` | `AdminUserAdapter` | backend/app | auth | 域内（可评估内联） |
 | `AgentSuggestionPort` | `CustomAgentService` | backend/app | session | 域间（解耦） |
+| `AuditActorLookupPort` | `AuditActorLookupAdapter` | backend/app | audit | 域间（解耦） |
 | `AuditWritePort` | `AuditWriteAdapter` | backend/app | agentmanagement、auth、channel、customer、datasource、knowledge | 域间（解耦） |
 | `ChunkFaqReadPort` | `ChunkFaqReadAdapter` | backend/app | channel、knowledge、session | 域间（解耦） |
 | `ChunkPort` | `ChunkPortAdapter` | backend/app | knowledge | 域内（可评估内联） |
@@ -76,7 +77,7 @@
 | `TenantStorageQuotaPort` | `TenantStorageQuotaAdapter` | backend/app | auth、knowledge | 域间（解耦） |
 | `TenantWebSearchConfigPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
 | `ToolRegistryPort` | `ToolRegistryPortImpl` | backend/agent-engine | backend/agent-engine、mcp | 跨模块（必要） |
-| `UserLookupPort` | `UserLookupAdapter` | backend/app | agentmanagement | 域间（解耦） |
+| `UserLookupPort` | `UserLookupAdapter` | backend/app | agentmanagement、auth | 域间（解耦） |
 | `VectorStoreEngineCatalogPort` | `VectorStoreEngineCatalog` | backend/retrieval-engine | vectorstore | 跨模块（必要） |
 | `WebSearchProviderPort` | `WebSearchSupportAdapter` | backend/app | session | 域间（解耦） |
 | `WebSearchRunPort` | `WebSearchBackendsAdapter` | backend/app | session | 域间（解耦） |

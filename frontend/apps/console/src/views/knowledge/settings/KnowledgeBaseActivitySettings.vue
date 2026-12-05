@@ -505,6 +505,7 @@ function targetDiff(entry: KnowledgeBaseActivity): string {
 
 function actorLabel(entry: KnowledgeBaseActivity): string {
   if (!entry.actorUserId) return t('knowledgeEditor.activity.systemActor')
+  if (entry.actorDisplayName) return entry.actorDisplayName
   const me = authStore.user
   if (me?.id === entry.actorUserId) {
     return me.username?.trim() || me.email?.trim() || entry.actorUserId.slice(0, 8)

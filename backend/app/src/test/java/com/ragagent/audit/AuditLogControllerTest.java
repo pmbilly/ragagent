@@ -18,6 +18,7 @@ import com.ragagent.audit.controller.AuditLogController;
 import com.ragagent.audit.domain.AuditLog;
 import com.ragagent.audit.dto.AuditLogListResponse;
 import com.ragagent.audit.dto.AuditLogQuery;
+import com.ragagent.audit.service.AuditActorNameResolver;
 import com.ragagent.audit.service.AuditLogService;
 import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.CodeCache;
@@ -26,6 +27,7 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.error.GlobalExceptionHandler;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -59,6 +61,7 @@ class AuditLogControllerTest {
 
     private AuditLogService svc;
     private final KnowledgeBaseGateway kbGateway = mock(KnowledgeBaseGateway.class);
+    private AuditActorNameResolver actorNameResolver;
     private MockMvc mvc;
 
     @AfterEach
@@ -69,11 +72,13 @@ class AuditLogControllerTest {
     /** 建一套 harness：服务桩 + 可选 KB 行 + standalone MockMvc。 */
     private void harness(ListFn listFn) {
         svc = mock(AuditLogService.class);
+        actorNameResolver = mock(AuditActorNameResolver.class);
+        when(actorNameResolver.resolve(any())).thenReturn(Map.of());
         when(svc.listResponse(anyLong(), any(AuditLogQuery.class)))
                 .thenAnswer(inv -> AuditLogListResponse.of(
                         listFn.apply(inv.getArgument(0), inv.getArgument(1))));
         mvc = MockMvcBuilders
-                .standaloneSetup(new AuditLogController(svc, kbGateway))
+                .standaloneSetup(new AuditLogController(svc, kbGateway, actorNameResolver))
                 .setControllerAdvice(ErrorHandlerTestFixtures.handler())
                 .build();
     }
@@ -130,6 +135,20 @@ class AuditLogControllerTest {
         assertThat(body).contains("\"nextCursor\":95");   // 本页最小 id
         assertThat(body).startsWith("{\"items\":[");
         assertThat(body).endsWith(",\"nextCursor\":95}");
+    }
+
+    @Test
+    void tenantListResolvesActorDisplayNameInBatch() throws Exception {
+        harness((tenantId, q) -> {
+            AuditLog row = entry(103, 7, AuditAction.MEMBER_ADDED, AuditOutcome.SUCCESS);
+            row.setActorUserId(123L);
+            return List.of(row);
+        });
+        when(actorNameResolver.resolve(any())).thenReturn(Map.of("123", "alice"));
+
+        String body = perform("/api/admin/v1/tenants/7/audit-log");
+
+        assertThat(body).contains("\"actorDisplayName\":\"alice\"");
     }
 
     /** 五个查询参数逐一直传。 */

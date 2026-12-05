@@ -57,8 +57,8 @@
             <template #actor="{ row }">
               <div class="audit-actor">
                 <span class="audit-actor-name">
-                  {{ row.actorUserId ? auditActorLabel(row.actorUserId) :
-                    t('system.globalSettings.audit.systemActor') }}
+                  {{ row.actorDisplayName || (row.actorUserId ? auditActorLabel(row.actorUserId) :
+                    t('system.globalSettings.audit.systemActor')) }}
                 </span>
                 <span v-if="row.actorRole" class="audit-actor-role">
                   {{ auditActorRoleLabel(row.actorRole) }}
@@ -409,7 +409,7 @@ function auditActorDisplay(row: AuditLog): string {
   if (!row.actorUserId) {
     return t('system.globalSettings.audit.systemActor')
   }
-  const name = auditActorLabel(row.actorUserId)
+  const name = row.actorDisplayName || auditActorLabel(row.actorUserId)
   return row.actorRole ? `${name} (${auditActorRoleLabel(row.actorRole)})` : name
 }
 

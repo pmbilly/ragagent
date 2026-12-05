@@ -7,6 +7,7 @@ import com.ragagent.audit.assembler.AuditLogAssembler;
 import com.ragagent.audit.controller.vo.AuditLogListRespVo;
 import com.ragagent.audit.dto.AuditLogListResponse;
 import com.ragagent.audit.dto.AuditLogQuery;
+import com.ragagent.audit.service.AuditActorNameResolver;
 import com.ragagent.audit.service.AuditLogService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
@@ -54,10 +55,13 @@ public class AuditLogController {
 
     private final AuditLogService auditLogService;
     private final KnowledgeBaseGateway knowledgeBaseGateway;
+    private final AuditActorNameResolver actorNameResolver;
 
-    public AuditLogController(AuditLogService auditLogService, KnowledgeBaseGateway knowledgeBaseGateway) {
+    public AuditLogController(AuditLogService auditLogService, KnowledgeBaseGateway knowledgeBaseGateway,
+                              AuditActorNameResolver actorNameResolver) {
         this.auditLogService = auditLogService;
         this.knowledgeBaseGateway = knowledgeBaseGateway;
+        this.actorNameResolver = actorNameResolver;
     }
 
     // ── 空间审计流 ───────────────────────────────────────────────────────
@@ -201,7 +205,8 @@ public class AuditLogController {
      */
     private AuditLogListRespVo listOrInternalError(long tenantId, AuditLogQuery q) {
         try {
-            return AuditLogAssembler.toVo(auditLogService.listResponse(tenantId, q));
+            AuditLogListResponse response = auditLogService.listResponse(tenantId, q);
+            return AuditLogAssembler.toVo(response, actorNameResolver.resolve(response));
         } catch (BizException e) {
             throw e;
         } catch (RuntimeException e) {

@@ -9905,6 +9905,7 @@ export interface components {
             details?: components["schemas"]["JsonNode"];
             /** Format: date-time */
             createdAt?: string;
+            actorDisplayName?: string;
         };
         AuditLogListRespVo: {
             items?: components["schemas"]["AuditLogItemVo"][];
