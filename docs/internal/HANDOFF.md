@@ -21,7 +21,9 @@
 - **批 A 身份地基**：V7 `passports.issuer` + `passport_identifiers`（HMAC 查找/AES `pid:v1:` 密文，D 类 system_only）+ `customer_deletions`（A 类；平台级 tenant_id=0）；`ensure` 改 `HostIdentity`（issuer/phone/email claim，手机号命中只追加标识并审计，legacy 明文列双读回填）；租户级/平台级两级注销；宿主 `POST /api/open/v1/passports/delete`（API Key full-access、issuer 收敛、幂等 200）；平台风控 `GET /api/admin/v1/system/passports` + `PUT .../{id}/status`（sysadmin），passport status 在 ensure/isActive/findProfile 生效。
 - **批 B 渠道与隔离**：IM 主体改 `im_user:<platform>:<openid>`（隐私缺陷修复）；V8 IM 绑定（客户域端口 + 「绑定 <code>」指令 + 绑定后 `customer:<id>` 主体，会话读取放行仅限 IM 链路 imPlatform）；IM 附件异步入库彻底关闭（D11）；隔离守卫 M3 假设修正 + 新增 M4（记忆端点不得收主体参数）+ CustomerRow 字段集断言。
 - **批 C 运行时预算**：V9 embed 访客限流两列（per-IP → 访客/客户桶 → 渠道全局，四段）；V10 `token_usage_buckets`（租户+主体两行、小时/日桶、原子累加）+ `tenants.risk_control_config`；NORMAL/Agent 主链 usage 聚合落 `messages.usage` 并记账；`QaEntryRunner.prepare*` 预检 429（租户/用户/匿名访客 visitor 桶）+ 后台入口租户预检；80%/100% 审计 `token.budget_threshold`（只落库）；平台风控页签（全局 9 键设置行 + 租户四档读写编辑器）。
-- **验证**：fast-check 4693/0（1232 skip）+ 64 守卫；前端 864 测试 + type-check + check:api + build + check-i18n/gaps；金片变化仅 embed 行两条新键与新增端点/OpenAPI；PG IT 真库与 dev 库 V7~V10 迁移在终验补跑。
+- **终验（2026-12-06）**：`mvn -B clean verify` **app 4752/0/0/1**、framework 236、model-runtime 299（跳 1）、retrieval 158、agent 168；**64 守卫**；金片变化仅 embed 行两条新键、`adm-settings-list(-after)` 9 条 risk_control、新增端点/OpenAPI。
+  真 PG：`-Pit` **failsafe 44/0/0/0**（含 PostgresTenantIsolationIT 20、PostgresTenantLineAutoIT 9）、`SchemaBaselineContractTest` 1/0（V1~V10 全量 schema/RLS）、`verify-pg-tenant-isolation-reports.py` 20+9 PASS；`ci-smoke` `/health=200`、`/v3/api-docs` 与 `/scalar` 404。
+  dev 库：V7~V10 全部应用（flyway version 10）、`embed_channels` 两访客限流列、`PassportIdentityMigrator` 新增标识 1 行、`/health=200`。前端：type-check + 864 测试 + `check:api` + build + `check-i18n`/gaps 全绿。
 - **未接入（登记）**：建议/标题两处模型调用的用量记账；告警邮件发送（D14 只落库）；租户侧「用量」只读页（C2.6）；自定义 `iss` 宿主的自助平台注销（需租户级 issuer 配置）。
 
 ## 🚩 2026-12-05 第一阶段关账 + P3 卫生批（分支 `v0.12.6`）

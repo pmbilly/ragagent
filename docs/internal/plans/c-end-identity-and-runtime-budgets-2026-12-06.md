@@ -501,3 +501,14 @@ cd frontend && pnpm run type-check && pnpm test && pnpm run check:api && pnpm ru
 | D15 | 告警邮箱只落 `system_settings` 键（不发信，D14 语义）；告警审计按实例内存去重 | 与 D14（只落库）一致；多实例可能各记一条审计。 |
 | D16 | 平台风控页签覆盖：全局默认 9 键沿用设置行 + 租户四档读写编辑器；租户侧用量展示（C2.6）未做 | 平台侧完整；租户侧只读用量为可选任务。 |
 | D17 | `adm-settings-list(-after)` 金片新增 9 个 `risk_control.*` 设置条目 | C2.3 的全局默认键必须在系统设置清单可见（平台风控 Tab 与「账户与访问」告警项都依赖它）；除新增条目外既有 16 条逐字段不变。方案 §7 的"金片只限新端点/新列"补记此条。 |
+
+### 终验实测（2026-12-06，分支 `v0.12.7` 本地提交未推送）
+
+| 门 | 结果 |
+|---|---|
+| `mvn -B clean verify` | **app 4752/0/0/1**；framework 236；model-runtime 299（跳 1）；retrieval-engine 158；agent-engine 168；**64 守卫**；BUILD SUCCESS |
+| 真 PG（`-Pit`，RAGAGENT_PG_IT=true） | failsafe **44/0/0/0**（`PostgresTenantIsolationIT` 20、`PostgresTenantLineAutoIT` 9 等）；`SchemaBaselineContractTest` 1/0（V1~V10 表/列/RLS/软删登记）；`verify-pg-tenant-isolation-reports.py` 20+9 PASS |
+| 冒烟（真实 jar） | `/health=200`、`/v3/api-docs=404`、`/scalar=404` |
+| dev 库迁移 | Flyway 版本 10（V7~V10 success）；访客限流两列存在；`PassportIdentityMigrator` 新增标识 1 行（幂等）；`/health=200` |
+| 前端 | type-check；**864 tests/0 fail**；`check:api`；build；`check-i18n` + `scan-i18n-gaps` |
+| 本批新增测试 | **40 条**：A 17（codec 8 + 身份生命周期 9，含幂等/停用/迁移器）；B 13（IM 绑定 6 + IM 主体 4 + 记忆主体 1 + 客户行字段集 2）；C 10（访客限流 4 + token 预算 5 + 流终帧 usage 1）。app 4752 = 前轮 4712 + 40。 |
