@@ -8,6 +8,7 @@ import com.ragagent.framework.task.JobOutboxRepository;
 import com.ragagent.framework.task.JobOutboxWriter;
 import com.ragagent.framework.task.OutboxTaskHandler;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
@@ -86,6 +87,29 @@ class JobOutboxExecutionIT {
         } finally {
             JobRunr.destroy();
             admin.update("DELETE FROM job_outbox WHERE id = ?", outboxId);
+        }
+    }
+
+    @Test
+    @DisplayName("dedupe_key 只在 pending/dispatched 去重；sent 后可再次入队")
+    void dedupeKeyIsScopedToActiveStatuses() {
+        var pg = PostgresTenantIsolationInfra.start();
+        DataSource adminDs = new DriverManagerDataSource(pg.getJdbcUrl(),
+                PostgresTenantIsolationInfra.ADMIN_USER,
+                PostgresTenantIsolationInfra.ADMIN_PASSWORD);
+        JdbcTemplate admin = new JdbcTemplate(adminDs);
+        JobOutboxWriter writer = new JobOutboxWriter(admin);
+        String dedupe = "it-dedupe-" + UUID.randomUUID();
+
+        try {
+            assertThat(writer.append(910003L, "probe", "{}", dedupe)).isTrue();
+            assertThat(writer.append(910003L, "probe", "{}", dedupe)).isFalse();
+
+            admin.update("UPDATE job_outbox SET status = 'sent' WHERE dedupe_key = ?", dedupe);
+
+            assertThat(writer.append(910003L, "probe", "{}", dedupe)).isTrue();
+        } finally {
+            admin.update("DELETE FROM job_outbox WHERE dedupe_key = ?", dedupe);
         }
     }
 
