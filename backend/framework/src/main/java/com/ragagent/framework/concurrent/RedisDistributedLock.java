@@ -14,13 +14,17 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
  * 释放：Lua 脚本 {@code if get(key)==token then del(key)}——TTL 到期后锁被
  * 别的持有者重建时，原持有者的 close 不会删掉新持有者的锁。</p>
  *
- * <p>续期：{@code EXPIRE key ttl}（长任务防锁过期；不校验 token——续期只延寿命，
- * 即使锁已易主也只是把别人的锁续长）。</p>
+ * <p>续期：同一 token 比对通过才 {@code PEXPIRE}；锁已易主时续期不生效，
+ * 不会延长别人的锁。</p>
  */
 public class RedisDistributedLock implements DistributedLock {
 
     private static final String UNLOCK_LUA =
             "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
+
+    private static final String RENEW_LUA =
+            "if redis.call('get', KEYS[1]) == ARGV[1] then"
+                    + " return redis.call('pexpire', KEYS[1], ARGV[2]) else return 0 end";
 
     private final StringRedisTemplate template;
 
@@ -57,7 +61,9 @@ public class RedisDistributedLock implements DistributedLock {
 
         @Override
         public void renew() {
-            template.expire(key, ttl);
+            template.execute(new DefaultRedisScript<>(RENEW_LUA, Long.class),
+                    Collections.singletonList(key), token,
+                    String.valueOf(ttl.toMillis()));
         }
 
         @Override

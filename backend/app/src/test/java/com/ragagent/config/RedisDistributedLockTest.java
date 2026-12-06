@@ -70,6 +70,22 @@ class RedisDistributedLockTest {
     }
 
     @Test
+    void renewDoesNotExtendOthersLock() throws Exception {
+        // 锁已易主后，原持有者的 renew 不得延长新持有者的 TTL。
+        Optional<DistributedLock.LockHandle> first = lock.tryLock("k", Duration.ofMillis(100));
+        assertThat(first).isPresent();
+        Thread.sleep(200);
+        Optional<DistributedLock.LockHandle> second = lock.tryLock("k", Duration.ofSeconds(60));
+        assertThat(second).isPresent();
+
+        first.get().renew();
+
+        Long ttl = template.getExpire("k");
+        assertThat(ttl).isNotNull().isGreaterThan(30L);
+        second.get().close();
+    }
+
+    @Test
     void markOnceIsIdempotent() {
         assertThat(lock.markOnce("dedup", Duration.ofSeconds(10))).isTrue();
         assertThat(lock.markOnce("dedup", Duration.ofSeconds(10))).isFalse();
