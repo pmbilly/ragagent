@@ -31,7 +31,7 @@ public final class Hs256Jws {
 
     /** 校验失败分类。 */
     public enum Failure {
-        /** 段数/JSON/header.alg/签名段编码不合法。 */
+        /** 段数/JSON/header.alg/签名段编码不合法，或 exp 缺失/非数值。 */
         malformed,
         /** 结构合法但签名不匹配。 */
         bad_signature,
@@ -69,8 +69,7 @@ public final class Hs256Jws {
     }
 
     /**
-     * 校验结构/签名/时间窗。exp/nbf 缺失不视为失败（由调用方按自己的契约决定）；
-     * 数值型 claims 若存在则在此检查。
+     * 校验结构/签名/时间窗。{@code exp} 必填且必须为数值；{@code nbf} 可选，存在则校验。
      */
     public static Result verify(String secret, String token) {
         if (secret == null || secret.isEmpty() || token == null || token.isEmpty()) {
@@ -97,7 +96,10 @@ public final class Hs256Jws {
 
         long now = Instant.now().getEpochSecond();
         JsonNode exp = claims.get("exp");
-        if (exp != null && exp.canConvertToLong() && now >= exp.asLong()) {
+        if (exp == null || !exp.canConvertToLong()) {
+            return Result.reject(Failure.malformed);
+        }
+        if (now >= exp.asLong()) {
             return Result.reject(Failure.expired);
         }
         JsonNode nbf = claims.get("nbf");
