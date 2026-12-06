@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.task.ingest;
 
+import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.knowledge.api.WikiIngestPort;
 import com.ragagent.knowledge.api.WikiKnowledgeFinalizer;
 import com.ragagent.knowledge.client.DocReaderClient;
@@ -62,6 +63,6 @@ final class KnowledgeProcessWorkerFixture {
                         kbRepository, chunkRepository, eventPublisher, spanTracker,
                         wikiIngestService, wikiFinalizer, chunkQueue, questionQueue));
         return new KnowledgeProcessWorker(knowledgeRepository, stateMachine,
-                kbRepository, spanTracker, pipeline);
+                kbRepository, spanTracker, pipeline, ErrorHandlerTestFixtures.renderer());
     }
 }

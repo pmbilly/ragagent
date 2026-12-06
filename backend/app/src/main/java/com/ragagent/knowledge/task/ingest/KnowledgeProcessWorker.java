@@ -1,5 +1,7 @@
 package com.ragagent.knowledge.task.ingest;
 
+import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantScopes;
@@ -16,6 +18,7 @@ import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.task.queue.KnowledgeProcessingQueue;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -66,17 +69,20 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
     private final KnowledgeBaseRepository kbRepository;
     private final SpanRecorder spanTracker;
     private final KnowledgeIngestPipeline pipeline;
+    private final ErrorMessageRenderer errorRenderer;
 
     public KnowledgeProcessWorker(KnowledgeRepository knowledgeRepository,
                                   IngestStateMachine stateMachine,
                                   KnowledgeBaseRepository kbRepository,
                                   SpanRecorder spanTracker,
-                                  KnowledgeIngestPipeline pipeline) {
+                                  KnowledgeIngestPipeline pipeline,
+                                  ErrorMessageRenderer errorRenderer) {
         this.knowledgeRepository = knowledgeRepository;
         this.stateMachine = stateMachine;
         this.kbRepository = kbRepository;
         this.spanTracker = spanTracker;
         this.pipeline = pipeline;
+        this.errorRenderer = errorRenderer;
     }
 
     @Override
@@ -170,7 +176,7 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
                 throw inner;
             }
         } catch (Exception e) {
-            String message = e.getMessage() == null ? e.toString() : e.getMessage();
+            String message = failureText(e, errorRenderer);
             // 处理体抛错 → span/根记 outcome=error（scope.finish 幂等，随后的 close 不会覆盖）
             scope.finish("error", message);
             job = job.failed();
@@ -178,6 +184,29 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
                     knowledgeId, job.stage(), job.status(), e);
             pipeline.finalizingStage().failOrComplete(knowledgeId, attempt, parseAttempt, message);
         }
+    }
+
+    /**
+     * 失败原因的落库文案：沿 cause 链找最近的带业务码 {@link BizException}，按默认语言渲染后
+     * 写入 {@code error_message}；无业务码时保留原异常文本。worker 没有请求 Locale，取默认
+     * 资源（en-US），不把 {@code code_<业务码>} 占位交给用户。
+     */
+    static String failureText(Throwable error, ErrorMessageRenderer renderer) {
+        for (Throwable t = error; t != null; t = t.getCause()) {
+            if (t instanceof BizException biz && biz.hasBusinessCode()) {
+                try {
+                    return renderer.render(biz.appError(), Locale.ROOT);
+                } catch (RuntimeException renderFailure) {
+                    log.warn("失败原因渲染失败，退回原异常文本: code={}",
+                            biz.appError().code(), renderFailure);
+                    break;
+                }
+            }
+            if (t.getCause() == t) {
+                break;
+            }
+        }
+        return error.getMessage() == null ? error.toString() : error.getMessage();
     }
 
 }
