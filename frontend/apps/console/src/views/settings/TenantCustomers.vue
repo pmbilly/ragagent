@@ -41,7 +41,12 @@
         </t-alert>
       </div>
       <div v-else-if="filtered.length === 0" class="empty-state">
-        <t-empty :title="t('customerAdmin.emptyShort')" />
+        <t-empty :title="t('customerAdmin.emptyShort')">
+          <!-- 线框图标，避免默认插画/填充风格 -->
+          <template #image>
+            <t-icon name="user" size="48px" class="empty-state-icon" />
+          </template>
+        </t-empty>
       </div>
       <div v-else class="data-table-shell data-table-shell--with-footer">
         <div class="data-table-shell__scroll">
@@ -377,6 +382,10 @@ watch([page, pageSize, statusFilter], () => {
   align-items: center;
   gap: 8px;
   padding: 20px 0 8px;
+}
+
+.empty-state-icon {
+  color: var(--td-text-color-placeholder, #9a9a9a);
 }
 
 .empty-state {
