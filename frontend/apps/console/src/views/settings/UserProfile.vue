@@ -30,12 +30,22 @@
         </div>
         <div class="setting-control">
           <div class="avatar-control">
-            <div class="avatar-preview">
-              <img v-if="userInfo?.avatar" :src="userInfo.avatar" :alt="$t('userProfile.avatar.label')" />
+            <!-- 有头像时不再单列「替换」：悬停/聚焦显示相机遮罩，点击即选图。 -->
+            <button type="button" class="avatar-button" :disabled="avatarBusy"
+              :aria-label="userInfo?.avatar ? $t('userProfile.avatar.replace') : $t('userProfile.avatar.upload')"
+              :title="userInfo?.avatar ? $t('userProfile.avatar.replace') : $t('userProfile.avatar.upload')"
+              @click="pickAvatar">
+              <img v-if="userInfo?.avatar" :src="userInfo.avatar" :alt="$t('userProfile.avatar.label')"
+                class="avatar-image" />
               <span v-else class="avatar-initial">{{ avatarInitial }}</span>
-            </div>
-            <t-button size="small" variant="outline" :loading="avatarBusy" @click="pickAvatar">
-              {{ userInfo?.avatar ? $t('userProfile.avatar.replace') : $t('userProfile.avatar.upload') }}
+              <span class="avatar-overlay" :class="{ 'avatar-overlay--busy': avatarBusy }">
+                <t-loading v-if="avatarBusy" size="small" />
+                <t-icon v-else name="camera" size="16px" />
+              </span>
+            </button>
+            <t-button v-if="!userInfo?.avatar" size="small" variant="outline" :loading="avatarBusy"
+              @click="pickAvatar">
+              {{ $t('userProfile.avatar.upload') }}
             </t-button>
             <t-button v-if="userInfo?.avatar" size="small" variant="text" theme="danger"
               :disabled="avatarBusy" @click="removeAvatar">
@@ -589,21 +599,50 @@ onMounted(loadInfo)
   gap: 10px;
 }
 
-.avatar-preview {
+.avatar-button {
+  position: relative;
   width: 40px;
   height: 40px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--td-bg-color-secondarycontainer, #f3f3f3);
+  cursor: pointer;
 
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  &:disabled {
+    cursor: progress;
   }
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: rgb(0 0 0 / 45%);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  &--busy {
+    opacity: 1;
+  }
+}
+
+.avatar-button:hover .avatar-overlay,
+.avatar-button:focus-visible .avatar-overlay {
+  opacity: 1;
 }
 
 .avatar-initial {
