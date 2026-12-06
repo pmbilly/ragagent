@@ -481,7 +481,7 @@ class RemoteApiChatTest {
      * 需要 DEEPSEEK_API_KEY / ALIYUN_API_KEY 环境变量才能跑；
      * 无 key 时不参与默认测试运行。
      */
-    @Disabled("需要 DEEPSEEK_API_KEY / ALIYUN_API_KEY 环境变量（对照 Go 的 t.Skip 分支）")
+    @Disabled("需要 DEEPSEEK_API_KEY / ALIYUN_API_KEY 环境变量")
     @Test
     void liveRemoteApiChat() {
     }
