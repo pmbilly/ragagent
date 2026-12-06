@@ -3,7 +3,8 @@
 
     <!-- Logo - Top Left -->
     <div class="header-logo">
-      <img :src="siteBranding.logoUrl || defaultLogo" :alt="siteBranding.displayTitle || 'RagAgent'" class="logo-image" />
+      <img :src="siteBranding.logoUrl || defaultLogo" :alt="siteBranding.displayTitle || 'RagAgent'" class="logo-image"
+        :class="{ 'logo-image--invert': Boolean(siteBranding.logoUrl) }" />
     </div>
 
     <!-- Header Links - Top Right -->
@@ -1098,6 +1099,13 @@ onMounted(async () => {
   .logo-image {
     width: 160px;
     height: auto;
+  }
+
+  // 登录页是深色背景：已上传的 LOGO 统一反白，避免深色图看不清。
+  // brightness(0) 压黑 + invert(1) 反白；透明区域保持透明，
+  // 无透明通道的 JPEG 会整块变白，因此只建议上传带透明底的图。
+  .logo-image--invert {
+    filter: brightness(0) invert(1);
   }
 }
 
