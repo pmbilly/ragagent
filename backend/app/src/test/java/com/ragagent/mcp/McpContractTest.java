@@ -188,7 +188,7 @@ class McpContractTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"requireApproval\":true}"))
-                .andExpect(status().isOk())   // 204 退役 ⇒ 200 + 外壳
+                .andExpect(status().isOk())   // 删除统一 200 + 外壳
                 .andExpect(content().json("{\"code\":0,\"message\":\"ok\",\"data\":null}"));
 
         // 8. tool-approvals 有 1 项 → 掩码比对（含生成的 id 与时间戳）
@@ -211,10 +211,10 @@ class McpContractTest {
                 credPut.getResponse().getContentAsString(StandardCharsets.UTF_8),
                 "凭据 PUT 应与 golden 一致（掩码后）");
 
-        // 10. credentials delete → 200 + 外壳（204 已退役，golden 原是空响应体）
+        // 10. credentials delete → 200 + 外壳（200 + 外壳，golden 为空响应体）
         mockMvc.perform(delete("/api/admin/v1/mcp-services/" + id + "/credentials/apiKey")
                         .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())   // 204 退役 ⇒ 200 + 外壳
+                .andExpect(status().isOk())   // 删除统一 200 + 外壳
                 .andExpect(content().json("{\"code\":0,\"message\":\"ok\",\"data\":null}"));
 
         // 11. 非法 field → 静态 golden（"unknown credential field: bogus"）
@@ -252,10 +252,10 @@ class McpContractTest {
         assertTrue(toolsBody.contains("\"code\":1001014020") && toolsBody.contains("is not enabled"),
                 "停用服务取工具应报 1001014020: " + toolsBody);
 
-        // 15. delete → 200 + 外壳（§1.13 的 204 已退役）
+        // 15. delete → 200 + 外壳（§1.13 删除统一 200 + 外壳）
         mockMvc.perform(delete("/api/admin/v1/mcp-services/" + id)
                         .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())   // 204 退役 ⇒ 200 + 外壳
+                .andExpect(status().isOk())   // 删除统一 200 + 外壳
                 .andExpect(content().json("{\"code\":0,\"message\":\"ok\",\"data\":null}"));
 
         // 16. 删除后列表为空

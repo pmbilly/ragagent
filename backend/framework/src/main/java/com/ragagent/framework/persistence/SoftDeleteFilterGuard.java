@@ -27,9 +27,8 @@ import org.slf4j.LoggerFactory;
  * 回收站/恢复/去重等确需读已删行的语句，应登记 {@link #ALLOWED_STATEMENTS} 并写明族别，
  * 而不是靠 {@code IS NOT NULL} 绕过。</p>
  *
- * <p><b>表注册表</b>：由 {@code V1__baseline.sql} 推导（CREATE TABLE 块内含
- * {@code deleted_at} 列的 26 张表）后**逐表定性**，现 25 张——{@code knowledge_tags}
- * 虽有该列但从不写（硬删），已移出注册表；新增带软删列的表时同步维护。</p>
+ * <p><b>表注册表</b>：{@link #SOFT_DELETE_TABLES} 共 25 张——基线里含 {@code deleted_at} 列
+ * 但按硬删使用的表（如 {@code knowledge_tags}）不在其中；新增带软删列的表时同步维护。</p>
  */
 public class SoftDeleteFilterGuard implements InnerInterceptor {
 

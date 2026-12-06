@@ -109,7 +109,7 @@ graph TD
 | `ErrorI18nConfig` | 错误文案 i18n 基建：双 basename MessageSource + 渲染器 |
 | `LlmTransportWiring` | 把可运行时调谐的 `SsrfGuard` 单例交给 LLM 传输层 |
 
-**装配纪律**：三个引擎模块的实现类不再使用 `@Component/@Service/@Configuration` 自装配；公开 API Bean 与 app 侧 SPI 实现统一在 `EngineAssemblyConfig` 创建，业务代码只按 `api`/`spi` 类型取用。
+**装配纪律**：三个引擎模块的实现类不自注册 `@Component/@Service/@Configuration`；公开 API Bean 与 app 侧 SPI 实现统一在 `EngineAssemblyConfig` 创建，业务代码只按 `api`/`spi` 类型取用。
 
 ## 17 个业务域
 
@@ -149,7 +149,7 @@ graph TD
 ## 推荐阅读顺序
 
 1. 各模块 `api/`：先看 `AgentRunSpec`、`ToolResult`、`SearchResult`，知道跨模块传什么；
-2. `framework`：看 `framework/tenant/TenantContext`、`framework/stream/StreamManager`、`framework/event/EventBus`；
+2. `framework`：看 `framework/tenant/TenantContext`、`framework/stream/StreamManager`、`framework/eventbus/EventBus`；
 3. `retrieval-engine`：看 `HybridSearchService` 与 `EngineRegistry`；
 4. `agent-engine`：看 `AgentEngine` 的 `execute` 与 `ContextBudget`；
 5. `app/session`：看 `KnowledgeQaController` → `QaEntryRunner` → `QaTurnExecutor`；

@@ -255,7 +255,7 @@ class WikiDomainTest {
         assertThat(WikiConfig.fromJson(original.toJson()).getExtractionGranularity())
                 .isEqualTo("focused");
 
-        // 历史行：既没有 granularity 字段，还带已退役的 enabled / auto_ingest 键。
+        // 历史行：既没有 granularity 字段，还带不在当前 schema 的 enabled / auto_ingest 键。
         // 反序列化必须忽略未知字段（§9）。
         String legacy = "{\"enabled\":true,\"auto_ingest\":true,"
                 + "\"synthesis_model_id\":\"\",\"max_pages_per_ingest\":0}";

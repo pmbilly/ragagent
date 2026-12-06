@@ -342,8 +342,8 @@ class McpHttpContractTest {
         MvcResult r = perform(delete("/api/admin/v1/mcp-services/" + id)
                 .header("Authorization", "Bearer " + token));
 
-        // §1.13：同步完成的删除（其 204 已退役 ⇒ 200 + 外壳）
-        assertEquals(200, r.getResponse().getStatus());   // 204 退役 ⇒ 200 + 外壳
+        // §1.13：同步完成的删除（删除统一 200 + 外壳）
+        assertEquals(200, r.getResponse().getStatus());   // 删除统一 200 + 外壳
         assertEquals("{\"code\":0,\"message\":\"ok\",\"data\":null}", body(r));   // 删除 = 200 + 外壳
     }
 
@@ -371,10 +371,10 @@ class McpHttpContractTest {
         assertTrue(saved.contains("\"token\":{\"configured\":false}"), saved);
         assertFalse(saved.contains("fresh-key"), "响应只回布尔值，绝不回显凭据：" + saved);
 
-        // DELETE 幂等（204 已退役 ⇒ 200 + 外壳）
+        // DELETE 幂等（200 + 外壳）
         MvcResult removed = perform(delete("/api/admin/v1/mcp-services/" + id + "/credentials/apiKey")
                 .header("Authorization", "Bearer " + token));
-        assertEquals(200, removed.getResponse().getStatus());   // 204 退役 ⇒ 200 + 外壳
+        assertEquals(200, removed.getResponse().getStatus());   // 删除统一 200 + 外壳
         assertEquals("{\"code\":0,\"message\":\"ok\",\"data\":null}", body(removed));   // 200 + 外壳
 
         String after = body(perform(get("/api/admin/v1/mcp-services/" + id)
@@ -411,7 +411,7 @@ class McpHttpContractTest {
                 .contentType("application/json")
                 .content("{\"requireApproval\":true}"));
         // 策略写入 → 200 + 外壳（§14.9n：不再回 {"success":true}）
-        assertEquals(200, set.getResponse().getStatus(), body(set));   // 204 退役 ⇒ 200 + 外壳
+        assertEquals(200, set.getResponse().getStatus(), body(set));   // 删除统一 200 + 外壳
         assertEquals("{\"code\":0,\"message\":\"ok\",\"data\":null}", body(set));   // 策略写入 = 200 + 外壳
 
         String rows = body(perform(get("/api/admin/v1/mcp-services/" + id + "/tool-approvals")

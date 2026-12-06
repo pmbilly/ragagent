@@ -134,7 +134,7 @@ export type CustomAgentConfig = {
   // 意图提示词：非检索意图（问候、闲聊等）时覆盖主系统提示词
   intentPrompts?: Record<string, string>;
 
-  // ===== 已废弃字段（保留兼容）=====
+  // ===== 兼容字段（保留以免改动调用方签名）=====
   questionSuggestions?: QuestionSuggestionConfig;
 }
 

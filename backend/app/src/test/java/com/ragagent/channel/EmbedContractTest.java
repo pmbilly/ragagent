@@ -622,13 +622,13 @@ class EmbedContractTest {
                 .header("X-Embed-Session", "x"), 404, "emb-pub-load-404.json");
         // （emb-pub-load-badvisitor：容器层畸形头拒绝，MockMvc 不重放，A/B 验证）
 
-        // 停止已结束的消息：委托会话域 ⇒ 200 + 统一外壳（204 已退役）
+        // 停止已结束的消息：委托会话域 ⇒ 200 + 统一外壳（200 + 统一外壳）
         MvcResult stopped = mockMvc.perform(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN
                 + "/stop", null, "{\"messageId\":\"" + MSG_DONE + "\"}")
                 .header("Authorization", ea).header("Origin", origin)
                 .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A)).andReturn();
         assertEquals(200, stopped.getResponse().getStatus(), raw(stopped));   // 委托 session ⇒ 200 + 外壳
-        assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(stopped), "外壳恒存在（204 已退役）");
+        assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(stopped), "外壳恒存在（200 + 统一外壳）");
         assertGolden(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/stop", null,
                 "{\"messageId\":\"5269999999999999991\"}")
                 .header("Authorization", ea).header("Origin", origin)

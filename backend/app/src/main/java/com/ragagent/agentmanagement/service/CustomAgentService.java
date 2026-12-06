@@ -195,7 +195,7 @@ public class CustomAgentService implements AgentSuggestionPort {
             result = filtered;
         }
 
-        // disabled_own_agent_ids 随空间分享裁撤：恒空列表（信封键保留以稳契约）
+        // disabled_own_agent_ids 恒空列表（信封键保留以稳契约）
         enrichCreatorNames(result);
         return new ListResult(result, List.of());
     }

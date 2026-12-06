@@ -71,7 +71,7 @@ public final class DbSkillSource implements SkillSource {
     @Override
     public List<String> listSkillFiles(String name) {
         require(name);
-        // 入库技能只有 SKILL.md 一个文件；附随文件（Level 3）暂未支持。
+        // 入库技能只有 SKILL.md 一个文件；附随文件（Level 3）不在支持范围。
         return List.of(SkillCatalog.SKILL_FILE_NAME);
     }
 

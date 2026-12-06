@@ -18,7 +18,7 @@ import org.springframework.context.support.ResourceBundleMessageSource;
 
 /**
  * B1 纵向验证：FrameworkCode 注册 → 业务码派生 key → 七语种渲染 →
- * AppError/BizException 新工厂迁移期对外旧码不变。
+ * AppError/BizException 新工厂对外码不变。
  */
 class FrameworkCodeRenderTest {
 

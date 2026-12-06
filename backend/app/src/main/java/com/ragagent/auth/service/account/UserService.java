@@ -375,7 +375,7 @@ public class UserService implements UserNameLookup {
                 "auth.complex_password_enabled", "RAGAGENT_AUTH_COMPLEX_PASSWORD_ENABLED", false);
     }
 
-    // ── UserNameLookup（B97b：非 auth 域经端口取名，不再依赖本类）─────
+    // ── UserNameLookup：非 auth 域经端口取名 ──
 
     @Override
     public String usernameOf(String userId) {

@@ -10,8 +10,8 @@ import java.time.OffsetDateTime;
  * ——持久化实体归各域）；跨域方（system 的连通性检测与系统信息、knowledge 的 KB 存储后端解析）
  * 只应经本视图。</p>
  *
- * <p><b>落点</b>：本视图与 {@link StorageBackendPort} 在 {@code storage/api}（去 Jackson 后，
- *）：{@code config} 由 {@code JsonNode} 改为**纯 JDK 值**（对象→{@code Map}、数组→{@code List}、
+ * <p><b>落点</b>：本视图与 {@link StorageBackendPort} 在 {@code storage/api}；
+ * {@code config} 是**纯 JDK 值**（对象→{@code Map}、数组→{@code List}、
  * 标量→包装类型），边界转换见 {@code framework.jsonbind.JsonMappers#toJavaValue}/{@code #toJsonNode}；
  * 序列化字节与直接序列化 {@code JsonNode} 一致（键序保留）。</p>
  *

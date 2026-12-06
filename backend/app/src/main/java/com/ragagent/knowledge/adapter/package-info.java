@@ -1,7 +1,8 @@
 /**
- * 知识库 · 端口实现（11 个）：ChunkPort / KnowledgeCatalog / KnowledgeBaseCatalog /
- * KnowledgeBaseLookup / KnowledgeFinalize / KnowledgeIngest / KnowledgeChunkPipeline /
- * DocumentChunking / EmbeddingModel / DocReaderParse / DocReaderAdmin 的适配器。
+ * 知识库 · 端口实现（18 个）：ChunkPort / ChunkQueryPort / KnowledgeSearchSource /
+ * KnowledgeBaseCatalogPort / KnowledgeBaseLookup / KnowledgeFinalizePort / KnowledgeIngest /
+ * DocumentChunkingPort / EmbeddingModelPort / DocReaderParsePort / DocReaderAdminPort 的适配器，
+ * 外加下方 7 个目录类窄端口。
  *
  * <p>目录类窄端口按能力一一对齐：{@code KnowledgeEntryReadAdapter} /
  * {@code ChunkFaqReadAdapter} / {@code KnowledgeBaseReadAdapter} /

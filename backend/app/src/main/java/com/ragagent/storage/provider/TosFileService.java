@@ -70,8 +70,7 @@ public class TosFileService implements FileService {
     private static TOSV2 buildClient(String endpoint, String region, String accessKey,
                                      String secretKey) {
         // Java SDK 的入口：TOSClientConfiguration.builder() + TOSV2ClientBuilder（照官方用法）
-        // 凭据走 credential.StaticCredentialsProvider：auth.StaticCredentials 与
-        // builder.credentials(...) 在 2.9.x 已废弃（本签名行为等价：每次返回同一组静态凭据）
+        // 凭据走 credential.StaticCredentialsProvider：每次返回同一组静态凭据
         TOSClientConfiguration config = TOSClientConfiguration.builder()
                 .endpoint(endpoint)
                 .region(region)

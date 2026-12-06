@@ -14,10 +14,9 @@ package com.ragagent.agentengine.api;
  *
  * <p>取消探测独立于预算：{@code #cancellation}。</p>
  *
- * <p><b>（去 Jackson）</b>：{@code args} 由 {@code JsonNode} 改为**纯 JDK 值**
- * （对象→{@code Map}、数组→{@code List}、标量→包装类型）。工具实现侧若要按 JSON 树读
- * 入参，用 {@code JsonMappers.toJsonNode(request.args())} 归一（对已是节点的输入幂等，
- * 兼容期测试直接传节点亦可）。</p>
+ * <p><b>args 是纯 JDK 值</b>（对象→{@code Map}、数组→{@code List}、标量→包装类型），
+ * 不持有 Jackson 树。工具实现侧若要按 JSON 树读入参，用
+ * {@code JsonMappers.toJsonNode(request.args())} 归一（对已是节点的输入幂等）。</p>
  */
 public record ToolRequest(Object args, ToolExecContext execMeta, ToolCancellation cancellation, int budget) {
 

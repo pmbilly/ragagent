@@ -18,7 +18,7 @@ classDiagram
         <<interface>>
         +embed(ModelFacts model, List~String~ texts) List
     }
-    class ModelCatalogPort {
+    class ModelCatalogReader {
         <<interface>>
         +listModels() List~ModelRowView~
         +findModelVisible(long tenantId, String modelId) ModelRowView
@@ -30,10 +30,10 @@ classDiagram
         +tools() List~AgentTool~
         +executeInternal(ToolCancellation c, ToolExecContext m, AgentTool t, Object args) ToolResult
     }
-    class McpToolRegistrationPort {
+    class McpToolProvider {
         <<interface>>
-        +createTooling(ToolRegistryPort registry) McpToolingGateway
-        +registerOnDemandTools(long tenantId, String mode, List~String~ ids, ToolRegistryPort r, McpToolingGateway g, int timeout)
+        +openSession(ToolRegistryPort registry) McpToolSession
+        +registerOnDemandTools(long tenantId, String selectionMode, List~String~ ids, ToolRegistryPort r, McpToolSession s, int timeout) void
     }
     class SessionQaPort {
         <<interface>>
@@ -58,9 +58,9 @@ classDiagram
     class AuditWriteAdapter["AuditWriteAdapter（:app/audit）"]
     HybridSearchPort <|.. HybridSearchService
     EmbeddingPort <|.. ModelRuntimeEmbeddingAdapter
-    ModelCatalogPort <|.. ModelCatalogAdapter
+    ModelCatalogReader <|.. ModelCatalogAdapter
     ToolRegistryPort <|.. ToolRegistryPortImpl
-    McpToolRegistrationPort <|.. McpToolRegistrationAdapter
+    McpToolProvider <|.. McpToolRegistrationAdapter
     SessionQaPort <|.. SessionQaAdapter
     KnowledgeEntryReadPort <|.. KnowledgeEntryReadAdapter
     AuditWritePort <|.. AuditWriteAdapter
@@ -74,9 +74,9 @@ classDiagram
 |---|---|---|
 | `HybridSearchPort` | `HybridSearchService`（retrieval-engine） | knowledge、session |
 | `EmbeddingPort` | `ModelRuntimeEmbeddingAdapter`（model-runtime） | knowledge、memory、retrieval-engine |
-| `ModelCatalogPort` | `ModelCatalogAdapter`（app/model） | initialization、knowledge、mcp、memory、model-runtime、session、wiki |
+| `ModelCatalogReader` | `ModelCatalogAdapter`（app/model） | initialization、knowledge、mcp、memory、model-runtime、session、wiki |
 | `ToolRegistryPort` | `ToolRegistryPortImpl`（agent-engine） | agent-engine、mcp |
-| `McpToolRegistrationPort` | `McpToolRegistrationAdapter`（app/mcp） | agent-engine |
+| `McpToolProvider` | `McpToolRegistrationAdapter`（app/mcp） | agent-engine |
 | `SessionQaPort` | `SessionQaAdapter`（app/session） | im |
 | `KnowledgeEntryReadPort` | `KnowledgeEntryReadAdapter`（app/knowledge） | session |
 | `ChunkFaqReadPort` | `ChunkFaqReadAdapter`（app/knowledge） | channel、knowledge、session |
@@ -89,7 +89,7 @@ classDiagram
 | `DocReaderParsePort` | `DocReaderParseAdapter`（app/knowledge） | im、initialization、session |
 | `StorageBackendPort` | `StorageBackendPortAdapter`（app/storage） | initialization、knowledge、storage |
 
-> **原理要点**：域间不直接 import 对方 service，一律走端口——`:app` 内 69 个控制器、17 个域通过 41 个"域间端口"解耦；跨模块边（app ↔ 引擎层）保留 7 个"必要端口"（如 `EmbeddingPort`、`ModelCatalogPort`、`ToolRegistryPort`）。**边界**：knowledge 的目录窄端口各自独立实现（`*ReadAdapter` / `*WriteAdapter` / `KnowledgeDeleteAdapter`），不存在复合端口或其聚合适配器。
+> **原理要点**：域间不直接 import 对方 service，一律走端口——`:app` 内 69 个控制器、17 个域通过 41 个"域间端口"解耦；跨模块边（app ↔ 引擎层）保留 7 个"必要端口"（如 `EmbeddingPort`、`ModelCatalogReader`、`ToolRegistryPort`）。**边界**：knowledge 的目录窄端口各自独立实现（`*ReadAdapter` / `*WriteAdapter` / `KnowledgeDeleteAdapter`），不存在复合端口或其聚合适配器。
 
 ---
 

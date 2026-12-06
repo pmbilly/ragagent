@@ -32,8 +32,8 @@ import java.util.Map;
  * 以及错误文案（越界走 {@code canonical relative file path without traversal}、
  * 不在允许名单走 {@code skill "x" is not available to this agent} 等）逐条对齐。</p>
  *
- * <p><b>本部署的范围</b>：沙箱不再使用 → {@code /workspace} 与 {@code web://} 无实现，
- * 非 {@code skill://} 路径按录像的 {@code exec_no_source} 文案明确报错（不假装存在）。</p>
+ * <p><b>本部署的范围</b>：只有 {@code skill://} 有实现；{@code /workspace} 与 {@code web://}
+ * 按录像的 {@code exec_no_source} 文案明确报错（不假装存在）。</p>
  */
 public class SkillReadFileTool extends BaseTool {
 

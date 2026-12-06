@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Agent 内部诊断渲染：注入 renderer 时业务码按英文文案输出（不回显 {@code code_<码>} key），
- * 未注入时保持迁移期静态口径。
+ * 未注入时使用静态口径。
  */
 class AgentErrorRenderingTest {
 

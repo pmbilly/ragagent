@@ -46,8 +46,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 真实 PostgreSQL 租户隔离测试（部署同款镜像 + 完整迁移 + 真实数据源链路）。
  *
  * <p><b>主测试组合</b>：tenant-line {@code auto} + RLS + 软删 Guard {@code enforce}——
- * SQL 不写租户谓词，TenantLine 注入与 RLS 兜底；off + 手写谓词 + Guard 的旧模型已随
- * Task 13 退役，本类与 {@code PostgresTenantLineAutoIT} 共同覆盖 auto 档。</p>
+ * SQL 不写租户谓词，TenantLine 注入与 RLS 兜底；本类与 {@code PostgresTenantLineAutoIT}
+ * 共同覆盖 auto 档。</p>
  *
  * <p><b>链路</b>：应用上下文经 {@code TenantDataSourceWiring} 装配
  * Hikari + {@code TenantAwareDataSource}（借出绑定 {@code app.tenant_id}、归还清理），

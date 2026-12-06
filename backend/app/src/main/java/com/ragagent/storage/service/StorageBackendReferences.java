@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
  * 存储后端守卫所需的跨域引用门面：把「租户默认后端」（auth 实现）与
  * 「知识库绑定计数」（knowledge 实现）收拢为一个协作者。
  *
- * <p>StorageBackendService 的构造参数保持 7 个（WPQ2c 棘轮）；跨域语义不变：存储域只持
+ * <p>StorageBackendService 的构造参数保持在 7 个以内（参数上限守卫）；跨域语义不变：存储域只持
  * 两端口的契约，不直查 {@code tenants} / {@code knowledge_bases}。</p>
  */
 @Service

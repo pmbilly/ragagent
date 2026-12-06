@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
  * 知识写链的向量店路由网关。
  *
  * <p>所有知识写链（删除 / FAQ / 克隆移动等）都经本网关路由——绑定外部 store 的 KB
- * 写进自己的店。历史路径直连 pg JDBC（{@code VectorIndexStore}），绑定店会写落错店。</p>
+ * 写进自己的店。绕过本网关直连 pg JDBC（{@code VectorIndexStore}）会让绑定店写落错店。</p>
  *
  * <p><b>契约化</b>：绑定解析（registry + 工厂 + 归属校验 + 失败分类）是引擎知识，
  * 已沉到 retrieval-engine 的 {@code IndexEngineGateway}；本类只剩域判定

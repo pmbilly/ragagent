@@ -15,7 +15,7 @@ import java.util.List;
  * 访问器体与实体逐字一致；字段序与实体一致 ⇒ 序列化等价（doc-*.json 金片钉住）。</p>
  *
  * <p><b>落点</b>：含 3 个 JsonNode ⇒ 纯 JDK 契约面装不下 ⇒ 留 L1；
- * 去 Jackson 后与端口知识行面整批入 {@code knowledge.api}。</p>
+ * 与端口知识行面同处 {@code knowledge.api}。</p>
  */
 public class KnowledgeRowView {
 

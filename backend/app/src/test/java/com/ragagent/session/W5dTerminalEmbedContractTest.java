@@ -24,8 +24,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 /**
  * embed QA 委托 / 文件代理（w5d-emb-*）的契约测试。golden 来源：dev server
- * 录制（scripts/record-w5d-golden.sh）。沙箱终端族（w5d-term-*）
- * 随沙箱裁剪退役。
+ * 录制（scripts/record-w5d-golden.sh）。沙箱终端族（w5d-term-*）不在本类覆盖范围。
  */
 @SpringBootTest
 @AutoConfigureMockMvc

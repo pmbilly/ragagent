@@ -108,7 +108,7 @@ public final class ModelConnectivityTestService {
         if (!r.baseUrl().isEmpty()) {
             requireSsrf("Base URL", r.baseUrl());
         }
-        // 阿里云多模态 Embedding 模型暂不支持（早期短路）
+        // 阿里云多模态 Embedding 模型不支持：直接返回失败，不发起无效探测
         if ("aliyun".equalsIgnoreCase(r.provider())) {
             String lower = r.modelName().toLowerCase(Locale.ROOT);
             if (lower.contains("vision") || lower.contains("multimodal")) {

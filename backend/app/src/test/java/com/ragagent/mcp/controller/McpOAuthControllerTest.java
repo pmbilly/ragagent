@@ -278,7 +278,7 @@ class McpOAuthControllerTest {
         manager.completeAuthorization(start.attemptId(), "the-code");
 
         mvc(null, null).perform(delete("/api/admin/v1/mcp-services/" + SERVICE_ID + "/oauth/token"))
-                .andExpect(status().isOk());   // 204 退役 ⇒ 200 + 外壳（分号在注释之前）
+                .andExpect(status().isOk());   // 删除统一 200 + 外壳（分号在注释之前）
         assertEquals(false, manager.isAuthorized(TENANT_ID, PRINCIPAL, SERVICE_ID));
     }
 
@@ -341,7 +341,7 @@ class McpOAuthControllerTest {
         mvc(gate, null).perform(post("/api/admin/v1/agent/mcp-oauth-resolutions/p1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"serviceId\":\"" + SERVICE_ID + "\"}"))
-                .andExpect(status().isOk());   // 204 退役 ⇒ 200 + 外壳（分号在注释之前）
+                .andExpect(status().isOk());   // 删除统一 200 + 外壳（分号在注释之前）
         org.mockito.Mockito.verify(gate).resolve(anyLong(), anyString(), anyString(), any(Decision.class));
     }
 
@@ -350,7 +350,7 @@ class McpOAuthControllerTest {
     void cancelDeniesPending() throws Exception {
         ToolApprovalGate gate = mock(ToolApprovalGate.class);
         mvc(gate, null).perform(post("/api/admin/v1/agent/mcp-oauth-resolutions/p1/cancel"))
-                .andExpect(status().isOk());   // 204 退役 ⇒ 200 + 外壳（分号在注释之前）
+                .andExpect(status().isOk());   // 删除统一 200 + 外壳（分号在注释之前）
         org.mockito.Mockito.verify(gate).resolve(anyLong(), anyString(), anyString(), any(Decision.class));
     }
 

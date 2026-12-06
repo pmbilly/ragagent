@@ -8,7 +8,7 @@
 
 | 业务链路 | 入口（HTTP） | 编排 | 关键阶段 | 能力/适配 | 数据落点 |
 |---|---|---|---|---|---|
-| **知识生产** | `KnowledgeController`（文件/URL/手工）· `DataSourceController`（同步） | `KnowledgeService` → `KnowledgeProcessWorker` | 解析 → 分块 → 向量化 → 索引 → 富化（摘要/问题/图谱/wiki） | `DocReaderParsePort` · `EmbeddingPort` · `IndexEngine` · `KnowledgeCatalogPort` | `knowledges` / `chunks` / `embeddings` / `knowledge_processing_spans` |
+| **知识生产** | `KnowledgeController`（文件/URL/手工）· `DataSourceController`（同步） | `DocumentImportService` → `KnowledgeProcessWorker` | 解析 → 分块 → 向量化 → 索引 → 富化（摘要/问题/图谱/wiki） | `DocReaderParsePort` · `EmbeddingPort` · `IndexEngine` · `KnowledgeIngestPipeline` | `knowledges` / `chunks` / `embeddings` / `knowledge_processing_spans` |
 | **知识消费（问答）** | `KnowledgeQaController`（SSE）· `SessionStreamController`（续流） | `QaEntryRunner` → `QaTurnExecutor` → `SessionKnowledgeQaService` | 历史 → 理解 → 检索 → 重排 → 合并 → 生成 → 推流 | `HybridSearchPort` · `ModelRuntime` · `ToolRegistryPort` | `sessions` / `messages` / 流缓冲（`StreamManager`） |
 | **Agent** | 同问答（`agentEnabled` / `agentId`） | `SessionAgentQaService` → `AgentEngineFactory` | 工具装配 → ReAct 循环（Think/Act/Observe）→ 事件桥 | `:agent-engine` 的 `api`（工厂/句柄/运行说明）· `ToolRegistryPort` | `agent` 配置表 · 会话消息 |
 | **渠道接入** | `ImCallbackController` · `EmbedChannelController` | `ImTurnOrchestrator` / `EmbedSessionAdapter` | 渠道消息归一化 → 走问答链 → 回写渠道 | `contract.<渠道>` 端口 · `SseSink` | `im_channels` · `im_channel_sessions` · `embed_channels` |

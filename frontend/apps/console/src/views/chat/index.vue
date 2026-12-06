@@ -1408,8 +1408,7 @@ const handleSessionMutation = (event) => {
 };
 
 onBeforeMount(async () => {
-    // URL 带 agent_id 时同步到 store（历史共享智能体链接携带的
-    // source_tenant_id 参数已随空间分享裁撤，直接忽略）
+    // URL 带 agent_id 时同步到 store（忽略 source_tenant_id，只按本租户解析）
     const agentIdFromQuery = props.agentId || (route.query.agent_id && String(route.query.agent_id));
     if (agentIdFromQuery) {
         useSettingsStoreInstance.selectAgent(agentIdFromQuery, null);

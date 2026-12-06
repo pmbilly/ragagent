@@ -410,7 +410,7 @@ class ArchitectureRulesTest {
 
     /**
      * 棘轮基线：零基线纯禁令——分页拼接统一走 {@code PageRequests}：
-     * 手搓分页 → {@code range}、任意 offset → {@code atOffset}、行帽 → {@code cap}。
+     * 手写分页 → {@code range}、任意 offset → {@code atOffset}、行帽 → {@code cap}。
      * 本规则现为零基线纯禁令；{@code .last("LIMIT 1")} 等纯字面量仍合法。
      */
     private static final Map<String, String> LAST_CONCAT_BASELINE = Map.of();
@@ -1299,7 +1299,7 @@ class ArchitectureRulesTest {
     /**
      * 蓝图验收 #1/#2：活跃主码不得出现 {@code Ops/Support/Helper/Facade} 后缀类。
      *
-     * <p>四后缀是迁移期“什么都往里装”的命名；职责拆分完成后，新类按实际角色命名
+     * <p>四后缀把不同职责装进同一命名；新类按实际角色命名
      * （Assembler / Resolver / Policy / Parser / Writer / Searcher…）。规则对全模块主源集生效。</p>
      */
     @Test

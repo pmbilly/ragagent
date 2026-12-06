@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 /**
  * KB / 消息两个 scoped 文件代理的授权判定（ResolveKBFile / ResolveMessageFile /
  * AuthorizeMessageFile / MessageReferencesFile / resolveFile）；
- * 跨租户双授予链已随空间分享裁撤，消息文件授权只认本租户。
+ * 消息文件授权只认本租户（无跨租户双授予）。
  *
  * <p>错误以 {@link FileAccessException} 抛出，由代理服务按三态映射写响应。</p>
  */
@@ -165,7 +165,7 @@ public class FileAccessResolver {
         return authorizeMessageFile(facts, reference);
     }
 
-    /** 引用匹配 + 归属校验（跨租户双授予已随空间分享裁撤，只认本租户）。 */
+    /** 引用匹配 + 归属校验（只认本租户）。 */
     private FileAccess authorizeMessageFile(MessageFileFacts facts, String reference) {
         Long callerTenant = TenantContext.currentTenantId();
         if (callerTenant == null || callerTenant == 0) {
@@ -188,8 +188,7 @@ public class FileAccessResolver {
         if ("user".equals(facts.role()) && owner != callerTenant) {
             throw FileAccessException.forbidden();
         }
-        // 空间分享裁撤：跨租户双授予（org-shared KB 证据链 + shared-agent 授予）不再使用，
-        // 消息文件授权只认本租户。
+        // 消息文件授权只认本租户，不跨租户双授予。
         if (owner != callerTenant) {
             throw FileAccessException.forbidden();
         }

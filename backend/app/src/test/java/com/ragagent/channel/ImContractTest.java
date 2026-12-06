@@ -146,7 +146,7 @@ class ImContractTest {
                 500, "imc-toggle-404.json");
 
         // ── delete 家族（脚本删的是钉钉渠道 IMC3）──
-        // 204 退役 ⇒ 200 + 外壳（金片由 -Dcontract.refresh 重录）
+        // 删除统一 200 + 外壳（金片由 -Dcontract.refresh 重录）
         assertGolden(delete("/api/admin/v1/im-channels/" + imc3, owner), 200,
                 "imc-delete.json");
         assertGolden(delete("/api/admin/v1/im-channels/5299999999999999999", owner),

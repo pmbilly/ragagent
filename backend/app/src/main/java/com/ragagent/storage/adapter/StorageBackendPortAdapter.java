@@ -65,7 +65,7 @@ public class StorageBackendPortAdapter implements StorageBackendPort {
         v.setTenantId(b.getTenantId());
         v.setName(b.getName());
         v.setProvider(b.getProvider());
-        // config 去 Jackson：JsonNode → 纯 JDK 值（序列化字节一致，见 JsonMappers#toJavaValue）
+        // config 转纯 JDK 值（序列化字节一致，见 JsonMappers#toJavaValue）
         v.setConfig(JsonMappers.toJavaValue(b.getConfig()));
         v.setSource(b.getSource());
         v.setStatus(b.getStatus());

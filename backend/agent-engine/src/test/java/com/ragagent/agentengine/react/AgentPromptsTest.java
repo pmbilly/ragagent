@@ -262,7 +262,7 @@ class AgentPromptsTest {
             }
         }
         assertThat(AgentPrompts.formatToolGuidance(null)).isEmpty();
-        // 沙箱工具族（shell_exec/write_sandbox_file 等）与技能安装模式随沙箱裁剪退役
+        // 沙箱工具族（shell_exec/write_sandbox_file 等）与技能安装模式不在注册面
     }
 
     @Test

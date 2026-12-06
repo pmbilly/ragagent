@@ -83,13 +83,11 @@ public final class APIKeyRoutePolicies {
                 APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.fullAccess()));
     }
 
-    /** agents CRUD + initialization + embed/im 管理面（原 registerOrganizationRoutes 尾段；
-     *  organizations 与 shares 端点族随空间分享裁撤）。 */
+    /** agents CRUD + initialization + embed/im 管理面；organizations 与 shares 端点族不在本策略内。 */
     private static void registerAgentAndInfraRoutes(RoutePolicyInterceptor a) {
         // ── agents 组 ──
         // agents 组 base=fullAccess；读面 read_agents/manage_agents/chat/full 任一；
         // 写面 manage_agents/full 任一；suggested-questions 注册在组外但能力同读面。
-        // （agents/:id/shares 三条随空间分享裁撤。）
         APIKeyRoutePolicy agFull = APIKeyRoutePolicy.fullAccess();
         APIKeyRoutePolicy agRead = APIKeyRoutePolicy.readAgents(
                 APIKeyRoutePolicy.manageAgents(APIKeyRoutePolicy.chat(agFull)));

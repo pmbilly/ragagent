@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  *
  * golden 录制：scripts/record-fav-cprev-golden.sh（fav-*.json）。响应走统一外壳
  * {@code {code,message,data}}（docs/api/README.md）：列表金片用
- * 外壳包裹；add 的 201 与 remove 的 200 各有一条新金片（204/空体已退役）。
+ * 外壳包裹；add 的 201 与 remove 的 200 各有一条金片（删除一律 200 + 外壳，无空体 204）。
  *
  * 场景顺序严格按录制脚本（同请求序列有状态依赖）：
  * 空列表 → add ×2 + 重复 add → 列表回读 → remove 真实行 + 幽灵行 →

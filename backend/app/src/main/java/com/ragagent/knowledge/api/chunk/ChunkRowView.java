@@ -16,7 +16,7 @@ import java.time.OffsetDateTime;
  *
  * <p><b>落点</b>：含 3 个 {@code JsonNode}（{@code relationChunks}/
  * {@code indirectRelationChunks}/{@code metadata}）⇒ 纯 JDK 契约面装不下 ⇒ 留 L1；
- * 去 Jackson 后与端口分块面整批入 {@code knowledge.api.chunk}。</p>
+ * 与端口分块面同处 {@code knowledge.api.chunk}。</p>
  */
 public class ChunkRowView {
 

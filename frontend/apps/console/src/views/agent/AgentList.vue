@@ -542,7 +542,7 @@ const { loaded: modelsReadyLoaded, isReadyForAgent } = useTenantModelReadiness()
 
 interface AgentWithUI extends CustomAgent {
   showMore?: boolean
-  /** 当前空间在对话下拉中停用（仅影响本空间；随空间分享裁撤，恒为 false） */
+  /** 当前空间在对话下拉中停用（恒为 false） */
   disabled_by_me?: boolean
 }
 

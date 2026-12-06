@@ -462,7 +462,7 @@ class WikiHttpContractTest {
 
         MvcResult del = perform(delete("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
                 .header("Authorization", "Bearer " + token));
-        assertEquals(200, del.getResponse().getStatus(), body(del));   // 204 退役 ⇒ 200 + 外壳
+        assertEquals(200, del.getResponse().getStatus(), body(del));   // 删除统一 200 + 外壳
         assertEquals("{\"code\":0,\"message\":\"ok\",\"data\":null}", body(del));   // 200 + 外壳
 
         assertEquals(404, status(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
@@ -633,10 +633,10 @@ class WikiHttpContractTest {
         assertEquals(200, renamed.getResponse().getStatus(), body(renamed));
         assertTrue(body(renamed).contains("\"name\":\"人工智能\""), body(renamed));
 
-        // 空文件夹可删（204 已退役 ⇒ 200 + 外壳）
+        // 空文件夹可删（200 + 外壳）
         MvcResult del = perform(delete("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/" + folderId)
                 .header("Authorization", "Bearer " + token));
-        assertEquals(200, del.getResponse().getStatus(), body(del));   // 204 退役 ⇒ 200 + 外壳
+        assertEquals(200, del.getResponse().getStatus(), body(del));   // 删除统一 200 + 外壳
 
         // 未知文件夹 → 404
         MvcResult missing = perform(delete("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/9999999999")

@@ -63,7 +63,7 @@ public enum StorageCode implements DomainCode {
     /** 403 storage engine is disabled */
     ENGINE_DISABLED(1001005024, 403),
 
-    // ── 文件服务直写面（B13b） ──
+    // ── 文件服务直写面 ──
 
     /** 400 missing required parameter: file_path */
     FILE_PARAM_REQUIRED(1001005025, 400),

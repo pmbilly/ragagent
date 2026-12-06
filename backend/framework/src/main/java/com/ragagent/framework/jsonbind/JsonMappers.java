@@ -95,7 +95,7 @@ public final class JsonMappers {
 
     /**
      * {@code JsonNode} → 纯 JDK 值（对象→{@code LinkedHashMap}、数组→{@code ArrayList}、
-     * 文本/数值/布尔/null→对应 JDK 类型）——供**去 Jackson 的契约载荷**在边界转换，
+     * 文本/数值/布尔/null→对应 JDK 类型）——供**纯 JDK 契约载荷**在边界转换，
      * 转换后由 Jackson 序列化的字节与直接序列化原 {@code JsonNode} **一致**（键序保留）。
      */
     public static Object toJavaValue(com.fasterxml.jackson.databind.JsonNode node) {

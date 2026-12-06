@@ -6,8 +6,7 @@ import java.util.List;
  * 记忆管理器三类列表（条目 / 主题 / 文档亲和）共用的分页响应。
  *
  * <p>形态照 {@code docs/knowledge-api-contract-v1.md} 的约定：
- * {@code {items, page, pageSize, total}}——旧信封
- * {@code {"data":[…],"success":true,"total":N}} 不再使用。</p>
+ * {@code {items, page, pageSize, total}}，不使用 {@code {data, success, total}} 信封。</p>
  *
  * <p>{@code page}/{@code pageSize} 由 controller 从 offset/limit 换算：
  * {@code pageSize = limit}、{@code page = offset / limit + 1}（整数除法，

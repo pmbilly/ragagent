@@ -233,7 +233,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     /**
      * GET /system/capabilities 的启动快照：以"模块是否已注册"表达部署能力。
-     * organizations 随空间分享裁撤；这是**部署状态**而非代码契约，各部署按各自状态断言。
+     * organizations 不在当前部署面；这是**部署状态**而非代码契约，各部署按各自状态断言。
      */
     @org.springframework.context.annotation.Bean
     public DeploymentCapabilitiesHolder deploymentCapabilitiesHolder(

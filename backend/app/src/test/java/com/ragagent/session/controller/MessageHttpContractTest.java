@@ -325,7 +325,7 @@ class MessageHttpContractTest {
     void deleteMessageMatchesGo() throws Exception {
         MvcResult r = perform(delete("/api/admin/v1/messages/" + sid + "/" + M3)
                 .header("Authorization", bearer));
-        // 同步删除 → 200 + 统一外壳（204 与更早的 {"message":…,"success":true} 形态均已退役）
+        // 同步删除 → 200 + 统一外壳
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(r), "外壳恒存在");
 
@@ -358,7 +358,7 @@ class MessageHttpContractTest {
     void clearSessionMessagesMatchesGoAndIsIdempotent() throws Exception {
         MvcResult r = perform(delete("/api/admin/v1/sessions/" + sid + "/messages")
                 .header("Authorization", bearer));
-        // 同步清空 → 200 + 统一外壳（204 与更早的 {"message":…,"success":true} 形态均已退役）
+        // 同步清空 → 200 + 统一外壳
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(r), "外壳恒存在");
 

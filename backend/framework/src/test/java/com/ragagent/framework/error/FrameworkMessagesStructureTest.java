@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * i18n 资源结构骨架测试（B0）：约束 framework {@code i18n/messages*.properties} 八件套的
+ * i18n 资源结构骨架测试：约束 framework {@code i18n/messages*.properties} 八件套的
  * 形态——UTF-8 可解析、无重复 key、key 形如 {@code code_<10位数字>}、
  * 各 locale 的 key 集合与默认文件一致（en_US 允许为空=继承默认）、占位符集合一致。
  * 本测试只锁结构，不关心具体文案。

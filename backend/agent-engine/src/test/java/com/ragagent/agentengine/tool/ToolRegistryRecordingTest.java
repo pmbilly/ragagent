@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * ToolRegistry 的录制判定（17 条）。覆盖：first-wins 拒绝重名、ListTools/defs 按名排序且
- * 字节稳定、deferred 不进 model 投影、GetTool 错误文案、退役工具替代文案、
+ * 字节稳定、deferred 不进 model 投影、GetTool 错误文案、不可用工具的替代文案、
  * 无结果（带错/不带错）结果的归一化、小上限截断、校验失败信息与三个工具的
  * hint 拼接、cast-then-validate 管线。
  *

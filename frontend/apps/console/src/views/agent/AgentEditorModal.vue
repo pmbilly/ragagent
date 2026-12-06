@@ -2458,7 +2458,7 @@ const defaultFormData = {
         allowRegenerate: false,
       },
     },
-    // 已废弃字段（保留兼容）
+    // 兼容字段（保留以免改动调用方签名）
     welcomeMessage: '',
   }
 };

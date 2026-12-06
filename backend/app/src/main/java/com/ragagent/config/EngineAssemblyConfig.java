@@ -58,7 +58,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 /**
  * 三个引擎模块的**唯一装配点**：显式创建公开 API Bean、显式注入 app 侧 SPI 实现。
  *
- * <p>引擎实现不再使用 {@code @Component}/{@code @Service}/{@code @Configuration} 自装配；
+ * <p>引擎实现由本类显式装配，不用 {@code @Component}/{@code @Service}/{@code @Configuration} 自注册；
  * 业务代码只经 {@code api}/{@code spi} 取 Bean，不按内部实现类型查找。</p>
  */
 @Configuration

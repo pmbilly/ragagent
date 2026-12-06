@@ -37,7 +37,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *   <li>CREATE 时对声明了字面量默认值的列做零值替换
  *       （{@code importance 0→3}、{@code origin ""→extracted}、{@code status ""→active}）；</li>
  *   <li>{@code created_at} 零值才补 / {@code updated_at} 恒被覆盖；</li>
- *   <li>{@code withSubject} 的 {@code SELECT … FOR UPDATE} 在 H2 上真的能跑；</li>
+ *   <li>{@code MemorySubjectLock} 的 {@code SELECT … FOR UPDATE} 在 H2 上真的能跑；</li>
  *   <li>所有删除都带 scope——传别人的 id 必须是**空操作**而不是删掉别人的行。</li>
  * </ul>
  *
@@ -373,7 +373,7 @@ class MemoryRepositoryTest {
 
     @Test
     void updateItemContentOverwritesFiveColumnsAndMarksManual() {
-        // withSubject 要锁主体行（未命中即报错），所以先建
+        // MemorySubjectLock 要锁主体行（未命中即报错），所以先建
         repo.ensureSubject(scope);
         MemoryItem item = newItem("旧内容", "t");
         repo.createItem(item);
@@ -390,7 +390,7 @@ class MemoryRepositoryTest {
     /** 内容**没变**时不动向量、也不作废提议（内容一致即短路）。 */
     @Test
     void updateItemContentSkipsSideEffectsWhenContentUnchanged() {
-        // withSubject 要锁主体行（未命中即报错），所以先建
+        // MemorySubjectLock 要锁主体行（未命中即报错），所以先建
         repo.ensureSubject(scope);
         MemoryItem item = newItem("同样的内容", "t");
         repo.createItem(item);
@@ -408,7 +408,7 @@ class MemoryRepositoryTest {
     /** 改了内容 → 基于旧措辞的提议作废。 */
     @Test
     void updateItemContentSupersedesProposalsBasedOnOldWording() {
-        // withSubject 要锁主体行（未命中即报错），所以先建
+        // MemorySubjectLock 要锁主体行（未命中即报错），所以先建
         repo.ensureSubject(scope);
         MemoryItem item = newItem("旧内容", "t");
         repo.createItem(item);
@@ -435,7 +435,7 @@ class MemoryRepositoryTest {
 
     @Test
     void supersedeItemOnlyTouchesLiveRows() {
-        // withSubject 要锁主体行（未命中即报错），所以先建
+        // MemorySubjectLock 要锁主体行（未命中即报错），所以先建
         repo.ensureSubject(scope);
         MemoryItem active = newItem("在用", "a");
         repo.createItem(active);
@@ -455,7 +455,7 @@ class MemoryRepositoryTest {
     /** {@code deleteItem} 是**物理删**：忘记就是忘记，没有软删也没有墓碑。 */
     @Test
     void deleteItemPhysicallyRemovesAndSupersedesPendingReplacements() {
-        // withSubject 要锁主体行（未命中即报错），所以先建
+        // MemorySubjectLock 要锁主体行（未命中即报错），所以先建
         repo.ensureSubject(scope);
         MemoryItem item = newItem("要被忘掉的", "a");
         repo.createItem(item);
@@ -472,7 +472,7 @@ class MemoryRepositoryTest {
     }
 
     /**
-     * 删除一律带 scope——而且这条路走的是 {@code withSubject}，
+     * 删除一律带 scope——而且这条路走的是 {@code MemorySubjectLock}，
      * 所以**跨主体/跨租户的删除会在锁主体那一步就失败**（主体行未命中）。
      * 这比"静默不删"更强：调用方不会以为删成功了。
      */
@@ -806,7 +806,7 @@ class MemoryRepositoryTest {
     }
 
     /**
-     * {@code withSubject} 里的主体行不存在时把 not-found **原样上抛**
+     * {@code MemorySubjectLock} 遇到主体行不存在时把 not-found **原样上抛**
      * （"record not found"），不是静默当成"没有主体"继续。
      */
     @Test

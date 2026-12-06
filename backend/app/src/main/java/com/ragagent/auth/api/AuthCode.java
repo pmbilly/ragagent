@@ -144,7 +144,7 @@ public enum AuthCode implements DomainCode {
     AUTH_PRINCIPAL_WS_LOAD_FAILED(1001003066, 500),
     /** 400 Invalid request data */
     AUTH_PRINCIPAL_PARAMS_INVALID(1001003067, 400),
-    // ── 过滤器/认证链直写面（B13b） ──
+    // ── 过滤器/认证链直写面 ──
 
     /** 400 invalid request path */
     INVALID_REQUEST_PATH(1001003068, 400),

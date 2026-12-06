@@ -89,7 +89,7 @@ throw BizException.of(SessionCode.TEMP_FILE_FIELD_MISSING, 400);
         }
         // 空 size 不在此拒——0 字节文件由 service 的
         // "file size must be between 1 byte and 50MB" 兜底
-        // agent_source_tenant_id / 共享 agent 分支随空间分享裁撤：只解析自有 agent
+        // 只解析自有 agent（无共享 agent 分支）
         var resolved = agentResolver.resolve(agentId, 0);
         var agent = resolved.agent();
         String ext = extNoDot(file.getOriginalFilename());

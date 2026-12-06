@@ -250,16 +250,16 @@ export function listKnowledgeFiles(
   params: {
     page: number;
     pageSize: number;
-    /** 已废弃：后端未实现该过滤（保留仅为不改变调用方签名）。 */
+    /** 后端未实现该过滤（保留仅为不改变调用方签名）。 */
     tag_ids?: string;
     keyword?: string;
     fileType?: string;
     parseStatus?: string;
-    /** 已废弃：后端未实现。 */
+    /** 后端未实现。 */
     source?: string;
-    /** 已废弃：后端未实现。 */
+    /** 后端未实现。 */
     start_time?: string;
-    /** 已废弃：后端未实现。 */
+    /** 后端未实现。 */
     end_time?: string;
     /**
      * Folder to browse. An empty string means the knowledge base root, so the

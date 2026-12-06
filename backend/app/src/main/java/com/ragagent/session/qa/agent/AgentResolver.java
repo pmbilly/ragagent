@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * agent 解析。
- * 空间分享裁撤后只有自有 agent 一条路径：本租户直查；查询失败用默认空配置。
+ * 只有自有 agent 一条路径：本租户直查；查询失败用默认空配置。
  *
  * <p>经 {@link AgentLookup} 读面取视图——agent 的持久化形状留在属主域，
  * 本域只消费契约视图（id / 配置串 / 租户归属）。</p>

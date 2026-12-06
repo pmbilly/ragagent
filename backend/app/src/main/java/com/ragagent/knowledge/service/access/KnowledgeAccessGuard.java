@@ -11,7 +11,7 @@ import com.ragagent.knowledge.domain.access.KnowledgeReadPort;
 import org.springframework.stereotype.Component;
 
 /**
- * knowledge 文档操作面路由（第二批）的守卫入口——语义与 {@link ChunkAccessGuard}
+ * knowledge 文档操作面路由的守卫入口——语义与 {@link ChunkAccessGuard}
  * <ul>
  *   <li><b>读路由</b>（/stages /spans /preview）：KBAccessReadFromKnowledgeIDParam ——
  *       knowledge 缺失 → 404 "Knowledge not found"（大写 K）；KB 缺失 → 404

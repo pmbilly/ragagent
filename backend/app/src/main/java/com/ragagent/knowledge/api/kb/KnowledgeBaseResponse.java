@@ -88,7 +88,7 @@ public record KnowledgeBaseResponse(
     public record VectorStoreView(String id, String name, Source source, String engineType, Status status) {
 
         /** 向量库来源（env / custom）。 */
-        /** 常量名即线格式值（同 {@code Type} 的去 Jackson 约定）。 */
+        /** 常量名即线格式值（同 {@code Type}）。 */
         public enum Source {
             env,
             user,
@@ -96,7 +96,7 @@ public record KnowledgeBaseResponse(
         }
 
         /** 向量库可用状态。 */
-        /** 常量名即线格式值（同 {@code Type} 的去 Jackson 约定）。 */
+        /** 常量名即线格式值（同 {@code Type}）。 */
         public enum Status {
             available,
             unavailable

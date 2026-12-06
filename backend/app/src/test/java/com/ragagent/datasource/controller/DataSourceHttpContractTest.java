@@ -660,14 +660,14 @@ class DataSourceHttpContractTest {
 
         MvcResult first = perform(delete("/api/admin/v1/datasource/" + id + "/credentials/credentials")
                 .header("Authorization", bearer));
-        assertEquals(200, first.getResponse().getStatus(), raw(first));   // 204 退役 ⇒ 200 + 外壳
+        assertEquals(200, first.getResponse().getStatus(), raw(first));   // 删除统一 200 + 外壳
         assertEquals(com.ragagent.agentengine.fixtures.ContractJson.semantic(
                 new com.fasterxml.jackson.databind.ObjectMapper(),
                 "{\"code\":0,\"message\":\"ok\",\"data\":null}"), raw(first));
 
         MvcResult second = perform(delete("/api/admin/v1/datasource/" + id + "/credentials/credentials")
                 .header("Authorization", bearer));
-        assertEquals(200, second.getResponse().getStatus(), raw(second));   // 204 退役 ⇒ 200 + 外壳
+        assertEquals(200, second.getResponse().getStatus(), raw(second));   // 删除统一 200 + 外壳
 
         String after = raw(perform(get("/api/admin/v1/datasource/" + id).header("Authorization", bearer)));
         assertThat(after).contains("\"configured\":false");
@@ -773,7 +773,7 @@ class DataSourceHttpContractTest {
     void deleteReturns204AndGetAfterwardsIs404() throws Exception {
         String id = createId();
         MvcResult r = perform(delete("/api/admin/v1/datasource/" + id).header("Authorization", bearer));
-        assertEquals(200, r.getResponse().getStatus(), raw(r));   // 204 退役 ⇒ 200 + 外壳
+        assertEquals(200, r.getResponse().getStatus(), raw(r));   // 删除统一 200 + 外壳
             assertEquals(com.ragagent.agentengine.fixtures.ContractJson.semantic(
                     new com.fasterxml.jackson.databind.ObjectMapper(),
                     "{\"code\":0,\"message\":\"ok\",\"data\":null}"), raw(r));

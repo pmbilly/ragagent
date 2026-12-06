@@ -168,7 +168,7 @@
 | `:app` | `com.ragagent.initialization.dto` | initialization 的模型视图投影（com.ragagent.initialization.dto.ModelViews）。 |
 | `:app` | `com.ragagent.initialization.service` | initialization 用例实现：初始化配置（com.ragagent.initialization.service.InitializationConfigService）、 模型连通性测试、 |
 | `:app` | `com.ragagent.knowledge` | 知识库域：知识的存储、处理管线与检索面。 |
-| `:app` | `com.ragagent.knowledge.adapter` | 知识库 · 端口实现（11 个）：ChunkPort / KnowledgeCatalog / KnowledgeBaseCatalog / KnowledgeBaseLookup / Knowled |
+| `:app` | `com.ragagent.knowledge.adapter` | 知识库 · 端口实现（18 个）：ChunkPort / ChunkQueryPort / KnowledgeSearchSource / KnowledgeBaseCatalogPort / Kno |
 | `:app` | `com.ragagent.knowledge.api` | knowledge 域对外契约。 |
 | `:app` | `com.ragagent.knowledge.api.catalog` | 知识目录复合端口及其能力分面。 |
 | `:app` | `com.ragagent.knowledge.api.chunk` | chunk 视图、载荷与读取端口。 |
@@ -186,7 +186,7 @@
 | `:app` | `com.ragagent.knowledge.chunker` | 知识库 · 分块：HeuristicSplitter / DocumentProfiler / HeadingHierarchy…。 |
 | `:app` | `com.ragagent.knowledge.client` | 知识库出站客户端：DocReaderClient（文档解析服务）。 |
 | `:app` | `com.ragagent.knowledge.config` | 知识库 · 配置与装配：属性绑定（Housekeeping/BatchEmbed/DocReader/Ocr）与 处理链路/Redis 任务队列的 wiring。 |
-| `:app` | `com.ragagent.knowledge.controller` | 知识库 HTTP 面：薄绑定层（@Valid DTO → service → 裸资源视图），线格式 camelCase、无信封； 无手搓解析与信封拼装。 |
+| `:app` | `com.ragagent.knowledge.controller` | 知识库 HTTP 面：薄绑定层（@Valid DTO → service → 裸资源视图），线格式 camelCase、无信封； 不做手工解析与信封拼装。 |
 | `:app` | `com.ragagent.knowledge.controller.vo` | FAQ 模块的 HTTP 出入参：只承载传输形状，不参与业务判断。 |
 | `:app` | `com.ragagent.knowledge.domain` | 知识库持久化实体与 JSON 结构（MyBatis-Plus 注解 + Jackson 序列化注解）。 |
 | `:app` | `com.ragagent.knowledge.domain.access` | 知识库访问守卫：KnowledgeRouteGuards（路由级租户/成员校验）+ KnowledgeAccessGuard（知识库读写权限）+ ChunkAccessGuard（chunk 写守卫） |

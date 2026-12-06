@@ -322,7 +322,7 @@ class MemoryHttpContractTest {
         MvcResult r = perform(post("/api/admin/v1/memory/items/" + id + "/reject")
                 .header("Authorization", bearer()));
 
-        // 拒绝就是删除：200 + 统一外壳（204 已退役）
+        // 拒绝就是删除：200 + 统一外壳
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(r), "外壳恒存在");
     }

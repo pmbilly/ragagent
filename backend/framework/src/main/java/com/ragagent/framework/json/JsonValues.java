@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * 契约侧**纯 JDK** 的 JSON 值读取门面。
  *
- * <p><b>为什么有它</b>：去 Jackson 后，载荷里的 jsonb 字段是纯 JDK 值
+ * <p><b>为什么有它</b>：契约载荷里的 jsonb 字段是纯 JDK 值
  * （对象→{@code Map}、数组→{@code List}、标量→包装类型，见
  * {@code framework.jsonbind.JsonMappers#toJavaValue}）。这些字段若在**消费侧被读取**
  * （而非透传），就需要一套不依赖 Jackson 的读面——本类即该读面。</p>

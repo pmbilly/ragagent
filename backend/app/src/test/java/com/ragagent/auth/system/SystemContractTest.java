@@ -147,7 +147,7 @@ class SystemContractTest {
 
     /**
      * capabilities：响应外壳 + 键集与录制金片一致；各能力**值**按 Java 部署断言
-     * （金片里的 agents/im/embed=true 是录制期部署状态；organizations 随空间分享裁撤）。
+     * （金片里的 agents/im/embed=true 是录制期部署状态；organizations 不在当前部署面）。
      */
     @Test
     void capabilitiesMatchesDeployment() throws Exception {
@@ -173,7 +173,7 @@ class SystemContractTest {
         assertThat(java).contains("\"agents\":{\"reason\":null,\"supported\":true}");
         assertThat(java).contains("\"integrations.api\":{\"reason\":null,\"supported\":true}");
         assertThat(java).contains("\"settings.mcp\":{\"reason\":null,\"supported\":true}");
-        // settings.sandbox 两键随沙箱裁剪退役（capabilities 键集同步收缩）
+        // settings.sandbox 两键不在能力面（capabilities 键集同步收缩）
     }
 
     /** 从 golden 提取 map 键名（部署无关的结构对齐检查）。 */
@@ -448,7 +448,7 @@ class SystemContractTest {
         // 成功（viewer 会话被吊销 → 重登可用；密码相同）
         MvcResult ok = mockMvc.perform(jsonBody(post("/api/admin/v1/system/admin/users/reset-password"), sysAdmin,
                 "{\"email\":\"java-phase1-viewer@ragagent.test\",\"newPassword\":\"Passw0rd!\"}")).andReturn();
-        assertEquals(200, ok.getResponse().getStatus(), raw(ok));   // 204 退役 ⇒ 200 + 外壳
+        assertEquals(200, ok.getResponse().getStatus(), raw(ok));   // 删除统一 200 + 外壳
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(ok)); // 外壳恒存在
         // 被吊销的旧 token 401（AdminResetPassword 的 RevokeTokensByUserID）
         MvcResult revoked = mockMvc.perform(get("/api/admin/v1/system/info")
@@ -575,7 +575,7 @@ class SystemContractTest {
                 .readTree(raw(created)).path("data").path("id").asLong();   // 外壳下钻
         MvcResult del = mockMvc.perform(delete("/api/admin/v1/system/admin/api-keys/" + delId)
                 .header("Authorization", sysAdmin)).andReturn();
-        assertEquals(200, del.getResponse().getStatus(), raw(del));   // 204 退役 ⇒ 200 + 外壳
+        assertEquals(200, del.getResponse().getStatus(), raw(del));   // 删除统一 200 + 外壳
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(del)); // 外壳恒存在
 
         MvcResult after = mockMvc.perform(get("/api/admin/v1/system/admin/api-keys")
@@ -642,7 +642,7 @@ class SystemContractTest {
 
         MvcResult del = mockMvc.perform(delete("/api/admin/v1/system/admin/settings/tenant.max_owned_per_user")
                 .header("Authorization", sysAdmin)).andReturn();
-        assertEquals(200, del.getResponse().getStatus(), raw(del));   // 204 退役 ⇒ 200 + 外壳
+        assertEquals(200, del.getResponse().getStatus(), raw(del));   // 删除统一 200 + 外壳
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(del)); // 外壳恒存在
 
         MvcResult delUnknown = mockMvc.perform(delete("/api/admin/v1/system/admin/settings/nope.key")

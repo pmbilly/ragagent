@@ -407,7 +407,7 @@ const showWebSearchButton = computed(() => {
 });
 const showImageUploadButton = computed(() => isImageUploadEnabledByAgent.value);
 
-// 模型选择是否被智能体锁定 - 已移除锁定逻辑，允许用户自由切换模型
+// 模型选择不受智能体锁定，用户可自由切换
 const isModelLockedByAgent = computed(() => {
   return false;
 });

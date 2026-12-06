@@ -24,7 +24,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * 抽取进度的租约语义。
  *
- * <p>这一块**全靠 {@code withSubject} 的行锁 + 租约判定**撑起来：</p>
+ * <p>这一块**全靠 {@code MemorySubjectLock} 的行锁 + 租约判定**撑起来：</p>
  * <ul>
  *   <li>租约没过期 → 别的 worker 只能拿到 {@code retryAt}，不能起第二批；</li>
  *   <li>{@code revision} 在一次并发 enqueue 之后会变，于是 checkpoint 必须让该会话**保持 pending**

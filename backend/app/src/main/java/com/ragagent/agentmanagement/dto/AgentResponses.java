@@ -31,7 +31,7 @@ public final class AgentResponses {
 
     public static AgentView agent(CustomAgentEntity row, Object config) {
         // 键序由 AgentView 的 @JsonPropertyOrder 固定；creatorName 空则省略（NON_NULL），
-        // deletedAt 恒输出 null —— 三者共同维持手搓 Map 时期的线格式。
+        // deletedAt 恒输出 null —— 三者共同维持既有线格式。
         return new AgentView(
                 externalId(row),
                 nz(row.getName()),
@@ -71,9 +71,8 @@ public final class AgentResponses {
 
 
 
-    // 旧的 {success,data} 手搓外壳不再使用：成功体统一由 @ApiResult + ApiResultAdvice
-    // 施加为 {code:0,message:"ok",data:…}；DELETE 的自定义文案由控制器直接返回
-    // ApiResponse.ok(null, "Agent deleted successfully")。
+    // 成功体由 @ApiResult + ApiResultAdvice 施加为 {code:0,message:"ok",data:…}；
+    // DELETE 的自定义文案由控制器直接返回 ApiResponse.ok(null, "Agent deleted successfully")。
 
     private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER =
             JsonMappers.lenient();

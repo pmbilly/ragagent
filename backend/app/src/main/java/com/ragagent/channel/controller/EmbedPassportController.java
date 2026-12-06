@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 客户自助注销（挂件身份位预留）：默认关闭，开启后按平台级语义删除自然人的全部租户数据。
  *
  * <p>只接受登录客户票（CUSTOMER 主体）；匿名访客 403。关闭时端点仍存在并返回
- * {@code SELF_DELETE_DISABLED}（前端暂不开放入口）。</p>
+ * {@code SELF_DELETE_DISABLED}（前端未开放入口）。</p>
  */
 @RestController
 @ApiResult

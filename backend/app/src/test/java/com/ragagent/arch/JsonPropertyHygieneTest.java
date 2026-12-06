@@ -43,7 +43,7 @@ import org.junit.jupiter.api.Test;
  *       <b>整键消失</b>（{@code AuthServerMetadata.issuer}）——与有无序列化出口无关，继续整文件保护。</li>
  *   <li>未知键容忍由 mapper 层统一承担（{@code WebConfig} 的 builder 自定义器 +
  *       {@code JsonMappers.lenient()} 双路径显式禁用 {@code FAIL_ON_UNKNOWN_PROPERTIES}），
- *       逐类 {@code ignoreUnknown=true} 不再使用——Jackson 2 默认严格，
+ *       不使用逐类 {@code ignoreUnknown=true}——Jackson 2 默认严格，
  *       所以这两条禁用是承重的，不是冗余。</li>
  * </ul>
  *

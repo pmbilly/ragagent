@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 记忆"锁 → 多次读写 → 提交"用例的事务边界。
  *
  * <p>Repository/Store 只提供带锁原子 SQL；事务在 Service 公开方法上，方法返回即提交
- * （异常即整体回滚）。每次调用只包围一个原 {@code withSubject} 回调的跨度——
+ * （异常即整体回滚）。每次调用只包围一次"锁 → 读写"跨度——
  * 外部调用（Embedding/LLM/向量库）在事务外，由各业务 Service 在提交后自行编排。</p>
  */
 @Service

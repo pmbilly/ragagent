@@ -28,7 +28,7 @@ import org.springframework.mock.web.MockMultipartFile;
 /**
  * 附件上传入口的 agent 语义验收：
  * agent 门控（supported_file_types、音频 ASR）/ parser_engine 绑定与
- * agent 级回落。共享 agent 与 agent_source_tenant_id 面随空间分享裁撤。
+ * agent 级回落。不含共享 agent 与 agent_source_tenant_id 面。
  */
 class TemporaryDocumentUploadContractTest {
 

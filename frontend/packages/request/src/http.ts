@@ -241,7 +241,7 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
 
       const { status, data } = error.response
       // 抛出的错误带上 HTTP 状态码，方便上层判断 401 等场景。
-      // 后端错误体两形态并存（迁移期，见 docs/api-response-convention.md）：
+      // 后端错误体两形态并存（见 docs/api-response-convention.md）：
       //   - @ApiResult 路由：{ code, message, data }（data 承载 details）
       //   - 其余路由：{ error: { code, message, details } } 或 { error: "…" }
       // 这里按形态提取顶层 message；其余字段靠下面的 ...data 摊平

@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * <ol>
  *   <li><b>A1 归属</b>：11 个模板文件名的字符串字面量只允许出现在
  *       agent-engine 的 {@code prompt} 包（唯一权威包）——别的域再写一份就是"第二份清单"回潮；</li>
- *   <li><b>A2 残迹</b>：已废弃的旧模板目录 {@code agent/management/prompt_templates} 零残留；</li>
+ *   <li><b>A2 零残留</b>：旧模板目录 {@code agent/management/prompt_templates} 不得出现；</li>
  *   <li><b>A3 装载方式</b>：模板资源只能经 {@code PromptSource} 打开，
  *       禁止任何地方自拼 {@code getResourceAsStream("prompts/…")} 之类的路径。</li>
  * </ol>

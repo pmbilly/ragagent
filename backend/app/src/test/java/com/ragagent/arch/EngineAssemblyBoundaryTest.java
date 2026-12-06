@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  *   <li><b>enginesDoNotDependOnAppBusinessDomains</b>：三个引擎模块的主码不得 import
  *       app 业务域（knowledge/session/model/…）。</li>
  *   <li><b>enginesExposeOnlyApiAndSpi</b>：app 主码（除 {@code config} 装配层）只许依赖
- *       引擎 {@code api}/{@code spi}；无迁移期例外。</li>
+ *       引擎 {@code api}/{@code spi}；无例外。</li>
  * </ol>
  */
 class EngineAssemblyBoundaryTest {
@@ -33,7 +33,7 @@ class EngineAssemblyBoundaryTest {
     private static final Path REPO = findRepoRoot();
     private static final String[] ENGINE_MODULES = {"model-runtime", "retrieval-engine", "agent-engine"};
 
-    /** 迁移期共享类型已全部收口：app 业务码只许引擎 api/spi。 */
+    /** 共享类型已全部收口：app 业务码只许引擎 api/spi。 */
     private static final Set<String> TRANSITIONAL_INTERNAL_PACKAGES = Set.of();
 
     /** app 业务域顶层包（与 PackageRestructureBoundaryTest.DOMAINS 同源，读不到时用清单兜底）。 */

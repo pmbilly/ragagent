@@ -36,7 +36,7 @@
 
 ## 11.3 MCP 集成
 
-`mcp` 域是 Model Context Protocol 的仓内实现（协议客户端、OAuth、服务与凭据管理、审批门），对外入口 `McpServiceController`（`/api/admin/v1/mcp-services`）、`McpOAuthController`、`McpCredentialsController`、`AgentToolApprovalController`；对引擎的出口是契约端口 `McpToolRegistrationPort`（实现 `McpToolRegistrationAdapter`）与 `McpToolingGateway`。
+`mcp` 域是 Model Context Protocol 的仓内实现（协议客户端、OAuth、服务与凭据管理、审批门），对外入口 `McpServiceController`（`/api/admin/v1/mcp-services`）、`McpOAuthController`、`McpCredentialsController`、`AgentToolApprovalController`；对引擎的出口是契约端口 `McpToolProvider`（实现 `McpToolRegistrationAdapter`）与 `McpToolingGateway`。
 
 | 能力 | 端点 / 类 | 说明 |
 |---|---|---|
@@ -51,7 +51,7 @@
 ```mermaid
 flowchart TB
     CFG["agent 配置 mcpSelectionMode<br/>all / selected / none"] --> FAC["AgentEngineFactoryImpl"]
-    FAC --> PORT["mcpTools.registerOnDemandTools<br/>契约 McpToolRegistrationPort"]
+    FAC --> PORT["mcpTools.registerOnDemandTools<br/>契约 McpToolProvider"]
     PORT --> AD["McpToolRegistrationAdapter<br/>列表到启用过滤到按需暴露"]
     AD --> TR["ToolRegistry 注册 discover_mcp_tools<br/>与 call_mcp_tool 受限目录"]
     TR --> PREP["prepare(false) 装载持久化目录<br/>模型 describe 后才加载完整 schema"]

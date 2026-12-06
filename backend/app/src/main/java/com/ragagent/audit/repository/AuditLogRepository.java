@@ -68,7 +68,7 @@ public class AuditLogRepository {
      * 按租户返回最新在前的审计行，
      * 应用 {@link AuditLogQuery} 的可选游标与过滤器。
      *
-     * <p>Action 与 Outcome 都是<b>精确匹配</b>——过滤集合还小，暂不需要子串匹配。</p>
+     * <p>Action 与 Outcome 都是<b>精确匹配</b>，不做子串匹配。</p>
      *
      * <p>注意 {@code UnscopedOnly} 与显式 {@code ScopeType} 是两条独立的
      * 条件叠加（互相矛盾时结果为 0 行）；这里保持同样的叠加语义。</p>

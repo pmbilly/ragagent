@@ -13,7 +13,7 @@ import java.util.List;
  * （含 {@code pageMetadata}），故视图**镜像全 27 字段**、访问器体与实体**逐字一致**（含空值归一）。</p>
  *
  * <p><b>落点</b>：{@code pageMetadata} 是 {@code JsonNode} ⇒ 纯 JDK 契约面装不下
- * ⇒ 留 L1 与端口同处；去 Jackson 后可与端口整批入 `knowledge.wiki.api`。</p>
+ * ⇒ 留 L1 与端口同处（{@code knowledge.wiki.api}）。</p>
  */
 public class WikiPageView {
 

@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p>IM 侧用它实现跨实例停止检测（500ms 轮询）；
  * web 侧的 SSE 检测循环有其专用实现（{@code QaSseOrchestrator.startStopWatcher}），
- * 暂未合并——两者的事件消费语义不同（web 版还要发 EVENT_STOP 并收流）。</p>
+ * 不复用本类——两者的事件消费语义不同（web 版还要发 EVENT_STOP 并收流）。</p>
  */
 public final class StreamStopWatcher {
 

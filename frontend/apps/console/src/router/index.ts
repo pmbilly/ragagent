@@ -84,7 +84,7 @@ const router = createRouter({
       meta: { requiresAuth: true, requiresInit: false, requiresTenant: false }
     },
     {
-      // /join 组织邀请落地页随空间分享裁撤；保留路径兜底重定向到知识库列表
+      // /join 路径兜底重定向到知识库列表（组织邀请页不在当前部署面）
       path: "/join",
       name: "joinOrganization",
       redirect: { path: '/console/knowledge-bases' }

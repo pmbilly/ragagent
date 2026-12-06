@@ -302,8 +302,6 @@ public final class FeishuApiTypes {
         }
     }
 
-    // 文档原始内容（已废弃路径）
-
     // 导出任务 API
 
     /** 导出任务的 ticket。 */
