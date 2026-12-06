@@ -3084,7 +3084,7 @@ export default {
     memoryForgotten: '已删除这条记忆',
     memoryForgetFailed: '删除失败',
     memoryHint: '这些是助手在回答时看到的长期记忆，删除后不会再被使用。',
-    suggestedQuestions: '您好，有什么可以帮到您？',
+    suggestedQuestions: '推荐问题',
     followUpQuestions: '继续问',
     followUpQuestionsLoading: '加载推荐问题',
     refreshSuggestedQuestions: '换一批',
@@ -4166,7 +4166,7 @@ export default {
     }
   },
   createChat: {
-    title: '您好，欢迎来到 RagAgent 智能体平台',
+    title: '您好，有什么可以帮到您？',
     newSessionTitle: '新会话',
     messages: {
       createFailed: '创建会话失败',

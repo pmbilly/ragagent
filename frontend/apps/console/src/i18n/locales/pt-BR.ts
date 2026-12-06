@@ -2010,7 +2010,7 @@ export default {
     goToAgentSettings: 'Ir para as configurações do agente'
   },
   createChat: {
-    title: 'Olá, bem-vindo à plataforma RagAgent.',
+    title: 'Olá, como posso ajudar você?',
     newSessionTitle: 'Nova sessão',
     messages: {
       createFailed: 'Falha ao criar sessão',
@@ -2958,7 +2958,7 @@ export default {
     memoryForgotten: 'Memória excluída',
     memoryForgetFailed: 'Falha ao excluir',
     memoryHint: 'Estas são as memórias de longo prazo que esta resposta visualizou. Excluir uma impede que seja usada novamente.',
-    suggestedQuestions: 'Olá, como posso ajudar?',
+    suggestedQuestions: 'Perguntas sugeridas',
     followUpQuestions: 'Continuar perguntando',
     followUpQuestionsLoading: 'Carregando perguntas sugeridas',
     refreshSuggestedQuestions: 'Mais',

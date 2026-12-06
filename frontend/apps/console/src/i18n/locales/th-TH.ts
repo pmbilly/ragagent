@@ -2010,7 +2010,7 @@ export default {
     goToAgentSettings: 'ไปที่การตั้งค่าเอเจนต์'
   },
   createChat: {
-    title: 'สวัสดี ยินดีต้อนรับสู่แพลตฟอร์ม RagAgent',
+    title: 'สวัสดี มีอะไรให้ช่วยไหม?',
     newSessionTitle: 'เซสชันใหม่',
     messages: {
       createFailed: 'สร้างเซสชันไม่สำเร็จ',
@@ -2958,7 +2958,7 @@ export default {
     memoryForgotten: 'ลบความจำแล้ว',
     memoryForgetFailed: 'ลบไม่สำเร็จ',
     memoryHint: 'นี่คือความจำระยะยาวที่คำตอบนี้เห็น การลบรายการใดรายการหนึ่งจะหยุดไม่ให้ถูกใช้อีก',
-    suggestedQuestions: 'สวัสดี มีอะไรให้ช่วยไหม?',
+    suggestedQuestions: 'คำถามแนะนำ',
     followUpQuestions: 'ถามต่อ',
     followUpQuestionsLoading: 'กำลังโหลดคำถามแนะนำ',
     refreshSuggestedQuestions: 'เพิ่มเติม',

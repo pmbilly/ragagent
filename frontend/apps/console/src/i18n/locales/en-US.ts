@@ -2010,7 +2010,7 @@ export default {
     goToAgentSettings: 'Go to agent settings'
   },
   createChat: {
-    title: 'Hi, Welcome to the RagAgent Platform.',
+    title: 'Hello, how can I help you?',
     newSessionTitle: 'New Session',
     messages: {
       createFailed: 'Failed to create session',
@@ -2958,7 +2958,7 @@ export default {
     memoryForgotten: 'Memory deleted',
     memoryForgetFailed: 'Failed to delete',
     memoryHint: 'These are the long-term memories this answer saw. Deleting one stops it from being used again.',
-    suggestedQuestions: 'Hello, how can I help you?',
+    suggestedQuestions: 'Suggested questions',
     followUpQuestions: 'Keep asking',
     followUpQuestionsLoading: 'Loading suggested questions',
     refreshSuggestedQuestions: 'More',

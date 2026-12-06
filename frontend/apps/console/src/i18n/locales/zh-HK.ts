@@ -2010,7 +2010,7 @@ export default {
     goToAgentSettings: '前往智能代理設定'
   },
   createChat: {
-    title: '嗨，歡迎使用 RagAgent 平台。',
+    title: '您好，有什麼可以幫到您？',
     newSessionTitle: '新對話',
     messages: {
       createFailed: '建立對話失敗',
@@ -2958,7 +2958,7 @@ export default {
     memoryForgotten: '記憶已刪除',
     memoryForgetFailed: '刪除失敗',
     memoryHint: '這些是此答案參考到的長期記憶。刪除後將不再使用該記憶。',
-    suggestedQuestions: '您好，有什麼可以幫您？',
+    suggestedQuestions: '推薦問題',
     followUpQuestions: '繼續提問',
     followUpQuestionsLoading: '正在載入建議問題',
     refreshSuggestedQuestions: '更多',

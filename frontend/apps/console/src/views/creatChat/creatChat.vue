@@ -2,7 +2,7 @@
     <div class="dialogue-wrap">
         <div class="dialogue-answers">
             <div class="dialogue-logo" style="--wails-draggable: drag">
-                <img src="@/assets/img/RagAgent.webp" alt="RagAgent" draggable="false" />
+                <img :src="siteBranding.logoUrl || defaultLogo" :alt="siteBranding.displayTitle || 'RagAgent'" draggable="false" />
             </div>
             <div class="dialogue-title" style="--wails-draggable: drag">
                 <span style="--wails-draggable: drag">{{ $t('createChat.title') }}</span>
@@ -75,12 +75,15 @@ import { MessagePlugin } from 'tdesign-vue-next';
 import { useI18n } from 'vue-i18n';
 import KnowledgeBaseEditorModal from '@/views/knowledge/KnowledgeBaseEditorModal.vue';
 import { useKnowledgeBaseCreationNavigation } from '@/hooks/useKnowledgeBaseCreationNavigation';
+import { useSiteBrandingStore } from '@/stores/siteBranding.ts';
+import defaultLogo from '@/assets/img/RagAgent.webp';
 
 const router = useRouter();
 const route = useRoute();
 const usemenuStore = useMenuStore();
 const settingsStore = useSettingsStore();
 const uiStore = useUIStore();
+const siteBranding = useSiteBrandingStore();
 const { t } = useI18n();
 const { navigateToKnowledgeBaseList } = useKnowledgeBaseCreationNavigation();
 
@@ -269,7 +272,7 @@ const handleKBEditorSuccess = (kbId: string) => {
     margin-bottom: -8px;
 
     img {
-        height: 60px;
+        height: 40px;
         width: auto;
         object-fit: contain;
         user-select: none;

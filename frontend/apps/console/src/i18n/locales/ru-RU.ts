@@ -3082,7 +3082,7 @@ export default {
     memoryForgotten: 'Запись удалена',
     memoryForgetFailed: 'Не удалось удалить',
     memoryHint: 'Это записи долговременной памяти, которые видел этот ответ. Удалённая запись больше не используется.',
-    suggestedQuestions: 'Вы можете спросить меня',
+    suggestedQuestions: 'Рекомендуемые вопросы',
     followUpQuestions: 'Спрашивайте дальше',
     followUpQuestionsLoading: 'Загрузка рекомендуемых вопросов',
     refreshSuggestedQuestions: 'Ещё',
@@ -4164,7 +4164,7 @@ export default {
     }
   },
   createChat: {
-    title: 'Добро пожаловать на платформу RagAgent-агентов',
+    title: 'Здравствуйте! Чем могу помочь?',
     newSessionTitle: 'Новая сессия',
     messages: {
       createFailed: 'Не удалось создать сессию',
