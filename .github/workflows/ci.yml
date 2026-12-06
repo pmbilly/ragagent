@@ -8,7 +8,7 @@ on:
     branches: [main]
   pull_request:
 
-# action 版本按本仓惯例浮动大版本（checkout / setup-java / setup-node）。
+# action 版本按本仓惯例浮动大版本（checkout / setup-java / setup-node / pnpm）。
 # runner 固定 ubuntu-24.04：嵌入式 redis-server 在 Ubuntu 26 上启动即被杀。
 concurrency:
   group: ci-${{ github.ref }}
@@ -111,7 +111,7 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: "10.28.2"
       - uses: actions/setup-node@v7
