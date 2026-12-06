@@ -2,11 +2,14 @@ package com.ragagent.datasource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.BeforeEach;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.fixtures.ContractJson;
 import com.ragagent.datasource.domain.DataSource;
+import com.ragagent.framework.security.CryptoService;
 import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.FetchedItem;
 import com.ragagent.datasource.domain.Resource;
@@ -61,6 +64,16 @@ import org.junit.jupiter.api.Test;
  * 此处沿用同一处置，模块内自持。</p>
  */
 class DataSourceJsonTest {
+
+    /**
+     * 凭据加密取决于进程级 AES 密钥（CryptoService 静态快照）。
+     * 本类断言"未配 SYSTEM_AES_KEY 时原样落库"，必须先清掉同 JVM 里前序
+     * 测试装上的密钥，否则执行顺序会改变结果。
+     */
+    @BeforeEach
+    void clearAesKey() {
+        CryptoService.installAesKey("");
+    }
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
