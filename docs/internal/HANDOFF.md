@@ -14,6 +14,30 @@
 - 完整约定见 [`AGENTS.md`](../../AGENTS.md)；快慢分层见 `docs/24-测试体系与质量门禁.md` §24.9。
 - **不要用 `mvn test` 替代全量门**；fast 档不是交付依据。
 
+## 🚩 2026-12-06 部署角色开关：api / worker 可拆（默认单容器）
+
+**状态**：代码与编排已落，**默认单容器，行为与改动前完全一致**（不设任何新变量即走原路径）。
+
+- **一个开关**：`ragagent.worker-enabled` ← `RAGAGENT_WORKER_ENABLED`（回落旧名 `JOBRUNR_WORKER_ENABLED`，二者等价）。`true` = 同进程兼跑后台面（JobRunr worker、outbox 中继、IM 长连接）；`false` = 纯 api。
+- **派生三处**：`jobrunr.background-job-server.enabled`、`jobrunr.job-scheduler.enabled`（此前硬编码 `true`，导致 api 角色关不掉 outbox 中继）、`ImChannelLifecycleService#startChannelsOnReady` 的角色闸门。api 角色仍保留该 bean——渠道 CRUD 与按 agent 删除走同一入口。
+- **编排**：新增 `deploy/docker-compose.worker.yml` 叠加文件（`app` 降为纯 api + 新增 `app-worker`，用 `extends` 继承同源 env，只覆写开关）；`docker-compose.prod.yml` 保持单容器并显式写 `RAGAGENT_WORKER_ENABLED: "true"`。已用 `docker compose config` 校验单文件与叠加两种形态。
+- **文档**：`docs/28-部署基线.md` 新增 §28.4.1（角色表、前置条件、回退步骤）；`deploy/env.prod.example` 补开关说明。
+- **测试**：`DeploymentRolePropertiesTest` 3 条钉住占位符链（默认 true / 新名关三处 / 旧名回落）；`ImChannelRoleGateTest` 1 条钉住 api 角色早退且不触碰运行时。
+- **多副本**：outbox 中继已改为 `FOR UPDATE SKIP LOCKED` 原子领取 + 租约回收（V12），`app-worker` 不再限制单副本；见下一条。
+
+## 🚩 2026-12-06 outbox 多副本安全：原子领取 + 租约回收 + 幂等前置
+
+**状态**：已落，`app-worker` 可多副本。此前 relay 是裸 `SELECT ... WHERE status='pending'`，两个中继会领到同一批行各自 enqueue。
+
+- **V12** `job_outbox.dispatched_at` + 部分索引 `(dispatched_at) WHERE status='dispatched'`；`TestSchema` 同步（否则 `check-schema-parity` 红）。
+- **仓储**：`pending(limit)` → `claim(limit)`（`UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED) RETURNING ...`，一条语句完成"选中 + 置 dispatched + 写租约"）；新增 `reclaimExpired(cutoff)`（有预算回 pending / 预算耗尽转 dead，均清租约）与 `isSent(id)`；删除 `markDispatched`（被 claim 吸收）。
+- **relay**：每轮 `reclaimExpired(now-15min) → claim(100) → enqueue`；成功路径不再改状态，收口仍由 handler 的 `markSent` 完成；enqueue 失败照旧 `markFailed`。
+- **handler**：`run` 开头 `isSent` 前置——租约回收重投已收口的行时直接跳过，不重复跑业务。
+- **测试**：`OutboxClaimSqlGuardTest`（语句必须带行锁 + SKIP LOCKED + 同时置 dispatched/租约）、`OutboxJobRequestHandlerTest` 新增重复投递跳过 1 条、`JobOutboxExecutionIT` 新增 3 条（并发 claim 不相交 / claim 写租约 / 租约回收与耗尽转 dead）。
+- **红态探针**：删掉 `FOR UPDATE SKIP LOCKED` → `OutboxClaimSqlGuardTest` 红；**注意**并发 IT 在去掉锁后仍绿（两个领取窗口太窄，压不出交错），所以安全前提钉在语句文本上而不是只靠并发用例。
+- **验收**：真 PG `-Pit` `JobOutboxExecutionIT` **5/5**；全量 `mvn -B clean verify` 见本节末。
+- **未做（有意）**：确定性 `jobId`（`JobBuilder.withId` 存在，但撞 id 时 JobRunr 是抛 PK 异常还是幂等忽略未实测；若抛异常会被 `markFailed` 误判为失败，故先不做）。
+
 ## 🚩 2026-12-06 v0.12.7 C 端身份地基 + 运行时预算（分支 `v0.12.7`）
 
 **状态**：批 A/B/C 全部落地并本地提交（**未推送**）。方案：`docs/internal/plans/c-end-identity-and-runtime-budgets-2026-12-06.md`（执行台账与 16 条偏差同文档 §9/§10）。

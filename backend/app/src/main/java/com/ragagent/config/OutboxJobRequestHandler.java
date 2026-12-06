@@ -48,6 +48,13 @@ public class OutboxJobRequestHandler implements JobRequestHandler<OutboxJobReque
         if (handler == null) {
             throw new IllegalStateException("no outbox handler for type: " + request.jobType());
         }
+        // 幂等前置：租约回收会把"中继崩溃前已入队"的行重投一次，已收口的行直接跳过，
+        // 避免同一 outbox 行把业务真跑两遍（重复入库/重复生成问题/重复扣预算）。
+        if (outbox.isSent(request.outboxId())) {
+            log.info("outbox duplicate dispatch skipped: type={} outbox={}",
+                    request.jobType(), request.outboxId());
+            return;
+        }
         TenantContext.set(request.tenantId(), null, null, false, null, false);
         boolean terminal = retry >= request.maxRetries();
         // 后台任务只受租户预算约束（无用户主体）；超限按失败重试，终态进死信。

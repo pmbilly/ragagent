@@ -7,8 +7,16 @@ import com.ragagent.config.OutboxJobRequestHandler;
 import com.ragagent.framework.task.JobOutboxRepository;
 import com.ragagent.framework.task.JobOutboxWriter;
 import com.ragagent.framework.task.OutboxTaskHandler;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
@@ -110,6 +118,134 @@ class JobOutboxExecutionIT {
             assertThat(writer.append(910003L, "probe", "{}", dedupe)).isTrue();
         } finally {
             admin.update("DELETE FROM job_outbox WHERE dedupe_key = ?", dedupe);
+        }
+    }
+
+    @Test
+    @DisplayName("并发 claim 不重叠：两个中继拿到不相交的 id 集合")
+    void concurrentClaimsAreDisjoint() throws Exception {
+        var pg = PostgresTenantIsolationInfra.start();
+        DataSource adminDs = new DriverManagerDataSource(pg.getJdbcUrl(),
+                PostgresTenantIsolationInfra.ADMIN_USER,
+                PostgresTenantIsolationInfra.ADMIN_PASSWORD);
+        JdbcTemplate admin = new JdbcTemplate(adminDs);
+        JobOutboxWriter writer = new JobOutboxWriter(admin);
+        JobOutboxRepository repository = new JobOutboxRepository(admin);
+        long tenant = 910004L;
+        int total = 100;
+
+        try {
+            for (int i = 0; i < total; i++) {
+                writer.append(tenant, "lease-probe", "{}", null);
+            }
+            CountDownLatch start = new CountDownLatch(1);
+            ExecutorService pool = Executors.newFixedThreadPool(2);
+            try {
+                List<Future<List<JobOutboxRepository.Pending>>> futures = new ArrayList<>();
+                for (int i = 0; i < 2; i++) {
+                    futures.add(pool.submit(() -> {
+                        start.await();
+                        return repository.claim(60);
+                    }));
+                }
+                start.countDown();
+
+                Set<Long> ids = new HashSet<>();
+                int claimed = 0;
+                for (Future<List<JobOutboxRepository.Pending>> future : futures) {
+                    List<JobOutboxRepository.Pending> rows = future.get(30, TimeUnit.SECONDS);
+                    claimed += rows.size();
+                    rows.forEach(row -> ids.add(row.id()));
+                }
+                assertThat(claimed).as("两个中继合计领到全部行").isGreaterThanOrEqualTo(total);
+                assertThat(ids).as("同一个 id 不得被两个中继同时领走").hasSize(claimed);
+            } finally {
+                pool.shutdownNow();
+            }
+        } finally {
+            admin.update("DELETE FROM job_outbox WHERE tenant_id = ?", tenant);
+        }
+    }
+
+    @Test
+    @DisplayName("claim 直接把行推到 dispatched 并写租约")
+    void claimWritesDispatchLease() {
+        var pg = PostgresTenantIsolationInfra.start();
+        DataSource adminDs = new DriverManagerDataSource(pg.getJdbcUrl(),
+                PostgresTenantIsolationInfra.ADMIN_USER,
+                PostgresTenantIsolationInfra.ADMIN_PASSWORD);
+        JdbcTemplate admin = new JdbcTemplate(adminDs);
+        JobOutboxWriter writer = new JobOutboxWriter(admin);
+        JobOutboxRepository repository = new JobOutboxRepository(admin);
+        long tenant = 910005L;
+
+        try {
+            writer.append(tenant, "lease-probe", "{}", null);
+            Long outboxId = admin.queryForObject(
+                    "SELECT id FROM job_outbox WHERE tenant_id = ? AND status = 'pending'",
+                    Long.class, tenant);
+            assertThat(outboxId).isNotNull();
+
+            List<JobOutboxRepository.Pending> claimed = repository.claim(1);
+            assertThat(claimed).extracting(JobOutboxRepository.Pending::id).contains(outboxId);
+            assertThat(admin.queryForObject(
+                    "SELECT status FROM job_outbox WHERE id = ?", String.class, outboxId))
+                    .isEqualTo("dispatched");
+            assertThat(admin.queryForObject(
+                    "SELECT dispatched_at IS NOT NULL FROM job_outbox WHERE id = ?",
+                    Boolean.class, outboxId))
+                    .as("领取必须写租约时间，否则回收扫描无法判定超时")
+                    .isTrue();
+        } finally {
+            admin.update("DELETE FROM job_outbox WHERE tenant_id = ?", tenant);
+        }
+    }
+
+    @Test
+    @DisplayName("租约超时退回 pending；重试预算耗尽则直接 dead")
+    void expiredLeaseIsReclaimed() {
+        var pg = PostgresTenantIsolationInfra.start();
+        DataSource adminDs = new DriverManagerDataSource(pg.getJdbcUrl(),
+                PostgresTenantIsolationInfra.ADMIN_USER,
+                PostgresTenantIsolationInfra.ADMIN_PASSWORD);
+        JdbcTemplate admin = new JdbcTemplate(adminDs);
+        JobOutboxWriter writer = new JobOutboxWriter(admin);
+        JobOutboxRepository repository = new JobOutboxRepository(admin);
+        long tenant = 910006L;
+
+        try {
+            writer.append(tenant, "lease-probe", "{}", null);
+            writer.append(tenant, "lease-probe", "{}", null);
+            List<Long> ids = admin.queryForList(
+                    "SELECT id FROM job_outbox WHERE tenant_id = ? AND status = 'pending' ORDER BY id",
+                    Long.class, tenant);
+            assertThat(ids).hasSize(2);
+            long retryable = ids.get(0);
+            long exhausted = ids.get(1);
+
+            assertThat(repository.claim(2)).hasSize(2);
+            admin.update("UPDATE job_outbox SET dispatched_at = now() - interval '20 minutes'"
+                    + " WHERE tenant_id = ?", tenant);
+            // 第二行模拟重试预算已耗尽（默认 max_retries=3）
+            admin.update("UPDATE job_outbox SET attempts = 2 WHERE id = ?", exhausted);
+
+            int reclaimed = repository.reclaimExpired(OffsetDateTime.now().minusMinutes(15));
+
+            assertThat(reclaimed).isEqualTo(2);
+            assertThat(admin.queryForObject(
+                    "SELECT status FROM job_outbox WHERE id = ?", String.class, retryable))
+                    .as("有预算的退回 pending，等下一轮重投")
+                    .isEqualTo("pending");
+            assertThat(admin.queryForObject(
+                    "SELECT dispatched_at FROM job_outbox WHERE id = ?", OffsetDateTime.class, retryable))
+                    .as("退回 pending 时清租约，避免下一轮立刻被再回收")
+                    .isNull();
+            assertThat(admin.queryForObject(
+                    "SELECT status FROM job_outbox WHERE id = ?", String.class, exhausted))
+                    .as("预算耗尽直接 dead，不再无限重投")
+                    .isEqualTo("dead");
+        } finally {
+            admin.update("DELETE FROM job_outbox WHERE tenant_id = ?", tenant);
         }
     }
 

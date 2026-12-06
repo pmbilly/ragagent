@@ -87,6 +87,9 @@ services:
       # 会话令牌存 Redis；本项只给 OIDC state 签名，缺省进程内随机
       RAGAGENT_AUTH_OIDC_STATE_SECRET: ${RAGAGENT_AUTH_OIDC_STATE_SECRET:-}
       SPRINGDOC_ENABLED: "false"
+      # 部署角色：true = 单容器兼跑后台面（JobRunr worker + outbox 中继 + IM 长连接）。
+      # 拆成 api/worker 两个容器时用 docker-compose.worker.yml 叠加，见该文件头注。
+      RAGAGENT_WORKER_ENABLED: "true"
     volumes:
       - data-files:/app/data/files
     # 宿主 3.6G 内存且与 maxkb 等栈共处：1.2G 上限 ⇒ 镜像 ENTRYPOINT 的

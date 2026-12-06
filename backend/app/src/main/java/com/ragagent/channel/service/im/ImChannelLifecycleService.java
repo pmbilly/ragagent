@@ -9,6 +9,7 @@ import jakarta.annotation.PreDestroy;
 import java.util.function.BiConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,9 @@ import org.springframework.stereotype.Service;
  * <p>实现委托 {@link ImChannelRuntime}（运行态属主唯一）；本类只做 Spring 生命周期钩子
  * 与对外入口，不承载消息处理与 QA 编排（那些在 {@link ImTurnOrchestrator}）。
  * 钩子必须留在 Spring bean 上，否则会静默失效。</p>
+ *
+ * <p><b>部署角色</b>：长连接只归 worker 角色（{@code ragagent.worker-enabled=true}）。
+ * api 角色跳过启动，但仍保留本 bean——渠道 CRUD 与按 agent 删除走的是同一入口。</p>
  */
 @Service
 public class ImChannelLifecycleService implements AgentChannelCleaner {
@@ -26,9 +30,13 @@ public class ImChannelLifecycleService implements AgentChannelCleaner {
     private static final Logger log = LoggerFactory.getLogger(ImChannelLifecycleService.class);
 
     private final ImTurnOrchestrator orchestrator;
+    /** 部署角色：true = worker/all（起长连接），false = api（不起）。 */
+    private final boolean workerEnabled;
 
-    public ImChannelLifecycleService(ImTurnOrchestrator orchestrator) {
+    public ImChannelLifecycleService(ImTurnOrchestrator orchestrator,
+            @Value("${ragagent.worker-enabled:true}") boolean workerEnabled) {
         this.orchestrator = orchestrator;
+        this.workerEnabled = workerEnabled;
     }
 
     /** 渠道启动时必须注册的平台工厂。 */
@@ -55,9 +63,16 @@ public class ImChannelLifecycleService implements AgentChannelCleaner {
 
     /**
      * 运行时就绪后启动渠道（唯一触发入口）。
+     *
+     * <p>api 角色不起长连接：多副本 api 各自建连会重复收消息（选主虽能兜住，
+     * 但白占连接与 leader 续期线程），且渠道配置变更经 Redis 广播到 worker 即可生效。</p>
      */
     @EventListener(ApplicationReadyEvent.class)
     public void startChannelsOnReady() {
+        if (!workerEnabled) {
+            log.info("[IM] api 角色（ragagent.worker-enabled=false）：跳过渠道启动");
+            return;
+        }
         orchestrator.channelRuntime.startChannelsOnReady();
     }
 

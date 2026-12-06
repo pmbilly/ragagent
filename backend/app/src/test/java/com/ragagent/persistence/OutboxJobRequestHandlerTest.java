@@ -72,7 +72,7 @@ class OutboxJobRequestHandlerTest {
         OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository,
                 mock(com.ragagent.session.qa.budget.TokenBudgetService.class));
         long outboxId = enqueue("probe");
-        repository.markDispatched(outboxId);
+        markDispatched(outboxId);
 
         assertThatThrownBy(() -> handler.run(
                 new OutboxJobRequest(outboxId, TENANT, "probe", "{}", 3), 0))
@@ -87,7 +87,7 @@ class OutboxJobRequestHandlerTest {
         OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository,
                 mock(com.ragagent.session.qa.budget.TokenBudgetService.class));
         long outboxId = enqueue("probe");
-        repository.markDispatched(outboxId);
+        markDispatched(outboxId);
 
         assertThatThrownBy(() -> handler.run(
                 new OutboxJobRequest(outboxId, TENANT, "probe", "{}", 3), 3))
@@ -95,6 +95,24 @@ class OutboxJobRequestHandlerTest {
         assertThat(status(outboxId))
                 .as("终态失败必须一次收口为 dead，不得回 pending 触发 relay 再入队")
                 .isEqualTo("dead");
+    }
+
+    @Test
+    @DisplayName("已收口的行被重投时跳过 handler（租约回收产生的重复不重复干活）")
+    void duplicateDispatchOnSentRowIsSkipped() {
+        StubHandler stub = new StubHandler(false);
+        OutboxJobRequestHandler handler = new OutboxJobRequestHandler(List.of(stub), repository,
+                mock(com.ragagent.session.qa.budget.TokenBudgetService.class));
+        long outboxId = enqueue("probe");
+
+        handler.run(new OutboxJobRequest(outboxId, TENANT, "probe", "{}", 0), 0);
+        assertThat(stub.executions).isEqualTo(1);
+
+        handler.run(new OutboxJobRequest(outboxId, TENANT, "probe", "{}", 0), 0);
+
+        assertThat(stub.executions)
+                .as("第二次投递必须被 isSent 前置拦下")
+                .isEqualTo(1);
     }
 
     private long enqueue(String type) {
@@ -105,6 +123,11 @@ class OutboxJobRequestHandlerTest {
         return id == null ? 0 : id;
     }
 
+    /** 模拟 relay 领取后的状态（生产侧由 claim 的 SKIP LOCKED 语句一次完成）。 */
+    private void markDispatched(long id) {
+        jdbc.update("UPDATE job_outbox SET status = 'dispatched', dispatched_at = now() WHERE id = ?", id);
+    }
+
     private String status(long id) {
         return jdbc.queryForObject("SELECT status FROM job_outbox WHERE id = ?", String.class, id);
     }
@@ -112,6 +135,7 @@ class OutboxJobRequestHandlerTest {
     private static final class StubHandler implements OutboxTaskHandler {
         private final boolean fail;
         private long seenTenant;
+        private int executions;
 
         private StubHandler(boolean fail) {
             this.fail = fail;
@@ -125,6 +149,7 @@ class OutboxJobRequestHandlerTest {
         @Override
         public void handle(long outboxId, long tenantId, String payload, boolean terminal) {
             seenTenant = tenantId;
+            executions++;
             if (fail) {
                 throw new IllegalStateException("boom");
             }

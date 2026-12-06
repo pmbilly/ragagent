@@ -4,6 +4,8 @@ import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.framework.task.JobOutboxRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
@@ -20,9 +22,12 @@ import org.springframework.stereotype.Component;
 /**
  * outbox → JobRunr 中继：业务提交后由本 Bean 把 pending 行投递为 JobRunr job。
  *
- * <p>1 秒轮询；at-least-once（先 enqueue 后 markSent，崩溃最多重复，handler 幂等）。
+ * <p>1 秒轮询；at-least-once（领取即置 dispatched，崩溃最多重复，handler 幂等）。
  * 只取 {@code not_before <= now()} 的行。扫描/标记都在 {@link TenantSystemScope} 下，
  * 以跨租户读取；worker 侧再恢复租户。</p>
+ *
+ * <p><b>多副本</b>：每轮先回收过期租约，再用 {@code SKIP LOCKED} 原子领取——两个中继
+ * 并发跑不会拿到同一批行，因此 worker 侧可以多副本，不必靠选主限制成单点。</p>
  *
  * <p><b>为什么用 {@link ObjectProvider} 而不是 {@code @ConditionalOnBean}</b>：
  * 普通 {@code @Component} 的 Condition 在组件扫描期求值，早于 JobRunr 自动配置注册
@@ -37,6 +42,14 @@ public class JobOutboxRelay {
     private static final Logger log = LoggerFactory.getLogger(JobOutboxRelay.class);
     private static final int BATCH = 100;
     private static final int MAX_ATTEMPTS = 5;
+
+    /**
+     * 领取租约：超过该时长仍停在 dispatched 且未 sent 的行视为中继崩溃，退回 pending 重投。
+     *
+     * <p>必须大于单任务 P99（文档入库可能几分钟），否则健康任务被误回收、反而制造重复；
+     * 代价是崩溃后最长一个租约周期才补投。</p>
+     */
+    private static final Duration DISPATCH_LEASE = Duration.ofMinutes(15);
 
     private final JobOutboxRepository repository;
     private final ObjectProvider<JobRequestScheduler> schedulerProvider;
@@ -62,7 +75,7 @@ public class JobOutboxRelay {
         executor.shutdownNow();
     }
 
-    /** 单轮：读 pending（system scope）→ enqueue → markSent / markFailed。 */
+    /** 单轮：回收过期租约 → 原子领取 → enqueue（失败走 markFailed）。 */
     void drain() {
         JobRequestScheduler scheduler = schedulerProvider.getIfAvailable();
         if (scheduler == null) {
@@ -70,7 +83,12 @@ public class JobOutboxRelay {
         }
         try {
             TenantSystemScope.run("job-outbox-relay", () -> {
-                List<JobOutboxRepository.Pending> rows = repository.pending(BATCH);
+                int reclaimed = repository.reclaimExpired(
+                        OffsetDateTime.now().minus(DISPATCH_LEASE));
+                if (reclaimed > 0) {
+                    log.warn("outbox reclaimed {} expired dispatch leases", reclaimed);
+                }
+                List<JobOutboxRepository.Pending> rows = repository.claim(BATCH);
                 for (JobOutboxRepository.Pending row : rows) {
                     try {
                         // JobRunr 上限 3 个标签；类型由 job 名承载，标签只留租户与去重键。
@@ -86,7 +104,7 @@ public class JobOutboxRelay {
                                 .withAmountOfRetries(row.maxRetries())
                                 .withJobRequest(new OutboxJobRequest(row.id(), row.tenantId(),
                                         row.jobType(), row.payload(), row.maxRetries())));
-                        repository.markDispatched(row.id());
+                        // 领取时已是 dispatched，成功路径不再改状态；收口由 handler 的 markSent 完成。
                     } catch (RuntimeException e) {
                         log.warn("outbox enqueue failed: id={} type={}", row.id(), row.jobType(), e);
                         repository.markFailed(row.id(), e.getMessage(), MAX_ATTEMPTS);

@@ -27,7 +27,7 @@ class JobOutboxRelayWiringTest {
             .withPropertyValues("jobrunr.job-scheduler.enabled=true")
             .withBean(JobOutboxRepository.class, () -> {
                 JobOutboxRepository repository = mock(JobOutboxRepository.class);
-                when(repository.pending(anyInt())).thenReturn(List.of());
+                when(repository.claim(anyInt())).thenReturn(List.of());
                 return repository;
             })
             .withUserConfiguration(RelayConfig.class)

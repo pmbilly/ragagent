@@ -1,0 +1,54 @@
+# api / worker 分离部署的叠加文件。单容器部署不需要它。
+#
+# 用法：
+#   docker compose -f deploy/docker-compose.prod.yml up -d                     # 单容器（默认）
+#   docker compose -f deploy/docker-compose.prod.yml \
+#                  -f deploy/docker-compose.worker.yml up -d                   # 双容器
+# 回退到单容器前必须先 down 掉叠加组合，否则 app-worker 会继续跑：
+#   docker compose -f deploy/docker-compose.prod.yml -f deploy/docker-compose.worker.yml down
+#
+# 语义（由 RAGAGENT_WORKER_ENABLED 一个开关驱动，派生 JobRunr 两键与 IM 渠道启动）：
+#   app        纯 api：只处理 HTTP/SSE，不跑 JobRunr worker、不跑 outbox 中继、不起 IM 长连接
+#   app-worker worker：跑 JobRunr worker + outbox 中继 + IM 长连接，不对外暴露端口
+#
+# 前提（缺一不可）：
+#   1. 两个容器连同一 PostgreSQL、同一 Redis（extends 已保证同源配置）
+#   2. 两个容器挂同一个 data-files 卷——worker 要读 api 落盘的文件，且图片外链依赖同一目录
+#   3. worker 可多副本：outbox 中继用 FOR UPDATE SKIP LOCKED 原子领取，两个中继不会
+#      领到同一批行；领取写 dispatched_at 租约（15 分钟），崩溃的行会被回收重投，
+#      handler 侧再以 outbox 状态做幂等前置。副本数只受 DB 连接数与内存约束。
+#   4. api 也可以多副本（中继与长连接都在 worker，不存在竞争）
+name: ragagent
+
+services:
+  app:
+    environment:
+      # 覆盖 prod.yml 的 "true"：api 只留 HTTP 面
+      RAGAGENT_WORKER_ENABLED: "false"
+
+  app-worker:
+    extends:
+      file: docker-compose.prod.yml
+      service: app
+    container_name: RagAgent-worker
+    environment:
+      RAGAGENT_WORKER_ENABLED: "true"
+      # 不关 Flyway：两个容器同时迁移由 PostgreSQL advisory lock 串行化。
+      # 关掉反而要求 api 先起完迁移，worker 否则会因表不存在崩循环。
+    volumes:
+      - data-files:/app/data/files
+    # 只在内网可达，不给 ports：worker 不承接任何外部流量
+    expose:
+      - "8080"
+    # 与 api 分开定容：入库/解析是内存大头，api 峰值主要在 SSE 连接。
+    # 注意宿主总内存：api 1200m + worker 1200m 已接近 3.6G 上限（还要留给
+    # postgres/redis/ocr/docreader），小内存宿主请保持单容器。
+    mem_limit: 1200m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      docreader:
+        condition: service_started
+    restart: unless-stopped
