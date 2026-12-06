@@ -4,9 +4,11 @@ import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.framework.task.JobOutboxRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -103,6 +105,7 @@ public class JobOutboxRelay {
                             labels.add("dedupe:" + row.dedupeKey());
                         }
                         scheduler.create(JobBuilder.aJob()
+                                .withId(jobIdFor(row.id()))
                                 .withName(row.jobType())
                                 .withLabels(labels)
                                 .withAmountOfRetries(row.maxRetries())
@@ -118,5 +121,16 @@ public class JobOutboxRelay {
         } catch (RuntimeException e) {
             log.warn("outbox relay tick failed", e);
         }
+    }
+
+    /**
+     * 由 outbox 行 id 派生确定性的 JobRunr job id。
+     *
+     * <p>第二道防线：租约回收会把"中继已入队但崩溃"的行重投一次，若原任务仍在跑就会并发重复。
+     * 同 id 再入队时 JobRunr 直接忽略（9.0.1 实测：{@code enqueue}/{@code create} 均不抛异常、
+     * 表内仍 1 行），因此重复投递不会产生第二个 job。</p>
+     */
+    static UUID jobIdFor(long outboxId) {
+        return UUID.nameUUIDFromBytes(("job_outbox:" + outboxId).getBytes(StandardCharsets.UTF_8));
     }
 }

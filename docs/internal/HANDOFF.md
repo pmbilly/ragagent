@@ -36,7 +36,7 @@
 - **测试**：`OutboxClaimSqlGuardTest`（语句必须带行锁 + SKIP LOCKED + 同时置 dispatched/租约）、`OutboxJobRequestHandlerTest` 新增重复投递跳过 1 条、`JobOutboxExecutionIT` 新增 3 条（并发 claim 不相交 / claim 写租约 / 租约回收与耗尽转 dead）。
 - **红态探针**：删掉 `FOR UPDATE SKIP LOCKED` → `OutboxClaimSqlGuardTest` 红；**注意**并发 IT 在去掉锁后仍绿（两个领取窗口太窄，压不出交错），所以安全前提钉在语句文本上而不是只靠并发用例。
 - **验收**：真 PG `-Pit` `JobOutboxExecutionIT` **5/5**；全量 `mvn -B clean verify` 见本节末。
-- **未做（有意）**：确定性 `jobId`（`JobBuilder.withId` 存在，但撞 id 时 JobRunr 是抛 PK 异常还是幂等忽略未实测；若抛异常会被 `markFailed` 误判为失败，故先不做）。
+- **确定性 jobId（已加，第二道防线）**：job id = `UUID.nameUUIDFromBytes("job_outbox:" + id)`。**实测 JobRunr 9.0.1 同 id 重复 `enqueue`/`create` 均幂等忽略**（不抛异常、表内仍 1 行），故租约回收重投不会产生第二个 job。回归哨兵 `JobRunrJobIdIdempotencyIT`：升级 JobRunr 后若语义变为抛主键异常，relay 的 catch 会把正常行误判失败，必须先改 relay 再升级。
 
 ## 🚩 2026-12-06 v0.12.7 C 端身份地基 + 运行时预算（分支 `v0.12.7`）
 
