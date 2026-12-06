@@ -43,7 +43,7 @@
       <div v-else-if="filtered.length === 0" class="empty-state">
         <t-empty :title="t('customerAdmin.emptyShort')">
           <template #image>
-            <img :src="noDataImage" alt="" class="empty-state-image" />
+            <NoDataIllustration :width="80" />
           </template>
         </t-empty>
       </div>
@@ -89,7 +89,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MessagePlugin } from 'tdesign-vue-next'
-import noDataImage from '@/assets/img/no-data.svg'
+import NoDataIllustration from '@/components/NoDataIllustration.vue'
 import {
   listCustomers,
   updateCustomer,
@@ -382,12 +382,6 @@ watch([page, pageSize, statusFilter], () => {
   align-items: center;
   gap: 8px;
   padding: 20px 0 8px;
-}
-
-.empty-state-image {
-  display: block;
-  width: 140px;
-  height: auto;
 }
 
 .empty-state {
