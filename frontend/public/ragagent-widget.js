@@ -81,6 +81,32 @@
     document.head.appendChild(style);
   }
 
+  // 面板开关与浮标图标切换：只做 transform / opacity，不动布局，
+  // 以免 iframe 内容在展开时重排。
+  var PANEL_STYLE_ID = 'ragagent-widget-panel-style';
+  function ensurePanelStyle() {
+    if (document.getElementById(PANEL_STYLE_ID)) return;
+    var style = document.createElement('style');
+    style.id = PANEL_STYLE_ID;
+    style.textContent =
+      '.ragagent-panel{opacity:0;transform:translate3d(0,var(--ragagent-panel-shift,12px),0) scale(.98);' +
+      'transition:opacity .2s cubic-bezier(.22,1,.36,1),transform .2s cubic-bezier(.22,1,.36,1)}' +
+      '.ragagent-panel.ragagent-panel--open{opacity:1;transform:translate3d(0,0,0) scale(1)}' +
+      '.ragagent-panel.ragagent-panel--closing{transition-duration:.14s;' +
+      'transition-timing-function:cubic-bezier(.4,0,1,1)}' +
+      '.ragagent-launcher__layer{position:absolute;top:0;right:0;bottom:0;left:0;' +
+      'display:flex;align-items:center;justify-content:center;' +
+      'transition:opacity .16s ease,transform .16s ease}' +
+      '.ragagent-launcher__layer--close{opacity:0;transform:rotate(-90deg) scale(.6)}' +
+      '.ragagent-launcher--open .ragagent-launcher__layer--icon{opacity:0;transform:rotate(90deg) scale(.6)}' +
+      '.ragagent-launcher--open .ragagent-launcher__layer--close{opacity:1;transform:rotate(0) scale(1)}' +
+      '@media (prefers-reduced-motion: reduce){' +
+      '.ragagent-panel,.ragagent-panel.ragagent-panel--open,.ragagent-panel.ragagent-panel--closing' +
+      '{transition:opacity .12s linear;transform:none}' +
+      '.ragagent-launcher__layer{transition:none}}';
+    document.head.appendChild(style);
+  }
+
   // 面板内的加载遮罩：只画一个居中转圈。面板形态（欢迎 / 会话）由嵌入页按自己的
   // localStorage 决定，宿主跨域读不到，画骨架只会猜错并多一次形态切换。
   function buildBootShield(color) {
@@ -251,6 +277,8 @@
     }
     var destroyed = false;
     var panelOpen = false;
+    // 开关动画的收尾计时器：连点时先清掉上一段，避免把刚打开的面板藏起来。
+    var panelAnimTimer = null;
     var iframeReady = false;
     var iframeOrigin = '';
     warmUpOrigin(embedOrigin);
@@ -304,6 +332,7 @@
       'border:none',
       'padding:0',
       'box-sizing:border-box',
+      'overflow:hidden',
       'cursor:pointer',
       'font-size:24px',
       'display:flex',
@@ -337,14 +366,19 @@
 
     var launcherIconUrl = '';
     var launcherImg = null;
+    // 图标与 ✕ 各占一层：切换时交叉淡化 + 旋转，避免内容被瞬间替换。
+    var launcherIconLayer = document.createElement('span');
+    launcherIconLayer.className = 'ragagent-launcher__layer ragagent-launcher__layer--icon';
+    var launcherCloseLayer = document.createElement('span');
+    launcherCloseLayer.className = 'ragagent-launcher__layer ragagent-launcher__layer--close';
+    launcherCloseLayer.textContent = '✕';
+    launcherCloseLayer.style.fontSize = '24px';
+    launcherCloseLayer.style.lineHeight = '1';
+    launcher.appendChild(launcherIconLayer);
+    launcher.appendChild(launcherCloseLayer);
 
     function renderLauncherContent() {
-      launcher.textContent = '';
-      if (panelOpen) {
-        launcher.textContent = '✕';
-        revealLauncher();
-        return;
-      }
+      launcherIconLayer.textContent = '';
       if (launcherIconUrl) {
         if (!launcherImg) {
           launcherImg = document.createElement('img');
@@ -362,15 +396,30 @@
             revealLauncher();
           };
         }
-        launcher.style.overflow = 'hidden';
-        launcher.appendChild(launcherImg);
+        launcherIconLayer.appendChild(launcherImg);
         return;
       }
-      launcher.innerHTML = DEFAULT_LAUNCHER_SVG;
+      launcherIconLayer.innerHTML = DEFAULT_LAUNCHER_SVG;
+    }
+
+    function syncLauncherState() {
+      if (panelOpen) {
+        launcher.classList.add('ragagent-launcher--open');
+        launcher.setAttribute('aria-expanded', 'true');
+        revealLauncher();
+        return;
+      }
+      launcher.classList.remove('ragagent-launcher--open');
+      launcher.setAttribute('aria-expanded', 'false');
     }
     renderLauncherContent();
+    syncLauncherState();
 
+    ensurePanelStyle();
+    var panelIsTop = position.indexOf('top') >= 0;
+    var panelIsLeft = position.indexOf('left') >= 0;
     var panel = document.createElement('div');
+    panel.className = 'ragagent-panel';
     panel.style.cssText = [
       'position:fixed',
       'z-index:2147482999',
@@ -385,6 +434,9 @@
       'background:#fff',
       positionStyles(position, 'panel'),
     ].join(';');
+    // 起落方向对着浮标：底部面板从下往上、顶部反之；缩放锚点落在浮标那一角。
+    panel.style.setProperty('--ragagent-panel-shift', panelIsTop ? '-12px' : '12px');
+    panel.style.transformOrigin = (panelIsTop ? 'top' : 'bottom') + ' ' + (panelIsLeft ? 'left' : 'right');
 
     var iframe = document.createElement('iframe');
     iframe.src = embedUrl;
@@ -599,10 +651,45 @@
       }
     }
 
+    function animatePanel(open) {
+      if (panelAnimTimer) {
+        clearTimeout(panelAnimTimer);
+        panelAnimTimer = null;
+      }
+      panel.style.willChange = 'opacity, transform';
+      if (open) {
+        // display:none 期间浏览器不计算过渡起点：先落成初始态，再切 class。
+        panel.style.pointerEvents = '';
+        panel.style.display = 'block';
+        panel.classList.remove('ragagent-panel--closing');
+        void panel.offsetWidth;
+        panel.classList.add('ragagent-panel--open');
+        panelAnimTimer = setTimeout(function () {
+          panelAnimTimer = null;
+          if (panelOpen) panel.style.willChange = '';
+        }, 240);
+        return;
+      }
+      panel.classList.add('ragagent-panel--closing');
+      panel.classList.remove('ragagent-panel--open');
+      // 淡出期间不再接收点击，避免点到正在消失的面板。
+      panel.style.pointerEvents = 'none';
+      panelAnimTimer = setTimeout(function () {
+        panelAnimTimer = null;
+        if (!panelOpen) {
+          panel.style.display = 'none';
+          panel.classList.remove('ragagent-panel--closing');
+        }
+        panel.style.willChange = '';
+      }, 180);
+    }
+
     function setOpen(next) {
-      panelOpen = !!next;
-      panel.style.display = panelOpen ? 'block' : 'none';
-      renderLauncherContent();
+      var open = !!next;
+      if (panelOpen === open) return;
+      panelOpen = open;
+      animatePanel(panelOpen);
+      syncLauncherState();
       if (panelOpen) {
         emit('open', { channelId: channelId });
         // 通知 iframe「面板真的打开了」：嵌入页据此在空闲时预取回答渲染才用到的
@@ -622,6 +709,7 @@
       destroyed = true;
       if (refreshTimer) clearTimeout(refreshTimer);
       if (shieldTimer) clearTimeout(shieldTimer);
+      if (panelAnimTimer) clearTimeout(panelAnimTimer);
       global.removeEventListener('message', onMessage);
       if (launcher.parentNode) launcher.parentNode.removeChild(launcher);
       if (panel.parentNode) panel.parentNode.removeChild(panel);
