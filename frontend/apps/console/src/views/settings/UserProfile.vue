@@ -22,6 +22,31 @@
 
     <!-- Content -->
     <div v-else class="settings-group">
+      <!-- 头像 -->
+      <div class="setting-row">
+        <div class="setting-info">
+          <label>{{ $t('userProfile.avatar.label') }}</label>
+          <p class="desc">{{ $t('userProfile.avatar.description') }}</p>
+        </div>
+        <div class="setting-control">
+          <div class="avatar-control">
+            <div class="avatar-preview">
+              <img v-if="userInfo?.avatar" :src="userInfo.avatar" :alt="$t('userProfile.avatar.label')" />
+              <span v-else class="avatar-initial">{{ avatarInitial }}</span>
+            </div>
+            <t-button size="small" variant="outline" :loading="avatarBusy" @click="pickAvatar">
+              {{ userInfo?.avatar ? $t('userProfile.avatar.replace') : $t('userProfile.avatar.upload') }}
+            </t-button>
+            <t-button v-if="userInfo?.avatar" size="small" variant="text" theme="danger"
+              :disabled="avatarBusy" @click="removeAvatar">
+              {{ $t('userProfile.avatar.remove') }}
+            </t-button>
+          </div>
+          <input ref="avatarInput" type="file" class="avatar-input"
+            accept="image/png,image/jpeg,image/webp,image/gif" @change="onAvatarPicked" />
+        </div>
+      </div>
+
       <!-- 用户 ID -->
       <div class="setting-row">
         <div class="setting-info">
@@ -179,9 +204,12 @@ import {
   getAuthConfig,
   changePassword,
   logout as logoutApi,
+  uploadMyAvatar,
+  deleteMyAvatar,
   type UserInfo,
 } from '@/api/auth/index.ts'
 import { useAuthStore } from '@/stores/auth.ts'
+import { notifyUserUpdated } from '@/utils/accountEvents'
 import { useI18n } from 'vue-i18n'
 import { newPasswordRules } from '@/utils/passwordPolicy'
 
@@ -193,6 +221,68 @@ const userInfo = ref<UserInfo | null>(null)
 const complexPasswordEnabled = ref(false)
 const loading = ref(true)
 const error = ref('')
+
+// 头像：与后端 UserAvatarService 同口径（PNG/JPEG/WebP/GIF，≤256KB）。
+const AVATAR_MAX_BYTES = 256 * 1024
+const AVATAR_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+const avatarInput = ref<HTMLInputElement | null>(null)
+const avatarBusy = ref(false)
+
+const avatarInitial = computed(() => {
+  const name = userInfo.value?.username || userInfo.value?.email || ''
+  return (name.trim().charAt(0) || '?').toUpperCase()
+})
+
+function pickAvatar() {
+  if (avatarBusy.value) return
+  const input = avatarInput.value
+  if (!input) return
+  input.value = ''
+  input.click()
+}
+
+async function onAvatarPicked(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (!AVATAR_TYPES.has(file.type)) {
+    MessagePlugin.error(t('userProfile.avatar.typeError'))
+    return
+  }
+  if (file.size > AVATAR_MAX_BYTES) {
+    MessagePlugin.error(t('userProfile.avatar.sizeError', { kb: AVATAR_MAX_BYTES / 1024 }))
+    return
+  }
+  avatarBusy.value = true
+  try {
+    const result = await uploadMyAvatar(file)
+    if (userInfo.value) userInfo.value.avatar = result.avatar
+    notifyUserUpdated()
+    await authStore.refreshFromAuthMe()
+    MessagePlugin.success(t('userProfile.avatar.success'))
+  } catch (err: any) {
+    MessagePlugin.error(err?.message || t('userProfile.avatar.failed'))
+  } finally {
+    avatarBusy.value = false
+  }
+}
+
+async function removeAvatar() {
+  if (avatarBusy.value) return
+  avatarBusy.value = true
+  try {
+    await deleteMyAvatar()
+    if (userInfo.value) userInfo.value.avatar = ''
+    notifyUserUpdated()
+    await authStore.refreshFromAuthMe()
+    MessagePlugin.success(t('userProfile.avatar.removed'))
+  } catch (err: any) {
+    MessagePlugin.error(err?.message || t('userProfile.avatar.failed'))
+  } finally {
+    avatarBusy.value = false
+  }
+}
 
 const passwordPopupVisible = ref(false)
 const passwordFormRef = ref<FormInstanceFunctions | null>(null)
@@ -503,5 +593,36 @@ onMounted(loadInfo)
     0 0 0 0.5px rgba(255, 255, 255, 0.05),
     0 2px 4px rgba(0, 0, 0, 0.12),
     0 8px 32px rgba(0, 0, 0, 0.28) !important;
+}
+.avatar-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar-preview {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--td-bg-color-secondarycontainer, #f3f3f3);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.avatar-initial {
+  color: var(--td-text-color-secondary, #666);
+  font-weight: 600;
+}
+
+.avatar-input {
+  display: none;
 }
 </style>

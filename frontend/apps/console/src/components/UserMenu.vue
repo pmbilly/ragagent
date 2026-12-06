@@ -207,6 +207,7 @@ import { useAuthStore } from '@/stores/auth.ts'
 import { MessagePlugin } from 'tdesign-vue-next'
 import type { MembershipInfo } from '@/api/auth/index.ts'
 import { getCurrentUser, logout as logoutApi, userInfoFromApi } from '@/api/auth/index.ts'
+import { onUserUpdated } from '@/utils/accountEvents'
 import { useI18n } from 'vue-i18n'
 import CreateTenantDialog from '@/components/CreateTenantDialog.vue'
 import {
@@ -578,13 +579,18 @@ const handleClickOutside = (e: MouseEvent) => {
   tenantSubmenuOpen.value = false
 }
 
+let unsubscribeUserUpdated: (() => void) | null = null
+
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
+  unsubscribeUserUpdated = onUserUpdated(() => { void loadUserInfo() })
   loadUserInfo()
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
+  unsubscribeUserUpdated?.()
+  unsubscribeUserUpdated = null
 })
 </script>
 

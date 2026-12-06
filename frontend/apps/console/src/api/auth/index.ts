@@ -1,4 +1,4 @@
-import { post, get, put } from '@ragagent/chat-kit/utils/request.ts'
+import { post, get, put, del, postUpload } from '@ragagent/chat-kit/utils/request.ts'
 import type { TenantInfo } from '../tenant'
 import { tText } from '@ragagent/shared-utils/activeI18n'
 import { idOf } from '@ragagent/shared-utils/id'
@@ -341,4 +341,20 @@ export async function registerByInvite(data: RegisterByInviteRequest): Promise<L
   } catch (error: any) {
     return { success: false, message: error.message || t('error.auth.registerFailed') }
   }
+}
+
+/**
+ * 上传/替换当前用户头像（multipart）。返回新的头像 URL；
+ * 图片由后端校验格式（PNG/JPEG/WebP/GIF）与大小（≤256KB）。
+ */
+export async function uploadMyAvatar(file: File): Promise<{ avatar: string }> {
+  const form = new FormData()
+  form.append('file', file)
+  const response = await postUpload('/api/admin/v1/auth/me/avatar', form)
+  return response as unknown as { avatar: string }
+}
+
+/** 清除当前用户头像（幂等）。 */
+export async function deleteMyAvatar(): Promise<void> {
+  await del('/api/admin/v1/auth/me/avatar')
 }

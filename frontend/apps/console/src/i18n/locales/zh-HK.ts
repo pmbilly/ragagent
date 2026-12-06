@@ -5873,6 +5873,18 @@ export default {
     confirmRemove: '確認移除'
   },
   userProfile: {
+    avatar: {
+      label: '頭像',
+      description: '用於右上角使用者選單與成員列表。支援 PNG/JPEG/WebP/GIF，不超過 256KB。',
+      upload: '上傳頭像',
+      replace: '取代',
+      remove: '移除',
+      typeError: '僅支援 PNG / JPEG / WebP / GIF',
+      sizeError: '圖片不可超過 {kb}KB',
+      success: '頭像已更新',
+      removed: '頭像已移除',
+      failed: '頭像更新失敗'
+    },
     title: '使用者資料',
     description: '檢視您的帳戶資訊（使用者 ID、使用者名稱、電子郵件、註冊時間）並變更密碼。',
     changePassword: {

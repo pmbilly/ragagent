@@ -5873,6 +5873,18 @@ export default {
     confirmRemove: 'ยืนยันการนำออก'
   },
   userProfile: {
+    avatar: {
+      label: 'รูปโปรไฟล์',
+      description: 'แสดงในเมนูผู้ใช้และรายชื่อสมาชิก รองรับ PNG/JPEG/WebP/GIF ไม่เกิน 256KB',
+      upload: 'อัปโหลดรูปโปรไฟล์',
+      replace: 'แทนที่',
+      remove: 'ลบ',
+      typeError: 'รองรับเฉพาะ PNG / JPEG / WebP / GIF',
+      sizeError: 'รูปภาพต้องมีขนาดไม่เกิน {kb}KB',
+      success: 'อัปเดตรูปโปรไฟล์แล้ว',
+      removed: 'ลบรูปโปรไฟล์แล้ว',
+      failed: 'อัปเดตรูปโปรไฟล์ไม่สำเร็จ'
+    },
     title: 'โปรไฟล์ผู้ใช้',
     description: 'ดูข้อมูลบัญชีของคุณ (รหัสผู้ใช้ ชื่อผู้ใช้ อีเมล เวลาลงทะเบียน) และเปลี่ยนรหัสผ่านของคุณ',
     changePassword: {

@@ -5873,6 +5873,18 @@ export default {
     confirmRemove: 'Confirmar remoção'
   },
   userProfile: {
+    avatar: {
+      label: 'Avatar',
+      description: 'Exibido no menu do usuário e nas listas de membros. PNG/JPEG/WebP/GIF, até 256 KB.',
+      upload: 'Enviar avatar',
+      replace: 'Substituir',
+      remove: 'Remover',
+      typeError: 'Somente PNG / JPEG / WebP / GIF',
+      sizeError: 'A imagem deve ter no máximo {kb} KB',
+      success: 'Avatar atualizado',
+      removed: 'Avatar removido',
+      failed: 'Falha ao atualizar o avatar'
+    },
     title: 'Perfil do usuário',
     description: 'Veja as informações da sua conta (ID do usuário, nome de usuário, e-mail, data de registro) e altere sua senha.',
     changePassword: {

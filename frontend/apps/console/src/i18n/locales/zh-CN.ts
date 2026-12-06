@@ -287,6 +287,18 @@ export default {
     }
   },
   userProfile: {
+    avatar: {
+      label: '头像',
+      description: '用于右上角用户菜单与成员列表。支持 PNG/JPEG/WebP/GIF，不超过 256KB。',
+      upload: '上传头像',
+      replace: '替换',
+      remove: '移除',
+      typeError: '仅支持 PNG / JPEG / WebP / GIF',
+      sizeError: '图片不能超过 {kb}KB',
+      success: '头像已更新',
+      removed: '头像已移除',
+      failed: '头像更新失败'
+    },
     title: '用户信息',
     description: '查看您的账户基础信息（用户 ID、用户名、邮箱、注册时间），并可修改登录密码',
     changePassword: {

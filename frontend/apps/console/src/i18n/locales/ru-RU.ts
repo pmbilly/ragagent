@@ -287,6 +287,18 @@ export default {
     }
   },
   userProfile: {
+    avatar: {
+      label: 'Аватар',
+      description: 'Показывается в меню пользователя и списках участников. PNG/JPEG/WebP/GIF, не более 256 КБ.',
+      upload: 'Загрузить аватар',
+      replace: 'Заменить',
+      remove: 'Удалить',
+      typeError: 'Поддерживаются только PNG / JPEG / WebP / GIF',
+      sizeError: 'Изображение должно быть не более {kb} КБ',
+      success: 'Аватар обновлён',
+      removed: 'Аватар удалён',
+      failed: 'Не удалось обновить аватар'
+    },
     title: 'Информация о пользователе',
     description: 'Просмотр базовых данных аккаунта (ID пользователя, имя, email, дата регистрации) и смена пароля.',
     changePassword: {
