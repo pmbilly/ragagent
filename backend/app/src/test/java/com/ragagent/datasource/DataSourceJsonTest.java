@@ -2,14 +2,11 @@ package com.ragagent.datasource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.jupiter.api.BeforeEach;
-
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.fixtures.ContractJson;
 import com.ragagent.datasource.domain.DataSource;
-import com.ragagent.framework.security.CryptoService;
 import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.FetchedItem;
 import com.ragagent.datasource.domain.Resource;
@@ -22,6 +19,7 @@ import com.ragagent.datasource.domain.sync.SyncResult;
 import com.ragagent.datasource.domain.sync.TaskInitiator;
 import com.ragagent.fixtures.JsonRoundTrip;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.security.CryptoService;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -31,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
