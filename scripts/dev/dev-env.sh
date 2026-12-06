@@ -80,6 +80,14 @@ export APP_EXTERNAL_URL="${APP_EXTERNAL_URL:-$(env_value APP_EXTERNAL_URL)}"
 # 页面「应用版本」：手动维护在 .env；未配置时由 java-server-up.sh 回落到 git 短 sha。
 export APP_VERSION="${APP_VERSION:-$(env_value APP_VERSION)}"
 
+# API 文档（Scalar UI + /v3/api-docs）：.env 缺省关闭，生产由 compose 硬编码 false 覆盖。
+# 空值不导出——空串不会命中 application.yml 的 ${SPRINGDOC_ENABLED:false}，绑定结果不可控。
+_springdoc_enabled="${SPRINGDOC_ENABLED:-$(env_value SPRINGDOC_ENABLED)}"
+if [ -n "${_springdoc_enabled}" ]; then
+  export SPRINGDOC_ENABLED="${_springdoc_enabled}"
+fi
+unset _springdoc_enabled
+
 # Langfuse 可观测（自建栈）：**不注入 = 静默 disabled**，启动日志只有一行
 # "[Langfuse] disabled (no LANGFUSE_PUBLIC_KEY/SECRET_KEY)"，之后所有链路都无记录
 # ⇒ 走查/调试时表现为"明明提了问，Langfuse 里什么都没有"。
