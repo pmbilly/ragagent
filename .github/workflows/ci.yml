@@ -61,6 +61,15 @@ jobs:
             echo "applying $f"
             psql -h localhost -p 15432 -U postgres -d RagAgent -v ON_ERROR_STOP=1 -q -f "$f"
           done
+      # 库已由上面的 psql 按 versioned 灌完，但没有 flyway_schema_history。应用启动时
+      # baseline-on-migrate 默认从 V1 打点，会把 V2 重放到已是 bigint 的列上（其 varchar
+      # 预检 `owner_id !~ '^[0-9]+$'` 直接报错，进程 7 秒内退出）。baseline 落在头部版本
+      # ⇒ Flyway 只打点、不重放；新迁移落盘后这里自动跟进，无需手改。
+      - name: 迁移头版本（供冒烟 baseline，仅打点不重放）
+        run: |
+          head="$(basename "$(printf '%s\n' migrations/versioned/V*.sql | sort -V | tail -1)" | sed -E 's/^V([0-9]+)__.*$/\1/')"
+          echo "迁移头版本：V$head"
+          echo "SPRING_FLYWAY_BASELINE_VERSION=$head" >> "$GITHUB_ENV"
       - name: Spotless check（ratchet 自 seed，仅检查触碰过的文件）
         run: mvn -B spotless:check
       - name: Build & test（PG 走默认 localhost:15432 + dev 同口令 ⇒ 两个录测试真跑）

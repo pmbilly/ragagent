@@ -38,6 +38,11 @@ trap cleanup EXIT
 echo "==> smoke: $(basename "$JAR") on :$PORT"
 (
     cd "$ROOT"
+    # 库已按 versioned 灌过（无 flyway 历史）时，baseline 必须落在头部版本：默认 1 会让
+    # baseline-on-migrate 从 V1 打点并重放 V2，其 varchar 预检对已是 bigint 的列直接报错。
+    if [[ -n "${SPRING_FLYWAY_BASELINE_VERSION:-}" ]]; then
+        export SPRING_FLYWAY_BASELINE_VERSION
+    fi
     SERVER_PORT="$PORT" \
     DB_HOST="${DB_HOST:-localhost}" \
     DB_PORT="${DB_PORT:-15432}" \

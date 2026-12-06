@@ -4,7 +4,7 @@
 
 ## 新 V1 基线（不可原地升级）
 
-`migrations/versioned` 现有 V1~V6 共 6 份：`V1__baseline.sql` 一次建齐 57 张应用表、扩展、索引与 RLS 策略，V2~V6 为当前增量（V6 DROP `auth_tokens`）。全新库按版本顺序灌入即可启动；它**不是**旧 V1 的增量升级，历史 V2~V14 旧版本已删除。
+`migrations/versioned` 现有 V1~V6 共 6 份：`V1__baseline.sql` 一次建齐 57 张应用表、扩展、索引与 RLS 策略，V2~V6 为当前增量（V6 DROP `auth_tokens`）。全新库按版本顺序灌入后，启动时须把 `SPRING_FLYWAY_BASELINE_VERSION` 设为迁移头版本（当前 `12`），否则 baseline-on-migrate 从 V1 打点会重放 V2，其 varchar 预检对已是 bigint 的列报错；它**不是**旧 V1 的增量升级，历史 V2~V14 旧版本已删除。
 
 - **旧 dev 卷必须重建**：Flyway 校验和与表结构都对不上。用 `bash scripts/dev/db-reset-dev.sh`（会二次确认后 `docker compose down -v`，再起 `postgres`/`redis`）。
 - **生产/预发**：本方案执行时系统未上线，不接受在旧卷上直接切换；如已有 pre-prod 数据，先 `pg_dump` 再清库。
