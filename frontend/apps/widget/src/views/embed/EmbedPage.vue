@@ -664,7 +664,6 @@ watch(headerTitle, (title) => {
   /* 固定高度：图标 32 / 徽标 36 两种内容都落在同一高度，骨架与真实头部之间不跳 */
   min-height: 60px;
   box-sizing: border-box;
-  border-bottom: .5px solid var(--td-component-stroke);
   background: var(--td-bg-color-container);
   flex-shrink: 0;
   // 新对话态：头部退成右上角悬浮图标，头像与名称下沉到欢迎屏

@@ -307,9 +307,9 @@ onUnmounted(() => {
   max-width: 800px;
   margin: 0 auto;
   background: var(--td-bg-color-container, #fff);
-  border-radius: 12px;
+  border-radius: 8px;
   border: 0.5px solid var(--td-component-border, #e7e7e7);
-  box-shadow: 0 6px 6px rgba(0, 0, 0, 0.04), 0 6px 6px -1px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 6px 0px rgba(0, 0, 0, 0.08);
   transition: border-color 0.15s ease;
 
   &:focus-within {
@@ -337,10 +337,10 @@ onUnmounted(() => {
       border: none;
       box-shadow: none;
       background: transparent;
-      padding: 14px 16px 52px;
+      padding: 14px 16px 48px;
       font-size: 14px;
       line-height: 1.5;
-      min-height: 90px !important;
+      min-height: 80px !important;
       /* 上限 = 6 行 × 21 + 上下 padding(66)；超出内部滚动，避免撑破面板 */
       max-height: 192px;
       overflow-y: auto;
