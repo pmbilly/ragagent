@@ -1,9 +1,13 @@
 package com.ragagent.auth.system.service;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ragagent.auth.api.SystemCode;
+import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.jobrunr.jobs.Job;
 import org.jobrunr.jobs.states.EnqueuedState;
 import org.jobrunr.jobs.states.FailedState;
@@ -12,6 +16,7 @@ import org.jobrunr.jobs.states.ProcessingState;
 import org.jobrunr.jobs.states.ScheduledState;
 import org.jobrunr.jobs.states.StateName;
 import org.jobrunr.jobs.states.SucceededState;
+import org.jobrunr.storage.JobNotFoundException;
 import org.jobrunr.storage.JobStats;
 import org.jobrunr.storage.Page;
 import org.jobrunr.storage.StorageProvider;
@@ -34,7 +39,8 @@ import org.springframework.stereotype.Service;
  *
  * <p><b>任务粒度</b>：按 JobRunr 状态分页列出；{@code retry} 无等价状态 → 空页。
  * 任务类型取 job 名（中继写入的 outbox jobType），租户与去重键从 job 标签读取。
- * 删除/取消/立即执行未接入该视图，控制器保持“队列不可用”响应。</p>
+ * 动作端点只开放 JobRunr OSS 可保证的 {@code run_now} 与 {@code delete}；
+ * {@code cancel} 对 active 任务没有可靠语义，不对外声明。</p>
  *
  * <p>存储 Bean 不存在（未启用 JobRunr 的测试档）时整体退化为不可用，
  * 不创建任何连接。</p>
@@ -175,7 +181,7 @@ public class RuntimeJobViewService {
                 JOBRUNR_QUEUE,
                 jobType(job),
                 frontendState(job.getState()),
-                List.of(),
+                allowedActions(job),
                 failure == null ? null : failure.getMessage(),
                 instant(failure == null ? null : failure.getUpdatedAt()),
                 instant(scheduled == null ? null : scheduled.getScheduledAt()),
@@ -202,6 +208,82 @@ public class RuntimeJobViewService {
             case SUCCEEDED -> "completed";
             default -> "archived";
         };
+    }
+
+    /** 前端按此门控按钮；只声明 JobRunr OSS 能保证的动作。 */
+    private static List<String> allowedActions(Job job) {
+        return switch (job.getState()) {
+            case FAILED -> List.of("run_now", "delete");
+            case SCHEDULED -> List.of("run_now");
+            case SUCCEEDED -> List.of("delete");
+            default -> List.of();
+        };
+    }
+
+    /**
+     * 执行任务动作：{@code run_now} 对 FAILED / SCHEDULED 重新入队；
+     * {@code delete} 只对 FAILED / SUCCEEDED 永久删除。状态不匹配返回 409。
+     */
+    public void mutateTask(String queue, String taskId, String action) {
+        requireJobRunrQueue(queue);
+        UUID id = parseTaskId(taskId);
+        StorageProvider provider = requireStorage();
+        Job job;
+        try {
+            job = provider.getJobById(id);
+        } catch (JobNotFoundException e) {
+            throw BizException.of(FrameworkCode.NOT_FOUND, 404);
+        }
+        switch (action == null ? "" : action) {
+            case "run_now" -> {
+                requireState(job, StateName.FAILED, StateName.SCHEDULED);
+                job.enqueue();
+                provider.save(job);
+            }
+            case "delete" -> {
+                requireState(job, StateName.FAILED, StateName.SUCCEEDED);
+                provider.deletePermanently(id);
+            }
+            default -> throw BizException.of(FrameworkCode.BAD_REQUEST, 400);
+        }
+    }
+
+    /** 清空当前所有失败（归档）任务，返回删除行数。 */
+    public int purgeArchived(String queue) {
+        requireJobRunrQueue(queue);
+        return requireStorage().deleteJobsPermanently(StateName.FAILED, Instant.now());
+    }
+
+    private void requireJobRunrQueue(String queue) {
+        if (!JOBRUNR_QUEUE.equals(queue)) {
+            throw BizException.of(SystemCode.TASK_QUEUE_UNAVAILABLE, 503);
+        }
+    }
+
+    private StorageProvider requireStorage() {
+        StorageProvider provider = storage.getIfAvailable();
+        if (provider == null) {
+            throw BizException.of(SystemCode.TASK_QUEUE_UNAVAILABLE, 503);
+        }
+        return provider;
+    }
+
+    private static UUID parseTaskId(String taskId) {
+        try {
+            return UUID.fromString(taskId);
+        } catch (RuntimeException e) {
+            throw BizException.of(SystemCode.TASK_ID_INVALID, 400);
+        }
+    }
+
+    private static void requireState(Job job, StateName... allowed) {
+        StateName current = job.getState();
+        for (StateName state : allowed) {
+            if (state == current) {
+                return;
+            }
+        }
+        throw BizException.of(FrameworkCode.CONFLICT, 409);
     }
 
     private static String jobType(Job job) {

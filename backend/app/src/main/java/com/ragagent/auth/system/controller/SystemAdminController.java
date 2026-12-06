@@ -459,16 +459,18 @@ public class SystemAdminController {
         if (!KNOWN_QUEUES.contains(queue) || taskId.isEmpty()) {
             throw BizException.of(SystemCode.TASK_ID_INVALID, 400);
         }
-        // JobRunr OSS 可删除/重排，但该端点响应形状与前端契约未定 → 暂保持 503
-        throw BizException.of(SystemCode.TASK_QUEUE_UNAVAILABLE, 503);
+        runtimeJobs.mutateTask(queue, taskId, action);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/runtime/queues/{queue}/archived")
-    public ResponseEntity<Void> purgeArchived(@PathVariable("queue") String queue) {
+    public ResponseEntity<SystemDtos.RuntimePurgeResponse> purgeArchived(
+            @PathVariable("queue") String queue) {
         if (!KNOWN_QUEUES.contains(queue)) {
             throw BizException.of(SystemCode.TASK_QUEUE_INVALID, 400);
         }
-        throw BizException.of(SystemCode.TASK_QUEUE_UNAVAILABLE, 503);
+        int deleted = runtimeJobs.purgeArchived(queue);
+        return ResponseEntity.ok(new SystemDtos.RuntimePurgeResponse(true, deleted));
     }
 
     // ── 配额批量应用 ──────────────────────────────────────────────────────

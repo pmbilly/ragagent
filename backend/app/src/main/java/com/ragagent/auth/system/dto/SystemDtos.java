@@ -141,4 +141,8 @@ public final class SystemDtos {
             boolean hasMore,
             String nextCursor) {
     }
+
+    /** 清空归档任务的结果。 */
+    public record RuntimePurgeResponse(boolean success, int deleted) {
+    }
 }
