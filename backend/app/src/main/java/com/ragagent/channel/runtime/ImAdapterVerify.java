@@ -80,11 +80,4 @@ public final class ImAdapterVerify {
         }
         return r == 0 && ab.length == bb.length;
     }
-
-    /** Mattermost：outgoing token 精确相等。 */
-    public static boolean mattermostTokenMatches(String payloadToken, String outgoingToken) {
-        return outgoingToken != null && !outgoingToken.isEmpty()
-                ? outgoingToken.equals(payloadToken)
-                : true;
-    }
 }

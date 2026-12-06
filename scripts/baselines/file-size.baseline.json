@@ -6,7 +6,6 @@
     "backend/app/src/main/java/com/ragagent/agenttools/knowledge/GrepChunksTool.java": 636,
     "backend/app/src/main/java/com/ragagent/agenttools/web/WebFetchTool.java": 695,
     "backend/app/src/main/java/com/ragagent/channel/connector/wecom/WecomLongConnClient.java": 660,
-    "backend/app/src/main/java/com/ragagent/channel/connector/yunzhijia/YunzhijiaAdapter.java": 642,
     "backend/app/src/main/java/com/ragagent/channel/runtime/ToolDisplay.java": 761,
     "backend/app/src/main/java/com/ragagent/channel/service/embed/EmbedChannelService.java": 725,
     "backend/app/src/main/java/com/ragagent/datasource/connector/feishu/core/DocxBlocks.java": 698,

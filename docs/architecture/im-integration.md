@@ -13,9 +13,6 @@
 | 钉钉 | `dingtalk` | webhook / 长连接 |
 | Slack | `slack` | webhook / 长连接（Socket Mode，缺省） |
 | Telegram | `telegram` | 长轮询（缺省）/ webhook（仅出站） |
-| Mattermost | `mattermost` | webhook（唯一方式） |
-| QQ 机器人 | `qqbot` | 长连接 |
-| 云之家 | `yunzhijia` | webhook / 长连接 |
 
 具体可用方式取决于渠道配置里的“接入模式”；新建渠道时页面会按渠道给出可选项。
 

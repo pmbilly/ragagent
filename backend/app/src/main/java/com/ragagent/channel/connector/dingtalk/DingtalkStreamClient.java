@@ -54,7 +54,7 @@ import org.slf4j.LoggerFactory;
  *   <li>回调并发用固定大小工作池限制（语义等价：回调并发受限、
  *       控制帧优先）；</li>
  *   <li>接入点返回的 WS 地址做 wss + SSRF 校验（SDK 本身不校验；本仓长连接一贯校验，
- *       与 qqbot 网关/wecom 长连接同规）；</li>
+ *       与 wecom/telegram 长连接同规）；</li>
  *   <li>重连退避由本类承担（SDK 内部循环不含）。</li>
  * </ul>
  */

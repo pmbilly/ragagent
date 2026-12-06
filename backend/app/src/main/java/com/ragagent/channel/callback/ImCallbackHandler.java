@@ -80,18 +80,13 @@ public class ImCallbackHandler {
             return;
         }
         if (msg == null) {
-            if ("mattermost".equals(channel.getPlatform())) {
-                log.info("[IM] Mattermost callback ignored (no message): path_channel_id={} — "
-                        + "check trigger word/bot_user_id", channelId);
-            } else {
-                log.info("[IM] Callback parsed no message to process platform={} path_channel_id={}",
-                        channel.getPlatform(), channelId);
-            }
-            writeAck(response, channel.getPlatform());
+            log.info("[IM] Callback parsed no message to process platform={} path_channel_id={}",
+                    channel.getPlatform(), channelId);
+            writeAck(response);
             return;
         }
 
-        writeAck(response, channel.getPlatform());
+        writeAck(response);
         Thread.startVirtualThread(() -> {
             try {
                 orchestrator.handleMessage(msg, channelId);
@@ -101,17 +96,7 @@ public class ImCallbackHandler {
         });
     }
 
-    private static void writeAck(HttpServletResponse response, String platform) {
-        if ("yunzhijia".equals(platform)) {
-            Map<String, Object> data = new LinkedHashMap<>();
-            data.put("type", 2);
-            data.put("content", "");
-            Map<String, Object> body = new LinkedHashMap<>();
-            body.put("success", true);
-            body.put("data", data);
-            writeRaw(response, 200, body);
-            return;
-        }
+    private static void writeAck(HttpServletResponse response) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("success", true);
         writeRaw(response, 200, body);

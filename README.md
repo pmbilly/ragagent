@@ -62,7 +62,7 @@
 - **26 家 LLM 提供商**：OpenAI、Anthropic、Gemini、DeepSeek、通义千问（阿里云）、智谱、火山引擎、月之暗面、MiniMax、Ollama 本地部署……统一为同一套模型配置与调用面
 - **Embedding / 重排客户端族**：按模型能力自动装配，支持批处理与并发控制
 - **MCP（Model Context Protocol）**：接入外部 MCP 服务、按需发现工具、OAuth 授权，高危工具走人工审批闸门；另附独立交付的 MCP 参考服务
-- **IM 渠道（9 种）**：飞书、企业微信、钉钉、微信、Telegram、Slack、Mattermost、QQ 机器人、云之家 —— 平台验签回调 + 长连接
+- **IM 渠道（6 种）**：飞书、企业微信、钉钉、微信、Telegram、Slack —— 平台验签回调 + 长连接
 - **网页搜索与抓取**：多家搜索提供商 + 受 SSRF 防护的抓取器
 
 </details>

@@ -17,10 +17,7 @@ public final class ImTypes {
     public static final String PLATFORM_SLACK = "slack";
     public static final String PLATFORM_TELEGRAM = "telegram";
     public static final String PLATFORM_DINGTALK = "dingtalk";
-    public static final String PLATFORM_MATTERMOST = "mattermost";
     public static final String PLATFORM_WECHAT = "wechat";
-    public static final String PLATFORM_QQBOT = "qqbot";
-    public static final String PLATFORM_YUNZHIJIA = "yunzhijia";
 
     // ── SessionMode ──────────────────────────────────────────────────────
     /** user：按 (platform, user_id, chat_id, tenant_id) 解析会话。 */

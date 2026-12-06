@@ -19,7 +19,7 @@
     },
     "com.ragagent.config.ImAdapterWiringConfig": {
       "kind": "composition-root",
-      "why": "9 个 IM 渠道适配器工厂逐行注册进编排器（跨模块能力装配）"
+      "why": "6 个 IM 渠道适配器工厂逐行注册进编排器（跨模块能力装配）"
     },
     "com.ragagent.config.ModelConcurrencyGovernorWiring": {
       "kind": "composition-root",

@@ -287,10 +287,6 @@
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/channel/connector/yunzhijia/YunzhijiaAdapter.java#YunzhijiaAdapter": {
-      "count": 10,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
     "backend/app/src/main/java/com/ragagent/channel/service/im/ImTurnOrchestrator.java#ImTurnOrchestrator": {
       "count": 13,
       "reason": "IM 组合根构造器（队列/运行时/解析器/格式化器显式装配）；既有装配面，参数由协作对象与配置值构成，拆分需改 ImLifecycleWiring 与测试装配"

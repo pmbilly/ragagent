@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * （SYSTEM ping/disconnect、CALLBACK 机器人消息、未知 topic 404）、回执形状（含 messageId 回填）、
  * 处理器异常折 500、流帧 → 统一消息（robot_code 回落 clientId）。
  *
- * <p>不起真 WS（照 wecom/qqbot 长连接的测试粒度）：WS 收包用 {@code offerFrame} 直接投递，
+ * <p>不起真 WS（照 wecom/telegram 长连接的测试粒度）：WS 收包用 {@code offerFrame} 直接投递，
  * ack 用注入的记录器观察。</p>
  */
 class DingtalkStreamClientTest {

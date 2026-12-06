@@ -33,10 +33,9 @@ public final class IncomingMessage {
     public long fileSize;
     /**
      * 平台线程标识：
-     * Slack=thread_ts（首条消息用自身 ts）、Mattermost=root_id（首条用 post_id）、
-     * Feishu/Lark=root_id（首条用 message_id）、Telegram=message_thread_id（仅
-     * Forum Topics）。WeCom/DingTalk 无线程支持为空。thread 模式下首条消息以自身
-     * ID 作 ThreadID——每条首层消息各得一个新会话。
+     * Slack=thread_ts（首条消息用自身 ts）、Feishu/Lark=root_id（首条用 message_id）、
+     * Telegram=message_thread_id（仅 Forum Topics）。WeCom/DingTalk 无线程支持为空。
+     * thread 模式下首条消息以自身 ID 作 ThreadID——每条首层消息各得一个新会话。
      */
     public String threadId = "";
     /** 引用/回复的消息（支持 quote-reply 的平台由适配器填）。 */

@@ -1,7 +1,7 @@
 <!-- 由 scripts/generators/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-431 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+428 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -98,13 +98,10 @@
 | `:app` | `com.ragagent.channel.connector` | IM 渠道连接器：钉钉/飞书/企微/微信/Slack/Telegram 等厂商协议客户端与适配器。 |
 | `:app` | `com.ragagent.channel.connector.dingtalk` | 渠道 · dingtalk：DingtalkAdapter / DingtalkAdapterFactory / DingtalkStreamClient。 |
 | `:app` | `com.ragagent.channel.connector.feishu` | 渠道 · feishu：FeishuAdapter / FeishuLongConnClient / FeishuAdapterFactory…。 |
-| `:app` | `com.ragagent.channel.connector.mattermost` | 渠道 · mattermost：MattermostAdapter / MattermostAdapterFactory / MattermostClient。 |
-| `:app` | `com.ragagent.channel.connector.qqbot` | 渠道 · qqbot：QqBotAdapter / QqBotAdapterFactory / QqBotGatewayClient…。 |
 | `:app` | `com.ragagent.channel.connector.slack` | 渠道 · slack：SlackAdapter / SlackSocketModeClient / SlackAdapterFactory。 |
 | `:app` | `com.ragagent.channel.connector.telegram` | 渠道 · telegram：TelegramAdapter / TelegramLongPollingClient / TelegramAdapterFactory。 |
 | `:app` | `com.ragagent.channel.connector.wechat` | 渠道 · wechat：WechatQRCodeService / WechatAdapter / WechatAdapterFactory…。 |
 | `:app` | `com.ragagent.channel.connector.wecom` | 渠道 · wecom：WecomWebhookAdapter / WecomWSAdapter / WecomLongConnClient…。 |
-| `:app` | `com.ragagent.channel.connector.yunzhijia` | 渠道 · yunzhijia：YunzhijiaAdapter / YunzhijiaLongConnClient / YunzhijiaAdapterFactory…。 |
 | `:app` | `com.ragagent.channel.controller` | IM · HTTP 层：ImCallbackController / ImChannelController。 |
 | `:app` | `com.ragagent.channel.controller.filter` | 渠道域过滤器：挂件令牌交换与 API-Key 作用域清理（EmbedAuthFilter）。 |
 | `:app` | `com.ragagent.channel.controller.vo` | 渠道模块的 HTTP 出参：只承载传输形状，不参与业务判断。 |

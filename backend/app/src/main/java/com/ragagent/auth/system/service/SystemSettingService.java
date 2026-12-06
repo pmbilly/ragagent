@@ -218,7 +218,7 @@ public class SystemSettingService implements SystemSettingGateway {
             SystemSettingRegistry.Spec spec = SystemSettingRegistry.get(key);
             SystemSetting row = byKey.remove(key);
             if (row != null) {
-                row.setEnumOptions(spec.enumOptions().isEmpty() ? null : spec.enumOptions());
+                applyRegistryShape(row, spec);
                 if (isBootstrapDefaultRow(row, spec)) {
                     row.setValue(fallbackJsonForSpec(key, spec));
                 }
@@ -248,7 +248,7 @@ public class SystemSettingService implements SystemSettingGateway {
         }
         SystemSetting row = selectByKey(key);
         if (row != null) {
-            row.setEnumOptions(spec.enumOptions().isEmpty() ? null : spec.enumOptions());
+            applyRegistryShape(row, spec);
             if (isBootstrapDefaultRow(row, spec)) {
                 row.setValue(fallbackJsonForSpec(key, spec));
             }
@@ -348,6 +348,21 @@ public class SystemSettingService implements SystemSettingGateway {
 
     private SystemSetting selectByKey(String key) {
         return repo.findByKey(key);
+    }
+
+    /**
+     * 行值按 registry 声明类型归一：枚举选项回填；string_list 的文本行按逗号
+     * 拆分回数组，并把响应 valueType 对齐声明类型（UI 始终拿到声明类型的 JSON 形态）。
+     */
+    private static void applyRegistryShape(SystemSetting row, SystemSettingRegistry.Spec spec) {
+        row.setEnumOptions(spec.enumOptions().isEmpty() ? null : spec.enumOptions());
+        if ("string_list".equals(spec.type())) {
+            row.setValueType(spec.type());
+            JsonNode value = row.getValue();
+            if (value != null && value.isTextual()) {
+                row.setValue(SystemSettingRegistry.encodeForType(spec.type(), value));
+            }
+        }
     }
 
     /** id=0 + 零值时间（实体字段默认值即零值）。 */

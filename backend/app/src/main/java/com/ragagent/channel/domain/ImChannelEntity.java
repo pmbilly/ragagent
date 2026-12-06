@@ -13,8 +13,8 @@ import java.time.OffsetDateTime;
  *
  * <h2>落库行为清单</h2>
  * <ol>
- *   <li><b>创建钩子</b>：{@code id bigint}（自定义 @Insert 需显式 IdWorker）；mode 兜底（webhook:
- *       mattermost/yunzhijia，其余 websocket）；output_mode 兜底 stream；session_mode
+ *   <li><b>创建钩子</b>：{@code id bigint}（自定义 @Insert 需显式 IdWorker）；mode 兜底
+ *       websocket（微信渠道由控制器固定为 longpoll）；output_mode 兜底 stream；session_mode
  *       兜底 user；session_mode 非法（非 user/thread）→ 创建失败 → 500
  *       "failed to create channel"；bot_identity 重算。</li>
  *   <li><b>保存钩子</b>：session_mode 兜底+校验、bot_identity

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Slack 适配器确定性核心（URL verification、事件分支、
- * 提及剥离；mattermost outgoing payload 双态解析）。
+ * 提及剥离；outgoing payload 双态解析）。
  */
 class SlackAdapterCoreTest {
 
@@ -69,7 +69,7 @@ class SlackAdapterCoreTest {
     }
 
     @Test
-    void mattermostOutgoingBodyParsing() {
+    void outgoingBodyParsing() {
         Map<String, String> form = SlackAdapterCore.parseOutgoingBody(
                 "application/x-www-form-urlencoded", "token=abc&text=hello+world".getBytes());
         assertEquals("abc", form.get("token"));

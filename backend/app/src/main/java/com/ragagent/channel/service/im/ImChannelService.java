@@ -9,7 +9,6 @@ import com.ragagent.channel.repository.ImChannelRepository;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.persistence.Ids;
-import com.ragagent.framework.security.Hashes;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -54,8 +53,7 @@ public class ImChannelService {
             ch.setId(Ids.next());
         }
         if (ch.getMode() == null || ch.getMode().isEmpty()) {
-            ch.setMode("mattermost".equals(ch.getPlatform()) || "yunzhijia".equals(ch.getPlatform())
-                    ? "webhook" : "websocket");
+            ch.setMode("websocket");
         }
         if (ch.getOutputMode() == null || ch.getOutputMode().isEmpty()) {
             ch.setOutputMode("stream");
@@ -162,33 +160,9 @@ public class ImChannelService {
             case "dingtalk":
                 String clientId = text(creds, "client_id");
                 return clientId.isEmpty() ? "" : "dingtalk:" + clientId;
-            case "mattermost":
-                String tok = text(creds, "outgoing_token");
-                return tok.isEmpty() ? "" : "mattermost:wh:" + tok;
             case "wechat":
                 String ilinkBotId = text(creds, "ilink_bot_id");
                 return ilinkBotId.isEmpty() ? "" : "wechat:" + ilinkBotId;
-            case "qqbot":
-                String qqAppId = text(creds, "app_id");
-                return qqAppId.isEmpty() ? "" : "qqbot:" + qqAppId;
-            case "yunzhijia":
-                String sendMsgUrl = text(creds, "send_msg_url");
-                if (!sendMsgUrl.isEmpty()) {
-                    try {
-                        var parsed = java.net.URI.create(sendMsgUrl);
-                        String query = parsed.getQuery() == null ? "" : parsed.getQuery();
-                        for (String pair : query.split("&")) {
-                            int eq = pair.indexOf('=');
-                            if (eq > 0 && "yzjtoken".equals(pair.substring(0, eq))) {
-                                String token = pair.substring(eq + 1).trim();
-                                return "yunzhijia:" + hexSha256(token);
-                            }
-                        }
-                    } catch (IllegalArgumentException e) {
-                        return "";
-                    }
-                }
-                return "";
             default:
                 return "";
         }
@@ -204,10 +178,6 @@ public class ImChannelService {
             return String.format(java.util.Locale.ROOT, "%.0f", v.asDouble());
         }
         return v.isTextual() ? v.asText() : "";
-    }
-
-    private static String hexSha256(String input) {
-        return Hashes.sha256Hex(input);
     }
 
     // ── CRUD ──

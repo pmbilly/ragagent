@@ -86,8 +86,7 @@ public class ImChannelController {
             channel.setOutputMode("full");
         } else {
             if (channel.getMode() == null || channel.getMode().isEmpty()) {
-                channel.setMode("mattermost".equals(req.platform()) || "yunzhijia".equals(req.platform())
-                        ? "webhook" : "websocket");
+                channel.setMode("websocket");
             }
             if (channel.getOutputMode() == null || channel.getOutputMode().isEmpty()) {
                 channel.setOutputMode("stream");
@@ -314,8 +313,7 @@ public class ImChannelController {
     }
 
     private static final java.util.Set<String> PLATFORMS = java.util.Set.of(
-            "wecom", "feishu", "lark", "slack", "telegram", "dingtalk",
-            "mattermost", "wechat", "qqbot", "yunzhijia");
+            "wecom", "feishu", "lark", "slack", "telegram", "dingtalk", "wechat");
 
     private static long currentTenant() {
         Long tid = TenantContext.currentTenantId();

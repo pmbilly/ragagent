@@ -229,12 +229,12 @@
                 <t-tag v-if="isHighImpactKey(item.key)" theme="danger" variant="light" size="small"
                   class="setting-badge">{{
                     t('system.globalSettings.badgeHighRisk') }}</t-tag>
-                <t-tag v-if="hasOverride(item)" theme="success" variant="light" size="small" class="setting-badge"
-                  :title="t('system.globalSettings.badgeOverrideTooltip')">{{ t('system.globalSettings.badgeOverride')
-                  }}</t-tag>
+                <t-tag v-if="hasOverride(item) && !hidesOverrideManagement(item.key)" theme="success" variant="light"
+                  size="small" class="setting-badge" :title="t('system.globalSettings.badgeOverrideTooltip')">{{
+                    t('system.globalSettings.badgeOverride') }}</t-tag>
               </div>
               <p v-if="settingDescription(item)" class="desc">{{ settingDescription(item) }}</p>
-              <div v-if="modifiedMeta(item)" class="setting-meta">
+              <div v-if="modifiedMeta(item) && !hidesOverrideManagement(item.key)" class="setting-meta">
                 {{ t('system.globalSettings.modifiedAt', { value: modifiedMeta(item) }) }}
               </div>
             </div>
@@ -272,6 +272,12 @@
                   :placeholder="placeholderFor(item)" :aria-label="keyLabel(item.key)"
                   :disabled="savingKey === item.key" theme="normal" :step="1" :min="minimumFor(item)"
                   class="setting-input" @blur="onChange(item)" />
+                <t-tag-input v-else-if="item.key === ALERT_EMAIL_KEY"
+                  :model-value="stringListModelValue(item.key)"
+                  :placeholder="t('system.globalSettings.riskControl.alertEmailPlaceholder')"
+                  :aria-label="keyLabel(item.key)" :disabled="savingKey === item.key"
+                  class="setting-input setting-input--wide" clearable
+                  @update:model-value="(next: string[]) => onStringListModelUpdate(item.key, next)" />
                 <t-popconfirm v-else-if="item.valueType === 'string_list' && item.key === 'ssrf.whitelist'"
                   v-model:visible="ssrfPopconfirm.visible" :content="ssrfPopconfirm.content"
                   :theme="ssrfPopconfirm.theme" :confirm-btn="ssrfPopconfirm.confirmBtn"
@@ -313,7 +319,8 @@
             override exists, so the button only appears where it can do
             something.
           -->
-              <div v-if="hasOverride(item) || hasBulkAction(item)" class="setting-control-actions">
+              <div v-if="(hasOverride(item) && !hidesOverrideManagement(item.key)) || hasBulkAction(item)"
+                class="setting-control-actions">
                 <!--
               Per-key bulk action. Currently only one key
               (tenant.default_storage_quotaGb) carries one — clicking
@@ -336,7 +343,7 @@
                   </t-button>
                 </t-popconfirm>
 
-                <t-popconfirm v-if="hasOverride(item)"
+                <t-popconfirm v-if="hasOverride(item) && !hidesOverrideManagement(item.key)"
                   :content="t('system.globalSettings.reset.confirmBody', { label: keyLabel(item.key) })"
                   :confirm-btn="{ content: t('system.globalSettings.reset.confirmBtn'), theme: 'warning' }"
                   :cancel-btn="{ content: t('system.globalSettings.confirm.cancelBtn') }" placement="left"
@@ -624,6 +631,9 @@ const ssrfSnapLocked = ref(false)
 // form (number / boolean / string / string[]).
 const editValues = reactive<Record<string, unknown>>({})
 
+const ALERT_EMAIL_KEY = 'risk_control.alert_email'
+const PLAIN_OVERRIDE_KEYS = new Set<string>([ALERT_EMAIL_KEY, 'risk_control.alert_email_enabled'])
+
 function hasEnum(item: SystemSettingItem): boolean {
   return Array.isArray(item.enumOptions) && item.enumOptions.length > 0
 }
@@ -639,6 +649,12 @@ function enumOptions(item: SystemSettingItem): { label: string; value: string }[
 // from registry/ENV. Drives the "已覆盖" badge.
 function hasOverride(item: SystemSettingItem): boolean {
   return Boolean(item.lastModifiedBy && item.lastModifiedBy.trim() !== '')
+}
+
+// 告警邮箱与告警开关是普通平台配置：保存即覆盖，不展示「已覆盖」徽章、
+// 修改元信息与重置按钮，交互与上方系统管理员一致。
+function hidesOverrideManagement(key: string): boolean {
+  return PLAIN_OVERRIDE_KEYS.has(key)
 }
 
 // modifiedMeta returns a humane "上次修改" line for rows that have been
@@ -662,9 +678,26 @@ function modifiedMeta(item: SystemSettingItem): string {
 
 const SSRF_WHITELIST_KEY = 'ssrf.whitelist'
 
-function ssrfWhitelistModelValue(): string[] {
-  const v = editValues[SSRF_WHITELIST_KEY]
+function stringListModelValue(key: string): string[] {
+  const v = editValues[key]
   return Array.isArray(v) ? (v as string[]) : []
+}
+
+function onStringListModelUpdate(key: string, next: string[]) {
+  if (listConfirmBusyKey.value === key || ssrfSnapLocked.value) return
+  editValues[key] = next
+  void onStringListChange(key)
+}
+
+async function onStringListChange(key: string) {
+  const item = settings.value.find((s) => s.key === key)
+  if (!item || !isDirty(item)) return
+  if (listConfirmBusyKey.value === key) return
+  await persistSetting(item)
+}
+
+function ssrfWhitelistModelValue(): string[] {
+  return stringListModelValue(SSRF_WHITELIST_KEY)
 }
 
 function ssrfTagInputKey(): number {

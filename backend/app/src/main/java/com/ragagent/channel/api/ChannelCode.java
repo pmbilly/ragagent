@@ -100,7 +100,7 @@ public enum ChannelCode implements DomainCode {
     AGENT_ID_REQUIRED(1001017035, 400),
     /** 400 field 'platform' is required */
     PLATFORM_REQUIRED(1001017036, 400),
-    /** 400 platform must be one of: 'dingtalk', 'feishu', 'lark', 'mattermost', 'qqbot', 'slack', 'telegram', 'wechat', 'wecom', 'yunzhijia' */
+    /** 400 platform must be one of: 'dingtalk', 'feishu', 'lark', 'slack', 'telegram', 'wechat', 'wecom' */
     INVALID_PLATFORM(1001017037, 400),
     /** 409 this bot is already bound to channel {0} ({1}); each bot can only be connected to one channel */
     DUPLICATE_BOT(1001017038, 409),

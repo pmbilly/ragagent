@@ -35,4 +35,14 @@ class SystemSettingRegistryTest {
         assertThatThrownBy(() -> SystemSettingRegistry.encodeForType("string_list", MAPPER.readTree("[1]")))
                 .hasMessage("expected string at index 0, got number");
     }
+
+    @Test
+    void alertEmailAcceptsMultipleAddresses() throws Exception {
+        SystemSettingRegistry.Spec spec = SystemSettingRegistry.get("risk_control.alert_email");
+        assertThat(spec.type()).isEqualTo("string_list");
+        assertThat(SystemSettingRegistry.encodeDefault(spec).toString()).isEqualTo("[]");
+        assertThat(SystemSettingRegistry.encodeForType(spec.type(),
+                MAPPER.readTree("[\"ops@example.com\",\"oncall@example.com\"]")).toString())
+                .isEqualTo("[\"ops@example.com\",\"oncall@example.com\"]");
+    }
 }

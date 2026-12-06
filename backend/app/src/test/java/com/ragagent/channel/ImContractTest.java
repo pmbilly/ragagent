@@ -103,9 +103,9 @@ class ImContractTest {
                         + "\"credentials\":{\"ilink_bot_id\":\"wx-bot-1\"}}"), "imc-create-wechat.json");
 
         r = expectCreated(postJson("/api/admin/v1/agents/" + AGP + "/im-channels", owner,
-                "{\"platform\":\"mattermost\",\"name\":\"mm-bot\","
-                        + "\"credentials\":{\"outgoing_token\":\"mm-token-1\"}}"),
-                "imc-create-mattermost.json");
+                "{\"platform\":\"dingtalk\",\"name\":\"dt-bot\",\"mode\":\"webhook\","
+                        + "\"credentials\":{\"client_id\":\"dt-client-1\",\"client_secret\":\"dt-secret-1\"}}"),
+                "imc-create-dingtalk.json");
         String imc3 = jsonPath(r, "id");
 
         assertGolden(postJson("/api/admin/v1/agents/" + AG + "/im-channels", owner,
@@ -145,7 +145,7 @@ class ImContractTest {
         assertGolden(post("/api/admin/v1/im-channels/5299999999999999999/toggle", owner),
                 500, "imc-toggle-404.json");
 
-        // ── delete 家族（脚本删的是 mattermost 渠道 IMC3）──
+        // ── delete 家族（脚本删的是钉钉渠道 IMC3）──
         // 204 退役 ⇒ 200 + 外壳（金片由 -Dcontract.refresh 重录）
         assertGolden(delete("/api/admin/v1/im-channels/" + imc3, owner), 200,
                 "imc-delete.json");

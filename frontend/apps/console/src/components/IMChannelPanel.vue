@@ -154,7 +154,6 @@
             <div class="option-chips">
               <button type="button" class="option-chip"
                 :class="{ 'option-chip--active': formData.mode === 'websocket' }"
-                :disabled="formData.platform === 'mattermost'"
                 @click="formData.mode = 'websocket'">
                 WebSocket
               </button>
@@ -163,11 +162,7 @@
                 Webhook
               </button>
             </div>
-            <p class="form-desc">
-              {{ formData.platform === 'mattermost' ? $t('agentEditor.im.mattermostModeHint') :
-                formData.platform === 'yunzhijia' ? $t('agentEditor.im.yunzhijiaModeHint') :
-                  $t('agentEditor.im.modeHint') }}
-            </p>
+            <p class="form-desc">{{ $t('agentEditor.im.modeHint') }}</p>
           </div>
 
           <div class="form-item">
@@ -410,126 +405,6 @@
               </div>
             </template>
 
-            <!-- QQBot credentials -->
-            <template v-if="formData.platform === 'qqbot'">
-              <div class="platform-link-hint">
-                <a href="https://q.qq.com/" target="_blank" rel="noopener noreferrer" class="doc-link">
-                  {{ $t('agentEditor.im.qqbotConsole') }}
-                  <t-icon name="link" class="link-icon" />
-                </a>
-                <span class="hint-text">{{ $t('agentEditor.im.consoleTip') }}</span>
-              </div>
-              <div class="form-item">
-                <label class="form-label">App ID</label>
-                <t-input v-model="formData.credentials.app_id" placeholder="QQBot App ID" />
-              </div>
-              <div class="form-item">
-                <label class="form-label">App Secret</label>
-                <t-input v-model="formData.credentials.client_secret" type="password" placeholder="QQBot App Secret" />
-              </div>
-              <div class="form-item">
-                <label class="form-label">API Base URL</label>
-                <t-input v-model="formData.credentials.api_base_url" placeholder="https://api.sgroup.qq.com" />
-                <p class="form-desc">{{ $t('agentEditor.im.qqbotAPIBaseURLHint') }}</p>
-              </div>
-              <div class="form-item">
-                <label class="form-label">Gateway URL</label>
-                <t-input v-model="formData.credentials.gateway_url" placeholder="wss://api.sgroup.qq.com/websocket/" />
-                <p class="form-desc">{{ $t('agentEditor.im.qqbotGatewayURLHint') }}</p>
-              </div>
-            </template>
-
-            <!-- Mattermost credentials -->
-            <template v-if="formData.platform === 'mattermost'">
-              <div class="platform-link-hint">
-                <a href="https://developers.mattermost.com/integrate/webhooks/outgoing/" target="_blank"
-                  rel="noopener noreferrer" class="doc-link">
-                  {{ $t('agentEditor.im.mattermostConsole') }}
-                  <t-icon name="link" class="link-icon" />
-                </a>
-                <span class="hint-text">{{ $t('agentEditor.im.consoleTip') }}</span>
-              </div>
-              <div class="form-item">
-                <label class="form-label">Site URL</label>
-                <t-input v-model="formData.credentials.site_url" placeholder="https://mattermost.example.com" />
-              </div>
-              <div class="form-item">
-                <label class="form-label">Bot Token</label>
-                <t-input v-model="formData.credentials.bot_token" type="password" placeholder="Bot Token" />
-              </div>
-              <div class="form-item">
-                <label class="form-label">Outgoing Webhook Token</label>
-                <t-input v-model="formData.credentials.outgoing_token" type="password"
-                  placeholder="Token from Outgoing Webhook" />
-              </div>
-              <div class="form-item">
-                <label class="form-label">Bot User ID</label>
-                <t-input v-model="formData.credentials.bot_user_id" placeholder="Optional — filter bot self-messages" />
-              </div>
-              <div class="settings-group">
-                <div class="setting-row setting-row--last">
-                  <div class="setting-info">
-                    <label>{{ $t('agentEditor.im.mattermostPostToMain') }}</label>
-                    <p class="desc">{{ $t('agentEditor.im.mattermostPostToMainHint') }}</p>
-                  </div>
-                  <div class="setting-control">
-                    <t-switch :value="!!formData.credentials.post_to_main" size="small"
-                      @change="(v: boolean) => { formData.credentials.post_to_main = v }" />
-                  </div>
-                </div>
-              </div>
-            </template>
-
-            <!-- Yunzhijia credentials -->
-            <template v-if="formData.platform === 'yunzhijia'">
-              <div class="form-item">
-                <label class="form-label required">{{ $t('agentEditor.im.yunzhijiaSendMsgUrl') }}</label>
-                <t-input v-model="formData.credentials.send_msg_url"
-                  placeholder="https://www.yunzhijia.com/gateway/robot/webhook/send?yzjtype=0&yzjtoken=..." />
-                <p class="form-desc">
-                  {{ $t('agentEditor.im.yunzhijiaSendMsgUrlHint') }}
-                  <a href="https://www.yunzhijia.com/opendocs/docs.html#/guide/im/robot" target="_blank"
-                    rel="noopener noreferrer" class="doc-link">
-                    {{ $t('agentEditor.im.yunzhijiaRobotDoc') }}
-                  </a>
-                </p>
-              </div>
-              <div class="form-item">
-                <label class="form-label">{{ $t('agentEditor.im.yunzhijiaSecret') }}</label>
-                <t-input v-model="formData.credentials.secret" type="password"
-                  :placeholder="$t('agentEditor.im.yunzhijiaSecretPlaceholder')" />
-                <p class="form-desc">{{ $t('agentEditor.im.yunzhijiaSecretHint') }}</p>
-              </div>
-              <div class="form-item">
-                <label class="form-label">{{ $t('agentEditor.im.yunzhijiaAppId') }}</label>
-                <t-input v-model="formData.credentials.app_id"
-                  :placeholder="$t('agentEditor.im.yunzhijiaAppIdPlaceholder')" />
-                <p class="form-desc">
-                  {{ $t('agentEditor.im.yunzhijiaAppCredentialHint') }}
-                  <a href="https://www.yunzhijia.com/developers/" target="_blank" rel="noopener noreferrer"
-                    class="doc-link">
-                    {{ $t('agentEditor.im.yunzhijiaImageDoc') }}
-                  </a>
-                </p>
-              </div>
-              <div class="form-item">
-                <label class="form-label">{{ $t('agentEditor.im.yunzhijiaAppSecret') }}</label>
-                <t-input v-model="formData.credentials.app_secret" type="password"
-                  :placeholder="$t('agentEditor.im.yunzhijiaAppSecretPlaceholder')" />
-              </div>
-              <div class="form-item">
-                <label class="form-label">{{ $t('agentEditor.im.yunzhijiaTimeout') }}</label>
-                <t-input-number v-model="formData.credentials.timeoutSeconds" placeholder="10" :min="1" :max="60"
-                  style="width: 100%;" />
-                <p class="form-desc">{{ $t('agentEditor.im.yunzhijiaTimeoutHint') }}</p>
-              </div>
-              <div class="form-item">
-                <label class="form-label required">{{ $t('agentEditor.im.yunzhijiaAllowedHostSuffix') }}</label>
-                <t-input v-model="formData.credentials.allowed_webhook_host_suffix" placeholder="yunzhijia.com" />
-                <p class="form-desc">{{ $t('agentEditor.im.yunzhijiaAllowedHostSuffixHint') }}</p>
-              </div>
-            </template>
-
             <!-- WeChat credentials (QR code binding) -->
             <template v-if="formData.platform === 'wechat'">
               <p class="form-desc">{{ $t('agentEditor.im.wechatHint') }}</p>
@@ -602,10 +477,7 @@ import larkLogo from '@/assets/img/im/lark.svg';
 import slackLogo from '@/assets/img/im/slack.svg';
 import telegramLogo from '@/assets/img/im/telegram.svg';
 import dingtalkLogo from '@/assets/img/im/dingtalk.svg';
-import mattermostLogo from '@/assets/img/im/mattermost.svg';
 import wechatLogo from '@/assets/img/im/wechat.svg';
-import qqbotLogo from '@/assets/img/im/qqbot.png';
-import yunzhijiaLogo from '@/assets/img/im/yunzhijia.svg';
 
 type IMPlatform = IMChannel['platform'];
 
@@ -616,10 +488,7 @@ const PLATFORM_LOGO: Record<string, string> = {
   slack: slackLogo,
   telegram: telegramLogo,
   dingtalk: dingtalkLogo,
-  mattermost: mattermostLogo,
   wechat: wechatLogo,
-  qqbot: qqbotLogo,
-  yunzhijia: yunzhijiaLogo,
 };
 
 const platformLogo = (platform: string): string => (platform ? PLATFORM_LOGO[platform] || '' : '');
@@ -668,10 +537,7 @@ const platformOptions = computed(() => ([
   { value: 'slack' as IMPlatform, label: t('agentEditor.im.slack'), logo: slackLogo },
   { value: 'telegram' as IMPlatform, label: t('agentEditor.im.telegram'), logo: telegramLogo },
   { value: 'dingtalk' as IMPlatform, label: t('agentEditor.im.dingtalk'), logo: dingtalkLogo },
-  { value: 'mattermost' as IMPlatform, label: t('agentEditor.im.mattermost'), logo: mattermostLogo },
   { value: 'wechat' as IMPlatform, label: t('agentEditor.im.wechat'), logo: wechatLogo },
-  { value: 'qqbot' as IMPlatform, label: t('agentEditor.im.qqbot'), logo: qqbotLogo },
-  { value: 'yunzhijia' as IMPlatform, label: t('agentEditor.im.yunzhijia'), logo: yunzhijiaLogo },
 ]));
 
 // Feishu and Lark are the same product on separate clouds, so each has its own
@@ -782,18 +648,12 @@ function resolvedChannelName(): string {
 }
 
 function platformSupportsThread(platform: string): boolean {
-  return ['slack', 'mattermost', 'feishu', 'lark', 'telegram', 'yunzhijia'].includes(platform);
+  return ['slack', 'feishu', 'lark', 'telegram'].includes(platform);
 }
 
 watch(
   () => formData.value.platform,
   (p) => {
-    if (p === 'mattermost') {
-      formData.value.mode = 'webhook';
-      if (typeof formData.value.credentials.post_to_main !== 'boolean') {
-        formData.value.credentials.post_to_main = false;
-      }
-    }
     if (!platformSupportsThread(p)) {
       formData.value.sessionMode = 'user';
     }
@@ -819,31 +679,12 @@ function onPlatformChange(val: string | number | boolean) {
   if (val === 'wechat') {
     formData.value.mode = 'longpoll';
     formData.value.outputMode = 'full';
-  } else if (val === 'mattermost' || val === 'yunzhijia') {
-    formData.value.mode = 'webhook';
-    formData.value.outputMode = 'stream';
-    if (val === 'yunzhijia') {
-      formData.value.credentials = {
-        timeoutSeconds: 10,
-        allowed_webhook_host_suffix: 'yunzhijia.com',
-      };
-    }
   } else {
     formData.value.mode = 'websocket';
     formData.value.outputMode = 'stream';
   }
   if (!channelNameTouched.value) {
     formData.value.name = defaultChannelName(String(val));
-  }
-}
-
-function normalizeYunzhijiaCredentials() {
-  if (formData.value.platform !== 'yunzhijia') return;
-  if (!formData.value.credentials.allowed_webhook_host_suffix) {
-    formData.value.credentials.allowed_webhook_host_suffix = 'yunzhijia.com';
-  }
-  if (!formData.value.credentials.timeoutSeconds) {
-    formData.value.credentials.timeoutSeconds = 10;
   }
 }
 
@@ -988,7 +829,6 @@ async function editChannel(channel: IMChannel | IMChannelOverview) {
     knowledgeBaseId: fullChannel.knowledgeBaseId || '',
     credentials: { ...fullChannel.credentials },
   };
-  normalizeYunzhijiaCredentials();
   showCreateDialog.value = true;
 }
 
@@ -1022,16 +862,6 @@ async function handleSave() {
       MessagePlugin.warning(t('agentEditor.im.wechatScanBind'));
       return;
     }
-    if (formData.value.platform === 'yunzhijia') {
-      // normalize fills in the default allowed host suffix, so only the send URL
-      // needs explicit validation here.
-      normalizeYunzhijiaCredentials();
-      if (!String(formData.value.credentials.send_msg_url || '').trim()) {
-        MessagePlugin.warning(t('agentEditor.im.yunzhijiaSendMsgUrlRequired'));
-        return;
-      }
-    }
-
     if (editingChannel.value) {
       await updateIMChannel(editingChannel.value.id, {
         name: resolvedChannelName(),

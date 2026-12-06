@@ -143,11 +143,6 @@ BASELINE: dict[str, set[str]] = {
     'channel/connector/feishu/FeishuMessageSender.java': {'msg_type', 'receive_id'},
     'channel/connector/feishu/FeishuTokenProvider.java': {'app_id', 'tenant_access_token'},
     'channel/connector/feishu/LarkEventConverter.java': {'chat_id', 'chat_type', 'event_type', 'file_key', 'file_name', 'image_key', 'message_id', 'message_type', 'open_id', 'sender_id'},
-    'channel/connector/mattermost/MattermostAdapter.java': {'channel_id', 'file_ids', 'post_id', 'root_id', 'user_id', 'user_name'},
-    'channel/connector/mattermost/MattermostClient.java': {'channel_id', 'root_id'},
-    'channel/connector/qqbot/QqBotAdapter.java': {'group_openid', 'member_openid', 'user_openid'},
-    'channel/connector/qqbot/QqBotClient.java': {'access_token', 'expires_in', 'msg_id', 'msg_seq', 'msg_type'},
-    'channel/connector/qqbot/QqBotGatewayClient.java': {'heartbeat_interval'},
     'channel/connector/slack/SlackAdapter.java': {'thread_ts', 'url_private_download'},
     'channel/connector/slack/SlackSocketModeClient.java': {'envelope_id'},
     'channel/connector/telegram/TelegramAdapter.java': {'chat_id', 'file_id', 'file_name', 'file_path', 'file_size', 'first_name', 'last_name', 'message_id', 'message_thread_id', 'parse_mode'},
@@ -158,7 +153,6 @@ BASELINE: dict[str, set[str]] = {
     'channel/connector/wecom/WecomAdapterFactory.java': {'corp_agent_id'},
     'channel/connector/wecom/WecomLongConnClient.java': {'aes_key', 'bot_id', 'msg_item', 'req_id'},
     'channel/connector/wecom/WecomWebhookAdapter.java': {'access_token', 'expires_in'},
-    'channel/connector/yunzhijia/YunzhijiaAdapter.java': {'group_id', 'group_type', 'operator_name', 'robot_id', 'robot_name', 'yunzhijia_format_type', 'yunzhijia_image_height', 'yunzhijia_image_width'},
     'channel/controller/ImChannelController.java': {'agent_id', 'agent_name', 'bot_identity', 'created_at', 'output_mode', 'session_mode', 'tenant_id', 'updated_at'},
     # 宿主身份断言（JWS）的 claim：外部签名契约，沿用 OIDC phone_number 命名族；
     # 读取侧只认这些字面键，改名会与已接入宿主的令牌失配。

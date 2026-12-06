@@ -651,6 +651,23 @@ class SystemContractTest {
         GoldenContract.check("adm-settings-delete-unknown.json", raw(delUnknown));
     }
 
+    @Test
+    void alertEmailTextRowReturnsStringList() throws Exception {
+        jdbc.update("INSERT INTO system_settings (id, \"key\", \"value\", value_type, category, description, "
+                        + "is_secret, requires_restart) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                91001L, "risk_control.alert_email", "\"ops@example.com,oncall@example.com\"",
+                "string", "risk", "", false, false);
+        MvcResult get = mockMvc.perform(get("/api/admin/v1/system/admin/settings/risk_control.alert_email")
+                .header("Authorization", sysAdmin)).andReturn();
+        assertEquals(200, get.getResponse().getStatus(), raw(get));
+        com.fasterxml.jackson.databind.JsonNode data =
+                new com.fasterxml.jackson.databind.ObjectMapper().readTree(raw(get)).path("data");
+        assertEquals("string_list", data.path("valueType").asText());
+        assertEquals(2, data.path("value").size());
+        assertEquals("ops@example.com", data.path("value").get(0).asText());
+        assertEquals("oncall@example.com", data.path("value").get(1).asText());
+    }
+
     // ════════════════ /system/admin 组：runtime 队列（Lite） ════════════════
 
     @Test

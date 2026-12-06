@@ -290,7 +290,7 @@ export function getAgentTypePresets() {
 // ===== IM渠道 =====
 
 export type IMChannel = Omit<components['schemas']['ImChannelRowRespVo'], 'platform' | 'mode' | 'outputMode' | 'sessionMode' | 'credentials' | 'deletedAt'> & {
-  platform: 'wecom' | 'feishu' | 'lark' | 'slack' | 'telegram' | 'dingtalk' | 'mattermost' | 'wechat' | 'qqbot' | 'yunzhijia'
+  platform: 'wecom' | 'feishu' | 'lark' | 'slack' | 'telegram' | 'dingtalk' | 'wechat'
   mode: 'webhook' | 'websocket' | 'longpoll'
   outputMode: 'stream' | 'full'
   sessionMode?: 'user' | 'thread'

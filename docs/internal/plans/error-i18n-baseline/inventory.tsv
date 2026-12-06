@@ -209,10 +209,10 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettin
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	273	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected " + spec.type() + ": " + e.getMessage()
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	279	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "\"" + (str == null ? "" : str) + "\" not in " + formatBracketedList(spec.enumOptions())
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	336	of	SystemCode.SETTING_UNKNOWN_KEY, 400, key
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	556	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer value"
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	562	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got " + SystemSettingRegistry.jsonTypeLabel(rawValue)
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	566	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got \"" + rawValue.asText() + "\""
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	570	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "concurrency must be at least 1"
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	571	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer value"
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	577	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got " + SystemSettingRegistry.jsonTypeLabel(rawValue)
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	581	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got \"" + rawValue.asText() + "\""
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	585	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "concurrency must be at least 1"
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java	244	of	FrameworkCode.JSON_EMPTY_BODY, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	150	expression	code, status, args
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	156	of	ChannelCode.EMBED_CHANNEL_NOT_FOUND, 404
@@ -231,12 +231,12 @@ app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInter
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedPassportController.java	45	of	CustomerCode.SELF_DELETE_DISABLED, 403
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedPassportController.java	50	of	ChannelCode.TICKET_CUSTOMER_TOKEN_REQUIRED, 403
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedPassportController.java	59	of	CustomerCode.CUSTOMER_NOT_FOUND, 404
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	155	of	FrameworkCode.JSON_EMPTY_BODY, 400
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	202	of	ChannelCode.CHANNEL_ID_REQUIRED, 400
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	207	of	ChannelCode.DELETE_CHANNEL_FAILED, 500
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	252	of	ChannelCode.QRCODE_GENERATE_UNWIRED, 500
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	258	of	ChannelCode.QRCODE_GENERATE_FAILED, 500, errText(e)
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	332	expression	code, status, args
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	154	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	201	of	ChannelCode.CHANNEL_ID_REQUIRED, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	206	of	ChannelCode.DELETE_CHANNEL_FAILED, 500
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	251	of	ChannelCode.QRCODE_GENERATE_UNWIRED, 500
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	257	of	ChannelCode.QRCODE_GENERATE_FAILED, 500, errText(e)
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	330	expression	code, status, args
 app	channel	backend/app/src/main/java/com/ragagent/channel/support/EmbedChatBodyResolver.java	46	of	ChannelCode.INVALID_JSON, 400
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	335	of	ConfigCode.WORKSPACE_ID_REQUIRED, 400
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	344	of	ConfigCode.WORKSPACE_ID_INVALID, 400

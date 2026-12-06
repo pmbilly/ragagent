@@ -12,8 +12,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 平台验签核心的字节契约：期望签名固定在 fixture
  * {@code contracts/w5g3-im-adapter-signatures.tsv}（与 slack SDK
- * SecretsVerifier、钉钉的验签算法一致）。telegram/mattermost/qqbot
- * 的比较语义一并钉住。
+ * SecretsVerifier、钉钉的验签算法一致）。telegram 的比较语义一并钉住。
  */
 class ImAdapterVerifyTest {
 
@@ -62,14 +61,5 @@ class ImAdapterVerifyTest {
         assertTrue(ImAdapterVerify.telegramTokenMatches("w5g3-telegram-secret",
                 "w5g3-telegram-secret"));
         assertFalse(ImAdapterVerify.telegramTokenMatches("wrong", "w5g3-telegram-secret"));
-    }
-
-    @Test
-    void mattermostTokenEquality() {
-        assertTrue(ImAdapterVerify.mattermostTokenMatches("tok", "tok"));
-        assertFalse(ImAdapterVerify.mattermostTokenMatches("wrong", "tok"));
-        // outgoing_token 未配置（空）→ 免验（token 非空才比对）
-        assertTrue(ImAdapterVerify.mattermostTokenMatches("", ""));
-        assertTrue(ImAdapterVerify.mattermostTokenMatches("any", ""));
     }
 }

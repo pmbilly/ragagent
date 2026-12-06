@@ -269,10 +269,9 @@ class W5aSundryRoutesContractTest {
         assertGolden(postJson("/api/open/v1/im/callback/00000000-0000-0000-0000-000000000000", null, "{}"),
                 404, "w5a-im-callback-unknown-post.json");
         r = expect(201, postJson("/api/admin/v1/agents/" + agent + "/im-channels", owner,
-                "{\"platform\":\"mattermost\",\"name\":\"w5a-im\"}"), "w5a-im-channel-create.json");
+                "{\"platform\":\"wechat\",\"name\":\"w5a-im\"}"), "w5a-im-channel-create.json");
         String channel = jsonPath(r, "id");
-        // enabled 渠道：mattermost webhook 工厂建适配器失败 → 503 not available
-        //（Java 无 adapter factory → 同形 503，MATCH 非 XDEP）
+        // enabled 渠道：微信工厂缺 bot_token/ilink_bot_id → 建适配器失败 → 503 not available
         assertGolden(get("/api/open/v1/im/callback/" + channel), 503,
                 "w5a-im-callback-enabled-get.json");
         assertGolden(postJson("/api/open/v1/im/callback/" + channel, null,

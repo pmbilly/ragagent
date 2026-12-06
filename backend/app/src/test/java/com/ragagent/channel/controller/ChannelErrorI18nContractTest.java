@@ -52,8 +52,8 @@ class ChannelErrorI18nContractTest {
     void platformValidationKeepsSingleQuotes() {
         assertEquals("field 'platform' is required",
                 render(ChannelCode.PLATFORM_REQUIRED, "en-US"));
-        assertEquals("platform must be one of: 'dingtalk', 'feishu', 'lark', 'mattermost', "
-                        + "'qqbot', 'slack', 'telegram', 'wechat', 'wecom', 'yunzhijia'",
+        assertEquals("platform must be one of: 'dingtalk', 'feishu', 'lark', "
+                        + "'slack', 'telegram', 'wechat', 'wecom'",
                 render(ChannelCode.INVALID_PLATFORM, "en-US"));
     }
 

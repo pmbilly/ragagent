@@ -130,8 +130,8 @@ public final class SystemSettingRegistry {
         spec("risk_control.user_daily_requests", "int",
                 "RAGAGENT_RISK_CONTROL_USER_DAILY_REQUESTS", "risk",
                 "用户每日请求次数上限（0 = 不限）。", false, List.of(), 0L);
-        spec("risk_control.alert_email", "string", "RAGAGENT_RISK_CONTROL_ALERT_EMAIL", "risk",
-                "预算告警通知邮箱（先落库，不发送；后续接入邮件服务后启用）。", false, List.of(), "");
+        spec("risk_control.alert_email", "string_list", "RAGAGENT_RISK_CONTROL_ALERT_EMAIL", "risk",
+                "预算告警通知邮箱，可多个（先落库，不发送；后续接入邮件服务后启用）。", false, List.of(), List.of());
         spec("risk_control.alert_email_enabled", "bool",
                 "RAGAGENT_RISK_CONTROL_ALERT_EMAIL_ENABLED", "risk",
                 "预算告警邮件开关（先落库，不发送；后续接入邮件服务后启用）。", false, List.of(), Boolean.FALSE);
