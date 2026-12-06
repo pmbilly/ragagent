@@ -10832,6 +10832,11 @@ export interface components {
         SessionDeletedResponse: {
             deleted?: boolean;
         };
+        RuntimePurgeResponse: {
+            success?: boolean;
+            /** Format: int32 */
+            deleted?: number;
+        };
         SteerDeleteRespVo: {
             removed?: boolean;
             status?: string;
@@ -23892,7 +23897,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "*/*": components["schemas"]["RuntimePurgeResponse"];
+                };
             };
         };
     };
