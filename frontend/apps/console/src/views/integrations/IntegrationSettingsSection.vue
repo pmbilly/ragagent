@@ -7,7 +7,7 @@
           <p class="section-description">
             {{ $t('agentEditor.im.description') }}
             <a
-              href="https://github.com/pmbilly/ragagent/blob/main/docs/im-integration.md"
+              href="https://github.com/pmbilly/ragagent/blob/main/docs/architecture/im-integration.md"
               target="_blank"
               rel="noopener noreferrer"
               class="doc-link"

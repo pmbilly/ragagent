@@ -1432,7 +1432,7 @@ const saveDesktopPort = async () => {
 }
 
 function openApiDoc() {
-  window.open('https://github.com/pmbilly/ragagent/blob/main/docs/api/README.md', '_blank')
+  window.open('https://github.com/pmbilly/ragagent/blob/main/docs/25-HTTP%E6%8E%A5%E5%8F%A3%E9%80%9F%E6%9F%A5.md', '_blank')
 }
 
 function openCreateAPIKeyDialog() {

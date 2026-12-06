@@ -54,7 +54,7 @@
         {{ $t('tenantMember.sectionDescription') }}
         <a
           class="doc-link"
-          href="https://github.com/pmbilly/ragagent/blob/main/docs/rbac.md"
+          href="https://github.com/pmbilly/ragagent/blob/main/docs/architecture/rbac.md"
           target="_blank"
           rel="noopener noreferrer"
         >
