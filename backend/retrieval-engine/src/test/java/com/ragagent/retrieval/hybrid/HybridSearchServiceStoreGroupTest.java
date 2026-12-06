@@ -4,11 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.CodeCache;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.modelruntime.api.EmbeddingPort;
 import com.ragagent.modelruntime.api.ModelFacts;
 import com.ragagent.modelruntime.spi.ModelFactsReader;
@@ -32,6 +35,7 @@ import com.ragagent.retrieval.spi.TenantRetrievalSettings;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,6 +67,8 @@ class HybridSearchServiceStoreGroupTest {
 
     @BeforeEach
     void setUp() {
+        TenantContext.set(TENANT, TenantContext.webUserPrincipal("u-1"), "owner",
+                false, "u-1", false);
         knowledgeSource = mock(KnowledgeSearchSource.class);
         modelFactsPort = mock(ModelFactsReader.class);
         tenantService = mock(TenantRetrievalSettings.class);
@@ -72,6 +78,11 @@ class HybridSearchServiceStoreGroupTest {
         service = new HybridSearchService(knowledgeSource, modelFactsPort,
                 tenantService, embeddingPort, registry, ownership,
                 new RetrievalDriverProperties(null)); // 未配置驱动 → 有效引擎为空
+    }
+
+    @AfterEach
+    void clearTenant() {
+        TenantContext.clear();
     }
 
     private KnowledgeBaseSearchFacts kb(String id, String vectorStoreId,
@@ -130,6 +141,36 @@ class HybridSearchServiceStoreGroupTest {
                         EngineTypes.ENGINE_POSTGRES));
 
         assertThat(service.hybridSearch("kb-a", params("kb-a", "kb-b"))).isNull();
+    }
+
+    // ── 归属校验单点 ────────────────────────────────────────────────────────
+
+    @Test
+    void foreignTenantKbIsRejectedBeforeEngineResolution() {
+        when(knowledgeSource.findSearchFacts("kb-a")).thenReturn(zeroStrategyKb("kb-a", "emb-a"));
+        when(knowledgeSource.findSearchFacts("kb-b")).thenReturn(
+                new KnowledgeBaseSearchFacts("kb-b", TENANT + 1, "document", "emb-a", null,
+                        true, true));
+
+        assertThatThrownBy(() -> service.hybridSearch("kb-a", params("kb-a", "kb-b")))
+                .isInstanceOfSatisfying(BizException.class, e -> {
+                    assertThat(e.appError().httpCode()).isEqualTo(403);
+                    assertThat(e.appError().businessCode()).isEqualTo(FrameworkCode.FORBIDDEN.code());
+                });
+        verifyNoInteractions(registry);
+    }
+
+    @Test
+    void partiallyResolvedMultiKbIsRejected() {
+        when(knowledgeSource.findSearchFacts("kb-a")).thenReturn(zeroStrategyKb("kb-a", "emb-a"));
+        when(knowledgeSource.findSearchFacts("kb-b")).thenReturn(null);
+
+        assertThatThrownBy(() -> service.hybridSearch("kb-a", params("kb-a", "kb-b")))
+                .isInstanceOfSatisfying(BizException.class, e -> {
+                    assertThat(e.appError().httpCode()).isEqualTo(404);
+                    assertThat(e.appError().businessCode()).isEqualTo(FrameworkCode.NOT_FOUND.code());
+                });
+        verifyNoInteractions(registry);
     }
 
     // ── 工厂哨兵 → store 绑定不可用/不可达 ────────────────────────────────────────────────

@@ -225,4 +225,22 @@ class MilvusEngineIT {
         assertThat(repo.retrieve(vectorParams(new float[] {0f, 1f, 0f}, List.of("targetKb"), null))
                 .get(0).results()).isEmpty();
     }
+
+    @Test
+    @DisplayName("真服务端：按 kb 过滤只返回本 kb 的文档（跨 kb 不串）")
+    void kbFilterIsolatesDocuments() throws Exception {
+        String kbA = "iso-a-" + UUID.randomUUID();
+        String kbB = "iso-b-" + UUID.randomUUID();
+        String chunkA = UUID.randomUUID().toString();
+        String chunkB = UUID.randomUUID().toString();
+        repo.batchSave(List.of(info(chunkA, kbA, "k1"), info(chunkB, kbB, "k2")), vectors(
+                chunkA, new float[] {1f, 0f, 0f},
+                chunkB, new float[] {1f, 0f, 0f}));
+
+        List<RetrieveResult> hits = awaitHits(
+                () -> repo.retrieve(vectorParams(new float[] {1f, 0f, 0f}, List.of(kbA), null)),
+                "isolated vector hit for kbA");
+
+        assertThat(hits.get(0).results()).extracting(r -> r.chunkId).containsExactly(chunkA);
+    }
 }

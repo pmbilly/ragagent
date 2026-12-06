@@ -173,6 +173,7 @@ public class HybridSearchService implements HybridSearchPort {
         if (kbs.isEmpty()) {
             throw new RetrievalException("knowledge base not found");
         }
+        RetrievalScopeGuard.requireOwned(searchKbIds, kbs);
 
         // 多 KB 检索的嵌入模型一致性闸门（wiki/graph-only KB 的空键豁免）。
         embeddingModelResolver.validateSameEmbeddingModel(kbs);
