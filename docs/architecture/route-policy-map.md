@@ -29,6 +29,8 @@
 | POST | `/api/admin/v1/auth/login` | PUBLIC | `AuthController` |
 | POST | `/api/admin/v1/auth/logout` | PUBLIC | `AuthSessionController` |
 | GET | `/api/admin/v1/auth/me` | PUBLIC | `AuthController` |
+| DELETE | `/api/admin/v1/auth/me/avatar` | PUBLIC | `MyAvatarController` |
+| PUT | `/api/admin/v1/auth/me/avatar` | PUBLIC | `MyAvatarController` |
 | PUT | `/api/admin/v1/auth/me/preferences` | PUBLIC | `AuthController` |
 | GET | `/api/admin/v1/auth/oidc/callback` | PUBLIC | `AuthOidcController` |
 | GET | `/api/admin/v1/auth/oidc/config` | PUBLIC | `AuthOidcController` |
@@ -551,6 +553,7 @@
 | POST | `/api/open/v1/web-search-providers/{id}/test` | public/self-service | `WebSearchProviderController` |
 | POST | `/api/open/v1/wechat/qrcode` | public/self-service | `ImChannelController` |
 | POST | `/api/open/v1/wechat/qrcode/status` | public/self-service | `ImChannelController` |
+| GET | `/api/v1/avatars/{file}` | PUBLIC | `AvatarController` |
 | GET | `/api/v1/embed-frame-policy/{channelId}` | PUBLIC | `EmbedChannelManagementController` |
 | POST | `/api/v1/embed/{channelId}/agent-chat/{sessionId}` | PUBLIC | `EmbedInteractionController` |
 | GET | `/api/v1/embed/{channelId}/chunks/{chunkId}` | PUBLIC | `EmbedChannelPublicController` |

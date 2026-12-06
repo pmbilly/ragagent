@@ -9333,6 +9333,69 @@
    "action": "migrate",
    "status": "done",
    "notes": "新增路由（无 legacy）：登录前读取站点品牌（标题/描述/LOGO/图标）"
+  },
+  {
+   "legacy": {
+    "method": "PUT",
+    "path": "/api/admin/v1/auth/me/avatar"
+   },
+   "targets": [
+    {
+     "method": "PUT",
+     "path": "/api/admin/v1/auth/me/avatar",
+     "group": "admin"
+    }
+   ],
+   "domain": "auth",
+   "controller": "MyAvatarController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：登录者上传/替换本人头像"
+  },
+  {
+   "legacy": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/auth/me/avatar"
+   },
+   "targets": [
+    {
+     "method": "DELETE",
+     "path": "/api/admin/v1/auth/me/avatar",
+     "group": "admin"
+    }
+   ],
+   "domain": "auth",
+   "controller": "MyAvatarController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：登录者清除本人头像"
+  },
+  {
+   "legacy": {
+    "method": "GET",
+    "path": "/api/v1/avatars/{file}"
+   },
+   "targets": [
+    {
+     "method": "GET",
+     "path": "/api/v1/avatars/{file}",
+     "group": "visitor"
+    }
+   ],
+   "domain": "storage",
+   "controller": "AvatarController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：头像公开读，随机文件名即凭据"
   }
  ]
 }

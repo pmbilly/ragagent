@@ -181,7 +181,10 @@ public enum AuthCode implements DomainCode {
     /** 401 Unauthorized: invalid external user id */
     INVALID_EXTERNAL_USER_ID(1001003084, 401),
     /** 401 Unauthorized: invalid external user token */
-    INVALID_EXTERNAL_USER_TOKEN(1001003085, 401);
+    INVALID_EXTERNAL_USER_TOKEN(1001003085, 401),
+
+    /** 400 头像图片不合法（格式或大小超限）。 */
+    AVATAR_INVALID(1001003086, 400);
 
     private final int code;
     private final int httpStatus;

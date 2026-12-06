@@ -126,6 +126,11 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantMem
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantMemberController.java	282	of	TenantCode.CALLER_MISSING, 401
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/AuthAccountService.java	41	of	AppError.of(AuthCode.INVITE_FINALISE_FAILED, 500) .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/AuthAccountService.java	59	of	AppError.of(AuthCode.INVITATION_GONE, 410)
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/UserAvatarService.java	46	of	AuthCode.USER_CONTEXT_MISSING, 401
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/UserAvatarService.java	53	of	AuthCode.AVATAR_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/UserAvatarService.java	67	of	AuthCode.USER_CONTEXT_MISSING, 401
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/UserAvatarService.java	79	of	AuthCode.AVATAR_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/UserAvatarService.java	82	of	AuthCode.AVATAR_INVALID, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantAPIPrincipalBinder.java	30	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400) .withDetails(JsonBodyErrors.EMPTY_BODY)
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantAPIPrincipalBinder.java	36	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400) .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantConfigurationService.java	74	of	TenantCode.CONFIG_KEY_UNSUPPORTED, 400

@@ -139,9 +139,9 @@ public class AuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 通道 1.7：/r/ 能力 URL（注册在认证链之前——短时令牌自证，
-        // 面向无法带认证头的 IM 平台客户端）。
-        if (request.getRequestURI().startsWith("/r/")) {
+        // 通道 1.7：能力 URL（注册在认证链之前——/r/ 短时令牌自证；
+        // 头像文件名即凭据，浏览器图片请求带不了认证头）。
+        if (request.getRequestURI().startsWith("/r/") || isAvatarRead(request)) {
             chain.doFilter(request, response);
             return;
         }
@@ -197,6 +197,12 @@ public class AuthFilter extends OncePerRequestFilter {
         WsAuthService.writeUnauthorized(request, response, bearerPresented
                 ? AuthCode.INVALID_OR_EXPIRED_TOKEN
                 : AuthCode.MISSING_AUTHENTICATION);
+    }
+
+    /** 头像公开读：随机文件名即访问凭据，浏览器图片请求带不了认证头。 */
+    static boolean isAvatarRead(HttpServletRequest request) {
+        return "GET".equals(request.getMethod())
+                && request.getRequestURI().startsWith("/api/v1/avatars/");
     }
 
     /** 白名单判定：全路径精确匹配 + 方法包含 */

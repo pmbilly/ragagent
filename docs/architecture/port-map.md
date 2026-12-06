@@ -6,7 +6,7 @@
 ## 统计
 
 - 域内（可评估内联）：**13**
-- 域间（解耦）：**47**
+- 域间（解耦）：**48**
 - 装配点实现（不参与内联判定）：**6**
 - 跨模块（必要）：**7**
 
@@ -19,6 +19,7 @@
 | `AgentSuggestionPort` | `CustomAgentService` | backend/app | session | 域间（解耦） |
 | `AuditActorLookupPort` | `AuditActorLookupAdapter` | backend/app | audit | 域间（解耦） |
 | `AuditWritePort` | `AuditWriteAdapter` | backend/app | agentmanagement、auth、channel、customer、datasource、knowledge、session | 域间（解耦） |
+| `AvatarAssetPort` | `LocalAvatarAssetStore` | backend/app | auth、storage | 域间（解耦） |
 | `ChunkFaqReadPort` | `ChunkFaqReadAdapter` | backend/app | channel、knowledge、session | 域间（解耦） |
 | `ChunkPort` | `ChunkPortAdapter` | backend/app | knowledge | 域内（可评估内联） |
 | `ChunkQueryPort` | `KnowledgeChunkPipelineAdapter` | backend/app | session | 域间（解耦） |

@@ -20,6 +20,7 @@ public class RoutePolicyWiring {
     public RoutePolicyInterceptor routePolicyInterceptor(TenantProperties tenantProperties) {
         RoutePolicyInterceptor interceptor = new RoutePolicyInterceptor(tenantProperties);
         RbacRoutePolicies.registerAll(interceptor);
+        AvatarRoutePolicies.register(interceptor);
         APIKeyRoutePolicies.registerAll(interceptor);
         return interceptor;
     }
