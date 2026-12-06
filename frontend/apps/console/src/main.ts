@@ -21,6 +21,7 @@ import { initFont } from "@/composables/useFont.ts";
 import { installTDesignIconOfflineGuard } from "@ragagent/chat-kit/utils/tdesign-icon-offline.ts";
 import { installAutofillGuard } from "@/utils/disable-autofill";
 import { useAuthStore } from "@/stores/auth.ts";
+import { useSiteBrandingStore } from "@/stores/siteBranding.ts";
 import { registerTokenRefresher } from '@ragagent/chat-kit/utils/authRefresh.ts'
 import { refreshToken } from '@/api/auth/index.ts'
 
@@ -59,6 +60,9 @@ async function bootstrap() {
   app.use(router);
   setActiveI18n(i18n);
   app.use(i18n);
+
+  // 品牌配置是登录前的公共读：先拿到再挂载，避免默认标题/LOGO 闪一下再替换。
+  await useSiteBrandingStore().load();
 
   // 等首屏路由（含导航守卫、Lite 自动登录）完成后再挂载，避免先闪默认页再跳转
   await router.isReady();

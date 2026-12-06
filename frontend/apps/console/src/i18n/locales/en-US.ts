@@ -3293,11 +3293,24 @@ export default {
         tier2: 'Items not saved here fall back to the environment variable, or to the built-in default if no env var is set.',
         tier3: 'To put an item back under environment-variable control, click the "Reset" button on its row.'
       },
+      site: {
+        upload: 'Upload image',
+        replace: 'Replace',
+        remove: 'Remove',
+        assetEmpty: 'Using built-in asset',
+        sizeError: 'Image must be {kb}KB or smaller',
+        typeError: 'Only PNG / JPEG / WebP / GIF / ICO / SVG are supported'
+      },
       sections: {
         risk: {
           tab: 'Platform risk control {count}',
           title: 'Platform risk control',
           description: 'Platform-wide token budgets (0 = unlimited); with the master switch off, usage is still metered but not enforced.'
+        },
+        site: {
+          tab: 'Site settings {count}',
+          title: 'Site settings',
+          description: 'Configure console branding: page title, site description, logo and icon. Leave blank to use the built-in assets.'
         },
         access: {
           tab: 'Accounts & access {count}',
@@ -3538,6 +3551,12 @@ export default {
         }
       },
       keyLabels: {
+        site: {
+          title: 'Site title',
+          description: 'Site description',
+          logo: 'Logo',
+          icon: 'Browser icon'
+        },
         risk_control: {
           enabled: 'Enable risk control',
           tenant_hourly_tokens: 'Workspace token budget (hourly)',
@@ -3580,6 +3599,12 @@ export default {
         }
       },
       keyDescriptions: {
+        site: {
+          title: 'Browser tab title and the logo alt text. Leave blank to use the built-in name.',
+          description: 'Written to the page meta description for search engines and link previews. Leave blank to keep the built-in description.',
+          logo: 'Shared by the login page and sidebar. PNG/JPEG/WebP/GIF/ICO/SVG, up to 128KB.',
+          icon: 'Browser tab icon. PNG/ICO/SVG, up to 128KB.'
+        },
         risk_control: {
           enabled: 'Platform-wide master switch. Off keeps usage metering but skips budget checks and alerts.',
           tenant_hourly_tokens: 'Platform hourly token budget for each workspace (0 = unlimited). Suggested starter: 10,000,000.',

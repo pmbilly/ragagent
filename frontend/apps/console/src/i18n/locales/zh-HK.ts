@@ -3293,11 +3293,24 @@ export default {
         tier2: '未在此儲存的項目會退回使用環境變數；若未設定環境變數，則使用內建預設值。',
         tier3: '若要讓項目重新受環境變數控制，請按一下該行的「重設」按鈕。'
       },
+      site: {
+        upload: '上傳圖片',
+        replace: '取代',
+        remove: '移除',
+        assetEmpty: '未上傳，沿用內建圖',
+        sizeError: '圖片不可超過 {kb}KB',
+        typeError: '僅支援 PNG / JPEG / WebP / GIF / ICO / SVG'
+      },
       sections: {
         risk: {
           tab: '平台風控 {count}',
           title: '平台風控',
           description: '全平台 token 預算（0 = 不限）；關閉總開關後仍記賬但不攔截。'
+        },
+        site: {
+          tab: '站點設定 {count}',
+          title: '站點設定',
+          description: '設定主控台的品牌資源：頁面標題、站點描述與 LOGO／圖示。留空沿用內建資源。'
         },
         access: {
           tab: '帳戶與存取 {count}',
@@ -3538,6 +3551,12 @@ export default {
         }
       },
       keyLabels: {
+        site: {
+          title: '站點標題',
+          description: '站點描述',
+          logo: 'LOGO',
+          icon: '瀏覽器圖示'
+        },
         risk_control: {
           enabled: '啟用風控',
           tenant_hourly_tokens: '空間token預算（每小時）',
@@ -3580,6 +3599,12 @@ export default {
         }
       },
       keyDescriptions: {
+        site: {
+          title: '瀏覽器分頁標題與 LOGO 的替代文字。留空沿用內建名稱。',
+          description: '寫入頁面 meta description，用於搜尋引擎與連結分享預覽。留空沿用內建描述。',
+          logo: '登入頁與側欄共用。支援 PNG/JPEG/WebP/GIF/ICO/SVG，不超過 128KB。',
+          icon: '瀏覽器分頁圖示。支援 PNG/ICO/SVG，不超過 128KB。'
+        },
         risk_control: {
           enabled: '全平台風控總開關。關閉後仍記賬，但不做預算預檢與告警。',
           tenant_hourly_tokens: '全平台每個空間每小時 token 預算（0 = 不限）。建議起步值：10,000,000。',

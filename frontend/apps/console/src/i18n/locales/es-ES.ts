@@ -3293,11 +3293,24 @@ export default {
         tier2: 'Los elementos no guardados aquí recurren a la variable de entorno, o al valor por defecto integrado si no hay variable de entorno.',
         tier3: 'Para volver a poner un elemento bajo el control de la variable de entorno, haga clic en el botón "Restablecer" de su fila.'
       },
+      site: {
+        upload: 'Subir imagen',
+        replace: 'Reemplazar',
+        remove: 'Quitar',
+        assetEmpty: 'Usando el recurso integrado',
+        sizeError: 'La imagen debe ser de {kb} KB o menos',
+        typeError: 'Solo se admiten PNG / JPEG / WebP / GIF / ICO / SVG'
+      },
       sections: {
         risk: {
           tab: 'Control de riesgo {count}',
           title: 'Control de riesgo',
           description: 'Presupuestos de tokens de toda la plataforma (0 = sin límite); con el interruptor general apagado se sigue midiendo el uso pero no se bloquea.'
+        },
+        site: {
+          tab: 'Ajustes del sitio {count}',
+          title: 'Ajustes del sitio',
+          description: 'Configura la marca de la consola: título, descripción del sitio, logotipo e icono. Déjalo vacío para usar los recursos integrados.'
         },
         access: {
           tab: 'Cuentas y acceso {count}',
@@ -3538,6 +3551,12 @@ export default {
         }
       },
       keyLabels: {
+        site: {
+          title: 'Título del sitio',
+          description: 'Descripción del sitio',
+          logo: 'Logotipo',
+          icon: 'Icono del navegador'
+        },
         risk_control: {
           enabled: 'Activar control de riesgo',
           tenant_hourly_tokens: 'Presupuesto de tokens del espacio (cada hora)',
@@ -3580,6 +3599,12 @@ export default {
         }
       },
       keyDescriptions: {
+        site: {
+          title: 'Título de la pestaña y texto alternativo del logotipo. Déjalo vacío para usar el nombre integrado.',
+          description: 'Se escribe en el meta description de la página para buscadores y vistas previas de enlaces. Déjalo vacío para mantener la descripción integrada.',
+          logo: 'Compartido por la página de inicio de sesión y la barra lateral. PNG/JPEG/WebP/GIF/ICO/SVG, hasta 128 KB.',
+          icon: 'Icono de la pestaña del navegador. PNG/ICO/SVG, hasta 128 KB.'
+        },
         risk_control: {
           enabled: 'Interruptor general de toda la plataforma. Apagado: se mide el uso pero no se comprueban presupuestos ni se alerta.',
           tenant_hourly_tokens: 'Presupuesto horario de tokens de toda la plataforma para cada espacio (0 = sin límite). Valor inicial sugerido: 10,000,000.',

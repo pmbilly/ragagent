@@ -3,7 +3,7 @@
         <!-- 展开时：Logo + 搜索/折叠按钮同行 -->
         <div class="logo_row" v-if="!uiStore.sidebarCollapsed">
             <div class="logo_box" @click="router.push('/console/knowledge-bases')" style="cursor: pointer;">
-                <img class="logo" src="@/assets/img/RagAgent.webp" alt="RagAgent">
+                <img class="logo" :src="siteBranding.logoUrl || defaultLogo" :alt="siteBranding.displayTitle || 'RagAgent'">
                 <sup v-if="isLiteEdition" class="lite-badge">Lite</sup>
             </div>
             <div class="logo_actions">
@@ -247,6 +247,7 @@ import { useSessionActivityStore } from '@/stores/sessionActivity';
 import { useAuthStore } from '@/stores/auth.ts';
 import { useDeploymentCapabilitiesStore } from '@/stores/deploymentCapabilities';
 import { useUIStore } from '@/stores/ui.ts';
+import { useSiteBrandingStore } from '@/stores/siteBranding.ts';
 import { useCommandPaletteStore } from '@/stores/commandPalette';
 import { MessagePlugin, DialogPlugin, Icon as TIcon } from "tdesign-vue-next";
 import UserMenu from '@/components/UserMenu.vue';
@@ -254,9 +255,12 @@ import TenantSelector from '@/components/TenantSelector.vue';
 import { useI18n } from 'vue-i18n';
 import { getSystemInfo } from '@/api/system/index.ts';
 
+const siteBranding = useSiteBrandingStore();
+
 const chatResources = useChatResourcesStore();
 // Platform logos reused from IMChannelsOverviewPanel — keeps the session list
 // visually consistent with the channels admin view.
+import defaultLogo from '@/assets/img/RagAgent.webp';
 import wecomLogo from '@/assets/img/im/wecom.svg';
 import feishuLogo from '@/assets/img/im/feishu.svg';
 import larkLogo from '@/assets/img/im/lark.svg';

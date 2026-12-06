@@ -3,7 +3,7 @@
 
     <!-- Logo - Top Left -->
     <div class="header-logo">
-      <img src="@/assets/img/RagAgent-Dark.webp" alt="RagAgent" class="logo-image" />
+      <img :src="siteBranding.logoUrl || defaultLogo" :alt="siteBranding.displayTitle || 'RagAgent'" class="logo-image" />
     </div>
 
     <!-- Header Links - Top Right -->
@@ -240,9 +240,13 @@ import {
   type InviteLookup,
 } from '@/api/auth/index.ts'
 import { useAuthStore } from '@/stores/auth.ts'
+import { useSiteBrandingStore } from '@/stores/siteBranding.ts'
 import { useI18n } from 'vue-i18n'
 
+const siteBranding = useSiteBrandingStore()
+
 // Import screenshot images
+import defaultLogo from '@/assets/img/RagAgent-Dark.webp'
 import screenshot1 from '@/assets/img/screenshot-1.svg'
 import screenshot2 from '@/assets/img/screenshot-2.svg'
 import screenshot3 from '@/assets/img/screenshot-3.svg'

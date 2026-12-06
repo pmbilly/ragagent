@@ -69,6 +69,7 @@
       <t-tabs v-model="activeSettingsSection" class="settings-section-tabs">
         <t-tab-panel value="access" :label="sectionTabLabel('access')" />
         <t-tab-panel value="tenant" :label="sectionTabLabel('tenant')" />
+        <t-tab-panel value="site" :label="sectionTabLabel('site')" />
         <t-tab-panel value="runtime" :label="sectionTabLabel('runtime')" />
         <t-tab-panel value="security" :label="sectionTabLabel('security')" />
         <t-tab-panel value="risk" :label="sectionTabLabel('risk')" />
@@ -203,7 +204,23 @@
             action close to the value it affects.
           -->
               <div class="setting-control-row">
-                <t-popconfirm v-if="hasEnum(item) && isHighRiskKey(item.key)"
+                <div v-if="isBrandingAssetKey(item.key)" class="setting-asset">
+                  <img v-if="brandingAssetValue(item.key)" :src="brandingAssetValue(item.key)"
+                    :alt="keyLabel(item.key)" class="setting-asset-preview" />
+                  <span v-else class="setting-asset-empty">{{
+                    t('system.globalSettings.site.assetEmpty') }}</span>
+                  <t-button size="small" variant="outline" :disabled="savingKey === item.key"
+                    @click="pickBrandingAsset(item.key)">
+                    {{ brandingAssetValue(item.key)
+                      ? t('system.globalSettings.site.replace')
+                      : t('system.globalSettings.site.upload') }}
+                  </t-button>
+                  <t-button v-if="brandingAssetValue(item.key)" size="small" variant="text" theme="danger"
+                    :disabled="savingKey === item.key" @click="clearBrandingAsset(item.key)">
+                    {{ t('system.globalSettings.site.remove') }}
+                  </t-button>
+                </div>
+                <t-popconfirm v-else-if="hasEnum(item) && isHighRiskKey(item.key)"
                   v-model:visible="highRiskPopconfirm.visible" :content="highRiskPopconfirm.content"
                   :theme="highRiskPopconfirm.theme" :confirm-btn="highRiskPopconfirm.confirmBtn"
                   :cancel-btn="t('system.globalSettings.confirm.cancelBtn')"
@@ -267,7 +284,7 @@
               <div v-if="hasBulkAction(item)" class="setting-control-actions">
                 <!--
               Per-key bulk action. Currently only one key
-              (tenant.default_storage_quotaGb) carries one — clicking
+              (tenant.default_storage_quota_gb) carries one — clicking
               writes the current setting value onto every existing
               tenant. We do this as a separate explicit action rather
               than auto-cascade on save so a SystemAdmin who tweaks the
@@ -290,6 +307,9 @@
             </div>
           </div>
         </div>
+        <input ref="brandingAssetInput" type="file" class="branding-asset-input"
+          accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon,image/vnd.microsoft.icon,image/svg+xml"
+          @change="onBrandingAssetPicked" />
       </section>
       <div class="sr-only" role="status" aria-live="polite">{{ saveAnnouncement }}</div>
     </template>
@@ -434,7 +454,7 @@ const savedKey = ref<string | null>(null)
 const saveAnnouncement = ref('')
 let savedKeyTimer: ReturnType<typeof setTimeout> | null = null
 
-type SettingsSection = 'access' | 'tenant' | 'runtime' | 'security' | 'risk' | 'other'
+type SettingsSection = 'access' | 'tenant' | 'site' | 'runtime' | 'security' | 'risk' | 'other'
 
 // Product-oriented order, rather than the registry's alphabetical key order.
 // Unknown/out-of-band rows remain visible in a conditional "Other" tab so the
@@ -451,9 +471,16 @@ const SETTINGS_SECTION_KEYS: Record<Exclude<SettingsSection, 'other'>, readonly 
     'risk_control.alert_email_enabled',
   ],
   tenant: [
-    'tenant.default_storage_quotaGb',
+    'tenant.default_storage_quota_gb',
     'tenant.auto_create_api_key',
     'tenant.auto_accept_invitation',
+  ],
+  // 站点品牌：标题/描述是普通字符串设置，LOGO/图标是上传后以 data URI 存库的图片。
+  site: [
+    'site.title',
+    'site.description',
+    'site.logo',
+    'site.icon',
   ],
   runtime: [
     'asynq.core_concurrency',
@@ -557,6 +584,81 @@ const ssrfSnapLocked = ref(false)
 // Initialised lazily in loadSettings; setting.value is the JSON-decoded
 // form (number / boolean / string / string[]).
 const editValues = reactive<Record<string, unknown>>({})
+
+// 站点品牌图片：选择文件后转成 data URI 存进系统设置（site.logo / site.icon）。
+// 格式与大小上限和后端 SiteAssetRules 保持一致，前端先拦一道避免无谓往返。
+const BRANDING_ASSET_KEYS = new Set<string>(['site.logo', 'site.icon'])
+const BRANDING_ASSET_MAX_BYTES = 128 * 1024
+const BRANDING_ASSET_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+  'image/x-icon',
+  'image/vnd.microsoft.icon',
+  'image/svg+xml',
+])
+const brandingAssetInput = ref<HTMLInputElement | null>(null)
+const pendingBrandingAssetKey = ref<string | null>(null)
+
+function isBrandingAssetKey(key: string): boolean {
+  return BRANDING_ASSET_KEYS.has(key)
+}
+
+function brandingAssetValue(key: string): string {
+  const value = editValues[key]
+  return typeof value === 'string' ? value : ''
+}
+
+function pickBrandingAsset(key: string) {
+  if (savingKey.value === key) return
+  pendingBrandingAssetKey.value = key
+  const input = brandingAssetInput.value
+  if (!input) return
+  input.value = ''
+  input.click()
+}
+
+function readFileAsDataUri(file: File): Promise<string | null> {
+  return new Promise((resolve) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null)
+    reader.onerror = () => resolve(null)
+    reader.readAsDataURL(file)
+  })
+}
+
+async function onBrandingAssetPicked(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  const key = pendingBrandingAssetKey.value
+  pendingBrandingAssetKey.value = null
+  input.value = ''
+  if (!file || !key) return
+  if (!BRANDING_ASSET_TYPES.has(file.type)) {
+    MessagePlugin.error(t('system.globalSettings.site.typeError'))
+    return
+  }
+  if (file.size > BRANDING_ASSET_MAX_BYTES) {
+    MessagePlugin.error(t('system.globalSettings.site.sizeError', {
+      kb: BRANDING_ASSET_MAX_BYTES / 1024,
+    }))
+    return
+  }
+  const dataUri = await readFileAsDataUri(file)
+  if (!dataUri) return
+  const item = settings.value.find((setting) => setting.key === key)
+  if (!item) return
+  editValues[key] = dataUri
+  await persistSetting(item)
+}
+
+async function clearBrandingAsset(key: string) {
+  const item = settings.value.find((setting) => setting.key === key)
+  if (!item || savingKey.value === key) return
+  editValues[key] = ''
+  await persistSetting(item)
+}
 
 const ALERT_EMAIL_KEY = 'risk_control.alert_email'
 const PLAIN_OVERRIDE_KEYS = new Set<string>([ALERT_EMAIL_KEY, 'risk_control.alert_email_enabled'])
@@ -857,11 +959,11 @@ function highRiskConfirmBody(item: SystemSettingItem, value: unknown): string {
 
 // hasBulkAction tells the template whether the current row carries an
 // extra "apply to existing data" action beyond plain save/reset.
-// Currently only `tenant.default_storage_quotaGb` does — saving the
+// Currently only `tenant.default_storage_quota_gb` does — saving the
 // setting only affects future tenants, so the bulk button is the
 // escape hatch for "rewrite all current tenants too".
 function hasBulkAction(item: SystemSettingItem): boolean {
-  return item.key === 'tenant.default_storage_quotaGb'
+  return item.key === 'tenant.default_storage_quota_gb'
 }
 
 function bulkActionConfirmBody(item: SystemSettingItem): string {
@@ -1452,5 +1554,28 @@ onUnmounted(() => {
   .desc {
     max-width: none;
   }
+}
+.setting-asset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.setting-asset-preview {
+  max-height: 32px;
+  max-width: 120px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: var(--td-bg-color-component, #f3f3f3);
+}
+
+.setting-asset-empty {
+  color: var(--td-text-color-placeholder, #999);
+  font-size: 12px;
+}
+
+.branding-asset-input {
+  display: none;
 }
 </style>

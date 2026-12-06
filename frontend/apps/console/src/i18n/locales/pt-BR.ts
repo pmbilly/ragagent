@@ -3293,11 +3293,24 @@ export default {
         tier2: 'Itens não salvos aqui revertem para a variável de ambiente, ou para o padrão interno se nenhuma env var estiver definida.',
         tier3: 'Para colocar um item de volta sob controle da variável de ambiente, clique no botão "Redefinir" em sua linha.'
       },
+      site: {
+        upload: 'Enviar imagem',
+        replace: 'Substituir',
+        remove: 'Remover',
+        assetEmpty: 'Usando o recurso interno',
+        sizeError: 'A imagem deve ter no máximo {kb} KB',
+        typeError: 'Somente PNG / JPEG / WebP / GIF / ICO / SVG'
+      },
       sections: {
         risk: {
           tab: 'Controle de risco {count}',
           title: 'Controle de risco',
           description: 'Orçamentos de tokens de toda a plataforma (0 = ilimitado); com o interruptor geral desligado o uso continua sendo medido, mas sem bloqueio.'
+        },
+        site: {
+          tab: 'Configurações do site {count}',
+          title: 'Configurações do site',
+          description: 'Configure a marca do console: título, descrição do site, logotipo e ícone. Deixe em branco para usar os recursos internos.'
         },
         access: {
           tab: 'Contas e acesso {count}',
@@ -3538,6 +3551,12 @@ export default {
         }
       },
       keyLabels: {
+        site: {
+          title: 'Título do site',
+          description: 'Descrição do site',
+          logo: 'Logotipo',
+          icon: 'Ícone do navegador'
+        },
         risk_control: {
           enabled: 'Ativar controle de risco',
           tenant_hourly_tokens: 'Orçamento de tokens do espaço (por hora)',
@@ -3580,6 +3599,12 @@ export default {
         }
       },
       keyDescriptions: {
+        site: {
+          title: 'Título da aba e texto alternativo do logotipo. Deixe em branco para usar o nome interno.',
+          description: 'Gravado no meta description da página para buscadores e pré-visualizações de links. Deixe em branco para manter a descrição interna.',
+          logo: 'Compartilhado pela página de login e pela barra lateral. PNG/JPEG/WebP/GIF/ICO/SVG, até 128 KB.',
+          icon: 'Ícone da aba do navegador. PNG/ICO/SVG, até 128 KB.'
+        },
         risk_control: {
           enabled: 'Interruptor geral de toda a plataforma. Desligado: mede o uso, mas não verifica orçamentos nem alerta.',
           tenant_hourly_tokens: 'Orçamento horário de tokens de toda a plataforma por espaço (0 = ilimitado). Valor inicial sugerido: 10,000,000.',

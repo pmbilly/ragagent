@@ -2583,6 +2583,12 @@ export default {
         }
       },
       keyDescriptions: {
+        site: {
+          title: '浏览器标签页标题与 LOGO 的替代文本。留空使用内置名称。',
+          description: '写入页面 meta description，用于搜索引擎与链接分享预览。留空使用内置描述。',
+          logo: '登录页与侧栏共用。支持 PNG/JPEG/WebP/GIF/ICO/SVG，不超过 128KB。',
+          icon: '浏览器标签图标。支持 PNG/ICO/SVG，不超过 128KB。'
+        },
         risk_control: {
           enabled: '全平台风控总开关。关闭后仍记账，但不做预算预检与告警。',
           tenant_hourly_tokens: '全平台每个空间每小时 token 预算（0 = 不限）。建议起步值：10,000,000。',
@@ -2625,6 +2631,12 @@ export default {
         }
       },
       keyLabels: {
+        site: {
+          title: '站点标题',
+          description: '站点描述',
+          logo: 'LOGO',
+          icon: '浏览器图标'
+        },
         risk_control: {
           enabled: '启用风控',
           tenant_hourly_tokens: '空间token预算（每小时）',
@@ -2877,6 +2889,14 @@ export default {
         setting: '配置项与用途',
         value: '当前值'
       },
+      site: {
+        upload: '上传图片',
+        replace: '替换',
+        remove: '移除',
+        assetEmpty: '未上传，使用内置图',
+        sizeError: '图片不能超过 {kb}KB',
+        typeError: '仅支持 PNG / JPEG / WebP / GIF / ICO / SVG'
+      },
       sections: {
         other: {
           tab: '其他 {count}',
@@ -2898,6 +2918,11 @@ export default {
           tab: '空间默认值 {count}',
           title: '空间默认值',
           description: '设置新空间的初始配额与兼容性行为，不会自动改写已有空间。'
+        },
+        site: {
+          tab: '站点设置 {count}',
+          title: '站点设置',
+          description: '配置控制台的品牌资源：页面标题、站点描述与 LOGO／图标。留空使用内置资源。'
         },
         access: {
           tab: '账户与访问 {count}',
