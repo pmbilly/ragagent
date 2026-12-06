@@ -30,7 +30,7 @@
 | POST | `/api/admin/v1/auth/logout` | PUBLIC | `AuthSessionController` |
 | GET | `/api/admin/v1/auth/me` | PUBLIC | `AuthController` |
 | DELETE | `/api/admin/v1/auth/me/avatar` | PUBLIC | `MyAvatarController` |
-| PUT | `/api/admin/v1/auth/me/avatar` | PUBLIC | `MyAvatarController` |
+| POST | `/api/admin/v1/auth/me/avatar` | PUBLIC | `MyAvatarController` |
 | PUT | `/api/admin/v1/auth/me/preferences` | PUBLIC | `AuthController` |
 | GET | `/api/admin/v1/auth/oidc/callback` | PUBLIC | `AuthOidcController` |
 | GET | `/api/admin/v1/auth/oidc/config` | PUBLIC | `AuthOidcController` |

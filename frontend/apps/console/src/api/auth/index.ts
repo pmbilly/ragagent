@@ -344,7 +344,7 @@ export async function registerByInvite(data: RegisterByInviteRequest): Promise<L
 }
 
 /**
- * 上传/替换当前用户头像（multipart）。返回新的头像 URL；
+ * 上传/替换当前用户头像（POST multipart）。返回新的头像 URL；
  * 图片由后端校验格式（PNG/JPEG/WebP/GIF）与大小（≤256KB）。
  */
 export async function uploadMyAvatar(file: File): Promise<{ avatar: string }> {

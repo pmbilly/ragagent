@@ -1140,22 +1140,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/auth/me/avatar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["upload"];
-        post?: never;
-        delete: operations["clear"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/v1/agents/{id}": {
         parameters: {
             query?: never;
@@ -2381,7 +2365,7 @@ export interface paths {
         };
         get: operations["list_3"];
         put?: never;
-        post: operations["upload_1"];
+        post: operations["upload"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2670,7 +2654,7 @@ export interface paths {
         get: operations["listItems"];
         put?: never;
         post: operations["createItem"];
-        delete: operations["clear_1"];
+        delete: operations["clear"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2686,7 +2670,7 @@ export interface paths {
         get: operations["listItems_1"];
         put?: never;
         post: operations["createItem_1"];
-        delete: operations["clear_2"];
+        delete: operations["clear_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4127,6 +4111,22 @@ export interface paths {
         put?: never;
         post: operations["refreshToken"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/auth/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["upload_1"];
+        delete: operations["clear_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8385,9 +8385,6 @@ export interface components {
             lastActiveTenantId: string;
             oidcOnlyLogin?: boolean;
         };
-        AvatarRespVo: {
-            avatar?: string;
-        };
         UpdateAgentRequest: {
             name?: string;
             description?: string;
@@ -9746,6 +9743,9 @@ export interface components {
         TokenPairRespVo: {
             token?: string;
             refreshToken?: string;
+        };
+        AvatarRespVo: {
+            avatar?: string;
         };
         LoginRequest: {
             email: string;
@@ -14254,53 +14254,6 @@ export interface operations {
             };
         };
     };
-    upload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AvatarRespVo"];
-                };
-            };
-        };
-    };
-    clear: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
     get_4: {
         parameters: {
             query?: never;
@@ -16699,7 +16652,7 @@ export interface operations {
             };
         };
     };
-    upload_1: {
+    upload: {
         parameters: {
             query?: {
                 agentId?: string;
@@ -17285,7 +17238,7 @@ export interface operations {
             };
         };
     };
-    clear_1: {
+    clear: {
         parameters: {
             query?: never;
             header?: never;
@@ -17353,7 +17306,7 @@ export interface operations {
             };
         };
     };
-    clear_2: {
+    clear_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -19838,6 +19791,53 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TokenPairRespVo"];
+                };
+            };
+        };
+    };
+    upload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AvatarRespVo"];
+                };
+            };
+        };
+    };
+    clear_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };

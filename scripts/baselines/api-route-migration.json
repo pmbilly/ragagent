@@ -9336,12 +9336,12 @@
   },
   {
    "legacy": {
-    "method": "PUT",
+    "method": "POST",
     "path": "/api/admin/v1/auth/me/avatar"
    },
    "targets": [
     {
-     "method": "PUT",
+     "method": "POST",
      "path": "/api/admin/v1/auth/me/avatar",
      "group": "admin"
     }
@@ -9353,7 +9353,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "新增路由（无 legacy）：登录者上传/替换本人头像"
+   "notes": "新增路由（无 legacy）：登录者上传/替换本人头像（POST 与前端上传封装一致）"
   },
   {
    "legacy": {
