@@ -556,18 +556,3 @@ export async function purgeArchivedRuntimeTasks(
 }
 
 
-// ---- Platform risk control (token budgets per tenant) ----
-
-export type RiskControlConfig = components['schemas']['RiskControlConfigView']
-export type RiskControlConfigUpdate = components['schemas']['RiskControlConfigRequest']
-
-export async function getTenantRiskControl(tenantId: string): Promise<RiskControlConfig> {
-  return await get(`/api/admin/v1/system/risk-control/tenants/${tenantId}`) as unknown as RiskControlConfig
-}
-
-export async function updateTenantRiskControl(
-  tenantId: string,
-  payload: RiskControlConfigUpdate,
-): Promise<RiskControlConfig> {
-  return await put(`/api/admin/v1/system/risk-control/tenants/${tenantId}`, payload) as unknown as RiskControlConfig
-}

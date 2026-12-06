@@ -727,24 +727,22 @@ class RemoteApiChatTest {
         assertEquals(ResponseType.THINKING, events.get(2).getResponseType());
         assertTrue(events.get(2).isDone());
         assertEquals("", events.get(2).getContent());
-        // 4) 答案分片（done=true，带当前工具调用与 finish_reason）
+        // 4) 答案分片（done=false，带当前工具调用与 finish_reason）
         assertEquals(ResponseType.ANSWER, events.get(3).getResponseType());
         assertEquals("hi", events.get(3).getContent());
-        assertTrue(events.get(3).isDone());
+        assertFalse(events.get(3).isDone());
         assertEquals("stop", events.get(3).getFinishReason());
         assertEquals(1, events.get(3).getToolCalls().size());
         assertEquals("wiki_search", events.get(3).getToolCalls().get(0).getFunction().getName());
         assertEquals("{\"query\":\"MACS\"}", events.get(3).getToolCalls().get(0).getFunction().getArguments());
-        // 5) isDone 且有工具调用 → 再发一条终态 answer
+        // 5) 终态 answer 在 EOF/[DONE] 发出：带工具调用 + 尾随 usage
         assertEquals(ResponseType.ANSWER, events.get(4).getResponseType());
         assertEquals("", events.get(4).getContent());
         assertTrue(events.get(4).isDone());
-        // 6) EOF 终态 answer：带工具调用 + usage
-        assertEquals(ResponseType.ANSWER, events.get(5).getResponseType());
-        assertTrue(events.get(5).isDone());
-        assertEquals(1, events.get(5).getToolCalls().size());
-        assertEquals(10, events.get(5).getUsage().getTotalTokens());
-        assertEquals(6, events.size(), "产出块数必须与 Go 的逐块规则一致");
+        assertEquals("stop", events.get(4).getFinishReason());
+        assertEquals(1, events.get(4).getToolCalls().size());
+        assertEquals(10, events.get(4).getUsage().getTotalTokens());
+        assertEquals(5, events.size(), "产出块数必须与 Go 的逐块规则一致");
     }
 
     /** 流式：tool_call 在"名字还没稳定"时不得发出（首发名字的那个 delta 不发标记）。 */

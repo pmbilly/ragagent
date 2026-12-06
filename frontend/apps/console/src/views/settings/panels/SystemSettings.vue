@@ -173,50 +173,6 @@
             </div>
           </div>
 
-          <template v-if="activeSettingsSection === 'risk'">
-            <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-label"><span>{{ t('system.globalSettings.riskControl.tenantLabel') }}</span></div>
-                <p class="desc">{{ t('system.globalSettings.riskControl.tenantDesc') }}</p>
-              </div>
-              <div class="setting-control">
-                <t-select v-model="riskTenantId" :options="riskTenantOptions" filterable clearable
-                  :loading="riskTenantsLoading"
-                  :placeholder="t('system.globalSettings.riskControl.selectPlaceholder')"
-                  class="setting-input" @change="loadRiskConfig" />
-              </div>
-            </div>
-            <template v-if="riskConfig">
-              <div class="setting-row">
-                <div class="setting-info">
-                  <div class="setting-label"><span>{{ t('system.globalSettings.riskControl.enabled') }}</span></div>
-                  <p class="desc">{{ t('system.globalSettings.riskControl.enabledDesc') }}</p>
-                </div>
-                <div class="setting-control">
-                  <t-switch v-model="riskConfig.enabled" />
-                </div>
-              </div>
-              <div v-for="field in RISK_BUDGET_FIELDS" :key="field.key" class="setting-row">
-                <div class="setting-info">
-                  <div class="setting-label"><span>{{ t(field.labelKey) }}</span></div>
-                  <p class="desc">{{ t(field.descKey) }}</p>
-                </div>
-                <div class="setting-control">
-                  <t-input-number v-model="riskConfig[field.key]" :min="0" :step="1000" theme="normal"
-                    class="setting-input" />
-                </div>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info"><p class="desc">{{ t('system.globalSettings.riskControl.saveHint') }}</p></div>
-                <div class="setting-control">
-                  <t-button theme="primary" :loading="riskSaving" @click="saveRiskConfig">
-                    {{ t('system.globalSettings.riskControl.save') }}
-                  </t-button>
-                </div>
-              </div>
-            </template>
-          </template>
-
           <div v-for="item in activeSectionSettings" :key="item.key" class="setting-row">
             <div class="setting-info">
               <div class="setting-label">
@@ -376,12 +332,8 @@ import {
   listSystemAdmins,
   promoteUserToSystemAdmin,
   revokeSystemAdmin,
-  getTenantRiskControl,
-  updateTenantRiskControl,
-  type RiskControlConfig,
   type SystemSettingItem,
 } from '@/api/system/index.ts'
-import { listAllTenants, type TenantInfo } from '@/api/tenant/index.ts'
 import CreateUserDialog from './CreateUserDialog.vue'
 import ResetPasswordDialog from './ResetPasswordDialog.vue'
 import { useAuthStore } from '@/stores/auth.ts'
@@ -767,73 +719,6 @@ function minimumFor(item: SystemSettingItem): number {
   if (item.key.startsWith('asynq.') && item.key.endsWith('_concurrency')) return 1
   return 0
 }
-
-// ── Platform risk control: per-tenant token budgets ──────────────────
-const riskTenantId = ref('')
-const riskTenantOptions = ref<{ label: string; value: string }[]>([])
-const riskTenantsLoading = ref(false)
-const riskConfig = ref<RiskControlConfig | null>(null)
-const riskSaving = ref(false)
-
-const RISK_BUDGET_FIELDS: { key: keyof RiskControlConfig; labelKey: string; descKey: string }[] = [
-  { key: 'tenantHourlyTokens', labelKey: 'system.globalSettings.riskControl.tenantHourlyTokens', descKey: 'system.globalSettings.riskControl.zeroHint' },
-  { key: 'tenantDailyTokens', labelKey: 'system.globalSettings.riskControl.tenantDailyTokens', descKey: 'system.globalSettings.riskControl.zeroHint' },
-  { key: 'userHourlyTokens', labelKey: 'system.globalSettings.riskControl.userHourlyTokens', descKey: 'system.globalSettings.riskControl.zeroHint' },
-  { key: 'userDailyTokens', labelKey: 'system.globalSettings.riskControl.userDailyTokens', descKey: 'system.globalSettings.riskControl.zeroHint' },
-  { key: 'userHourlyRequests', labelKey: 'system.globalSettings.riskControl.userHourlyRequests', descKey: 'system.globalSettings.riskControl.zeroHint' },
-  { key: 'userDailyRequests', labelKey: 'system.globalSettings.riskControl.userDailyRequests', descKey: 'system.globalSettings.riskControl.zeroHint' },
-]
-
-async function loadRiskTenants() {
-  if (riskTenantOptions.value.length > 0) return
-  riskTenantsLoading.value = true
-  try {
-    const tenants: TenantInfo[] = await listAllTenants()
-    riskTenantOptions.value = tenants.map((tenant) => ({ label: tenant.name, value: tenant.id }))
-  } catch {
-    MessagePlugin.error(t('system.globalSettings.riskControl.loadFailed'))
-  } finally {
-    riskTenantsLoading.value = false
-  }
-}
-
-async function loadRiskConfig() {
-  riskConfig.value = null
-  if (!riskTenantId.value) return
-  try {
-    riskConfig.value = await getTenantRiskControl(riskTenantId.value)
-  } catch {
-    MessagePlugin.error(t('system.globalSettings.riskControl.loadFailed'))
-  }
-}
-
-async function saveRiskConfig() {
-  if (!riskTenantId.value || !riskConfig.value) return
-  riskSaving.value = true
-  try {
-    riskConfig.value = await updateTenantRiskControl(riskTenantId.value, {
-      enabled: riskConfig.value.enabled,
-      tenantHourlyTokens: riskConfig.value.tenantHourlyTokens,
-      tenantDailyTokens: riskConfig.value.tenantDailyTokens,
-      userHourlyTokens: riskConfig.value.userHourlyTokens,
-      userDailyTokens: riskConfig.value.userDailyTokens,
-      userHourlyRequests: riskConfig.value.userHourlyRequests,
-      userDailyRequests: riskConfig.value.userDailyRequests,
-    })
-    MessagePlugin.success(t('system.globalSettings.riskControl.saved'))
-  } catch {
-    MessagePlugin.error(t('system.globalSettings.riskControl.saveFailed'))
-  } finally {
-    riskSaving.value = false
-  }
-}
-
-watch(activeSettingsSection, (section) => {
-  if (section === 'risk') {
-    void loadRiskTenants()
-    if (riskTenantId.value && !riskConfig.value) void loadRiskConfig()
-  }
-})
 
 async function loadSettings() {
   loading.value = true

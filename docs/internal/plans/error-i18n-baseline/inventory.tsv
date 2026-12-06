@@ -126,7 +126,6 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantMem
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/tenant/TenantMemberController.java	282	of	TenantCode.CALLER_MISSING, 401
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/AuthAccountService.java	41	of	AppError.of(AuthCode.INVITE_FINALISE_FAILED, 500) .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/account/AuthAccountService.java	59	of	AppError.of(AuthCode.INVITATION_GONE, 410)
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/RiskControlConfigService.java	44	of	TenantCode.TENANT_NOT_FOUND, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantAPIPrincipalBinder.java	30	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400) .withDetails(JsonBodyErrors.EMPTY_BODY)
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantAPIPrincipalBinder.java	36	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400) .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantConfigurationService.java	74	of	TenantCode.CONFIG_KEY_UNSUPPORTED, 400
@@ -180,7 +179,7 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacEx
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacException.java	149	of	FrameworkCode.NOT_FOUND, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRbacException.java	150	expression	code, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantRequestValidator.java	54	expression	AppError.of(code, 400).withDetails(details)
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantService.java	251	of	TenantCode.BUCKET_NAME_CONFLICT, 400, e.getValue()
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/tenant/TenantService.java	231	of	TenantCode.BUCKET_NAME_CONFLICT, 400, e.getValue()
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	106	of	SystemCode.USER_LOOKUP_PARAMS, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	110	of	SystemCode.USER_NOT_FOUND, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	201	of	SystemCode.PW_RESET_PARAMS, 400
@@ -203,7 +202,6 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemCon
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	154	of	SystemCode.ADDR_BLANK, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	161	of	SystemCode.DOCREADER_SSRF, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	169	of	SystemCode.DOCREADER_UNREACHABLE, 503
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemRiskControlController.java	40	of	TenantCode.TENANT_NOT_FOUND, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	247	of	SystemCode.SETTING_UNKNOWN_KEY, 400, key
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	267	of	SystemCode.SETTING_UNKNOWN_KEY, 400, key
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	273	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected " + spec.type() + ": " + e.getMessage()

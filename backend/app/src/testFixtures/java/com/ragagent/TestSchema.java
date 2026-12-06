@@ -33,7 +33,6 @@ public final class TestSchema {
                 "storage_engine_config VARCHAR, default_storage_backend_id BIGINT," +
                 "chat_history_config VARCHAR, retrieval_config VARCHAR, memory_config VARCHAR," +
                 "api_principal_config VARCHAR," +
-                "risk_control_config VARCHAR," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");

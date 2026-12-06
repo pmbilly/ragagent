@@ -99,9 +99,11 @@ public final class PluginChatCompletion implements Plugin {
                 ? 0 : chatResponse.getUsage().getPromptTokens());
         PipelineLog.info("Completion", "output", out);
         chatManage.getAnswer().setChatResponse(chatResponse);
-        if (usageRecorder != null && chatResponse.getUsage() != null
-                && chatResponse.getUsage().getTotalTokens() > 0) {
-            usageRecorder.record(chatResponse.getUsage(), "qa_nonstream");
+        String content = chatResponse.getContent();
+        if (usageRecorder != null && (chatResponse.getUsage() != null
+                || (content != null && !content.isEmpty()))) {
+            usageRecorder.record(chatResponse.getUsage(), "qa_nonstream",
+                    content == null ? 0 : content.length());
         }
         return next.next();
     }

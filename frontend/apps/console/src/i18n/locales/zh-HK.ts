@@ -3285,24 +3285,7 @@ export default {
       modifiedAt: '最後修改：{value}',
       tagInputPlaceholder: '按 Enter 以新增項目，例如 example.com / *.foo.com / 10.0.0.0/8',
       riskControl: {
-        tenantLabel: '空間',
-        tenantDesc: '選擇空間後讀取其生效預算（未覆蓋的欄位沿用全域預設）。',
-        selectPlaceholder: '選擇空間',
         alertEmailPlaceholder: '輸入電郵並按 Enter，可新增多個',
-        enabled: '啟用風控',
-        enabledDesc: '關閉後不做預算預檢與告警（用量仍記賬）。',
-        tenantHourlyTokens: '空間每小時 token 預算',
-        tenantDailyTokens: '空間每日 token 預算',
-        userHourlyTokens: '用戶每小時 token 預算',
-        userDailyTokens: '用戶每日 token 預算',
-        userHourlyRequests: '用戶每小時請求上限',
-        userDailyRequests: '用戶每日請求上限',
-        zeroHint: '0 = 不限',
-        save: '儲存',
-        saved: '已儲存',
-        saveFailed: '儲存失敗',
-        loadFailed: '載入失敗',
-        saveHint: '儲存後立即生效；空間未覆蓋的欄位繼續沿用全域預設。'
       },
       priorityHint: {
         disclosure: '設定來源與優先順序',
@@ -3314,7 +3297,7 @@ export default {
         risk: {
           tab: '平台風控 {count}',
           title: '平台風控',
-          description: '按空間設置 token 預算（0 = 不限）；關閉總開關後仍記賬但不攔截。'
+          description: '全平台 token 預算（0 = 不限）；關閉總開關後仍記賬但不攔截。'
         },
         access: {
           tab: '帳戶與存取 {count}',
@@ -3597,6 +3580,17 @@ export default {
         }
       },
       keyDescriptions: {
+        risk_control: {
+          enabled: '全平台風控總開關。關閉後仍記賬，但不做預算預檢與告警。',
+          tenant_hourly_tokens: '全平台每個空間每小時 token 預算（0 = 不限）。建議起步值：10,000,000。',
+          tenant_daily_tokens: '全平台每個空間每日 token 預算（0 = 不限）。建議起步值：50,000,000。',
+          user_hourly_tokens: '每個用戶/主體每小時 token 預算（0 = 不限）。建議起步值：1,000,000。',
+          user_daily_tokens: '每個用戶/主體每日 token 預算（0 = 不限）。建議起步值：5,000,000。',
+          user_hourly_requests: '每個用戶每小時請求上限（可選；0 = 不限）。建議起步值：100。',
+          user_daily_requests: '每個用戶每日請求上限（可選；0 = 不限）。建議起步值：500。',
+          alert_email: '告警郵箱，可輸入多個；目前只落庫，尚未發信。',
+          alert_email_enabled: '告警郵件開關；目前只落庫，尚未發信。'
+        },
         auth: {
           registration_mode: '自助註冊模式。self_serve = 任何人都可註冊帳戶；invite_only = 停用公開註冊，僅擁有者／管理員可邀請。儲存後立即生效，但請謹慎使用 self_serve（公開網絡會帶來垃圾註冊）。',
           default_tenant_mode: '公開註冊後的工作區佈建方式。create_personal 會建立擁有者工作區；tenantless 只建立帳戶，直到使用者接受邀請或自行建立工作區。僅適用於新使用者。',

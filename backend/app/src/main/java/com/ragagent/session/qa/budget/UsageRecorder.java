@@ -37,6 +37,13 @@ public class UsageRecorder {
     /** 告警阈值：80% 警告、100% 超限。 */
     private static final double[] THRESHOLDS = {0.8, 1.0};
 
+    /** 供应商未上报 usage 时的兜底估算：每次成功调用按 4,000 tokens 计。 */
+    public static final int DEFAULT_FALLBACK_TOTAL_TOKENS = 4000;
+    /** 兜底估算的 prompt 部分。 */
+    public static final int DEFAULT_FALLBACK_PROMPT_TOKENS = 3000;
+    /** 拿不到回答文本时的 completion 部分。 */
+    public static final int DEFAULT_FALLBACK_COMPLETION_TOKENS = 1000;
+
     private final TokenUsageBucketRepository buckets;
     private final RiskControlConfigPort riskControlConfig;
     private final AuditWritePort auditWritePort;
@@ -56,7 +63,18 @@ public class UsageRecorder {
      * @param source 调用面标签（qa / qa_nonstream / suggestion），仅用于日志
      */
     public void record(TokenUsage usage, String source) {
-        if (usage == null || usage.getTotalTokens() <= 0) {
+        record(usage, source, 0);
+    }
+
+    /**
+     * 记一次模型调用的用量；供应商没有上报 usage 时按默认平均值兜底。
+     *
+     * @param source 调用面标签（qa / qa_nonstream），仅用于日志
+     * @param completionChars 回答文本字符数；0 = 拿不到回答文本
+     */
+    public void record(TokenUsage usage, String source, int completionChars) {
+        TokenUsage effective = effectiveUsage(usage, source, completionChars);
+        if (effective == null) {
             return;
         }
         Long tenantId = TenantContext.currentTenantId();
@@ -65,7 +83,7 @@ public class UsageRecorder {
         }
         TokenSubjects.Subject subject = TokenSubjects.current();
         TenantContextSnapshot snapshot = TenantContextSnapshot.capture();
-        final TokenUsage usageObject = usage;
+        final TokenUsage usageObject = effective;
         Thread.ofVirtual().name("token-usage-" + source).start(() -> TenantScope.run(snapshot, () -> {
             try {
                 OffsetDateTime now = OffsetDateTime.now();
@@ -81,6 +99,34 @@ public class UsageRecorder {
         }));
     }
 
+    /**
+     * 供应商 usage 归一：total 缺失但 prompt/completion 有值时按两者之和计；
+     * 完全缺失时按 4,000 tokens/次兜底（prompt 3,000 + completion 1,000，
+     * 回答文本可得时 completion 按字符数/4 估算并取较大 total）。
+     */
+    private static TokenUsage effectiveUsage(TokenUsage usage, String source, int completionChars) {
+        if (usage != null) {
+            int prompt = usage.getPromptTokens();
+            int completion = usage.getCompletionTokens();
+            int total = Math.max(usage.getTotalTokens(), prompt + completion);
+            if (total > 0) {
+                usage.setTotalTokens(total);
+                return usage;
+            }
+        }
+        int completion = completionChars > 0
+                ? Math.max(1, completionChars / 4) : DEFAULT_FALLBACK_COMPLETION_TOKENS;
+        int prompt = DEFAULT_FALLBACK_PROMPT_TOKENS;
+        int total = Math.max(DEFAULT_FALLBACK_TOTAL_TOKENS, prompt + completion);
+        TokenUsage estimated = new TokenUsage();
+        estimated.setPromptTokens(prompt);
+        estimated.setCompletionTokens(completion);
+        estimated.setTotalTokens(total);
+        log.warn("[token-budget] usage missing; recording fallback estimate total={}, "
+                + "prompt={}, completion={}, source={}", total, prompt, completion, source);
+        return estimated;
+    }
+
     private void write(long tenantId, String subjectKey, Long customerId, OffsetDateTime now,
                        TokenUsage usage) {
         buckets.add(tenantId, subjectKey, customerId, TokenUsageBucket.KIND_HOUR, startOfHour(now),
@@ -90,7 +136,7 @@ public class UsageRecorder {
     }
 
     private void checkThresholds(long tenantId, String subjectKey) {
-        RiskControlConfig config = riskControlConfig.resolve(tenantId);
+        RiskControlConfig config = riskControlConfig.resolve();
         if (!config.enabled()) {
             return;
         }

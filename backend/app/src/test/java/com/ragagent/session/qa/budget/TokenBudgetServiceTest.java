@@ -5,11 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ragagent.TestSchema;
 import com.ragagent.auth.api.RiskControlConfig;
-import com.ragagent.auth.api.RiskControlConfigPort;
+import com.ragagent.auth.system.service.SystemSettingService;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.framework.tenant.EmbedIdentity;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.session.domain.BucketUsage;
 import com.ragagent.session.domain.TokenUsageBucket;
 import com.ragagent.session.repository.TokenUsageBucketRepository;
 import java.time.OffsetDateTime;
@@ -37,7 +39,7 @@ class TokenBudgetServiceTest {
     @Autowired
     private TokenBudgetService budget;
     @Autowired
-    private RiskControlConfigPort riskPort;
+    private SystemSettingService settings;
     @Autowired
     private UsageRecorder recorder;
 
@@ -91,7 +93,7 @@ class TokenBudgetServiceTest {
 
     @Test
     void tenantBudgetAllowsBoundaryAndRejectsOverflow() {
-        riskPort.update(TENANT, new RiskControlConfig(true, 1000, 0, 0, 0, 0, 0));
+        configure(new RiskControlConfig(true, 1000, 0, 0, 0, 0, 0));
         addTenantUsage(900);
 
         // 估算 100 tokens（400 字符 / 4）+ 0 预留 → 恰好 1000，放行
@@ -103,7 +105,7 @@ class TokenBudgetServiceTest {
 
     @Test
     void anonymousVisitorCountsAgainstUserBudget() {
-        riskPort.update(TENANT, new RiskControlConfig(true, 0, 0, 500, 0, 0, 0));
+        configure(new RiskControlConfig(true, 0, 0, 500, 0, 0, 0));
         TenantContext.set(TENANT, new TenantContext.Principal(
                         TenantContext.PrincipalTypes.EMBED_SESSION, TENANT + ":7:s-1"),
                 "viewer", false, "embed-7", false);
@@ -117,7 +119,7 @@ class TokenBudgetServiceTest {
 
     @Test
     void disabledConfigNeverThrows() {
-        riskPort.update(TENANT, new RiskControlConfig(false, 1, 1, 1, 1, 1, 1));
+        configure(new RiskControlConfig(false, 1, 1, 1, 1, 1, 1));
         addTenantUsage(10_000);
 
         budget.checkInteractive(TENANT, "x".repeat(4000), 4096);
@@ -125,7 +127,7 @@ class TokenBudgetServiceTest {
 
     @Test
     void recorderWritesTenantAndSubjectRows() throws Exception {
-        riskPort.update(TENANT, new RiskControlConfig(true, 5000, 5000, 5000, 5000, 0, 0));
+        configure(new RiskControlConfig(true, 5000, 5000, 5000, 5000, 0, 0));
         TenantContext.set(TENANT, new TenantContext.Principal(
                         TenantContext.PrincipalTypes.CUSTOMER, "42"),
                 "viewer", false, "customer:42", false);
@@ -154,6 +156,63 @@ class TokenBudgetServiceTest {
         assertThat(subjectTotal.get()).isEqualTo(150);
         assertThat(jdbc.queryForObject("SELECT MAX(customer_id) FROM token_usage_buckets "
                 + "WHERE subject_key = 'customer:42'", Long.class)).isEqualTo(42L);
+    }
+
+    @Test
+    void recorderFallsBackToDefaultAverageWhenUsageMissing() throws Exception {
+        recorder.record(null, "test", 400);
+        AtomicReference<Long> tenantTotal = new AtomicReference<>(0L);
+        AtomicReference<Long> requests = new AtomicReference<>(0L);
+        long deadline = System.currentTimeMillis() + 3000;
+        while (System.currentTimeMillis() < deadline) {
+            BucketUsage usage = buckets.usageSince("", TokenUsageBucket.KIND_HOUR, startOfHour());
+            tenantTotal.set(usage.getTotalTokens());
+            requests.set(usage.getRequestCount());
+            if (tenantTotal.get() == UsageRecorder.DEFAULT_FALLBACK_TOTAL_TOKENS
+                    && requests.get() == 1L) {
+                break;
+            }
+            Thread.sleep(50);
+        }
+        assertThat(tenantTotal.get()).isEqualTo(UsageRecorder.DEFAULT_FALLBACK_TOTAL_TOKENS);
+        assertThat(requests.get()).isEqualTo(1L);
+    }
+
+    @Test
+    void recorderNormalizesTotalFromPromptAndCompletion() throws Exception {
+        TokenUsage usage = new TokenUsage();
+        usage.setPromptTokens(10);
+        usage.setCompletionTokens(5);
+        recorder.record(usage, "test");
+
+        AtomicReference<Long> tenantTotal = new AtomicReference<>(0L);
+        long deadline = System.currentTimeMillis() + 3000;
+        while (System.currentTimeMillis() < deadline) {
+            tenantTotal.set(buckets.usageSince("", TokenUsageBucket.KIND_HOUR, startOfHour())
+                    .getTotalTokens());
+            if (tenantTotal.get() == 15L) {
+                break;
+            }
+            Thread.sleep(50);
+        }
+        assertThat(tenantTotal.get()).isEqualTo(15L);
+    }
+
+    private void configure(RiskControlConfig config) {
+        var mapper = JsonMappers.lenient();
+        settings.update("risk_control.enabled", mapper.valueToTree(config.enabled()));
+        settings.update("risk_control.tenant_hourly_tokens",
+                mapper.valueToTree(config.tenantHourlyTokens()));
+        settings.update("risk_control.tenant_daily_tokens",
+                mapper.valueToTree(config.tenantDailyTokens()));
+        settings.update("risk_control.user_hourly_tokens",
+                mapper.valueToTree(config.userHourlyTokens()));
+        settings.update("risk_control.user_daily_tokens",
+                mapper.valueToTree(config.userDailyTokens()));
+        settings.update("risk_control.user_hourly_requests",
+                mapper.valueToTree(config.userHourlyRequests()));
+        settings.update("risk_control.user_daily_requests",
+                mapper.valueToTree(config.userDailyRequests()));
     }
 
     private static OffsetDateTime startOfHour() {

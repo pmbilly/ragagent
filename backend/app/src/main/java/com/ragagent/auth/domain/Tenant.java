@@ -88,9 +88,6 @@ public class Tenant {
 
     @TableField(typeHandler = PgJsonTypeHandler.class)
     private JsonNode memoryConfig;
-    /** 平台风控配置（tenant 覆盖；缺键 = 用 system_settings 全局默认）。 */
-    @TableField(typeHandler = PgJsonTypeHandler.class)
-    private JsonNode riskControlConfig;
     /** jsonb（迁移 000064）：API principal 配置；加密语义见 APIPrincipalConfigTypeHandler；
      *  任何响应都不输出（@JsonIgnore 同时挡住反序列化） */
     @JsonIgnore
@@ -137,8 +134,6 @@ public class Tenant {
     public void setRetrievalConfig(JsonNode v) { retrievalConfig = v; }
     public JsonNode getMemoryConfig() { return memoryConfig; }
     public void setMemoryConfig(JsonNode v) { memoryConfig = v; }
-    public JsonNode getRiskControlConfig() { return riskControlConfig; }
-    public void setRiskControlConfig(JsonNode v) { riskControlConfig = v; }
     public APIPrincipalConfig getApiPrincipalConfig() { return apiPrincipalConfig; }
     public void setApiPrincipalConfig(APIPrincipalConfig v) { apiPrincipalConfig = v; }
     public OffsetDateTime getCreatedAt() { return createdAt; }

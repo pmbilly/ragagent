@@ -53,8 +53,6 @@ public class TenantRowView {
     /** API 主体配置：**非 getter 访问器**（{@code apiPrincipalConfigValue()}）⇒ 等价原
      * {@code @JsonIgnore}（默认只序列化 getter 命名的访问器），序列化/反序列化都不出面。 */
     private APIPrincipalConfig apiPrincipalConfig;
-    /** 平台风控配置（**非 getter 访问器**，不出 JSON） */
-    private Object riskControlConfig;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
     private OffsetDateTime deletedAt;
@@ -124,10 +122,6 @@ public class TenantRowView {
     public void setRetrievalConfig(Object v) { retrievalConfig = v; }
 
     public Object getMemoryConfig() { return memoryConfig; }
-
-    public Object riskControlConfigValue() { return riskControlConfig; }
-
-    public void setRiskControlConfigValue(Object v) { riskControlConfig = v; }
 
     public void setMemoryConfig(Object v) { memoryConfig = v; }
 

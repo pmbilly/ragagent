@@ -3285,24 +3285,7 @@ export default {
       modifiedAt: 'Última modificación: {value}',
       tagInputPlaceholder: 'Presione Enter para añadir una entrada, p. ej. example.com / *.foo.com / 10.0.0.0/8',
       riskControl: {
-        tenantLabel: 'Espacio',
-        tenantDesc: 'Selecciona un espacio para leer sus presupuestos efectivos (los campos no anulados siguen los valores globales).',
-        selectPlaceholder: 'Selecciona un espacio',
         alertEmailPlaceholder: 'Introduce un correo y pulsa Enter; se admiten varias direcciones',
-        enabled: 'Activar control de riesgo',
-        enabledDesc: 'Apagado: se mide el uso, pero no se comprueban presupuestos ni se alerta.',
-        tenantHourlyTokens: 'Presupuesto horario del espacio',
-        tenantDailyTokens: 'Presupuesto diario del espacio',
-        userHourlyTokens: 'Presupuesto horario por usuario',
-        userDailyTokens: 'Presupuesto diario por usuario',
-        userHourlyRequests: 'Límite horario de peticiones por usuario',
-        userDailyRequests: 'Límite diario de peticiones por usuario',
-        zeroHint: '0 = sin límite',
-        save: 'Guardar',
-        saved: 'Guardado',
-        saveFailed: 'Error al guardar',
-        loadFailed: 'Error al cargar',
-        saveHint: 'Se aplica de inmediato; los campos no anulados siguen los valores globales.'
       },
       priorityHint: {
         disclosure: 'Fuente y prioridad de la configuración',
@@ -3314,7 +3297,7 @@ export default {
         risk: {
           tab: 'Control de riesgo {count}',
           title: 'Control de riesgo',
-          description: 'Presupuestos de tokens por espacio (0 = sin límite); con el interruptor general apagado se sigue midiendo el uso pero no se bloquea.'
+          description: 'Presupuestos de tokens de toda la plataforma (0 = sin límite); con el interruptor general apagado se sigue midiendo el uso pero no se bloquea.'
         },
         access: {
           tab: 'Cuentas y acceso {count}',
@@ -3597,6 +3580,17 @@ export default {
         }
       },
       keyDescriptions: {
+        risk_control: {
+          enabled: 'Interruptor general de toda la plataforma. Apagado: se mide el uso pero no se comprueban presupuestos ni se alerta.',
+          tenant_hourly_tokens: 'Presupuesto horario de tokens de toda la plataforma para cada espacio (0 = sin límite). Valor inicial sugerido: 10,000,000.',
+          tenant_daily_tokens: 'Presupuesto diario de tokens de toda la plataforma para cada espacio (0 = sin límite). Valor inicial sugerido: 50,000,000.',
+          user_hourly_tokens: 'Presupuesto horario de tokens por usuario/sujeto (0 = sin límite). Valor inicial sugerido: 1,000,000.',
+          user_daily_tokens: 'Presupuesto diario de tokens por usuario/sujeto (0 = sin límite). Valor inicial sugerido: 5,000,000.',
+          user_hourly_requests: 'Límite horario opcional de peticiones por usuario (0 = sin límite). Valor inicial sugerido: 100.',
+          user_daily_requests: 'Límite diario opcional de peticiones por usuario (0 = sin límite). Valor inicial sugerido: 500.',
+          alert_email: 'Correos de alerta; se permiten varios. Solo se guardan, aún no se envían.',
+          alert_email_enabled: 'Interruptor de alertas por correo. Solo se guarda, aún no se envía.'
+        },
         auth: {
           registration_mode: 'Modo de registro de autoservicio. self_serve = cualquiera puede registrar una cuenta; invite_only = el registro público está desactivado y solo los Propietarios/Administradores pueden invitar. Surte efecto inmediatamente después de guardar, pero use self_serve con cuidado (la internet pública enviará registros spam).',
           default_tenant_mode: 'Provisioning de espacio de trabajo tras registro público. create_personal crea un espacio de Propietario; tenantless solo crea la cuenta hasta que el usuario acepte una invitación o cree un espacio. Aplica solo a usuarios nuevos.',

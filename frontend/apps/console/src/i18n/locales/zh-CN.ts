@@ -2583,6 +2583,17 @@ export default {
         }
       },
       keyDescriptions: {
+        risk_control: {
+          enabled: '全平台风控总开关。关闭后仍记账，但不做预算预检与告警。',
+          tenant_hourly_tokens: '全平台每个空间每小时 token 预算（0 = 不限）。建议起步值：10,000,000。',
+          tenant_daily_tokens: '全平台每个空间每日 token 预算（0 = 不限）。建议起步值：50,000,000。',
+          user_hourly_tokens: '每个用户/主体每小时 token 预算（0 = 不限）。建议起步值：1,000,000。',
+          user_daily_tokens: '每个用户/主体每日 token 预算（0 = 不限）。建议起步值：5,000,000。',
+          user_hourly_requests: '每个用户每小时请求上限（可选；0 = 不限）。建议起步值：100。',
+          user_daily_requests: '每个用户每日请求上限（可选；0 = 不限）。建议起步值：500。',
+          alert_email: '告警邮箱，可输入多个；当前只落库，尚未发信。',
+          alert_email_enabled: '告警邮件开关；当前只落库，尚未发信。'
+        },
         model: {
           max_concurrency: '后台任务（文档入库/富化）对单个模型的默认并发上限，按模型 ID 全副本共享。每次调用实时读取，修改后立即生效、无需重启。0 或负数表示关闭默认限制（各模型仍会尊重自身在模型管理里配置的上限）。仅影响后台任务，不影响交互式对话。'
         },
@@ -2896,28 +2907,11 @@ export default {
         risk: {
           tab: '平台风控 {count}',
           title: '平台风控',
-          description: '按空间设置 token 预算（0 = 不限）；关闭总开关后仍记账但不拦截。'
+          description: '全平台 token 预算（0 = 不限）；关闭总开关后仍记账但不拦截。'
         }
       },
       riskControl: {
-        tenantLabel: '空间',
-        tenantDesc: '选择空间后读取其生效预算（未覆盖的字段沿全局默认）。',
-        selectPlaceholder: '选择空间',
         alertEmailPlaceholder: '输入邮箱并回车，可添加多个',
-        enabled: '启用风控',
-        enabledDesc: '关闭后不做预算预检与告警（用量仍记账）。',
-        tenantHourlyTokens: '空间每小时 token 预算',
-        tenantDailyTokens: '空间每日 token 预算',
-        userHourlyTokens: '用户每小时 token 预算',
-        userDailyTokens: '用户每日 token 预算',
-        userHourlyRequests: '用户每小时请求上限',
-        userDailyRequests: '用户每日请求上限',
-        zeroHint: '0 = 不限',
-        save: '保存',
-        saved: '已保存',
-        saveFailed: '保存失败',
-        loadFailed: '加载失败',
-        saveHint: '保存后立即生效；空间未覆盖的字段继续沿全局默认。'
       },
       priorityHint: {
         disclosure: '配置来源与优先级',

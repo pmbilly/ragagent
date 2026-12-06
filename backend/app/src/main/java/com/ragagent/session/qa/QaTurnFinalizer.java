@@ -188,10 +188,12 @@ public final class QaTurnFinalizer {
             }
             return;
         }
-        if (usageRecorder != null && assistantMessage.getUsage() != null) {
-            usageRecorder.record(assistantMessage.getUsage(), "qa");
-        }
         final String content = assistantMessage.getContent();
+        if (usageRecorder != null && (assistantMessage.getUsage() != null
+                || (content != null && !content.isEmpty()))) {
+            usageRecorder.record(assistantMessage.getUsage(), "qa",
+                    content == null ? 0 : content.length());
+        }
         final String amId = IdCodec.format(assistantMessage.getId());
         final String sessionId = IdCodec.format(assistantMessage.getSessionId());
         // 纪律 #1：新虚拟线程没有 ThreadLocal——必须捕获**完整身份**（不止 tenantId）

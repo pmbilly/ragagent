@@ -318,8 +318,6 @@
 | POST | `/api/admin/v1/system/parser-engines/check` | ADMIN | `SystemController` |
 | GET | `/api/admin/v1/system/passports` | SYSTEM_ADMIN | `PassportAdminController` |
 | PUT | `/api/admin/v1/system/passports/{id}/status` | SYSTEM_ADMIN | `PassportAdminController` |
-| GET | `/api/admin/v1/system/risk-control/tenants/{id}` | SYSTEM_ADMIN | `SystemRiskControlController` |
-| PUT | `/api/admin/v1/system/risk-control/tenants/{id}` | SYSTEM_ADMIN | `SystemRiskControlController` |
 | GET | `/api/admin/v1/tenants` | PUBLIC | `TenantCatalogController` |
 | POST | `/api/admin/v1/tenants` | PUBLIC | `TenantCatalogController` |
 | GET | `/api/admin/v1/tenants/all` | VIEWER | `TenantCatalogController` |

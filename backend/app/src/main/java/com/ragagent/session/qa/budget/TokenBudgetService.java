@@ -37,7 +37,7 @@ public class TokenBudgetService {
 
     /** 交互式入口（QA / Agent / IM / embed）：租户 + 主体两维预检。 */
     public void checkInteractive(long tenantId, String promptText, int completionAllowance) {
-        RiskControlConfig config = riskControlConfig.resolve(tenantId);
+        RiskControlConfig config = riskControlConfig.resolve();
         if (!config.enabled()) {
             return;
         }
@@ -54,7 +54,7 @@ public class TokenBudgetService {
 
     /** 后台任务入口：只检查租户维度（当前用量已达上限即拒绝）。 */
     public void checkBackground(long tenantId) {
-        RiskControlConfig config = riskControlConfig.resolve(tenantId);
+        RiskControlConfig config = riskControlConfig.resolve();
         if (!config.enabled()) {
             return;
         }

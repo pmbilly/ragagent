@@ -11,7 +11,7 @@
 |---|---:|---:|---:|---|
 | **产品能力** | 6 | 1177 | 30 | 直接产生用户价值、按产品需求演进的业务能力。 |
 | **集成适配** | 5 | 725 | 19 | 对接外部系统/渠道，变更主要由第三方 API 与协议驱动。 |
-| **控制面** | 3 | 306 | 19 | 租户、身份、系统设置与审计，变更主要由安全合规驱动。 |
+| **控制面** | 3 | 303 | 18 | 租户、身份、系统设置与审计，变更主要由安全合规驱动。 |
 | **能力配置** | 2 | 90 | 5 | 模型/检索等运行时能力的配置面，本身不实现运行时。 |
 | **初始化向导** | 1 | 22 | 1 | 首次配置的编排面，只调契约端口，不承载业务规则。 |
 
@@ -30,7 +30,7 @@
 | `datasource` | 集成适配 | 173 | 2 | — | `views/knowledge/settings/DataSourceSettings.vue` |
 | `storage` | 集成适配 | 114 | 3 | — | `views/settings/StorageBackendSettings.vue` |
 | `websearch` | 集成适配 | 77 | 3 | — | `views/settings/WebSearchSettings.vue` |
-| `auth` | 控制面 | 215 | 14 | — | `views/auth · views/settings/TenantMembers.vue · views/settings/panels/PlatformAPIKeys.vue · views/settings/panels` |
+| `auth` | 控制面 | 212 | 13 | — | `views/auth · views/settings/TenantMembers.vue · views/settings/panels/PlatformAPIKeys.vue · views/settings/panels` |
 | `customer` | 控制面 | 55 | 4 | — | `views/settings（客户管理分区，C5 落地）` |
 | `audit` | 控制面 | 36 | 1 | — | `views/settings/panels/SystemAuditLog.vue` |
 | `model` | 能力配置 | 59 | 4 | — | `views/settings/ModelSettings.vue` |
@@ -54,7 +54,7 @@
 | `datasource` | `DataSourceController`、`DataSourceCredentialsController` | — |
 | `storage` | `FileProxyController`、`StorageBackendController`、`StorageEngineController` | — |
 | `websearch` | `WebSearchController`、`WebSearchProviderController`、`WebSearchProviderCredentialsController` | — |
-| `auth` | `AuthController`、`AuthOidcController`、`AuthOpenController`、`AuthSessionController`、`SystemAdminController`、`SystemController`、`SystemRiskControlController`、`TenantAPIKeyController`、`TenantAPIPrincipalController`、`TenantCatalogController`、`TenantInvitationController`、`TenantKVController`、`TenantMemberController`、`TenantOpenController` | — |
+| `auth` | `AuthController`、`AuthOidcController`、`AuthOpenController`、`AuthSessionController`、`SystemAdminController`、`SystemController`、`TenantAPIKeyController`、`TenantAPIPrincipalController`、`TenantCatalogController`、`TenantInvitationController`、`TenantKVController`、`TenantMemberController`、`TenantOpenController` | — |
 | `customer` | `CustomerAdminController`、`CustomerImBindingController`、`PassportAdminController`、`PassportOpenController` | — |
 | `audit` | `AuditLogController` | — |
 | `model` | `ModelController`、`ModelCredentialsController`、`ModelDebugController`、`ModelOllamaController` | — |

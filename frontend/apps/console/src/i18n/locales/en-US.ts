@@ -3285,24 +3285,7 @@ export default {
       modifiedAt: 'Last modified: {value}',
       tagInputPlaceholder: 'Press Enter to add an entry, e.g. example.com / *.foo.com / 10.0.0.0/8',
       riskControl: {
-        tenantLabel: 'Workspace',
-        tenantDesc: 'Pick a workspace to read its effective budgets (unoverridden fields follow global defaults).',
-        selectPlaceholder: 'Select a workspace',
         alertEmailPlaceholder: 'Enter an email and press Enter; multiple addresses supported',
-        enabled: 'Enable risk control',
-        enabledDesc: 'Off keeps usage metering but skips budget checks and alerts.',
-        tenantHourlyTokens: 'Workspace hourly token budget',
-        tenantDailyTokens: 'Workspace daily token budget',
-        userHourlyTokens: 'User hourly token budget',
-        userDailyTokens: 'User daily token budget',
-        userHourlyRequests: 'User hourly request limit',
-        userDailyRequests: 'User daily request limit',
-        zeroHint: '0 = unlimited',
-        save: 'Save',
-        saved: 'Saved',
-        saveFailed: 'Failed to save',
-        loadFailed: 'Failed to load',
-        saveHint: 'Takes effect immediately; unoverridden fields keep following global defaults.'
       },
       priorityHint: {
         disclosure: 'Configuration source and priority',
@@ -3314,7 +3297,7 @@ export default {
         risk: {
           tab: 'Platform risk control {count}',
           title: 'Platform risk control',
-          description: 'Per-workspace token budgets (0 = unlimited); with the master switch off, usage is still metered but not enforced.'
+          description: 'Platform-wide token budgets (0 = unlimited); with the master switch off, usage is still metered but not enforced.'
         },
         access: {
           tab: 'Accounts & access {count}',
@@ -3597,6 +3580,17 @@ export default {
         }
       },
       keyDescriptions: {
+        risk_control: {
+          enabled: 'Platform-wide master switch. Off keeps usage metering but skips budget checks and alerts.',
+          tenant_hourly_tokens: 'Platform hourly token budget for each workspace (0 = unlimited). Suggested starter: 10,000,000.',
+          tenant_daily_tokens: 'Platform daily token budget for each workspace (0 = unlimited). Suggested starter: 50,000,000.',
+          user_hourly_tokens: 'Hourly token budget per user/subject (0 = unlimited). Suggested starter: 1,000,000.',
+          user_daily_tokens: 'Daily token budget per user/subject (0 = unlimited). Suggested starter: 5,000,000.',
+          user_hourly_requests: 'Optional hourly request limit per user (0 = unlimited). Suggested starter: 100.',
+          user_daily_requests: 'Optional daily request limit per user (0 = unlimited). Suggested starter: 500.',
+          alert_email: 'Alert email addresses; multiple allowed. Stored only, not sent yet.',
+          alert_email_enabled: 'Alert email switch. Stored only, not sent yet.'
+        },
         auth: {
           registration_mode: 'Self-service registration mode. self_serve = anyone can register an account; invite_only = public registration is disabled and only Owners/Admins can invite. Takes effect immediately after saving, but use self_serve with care (the public internet will send spam sign-ups).',
           default_tenant_mode: 'Workspace provisioning after public registration. create_personal creates an Owner workspace; tenantless creates only the account until the user accepts an invitation or creates a workspace. Applies to new users only.',

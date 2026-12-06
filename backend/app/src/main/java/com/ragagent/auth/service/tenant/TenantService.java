@@ -88,26 +88,6 @@ public class TenantService implements TenantConfigLookup, TenantLookup {
     }
 
     @Override
-    public Object riskControlConfig(long tenantId) {
-        Tenant t = tenantRow(tenantId);
-        return t == null ? null : JsonMappers.toJavaValue(t.getRiskControlConfig());
-    }
-
-    /**
-     * 写入租户风控覆盖（平台管理面）：{@code config} 为空对象表示回到全局默认。
-     * 只写该列，不动其他配置。
-     */
-    public void updateRiskControlConfig(long tenantId, JsonNode config) {
-        Tenant tenant = tenantRow(tenantId);
-        if (tenant == null) {
-            throw new IllegalStateException("tenant not found: " + tenantId);
-        }
-        tenant.setRiskControlConfig(config);
-        tenant.setUpdatedAt(OffsetDateTime.now());
-        tenantAdmin.updateById(tenant);
-    }
-
-    @Override
     public TenantRowView tenantById(long tenantId) {
         return getTenantById(tenantId);
     }
@@ -480,7 +460,6 @@ public class TenantService implements TenantConfigLookup, TenantLookup {
         v.setChatHistoryConfig(JsonMappers.toJavaValue(t.getChatHistoryConfig()));
         v.setRetrievalConfig(JsonMappers.toJavaValue(t.getRetrievalConfig()));
         v.setMemoryConfig(JsonMappers.toJavaValue(t.getMemoryConfig()));
-        v.setRiskControlConfigValue(JsonMappers.toJavaValue(t.getRiskControlConfig()));
         v.setApiPrincipalConfigValue(t.getApiPrincipalConfig());
         v.setCreatedAt(t.getCreatedAt());
         v.setUpdatedAt(t.getUpdatedAt());
@@ -523,7 +502,6 @@ public class TenantService implements TenantConfigLookup, TenantLookup {
         t.setChatHistoryConfig(JsonMappers.toJsonNode(v.getChatHistoryConfig()));
         t.setRetrievalConfig(JsonMappers.toJsonNode(v.getRetrievalConfig()));
         t.setMemoryConfig(JsonMappers.toJsonNode(v.getMemoryConfig()));
-        t.setRiskControlConfig(JsonMappers.toJsonNode(v.riskControlConfigValue()));
         t.setApiPrincipalConfig(v.apiPrincipalConfigValue());
         t.setCreatedAt(v.getCreatedAt());
         t.setUpdatedAt(v.getUpdatedAt());
@@ -554,7 +532,6 @@ public class TenantService implements TenantConfigLookup, TenantLookup {
         v.setChatHistoryConfig(fresh.getChatHistoryConfig());
         v.setRetrievalConfig(fresh.getRetrievalConfig());
         v.setMemoryConfig(fresh.getMemoryConfig());
-        v.setRiskControlConfigValue(fresh.riskControlConfigValue());
         v.setApiPrincipalConfigValue(fresh.apiPrincipalConfigValue());
         v.setCreatedAt(fresh.getCreatedAt());
         v.setUpdatedAt(fresh.getUpdatedAt());

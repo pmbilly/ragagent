@@ -135,10 +135,9 @@ final class RemoteApiStreamParser {
      * <ol>
      *   <li>tool_calls delta → {@link #processToolCallsDelta}（可能产出 tool_call / thinking）；</li>
      *   <li>reasoning 分片 → thinking{content, done=false}；</li>
-     *   <li>answer 分片 → 先 {@code thinkingEmitter.finish()} 补 thinking-done，再发 answer；</li>
-     *   <li>isDone 且有 toolCalls → 再发一条空 answer{Done:true, ToolCalls}；</li>
-     *   <li>isDone → 兜底 {@code thinkingEmitter.finish()}；</li>
-     *   <li>isDone 且空内容、无工具 → 兜底 answer{Done:true}（保证 finish_reason 不丢）。</li>
+     *   <li>answer 分片 → 先 {@code thinkingEmitter.finish()} 补 thinking-done，再发 answer（done=false）；</li>
+     *   <li>isDone → 兜底 {@code thinkingEmitter.finish()}；终态 done 由
+     *       {@link #terminalResponse} 在 EOF / {@code [DONE]} 统一发出，保证带 usage。</li>
      * </ol>
      */
     void processStreamDelta(JsonNode choice, OpenAiStreamState state,
@@ -181,30 +180,19 @@ final class RemoteApiStreamParser {
                                 + "thinking_seen={}, elapsed_ms={})",
                         content.length(), state.firstToolCallSeen, state.firstReasoningSeen, state.elapsedMs());
             }
-            // 先补 thinking-done，再发首个答案分片
+            // 先补 thinking-done，再发答案分片。finish_reason 分片只标记内容结束，
+            // 终态 done 留给 terminalResponse：OpenAI 兼容协议的 usage 在 finish_reason
+            // 之后的单独分片里，提前发 done 会让消费方在 usage 到达前收流。
             state.thinking.finish(streamChan);
-            StreamResponse answer = StreamResponse.of(ResponseType.ANSWER, content, isDone);
+            StreamResponse answer = StreamResponse.of(ResponseType.ANSWER, content, false);
             answer.setToolCalls(state.buildOrderedToolCalls());
             answer.setFinishReason(finishReason);
             streamChan.put(answer);
         }
 
-        if (isDone && !state.toolCallMap.isEmpty()) {
-            StreamResponse withTools = StreamResponse.of(ResponseType.ANSWER, "", true);
-            withTools.setToolCalls(state.buildOrderedToolCalls());
-            withTools.setFinishReason(finishReason);
-            streamChan.put(withTools);
-        }
-
         // 流在没有答案内容的情况下结束（只产出了 reasoning）时，也要补 thinking-done
         if (isDone) {
             state.thinking.finish(streamChan);
-        }
-
-        if (isDone && content.isEmpty() && state.toolCallMap.isEmpty()) {
-            StreamResponse fallback = StreamResponse.of(ResponseType.ANSWER, "", true);
-            fallback.setFinishReason(finishReason);
-            streamChan.put(fallback);
         }
     }
 

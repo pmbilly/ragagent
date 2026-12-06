@@ -260,22 +260,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/system/risk-control/tenants/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get"];
-        put: operations["update_1"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/v1/system/passports/{id}/status": {
         parameters: {
             query?: never;
@@ -347,8 +331,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_1"];
-        put: operations["update_2"];
+        get: operations["get"];
+        put: operations["update_1"];
         post?: never;
         delete: operations["delete_1"];
         options?: never;
@@ -363,8 +347,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_2"];
-        put: operations["update_3"];
+        get: operations["get_1"];
+        put: operations["update_2"];
         post?: never;
         delete: operations["delete_2"];
         options?: never;
@@ -972,7 +956,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_4"];
+        put: operations["update_3"];
         post?: never;
         delete: operations["delete_3"];
         options?: never;
@@ -988,7 +972,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_5"];
+        put: operations["update_4"];
         post?: never;
         delete: operations["delete_4"];
         options?: never;
@@ -1003,8 +987,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_3"];
-        put: operations["update_6"];
+        get: operations["get_2"];
+        put: operations["update_5"];
         post?: never;
         delete: operations["delete_5"];
         options?: never;
@@ -1019,8 +1003,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_4"];
-        put: operations["update_7"];
+        get: operations["get_3"];
+        put: operations["update_6"];
         post?: never;
         delete: operations["delete_6"];
         options?: never;
@@ -1100,7 +1084,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["detail"];
-        put: operations["update_8"];
+        put: operations["update_7"];
         post?: never;
         delete: operations["delete_7"];
         options?: never;
@@ -1163,8 +1147,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_5"];
-        put: operations["update_9"];
+        get: operations["get_4"];
+        put: operations["update_8"];
         post?: never;
         delete: operations["delete_8"];
         options?: never;
@@ -1179,8 +1163,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_6"];
-        put: operations["update_10"];
+        get: operations["get_5"];
+        put: operations["update_9"];
         post?: never;
         delete: operations["delete_9"];
         options?: never;
@@ -2347,7 +2331,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_7"];
+        get: operations["get_6"];
         put?: never;
         post: operations["ensure"];
         delete?: never;
@@ -5131,7 +5115,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_8"];
+        get: operations["get_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5211,7 +5195,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_9"];
+        get: operations["get_8"];
         put?: never;
         post?: never;
         delete: operations["delete_12"];
@@ -5227,7 +5211,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_10"];
+        get: operations["get_9"];
         put?: never;
         post?: never;
         delete: operations["delete_13"];
@@ -7394,36 +7378,6 @@ export interface components {
             expiresAt?: string;
             /** Format: date-time */
             createdAt?: string;
-        };
-        RiskControlConfigRequest: {
-            enabled?: boolean;
-            /** Format: int64 */
-            tenantHourlyTokens?: number;
-            /** Format: int64 */
-            tenantDailyTokens?: number;
-            /** Format: int64 */
-            userHourlyTokens?: number;
-            /** Format: int64 */
-            userDailyTokens?: number;
-            /** Format: int64 */
-            userHourlyRequests?: number;
-            /** Format: int64 */
-            userDailyRequests?: number;
-        };
-        RiskControlConfigView: {
-            enabled?: boolean;
-            /** Format: int64 */
-            tenantHourlyTokens?: number;
-            /** Format: int64 */
-            tenantDailyTokens?: number;
-            /** Format: int64 */
-            userHourlyTokens?: number;
-            /** Format: int64 */
-            userDailyTokens?: number;
-            /** Format: int64 */
-            userHourlyRequests?: number;
-            /** Format: int64 */
-            userDailyRequests?: number;
         };
         PassportStatusRequest: {
             status?: string;
@@ -10144,7 +10098,6 @@ export interface components {
             /** Format: date-time */
             deletedAt?: string;
             apiPrincipalConfigValue?: components["schemas"]["APIPrincipalConfig"];
-            riskControlConfigValue?: unknown;
         };
         TenantSearchResponse: {
             items?: components["schemas"]["TenantRowView"][];
@@ -11699,54 +11652,6 @@ export interface operations {
             };
         };
     };
-    get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RiskControlConfigView"];
-                };
-            };
-        };
-    };
-    update_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["RiskControlConfigRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RiskControlConfigView"];
-                };
-            };
-        };
-    };
     setStatus: {
         parameters: {
             query?: never;
@@ -11887,7 +11792,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get: {
         parameters: {
             query?: never;
             header?: never;
@@ -11909,7 +11814,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -11957,7 +11862,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -11979,7 +11884,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -13663,7 +13568,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -13711,7 +13616,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -13759,7 +13664,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -13781,7 +13686,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -13829,7 +13734,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -13851,7 +13756,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -14113,7 +14018,7 @@ export interface operations {
             };
         };
     };
-    update_8: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -14287,7 +14192,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -14309,7 +14214,7 @@ export interface operations {
             };
         };
     };
-    update_9: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -14357,7 +14262,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -14379,7 +14284,7 @@ export interface operations {
             };
         };
     };
-    update_10: {
+    update_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -16587,7 +16492,7 @@ export interface operations {
             };
         };
     };
-    get_7: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -21496,7 +21401,7 @@ export interface operations {
             };
         };
     };
-    get_8: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -21606,7 +21511,7 @@ export interface operations {
             };
         };
     };
-    get_9: {
+    get_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -21652,7 +21557,7 @@ export interface operations {
             };
         };
     };
-    get_10: {
+    get_9: {
         parameters: {
             query?: never;
             header?: never;
