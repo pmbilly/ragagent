@@ -85,8 +85,8 @@ test('宿主遮罩转圈用渠道主色，切会话骨架期不显示光晕', ()
   assert.match(core, /emit\('history-loading', loading\)/)
   assert.match(view, /@history-loading="\(loading: boolean\) => emit\('history-loading', loading\)"/)
   assert.match(page, /@history-loading="chatLoadingHistory = \$event"/)
-  // 点击切换的瞬间就要收起光晕，不等 core 回报
-  assert.match(page, /chatLoadingHistory\.value = true\s*\n\s*selectSession\(item\.id, item\.sig\)/)
+  // 旧内容退场后才切换，切换开始时立即收起光晕（不等 core 回报）
+  assert.match(page, /runChatSwitch\(\(\) => \{[\s\S]{0,240}chatLoadingHistory\.value = true[\s\S]{0,120}selectSession\(item\.id, item\.sig\)/)
 })
 
 test('欢迎骨架的头部不画头像/名称（判断在组件内，不依赖父级隐藏）', () => {

@@ -67,47 +67,50 @@
         </div>
         </Transition>
 
-        <div
-          v-for="(session, index) in messagesList"
-          :key="(session.id as string) || `${session.role}-${session.createdAt}-${index}`"
-          class="msg-item-wrapper"
-        >
-          <MessageTimestamp
-            v-if="shouldShowConversationTimestamp(messagesList, index)"
-            :value="session.createdAt"
-          />
-          <div v-if="session.role === 'user'" class="message-row">
-            <EmbedUserMessage
-              :content="String(session.content || '')"
-              :mentionedItems="asUnknownArray(session.mentionedItems)"
-              :images="asEmbedImages(session.images)"
-              :attachments="asEmbedAttachments(session.attachments)"
-              :embeddedMode="true"
-              :embed-channel-id="channelId"
-              :embed-token="token"
+        <!-- 消息列表整体淡入：历史返回后从骨架换成真实消息时不再硬切 -->
+        <div v-if="messagesList.length > 0" class="embed-chat__list">
+          <div
+            v-for="(session, index) in messagesList"
+            :key="(session.id as string) || `${session.role}-${session.createdAt}-${index}`"
+            class="msg-item-wrapper"
+          >
+            <MessageTimestamp
+              v-if="shouldShowConversationTimestamp(messagesList, index)"
+              :value="session.createdAt"
             />
-          </div>
-          <div v-if="session.role === 'assistant' && shouldRenderAssistantMessage(session)" class="message-row">
-            <EmbedBotMessage
-              :content="String(session.content || '')"
-              :session="session"
-              :session-id="sessionId"
-              :user-query="getUserQuery(index)"
-              :show-thinking="showThinking"
-              :embedded-mode="true"
-              :embed-channel-id="channelId"
-              :embed-token="token"
-              :embed-session-sig="sessionSig"
-              :embed-visitor-id="visitorId"
-            />
-            <FollowUpSuggestions v-if="!session.suggestionsDismissed"
-              :suggestion-set="session.suggestionSet as any"
-              :loading="Boolean(session.suggestionLoading)"
-              :allow-regenerate="Boolean((session.suggestionSet as any)?.allowRegenerate)"
-              @select="(item) => handleFollowUpSelect(session, item)"
-              @regenerate="loadFollowUpSuggestions(session, true, true)"
-              @impression="(set) => recordFollowUpEvent(set, 'impression')"
-              @dismiss="(set) => dismissFollowUps(session, set)" />
+            <div v-if="session.role === 'user'" class="message-row">
+              <EmbedUserMessage
+                :content="String(session.content || '')"
+                :mentionedItems="asUnknownArray(session.mentionedItems)"
+                :images="asEmbedImages(session.images)"
+                :attachments="asEmbedAttachments(session.attachments)"
+                :embeddedMode="true"
+                :embed-channel-id="channelId"
+                :embed-token="token"
+              />
+            </div>
+            <div v-if="session.role === 'assistant' && shouldRenderAssistantMessage(session)" class="message-row">
+              <EmbedBotMessage
+                :content="String(session.content || '')"
+                :session="session"
+                :session-id="sessionId"
+                :user-query="getUserQuery(index)"
+                :show-thinking="showThinking"
+                :embedded-mode="true"
+                :embed-channel-id="channelId"
+                :embed-token="token"
+                :embed-session-sig="sessionSig"
+                :embed-visitor-id="visitorId"
+              />
+              <FollowUpSuggestions v-if="!session.suggestionsDismissed"
+                :suggestion-set="session.suggestionSet as any"
+                :loading="Boolean(session.suggestionLoading)"
+                :allow-regenerate="Boolean((session.suggestionSet as any)?.allowRegenerate)"
+                @select="(item) => handleFollowUpSelect(session, item)"
+                @regenerate="loadFollowUpSuggestions(session, true, true)"
+                @impression="(set) => recordFollowUpEvent(set, 'impression')"
+                @dismiss="(set) => dismissFollowUps(session, set)" />
+            </div>
           </div>
         </div>
 
@@ -604,6 +607,26 @@ watch(
   position: relative;
 }
 
+// 消息列表整体淡入：历史返回后从骨架换成真实消息时不再硬切
+.embed-chat__list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: embed-list-in 0.16s ease-out both;
+}
+
+@keyframes embed-list-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .embed-intro {
   display: flex;
   flex-direction: column;
@@ -780,6 +803,10 @@ watch(
 
 @media (prefers-reduced-motion: reduce) {
   .embed-chat__typing-spinner {
+    animation: none;
+  }
+
+  .embed-chat__list {
     animation: none;
   }
 }

@@ -81,7 +81,7 @@
 
       <!-- 聊天主体是异步分块：骨架做成覆盖层，等核心报告就绪后才淡出，
            避免「骨架卸载 → 内容挂载」之间出现白屏帧 -->
-      <div class="embed-chat-wrap">
+      <div class="embed-chat-wrap" :class="{ 'embed-chat-wrap--leaving': chatSwitching }">
       <Suspense>
         <EmbedChatView
           :session-id="sessionId"
@@ -214,6 +214,32 @@ const heroHeader = computed(() => {
 
 const chatBooted = ref(false)
 
+/**
+ * 切会话 / 新开会话的退场：旧对话先淡出 120ms，再换 session，
+ * 避免消息被瞬间清空造成的硬切。减少动效或环境不支持时直接切换。
+ */
+const chatSwitching = ref(false)
+let chatSwitchTimer: number | null = null
+
+const prefersReducedMotion = () => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+const runChatSwitch = (apply: () => void) => {
+  if (chatSwitching.value) return
+  if (prefersReducedMotion()) {
+    apply()
+    return
+  }
+  chatSwitching.value = true
+  chatSwitchTimer = window.setTimeout(() => {
+    chatSwitchTimer = null
+    apply()
+    chatSwitching.value = false
+  }, 120)
+}
+
 // 一旦撤过骨架就不再回退：推荐问题/历史加载的 pending 会短暂反复，
 // 直接跟随会看到骨架「淡出→又出现」的抖动。
 const markBooted = (ready: boolean) => {
@@ -272,7 +298,10 @@ watchEffect(() => {
   )
 })
 
-onUnmounted(() => setDefaultProtectedFileAccess(null))
+onUnmounted(() => {
+  setDefaultProtectedFileAccess(null)
+  if (chatSwitchTimer) window.clearTimeout(chatSwitchTimer)
+})
 
 // 错误态下的一键重试：整页重载，重新走宿主握手与配置拉取（widget iframe 内
 // 宿主会再次 provideToken）。
@@ -282,9 +311,11 @@ const handleReload = () => {
 
 const handleNewChat = () => {
   // 懒创建：无消息时按钮本就禁用；有消息才回到"未创建"空白态（首条消息才落库）。
-  if (!chatHasMessages.value) return
-  sessionTitle.value = ''
-  startNewSession()
+  if (!chatHasMessages.value || chatSwitching.value) return
+  runChatSwitch(() => {
+    sessionTitle.value = ''
+    startNewSession()
+  })
 }
 
 // ── 历史会话抽屉 ──────────────────────────────────────────────
@@ -320,12 +351,15 @@ const openHistory = () => {
 }
 
 const applySelectSession = (item: EmbedVisitorSessionSummary) => {
+  if (chatSwitching.value) return
   historyOpen.value = false
   switchConfirmVisible.value = false
   pendingSession = null
-  // 立刻收起光晕：等 core 上报 historyLoading 会有 1~2 帧的空窗
-  chatLoadingHistory.value = true
-  selectSession(item.id, item.sig)
+  runChatSwitch(() => {
+    // 切换开始时收起光晕：等 core 上报 historyLoading 会有 1~2 帧的空窗
+    chatLoadingHistory.value = true
+    selectSession(item.id, item.sig)
+  })
 }
 
 const handleSelectSession = (item: EmbedVisitorSessionSummary) => {
@@ -571,6 +605,26 @@ watch(headerTitle, (title) => {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  /* 切会话 / 新开会话：新内容入场 160ms，退场由下面的 --leaving 缩短到 120ms */
+  transition: opacity 0.16s ease-out, transform 0.16s ease-out;
+}
+
+.embed-chat-wrap--leaving {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition-duration: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .embed-chat-wrap {
+    transition: none;
+  }
+
+  .embed-chat-wrap--leaving {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .embed-boot-overlay {
