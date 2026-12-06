@@ -545,7 +545,11 @@ function referrerParentOrigin(): string {
   if (window.parent === window) return ''
   try {
     if (document.referrer) {
-      return new URL(document.referrer).origin
+      const origin = new URL(document.referrer).origin
+      // A reload of the iframe itself (dev HMR reconnect, the embed's retry
+      // button) sets the referrer to our own URL: that is not the host, so
+      // ignore it and learn the parent from the first host message instead.
+      if (origin !== window.location.origin) return origin
     }
   } catch {
     // ignore malformed referrer
@@ -553,7 +557,7 @@ function referrerParentOrigin(): string {
   return ''
 }
 
-/** Best-known parent origin: verified handshake first, then referrer. */
+/** Outbound target hint: verified handshake first, then referrer. */
 function knownParentOrigin(): string {
   return verifiedParentOrigin || referrerParentOrigin()
 }
@@ -563,13 +567,13 @@ function isTrustedParentMessage(event: MessageEvent): boolean {
   if (event.source !== window.parent) return false
   if (!event.data || event.data.source !== EMBED_HOST_SOURCE) return false
   if (typeof event.origin !== 'string' || event.origin === 'null') return false
-  const expected = knownParentOrigin()
-  if (expected) {
-    if (event.origin !== expected) return false
-  } else {
-    // First trusted handshake with no referrer hint: pin to this origin.
-    verifiedParentOrigin = event.origin
-  }
+  // The referrer is only an outbound targeting hint, never an inbound trust
+  // input: after a self-reload it points at our own origin, and treating it as
+  // the host would reject every token the real host sends (the widget then
+  // stays on its skeleton forever).
+  if (verifiedParentOrigin) return event.origin === verifiedParentOrigin
+  // First trusted message from the parent window: pin its origin.
+  verifiedParentOrigin = event.origin
   return true
 }
 
