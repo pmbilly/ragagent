@@ -43,7 +43,7 @@
       <div v-else-if="filtered.length === 0" class="empty-state">
         <t-empty :title="t('customerAdmin.emptyShort')">
           <template #image>
-            <NoDataIllustration :width="80" />
+            <img :src="noDataImage" alt="" class="empty-state-image" />
           </template>
         </t-empty>
       </div>
@@ -89,7 +89,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MessagePlugin } from 'tdesign-vue-next'
-import NoDataIllustration from '@/components/NoDataIllustration.vue'
+import noDataImage from '@/assets/img/no-data.svg'
 import {
   listCustomers,
   updateCustomer,
@@ -382,6 +382,17 @@ watch([page, pageSize, statusFilter], () => {
   align-items: center;
   gap: 8px;
   padding: 20px 0 8px;
+}
+
+.empty-state-image {
+  display: block;
+  width: 80px;
+  height: auto;
+}
+
+// 插画是近白填充：深色主题下反相并提亮，得到深底 + 可见轮廓。
+:root[theme-mode='dark'] .empty-state-image {
+  filter: invert(1) brightness(2);
 }
 
 .empty-state {
