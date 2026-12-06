@@ -70,6 +70,12 @@ class QaQueueTest {
         q.enqueue(new QaQueue.QaRequest("u1", IncomingMessage.of("wecom", "u1", "a")));
         q.enqueue(new QaQueue.QaRequest("u2", IncomingMessage.of("wecom", "u2", "b")));
         assertTrue(done.await(5, TimeUnit.SECONDS), "两个请求都应被处理");
+        // totalProcessed 在处理器返回后才累加：stop 抢在它前面会读到 1。
+        // 等指标落定（上限 5 秒）再停，避免与 worker 中断竞态。
+        long deadline = System.currentTimeMillis() + 5000;
+        while (q.metrics().totalProcessed() < 2 && System.currentTimeMillis() < deadline) {
+            Thread.sleep(10);
+        }
         q.stop();
         assertEquals(2, q.metrics().totalProcessed());
     }
