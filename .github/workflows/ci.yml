@@ -1,8 +1,6 @@
-# CI 起步三样：build / test / Spotless（docs/internal/HANDOFF.md §8）。
-# backend job：构建并启动 PGroonga + pgvector 真库，按版本顺序灌迁移，跑 mvn -B verify
-#   （包级架构规则与 64 项守卫由 app 的 process-test-classes 统一触发）与冒烟。
-# 真实驱动 IT（Milvus / Elasticsearch，-Pit + Testcontainers）不设 CI job，本地按需执行，
-#   命令见 docs/24-测试体系与质量门禁.md §24.7。
+# CI：后端 build / test / Spotless + 服务端镜像构建 + 前端 type-check / test / build + 真实 PG 租户隔离 IT。
+# backend job 起真 PG（pgvector + PGroonga），按序灌迁移后跑 mvn -B verify 与启动冒烟。
+# Milvus / Elasticsearch 的 IT（-Pit + Testcontainers）不设 job，命令见 docs/24-测试体系与质量门禁.md §24.7。
 name: CI
 
 on:
@@ -12,7 +10,6 @@ on:
 
 # action 版本按本仓惯例浮动大版本（checkout / setup-java / setup-node）。
 # runner 固定 ubuntu-24.04：嵌入式 redis-server 在 Ubuntu 26 上启动即被杀。
-
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -25,7 +22,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # spotless ratchetFrom('seed') 需要基线 tag 可达
-      # services 不支持先构建镜像；先由唯一 Dockerfile 构建，再以服务容器同口径起库。
+      # services 不支持先构建镜像：先构建唯一 Dockerfile，再以同口径起库。
       - name: 构建并启动 PostgreSQL（pgvector + PGroonga）
         run: |
           docker build -t ragagent/postgres:17-pgvector-pgroonga deploy/db
@@ -48,10 +45,9 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      # 嵌入式 Redis 依赖 `redis-server` 在 PATH 上（common 的 EmbeddedRedis 夹具会自己起实例）。
-      # ubuntu-latest 不带它 ⇒ 4 个 Redis 测试被 assumeTrue **静默跳过**（B170 实测：本地收窄 PATH
-      # 复现出同样的 4 skipped，而 CI 只报 '4 skipped' 看不出丢了什么覆盖）。与 B158「CI 起真 PG」同一精神。
-      - name: 装 redis-server（让 Redis 测试在 CI 真跑，不再静默跳过）
+      # 嵌入式 Redis 依赖 PATH 上的 redis-server（common 的 EmbeddedRedis 夹具会自己起实例）。
+      # 缺失时相关用例被 assumeTrue 静默跳过，job 只报 skipped 看不出丢了覆盖。
+      - name: 装 redis-server（让 Redis 测试真跑，不再静默跳过）
         run: sudo apt-get update -qq && sudo apt-get install -y -qq redis-server
       - name: 灌迁移（全新库守卫：versioned 下全部迁移必须按序灌进空 PGroonga 库）
         env:
@@ -61,32 +57,29 @@ jobs:
             echo "applying $f"
             psql -h localhost -p 15432 -U postgres -d RagAgent -v ON_ERROR_STOP=1 -q -f "$f"
           done
-      # 库已由上面的 psql 按 versioned 灌完，但没有 flyway_schema_history。应用启动时
-      # baseline-on-migrate 默认从 V1 打点，会把 V2 重放到已是 bigint 的列上（其 varchar
-      # 预检 `owner_id !~ '^[0-9]+$'` 直接报错，进程 7 秒内退出）。baseline 落在头部版本
-      # ⇒ Flyway 只打点、不重放；新迁移落盘后这里自动跟进，无需手改。
-      - name: 迁移头版本（供冒烟 baseline，仅打点不重放）
+      # 上一步用 psql 灌完迁移，不产生 flyway_schema_history。baseline-on-migrate 默认从 V1
+      # 打点并重放 V2，而 V2 的 varchar 预检对已是 bigint 的列报错。baseline 置于头部版本
+      # ⇒ Flyway 只打点、不重放；新迁移落盘后这里自动跟进。
+      - name: 迁移头版本（供冒烟 baseline）
         run: |
           head="$(basename "$(printf '%s\n' migrations/versioned/V*.sql | sort -V | tail -1)" | sed -E 's/^V([0-9]+)__.*$/\1/')"
           echo "迁移头版本：V$head"
           echo "SPRING_FLYWAY_BASELINE_VERSION=$head" >> "$GITHUB_ENV"
       - name: Spotless check（ratchet 自 seed，仅检查触碰过的文件）
         run: mvn -B spotless:check
-      - name: Build & test（PG 走默认 localhost:15432 + dev 同口令 ⇒ 两个录测试真跑）
-        # `tee` 落盘 + pipefail 保退出码 ⇒ 失败时下面的注解步能把关键行变成注解（公开 API 可读 ✓）
+      - name: Build & test（PG 走默认 localhost:15432 + dev 同口令 ⇒ 录制类测试真跑）
+        # tee 落盘 + pipefail 保退出码；失败时由注解步把关键行变成 ::error（公开 API 可读）。
         run: set -o pipefail; mvn -B verify 2>&1 | tee /tmp/build.log
 
       - name: 启动冒烟（真实 jar：/health 200 + Scalar/API 文档默认 404）
         run: bash scripts/dev/ci-smoke.sh
 
-      # B175：构建失败也自证 —— 日志要鉴权才看得到 ✗，这里把关键行（Failed to execute goal / OOM / 测试失败 …）
-      # 变成 ::error 注解 ⇒ job 页与公开 API 都能读 ✓。
+      # 日志需鉴权才能看：失败时把关键行（Failed to execute goal / OOM / 测试失败 等）转成 ::error 注解。
       - name: 构建日志关键行（失败时把"为什么红"变成注解）
         if: failure()
         run: python3 scripts/dev/ci-log-annotate.py /tmp/build.log
 
-      # B171：失败/跳过都摆上台面 —— 失败用例名 + 首行消息、**跳过用例名 + 原因**（跳过 = 覆盖没跑）。
-      # 在 Actions 里还会发 ::error/::notice 注解 ⇒ 可用公开 API 读（无需人肉捞日志）。
+      # 失败用例名 + 首行消息、跳过用例名 + 原因（跳过 = 覆盖没跑）都摆上台面，注解走公开 API。
       - name: 测试汇总（失败与跳过清单；失败时也跑）
         if: always()
         run: python3 scripts/dev/test-summary.py
@@ -94,22 +87,18 @@ jobs:
   docker:
     name: 服务端镜像构建（Dockerfile 防腐化）
     runs-on: ubuntu-24.04
-    # 本 job 的由来（B212）：Dockerfile 长期只存在于仓库、不进任何 job ⇒ 里面写着**已裁撤的
-    # `:server` 模块名**、漏拷三个模块与 proto 源目录，`docker build` 必然失败却没人知道。
-    # 路径腐化只能靠"真构建一次"发现，文本扫描扫不出来。
+    # 只验能构建，不起容器：起容器要挂 PG/Redis，应用层行为由 backend job 覆盖。
     steps:
       - uses: actions/checkout@v7
-      # 只验"能构建"，不起容器（起容器要挂 PG/Redis 服务容器，成本远大于收益；
-      # 应用层行为由 backend job 在真 PG 上覆盖）。
-      # 提速空间（未取）：换 `docker/build-push-action` + `cache-from: type=gha` 可复用依赖层。
+      # 提速空间（未取）：换 docker/build-push-action + cache-from: type=gha 可复用依赖层。
       - name: 构建镜像
         run: >-
           docker build
           --build-arg VERSION=${GITHUB_SHA::7}
           --build-arg BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           -t ragagent-server:ci .
-      # 构建能过 ≠ 镜像能启动：Flyway 的 `filesystem:./build/generated-migrations` 是**相对工作目录**
-      # 的路径，漏落地则全新容器静默无 schema（classpath 位置是空的，不报错，直到第一条查询才炸）。
+      # 构建过 ≠ 能启动：Flyway 的 filesystem:./build/generated-migrations 是相对工作目录的路径，
+      # 漏落地则全新容器静默无 schema（classpath 位置是空的，直到第一条查询才炸）。
       - name: 自检：迁移目录随镜像落地（Flyway filesystem 路径）
         run: >
           docker run --rm --entrypoint sh ragagent-server:ci -c
@@ -161,8 +150,8 @@ jobs:
           test "$n" -ge 1
       - name: 构建 PostgreSQL 测试镜像（pgvector + PGroonga）
         run: docker build -t ragagent/postgres:17-pgvector-pgroonga deploy/db
-      # -Pit verify 先跑 app 全量单测，其中 Postgres* 单测直连 localhost:15432（库不可达即失败，
-      # 不 assumeTrue 跳过）；本 job 原先只有 Testcontainers 的随机端口容器 ⇒ 必须显式起这个库。
+      # 单测里的 Postgres* 直连 localhost:15432（不可达即失败，不 assumeTrue 跳过）；
+      # Testcontainers 用的是另一套随机端口容器。
       - name: 启动 PostgreSQL（单测直连 localhost:15432）
         run: |
           docker run -d --name ragagent-postgres-it \

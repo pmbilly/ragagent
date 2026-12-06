@@ -43,6 +43,8 @@ echo "==> smoke: $(basename "$JAR") on :$PORT"
     if [[ -n "${SPRING_FLYWAY_BASELINE_VERSION:-}" ]]; then
         export SPRING_FLYWAY_BASELINE_VERSION
     fi
+    # exec 让 java 顶替子 shell：$! 即 java 本身，cleanup 才能终止它；
+    # 不 exec 则只杀壳，java 变孤儿并继续占住端口。
     SERVER_PORT="$PORT" \
     DB_HOST="${DB_HOST:-localhost}" \
     DB_PORT="${DB_PORT:-15432}" \
@@ -59,7 +61,7 @@ echo "==> smoke: $(basename "$JAR") on :$PORT"
     DOCREADER_ADDR="${DOCREADER_ADDR:-}" \
     CAPABILITY_REPORT_ENABLED=false \
     SPRINGDOC_ENABLED=false \
-    java -jar "$JAR"
+    exec java -jar "$JAR"
 ) >"$LOG" 2>&1 &
 PID=$!
 
