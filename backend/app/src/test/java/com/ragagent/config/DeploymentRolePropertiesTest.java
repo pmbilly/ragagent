@@ -62,6 +62,22 @@ class DeploymentRolePropertiesTest {
         assertThat(env.getProperty(SERVER_KEY)).isEqualTo("false");
     }
 
+    @Test
+    @DisplayName("outbox 租约默认 30 分钟，且可被 RAGAGENT_OUTBOX_LEASE_MINUTES 覆盖")
+    void outboxLeaseIsConfigurable() throws IOException {
+        assertThat(mainConfigEnvironment(null, null)
+                .getProperty("ragagent.outbox.dispatch-lease-minutes"))
+                .as("键名写错会让运维覆盖静默失效")
+                .isEqualTo("30");
+
+        StandardEnvironment overridden = mainConfigEnvironment(null, null);
+        overridden.getPropertySources().addFirst(
+                new MapPropertySource("test-env-lease",
+                        Map.of("RAGAGENT_OUTBOX_LEASE_MINUTES", "45")));
+        assertThat(overridden.getProperty("ragagent.outbox.dispatch-lease-minutes"))
+                .isEqualTo("45");
+    }
+
     /** 装载主配置；可选注入新名/旧名两个环境变量。 */
     private StandardEnvironment mainConfigEnvironment(String workerEnabled, String legacyWorkerEnabled)
             throws IOException {

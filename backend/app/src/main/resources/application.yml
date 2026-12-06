@@ -78,6 +78,10 @@ ragagent:
   # 只有两个角色都指向同一库、同一 data-files 卷时才能拆；见 deploy/docker-compose.worker.yml。
   # JOBRUNR_WORKER_ENABLED 是旧名，作为回落保留，二者等价。
   worker-enabled: ${RAGAGENT_WORKER_ENABLED:${JOBRUNR_WORKER_ENABLED:true}}
+  outbox:
+    # 领取租约（分钟）：超时未收口的 dispatched 行会被回收重投。必须大于单任务 P99，
+    # 否则健康任务被误回收、与仍在跑的原任务并发，反而重复干活。
+    dispatch-lease-minutes: ${RAGAGENT_OUTBOX_LEASE_MINUTES:30}
   # 受控 SQL（DatabaseQueryTool）专用只读账号；由部署侧创建/授权后启用。
   # D3：生产缺 ragagent_tool 账号时 fail-closed；只有显式 allow-main-fallback=true
   # （本地开发）才回退主 DataSource，且仍受 READ ONLY + queryTimeout 保护。

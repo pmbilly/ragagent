@@ -4,7 +4,6 @@ import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.framework.task.JobOutboxRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +15,7 @@ import org.jobrunr.scheduling.JobRequestScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -43,16 +43,18 @@ public class JobOutboxRelay {
     private static final int BATCH = 100;
     private static final int MAX_ATTEMPTS = 5;
 
-    /**
-     * 领取租约：超过该时长仍停在 dispatched 且未 sent 的行视为中继崩溃，退回 pending 重投。
-     *
-     * <p>必须大于单任务 P99（文档入库可能几分钟），否则健康任务被误回收、反而制造重复；
-     * 代价是崩溃后最长一个租约周期才补投。</p>
-     */
-    private static final Duration DISPATCH_LEASE = Duration.ofMinutes(15);
-
     private final JobOutboxRepository repository;
     private final ObjectProvider<JobRequestScheduler> schedulerProvider;
+
+    /**
+     * 领取租约（分钟）：超过该时长仍停在 dispatched 且未 sent 的行视为中继崩溃，退回 pending 重投。
+     *
+     * <p>必须大于单任务 P99——否则健康任务被误回收，回收出来的副本会与仍在跑的原任务并发，
+     * 反而制造重复（{@code isSent} 前置只拦得住"已收口"的重复）。大文档入库/整库 wiki 生成
+     * 动辄十几分钟，故默认 30 分钟；代价是崩溃后最长一个租约周期才补投。</p>
+     */
+    private final int dispatchLeaseMinutes;
+
     private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread thread = new Thread(r, "job-outbox-relay");
         thread.setDaemon(true);
@@ -60,9 +62,11 @@ public class JobOutboxRelay {
     });
 
     public JobOutboxRelay(JobOutboxRepository repository,
-                          ObjectProvider<JobRequestScheduler> schedulerProvider) {
+                          ObjectProvider<JobRequestScheduler> schedulerProvider,
+                          @Value("${ragagent.outbox.dispatch-lease-minutes:30}") int dispatchLeaseMinutes) {
         this.repository = repository;
         this.schedulerProvider = schedulerProvider;
+        this.dispatchLeaseMinutes = dispatchLeaseMinutes;
     }
 
     @PostConstruct
@@ -84,7 +88,7 @@ public class JobOutboxRelay {
         try {
             TenantSystemScope.run("job-outbox-relay", () -> {
                 int reclaimed = repository.reclaimExpired(
-                        OffsetDateTime.now().minus(DISPATCH_LEASE));
+                        OffsetDateTime.now().minusMinutes(dispatchLeaseMinutes));
                 if (reclaimed > 0) {
                     log.warn("outbox reclaimed {} expired dispatch leases", reclaimed);
                 }

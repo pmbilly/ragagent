@@ -31,7 +31,7 @@
 
 - **V12** `job_outbox.dispatched_at` + 部分索引 `(dispatched_at) WHERE status='dispatched'`；`TestSchema` 同步（否则 `check-schema-parity` 红）。
 - **仓储**：`pending(limit)` → `claim(limit)`（`UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED) RETURNING ...`，一条语句完成"选中 + 置 dispatched + 写租约"）；新增 `reclaimExpired(cutoff)`（有预算回 pending / 预算耗尽转 dead，均清租约）与 `isSent(id)`；删除 `markDispatched`（被 claim 吸收）。
-- **relay**：每轮 `reclaimExpired(now-15min) → claim(100) → enqueue`；成功路径不再改状态，收口仍由 handler 的 `markSent` 完成；enqueue 失败照旧 `markFailed`。
+- **relay**：每轮 `reclaimExpired(now - 租约) → claim(100) → enqueue`；租约 `RAGAGENT_OUTBOX_LEASE_MINUTES`（默认 30，必须大于单任务 P99，否则健康任务被误回收成并发重复）；成功路径不再改状态，收口仍由 handler 的 `markSent` 完成；enqueue 失败照旧 `markFailed`。
 - **handler**：`run` 开头 `isSent` 前置——租约回收重投已收口的行时直接跳过，不重复跑业务。
 - **测试**：`OutboxClaimSqlGuardTest`（语句必须带行锁 + SKIP LOCKED + 同时置 dispatched/租约）、`OutboxJobRequestHandlerTest` 新增重复投递跳过 1 条、`JobOutboxExecutionIT` 新增 3 条（并发 claim 不相交 / claim 写租约 / 租约回收与耗尽转 dead）。
 - **红态探针**：删掉 `FOR UPDATE SKIP LOCKED` → `OutboxClaimSqlGuardTest` 红；**注意**并发 IT 在去掉锁后仍绿（两个领取窗口太窄，压不出交错），所以安全前提钉在语句文本上而不是只靠并发用例。
