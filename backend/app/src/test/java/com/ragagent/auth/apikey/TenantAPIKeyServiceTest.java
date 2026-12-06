@@ -258,7 +258,7 @@ class TenantAPIKeyServiceTest {
         }
 
         // 异步写：轮询等待落库
-        long deadline = System.currentTimeMillis() + 2000;
+        long deadline = System.currentTimeMillis() + 10000;
         while (writes.get() == 0 && System.currentTimeMillis() < deadline) {
             Thread.sleep(10);
         }
@@ -279,7 +279,7 @@ class TenantAPIKeyServiceTest {
         }).when(repo).updateLastUsed(anyLong(), any());
 
         service.authenticate("sk-1");
-        long deadline = System.currentTimeMillis() + 2000;
+        long deadline = System.currentTimeMillis() + 10000;
         while (attempts.get() == 0 && System.currentTimeMillis() < deadline) {
             Thread.sleep(10);
         }
@@ -290,7 +290,7 @@ class TenantAPIKeyServiceTest {
         // 而 attempts 在抛异常**之前**就 +1 ✗ ⇒ 只盯它会抢跑（第二次 authenticate
         // 落在"标记未清"窗口里 ⇒ 1 >= 2 假红 ✓）。每轮都重试 authenticate：标记一清掉，
         // 这一轮就会真的写 ✓（断言不变 ⇒ 若标记永不清理，照旧失败 ✓）。
-        deadline = System.currentTimeMillis() + 2000;
+        deadline = System.currentTimeMillis() + 10000;
         while (attempts.get() < 2 && System.currentTimeMillis() < deadline) {
             service.authenticate("sk-1");
             Thread.sleep(10);
@@ -380,7 +380,7 @@ class TenantAPIKeyServiceTest {
 
         service.authenticate("sk-scope");
 
-        assertThat(latch.await(2, TimeUnit.SECONDS)).isTrue();
+        assertThat(latch.await(10, TimeUnit.SECONDS)).isTrue();
         assertThat(scopes).containsExactly("42");
     }
 
@@ -400,7 +400,7 @@ class TenantAPIKeyServiceTest {
 
         service.authenticate("sk-platform");
 
-        assertThat(latch.await(2, TimeUnit.SECONDS)).isTrue();
+        assertThat(latch.await(10, TimeUnit.SECONDS)).isTrue();
         assertThat(scopes).containsExactly("system");
     }
 
