@@ -5875,7 +5875,7 @@ export default {
   userProfile: {
     avatar: {
       label: '頭像',
-      description: '用於右上角使用者選單與成員列表。支援 PNG/JPEG/WebP/GIF，不超過 256KB。',
+      description: '支援 PNG/JPEG/WebP/GIF，不超過 256KB。',
       upload: '上傳頭像',
       replace: '取代',
       remove: '移除',
@@ -5889,7 +5889,7 @@ export default {
     description: '檢視您的帳戶資訊（使用者 ID、使用者名稱、電子郵件、註冊時間）並變更密碼。',
     changePassword: {
       label: '變更密碼',
-      description: '驗證目前密碼後設定新密碼。所有已登入的工作階段都會撤銷，您需要重新登入。',
+      description: '所有已登入的工作階段都會撤銷，您需要重新登入。',
       currentLabel: '目前密碼',
       currentPlaceholder: '輸入您的目前密碼',
       currentRequired: '請輸入您的目前密碼',

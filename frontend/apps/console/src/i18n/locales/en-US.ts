@@ -5875,7 +5875,7 @@ export default {
   userProfile: {
     avatar: {
       label: 'Avatar',
-      description: 'Shown in the user menu and member lists. PNG/JPEG/WebP/GIF, up to 256KB.',
+      description: 'PNG/JPEG/WebP/GIF, up to 256KB.',
       upload: 'Upload avatar',
       replace: 'Replace',
       remove: 'Remove',
@@ -5889,7 +5889,7 @@ export default {
     description: 'View your account info (user ID, username, email, registration time) and change your password.',
     changePassword: {
       label: 'Change password',
-      description: 'Verify your current password, then set a new one. All signed-in sessions will be revoked and you will need to sign in again.',
+      description: 'All signed-in sessions will be revoked and you will need to sign in again.',
       currentLabel: 'Current password',
       currentPlaceholder: 'Enter your current password',
       currentRequired: 'Enter your current password',

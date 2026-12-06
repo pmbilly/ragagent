@@ -289,7 +289,7 @@ export default {
   userProfile: {
     avatar: {
       label: '头像',
-      description: '用于右上角用户菜单与成员列表。支持 PNG/JPEG/WebP/GIF，不超过 256KB。',
+      description: '支持 PNG/JPEG/WebP/GIF，不超过 256KB。',
       upload: '上传头像',
       replace: '替换',
       remove: '移除',
@@ -303,7 +303,7 @@ export default {
     description: '查看您的账户基础信息（用户 ID、用户名、邮箱、注册时间），并可修改登录密码',
     changePassword: {
       label: '修改密码',
-      description: '使用当前密码验证后设置新密码。修改成功后所有设备上的登录状态将失效，需要重新登录。',
+      description: '修改成功后所有设备上的登录状态将失效，需要重新登录。',
       currentLabel: '当前密码',
       currentPlaceholder: '请输入当前密码',
       currentRequired: '请输入当前密码',

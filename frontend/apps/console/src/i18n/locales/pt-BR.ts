@@ -5875,7 +5875,7 @@ export default {
   userProfile: {
     avatar: {
       label: 'Avatar',
-      description: 'Exibido no menu do usuário e nas listas de membros. PNG/JPEG/WebP/GIF, até 256 KB.',
+      description: 'PNG/JPEG/WebP/GIF, até 256 KB.',
       upload: 'Enviar avatar',
       replace: 'Substituir',
       remove: 'Remover',
@@ -5889,7 +5889,7 @@ export default {
     description: 'Veja as informações da sua conta (ID do usuário, nome de usuário, e-mail, data de registro) e altere sua senha.',
     changePassword: {
       label: 'Alterar senha',
-      description: 'Verifique sua senha atual e depois defina uma nova. Todas as sessões ativas serão revogadas e você precisará entrar novamente.',
+      description: 'Todas as sessões ativas serão revogadas e você precisará entrar novamente.',
       currentLabel: 'Senha atual',
       currentPlaceholder: 'Digite sua senha atual',
       currentRequired: 'Digite sua senha atual',
