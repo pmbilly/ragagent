@@ -194,14 +194,18 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdm
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	429	of	SystemCode.TASK_QUEUE_UNKNOWN, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	433	of	SystemCode.TASK_STATE_UNKNOWN, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	460	of	SystemCode.TASK_ID_INVALID, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	463	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	469	of	SystemCode.TASK_QUEUE_INVALID, 400
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	471	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	470	of	SystemCode.TASK_QUEUE_INVALID, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	134	of	AppError.of(SystemCode.BIND_INVALID, 400) .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_MALFORMED))
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	150	of	SystemCode.ADDR_REQUIRED, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	154	of	SystemCode.ADDR_BLANK, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	161	of	SystemCode.DOCREADER_SSRF, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	169	of	SystemCode.DOCREADER_UNREACHABLE, 503
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/RuntimeJobViewService.java	235	of	FrameworkCode.NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/RuntimeJobViewService.java	247	of	FrameworkCode.BAD_REQUEST, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/RuntimeJobViewService.java	259	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/RuntimeJobViewService.java	266	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/RuntimeJobViewService.java	275	of	SystemCode.TASK_ID_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/RuntimeJobViewService.java	286	of	FrameworkCode.CONFLICT, 409
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	247	of	SystemCode.SETTING_UNKNOWN_KEY, 400, key
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	267	of	SystemCode.SETTING_UNKNOWN_KEY, 400, key
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	273	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected " + spec.type() + ": " + e.getMessage()
@@ -1209,3 +1213,6 @@ retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/rag
 retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/hybrid/HybridStoreGroupRouter.java	159	of	RetrievalCode.STORE_UNAVAILABLE, 400
 retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/hybrid/HybridStoreGroupRouter.java	164	of	RetrievalCode.INTERNAL, 500
 retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/hybrid/HybridStoreGroupRouter.java	307	of	RetrievalCode.STORE_RETRIEVAL_FAILED, 400
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/hybrid/RetrievalScopeGuard.java	26	of	FrameworkCode.NOT_FOUND, 404
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/hybrid/RetrievalScopeGuard.java	30	of	RetrievalCode.TENANT_CONTEXT_MISSING, 400
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/hybrid/RetrievalScopeGuard.java	34	of	FrameworkCode.FORBIDDEN, 403

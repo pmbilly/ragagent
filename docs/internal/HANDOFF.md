@@ -701,9 +701,9 @@ app             1489 件（17 个业务域 + config 装配根）
 | 20 | `system → auth.adapter.AdminUserAdapter` 跨域直连具体类 | 待实现 | `AdminUserAdapter` 未实现任何接口，system 两个 service 直接注入（字段名却叫 `adminUserPort`）；根治需在 `auth/api` 声明端口并把 `CreateUserResult` 上提。P2-4 移动时暴露，现登记在 R-1 棘轮基线 |
 | 21 | CORS `allowedOriginPatterns("*")` + `allowCredentials(true)` 并存（`config/WebConfig`） | 待核查 | 任意来源可带凭据跨域；白名单化需部署事实（前端同源拓扑、embed 宿主页清单），随部署另批收紧 |
 | 22 | 系统维护通道（启动恢复/超时清理）靠 JdbcTemplate 直写绕开 `TenantFilterGuard` 隐式豁免，无显式声明 | 已处置（W6 D2） | 非漏洞：`ChunkAccessGuard` 已对检索面强制 kb.tenant_id==当前租户校验；维护 SQL 由 ApplicationReadyEvent 系统调度，全局操作属设计语义。已补 3 类 Javadoc 显式声明 + guard 系统通道段；若将来做 RLS 必须走 'system' 哨兵 |
-| 23 | outbox `dedupe_key` 部分唯一索引只覆盖 `pending`/`dispatched`（`uq_job_outbox_pending_dedupe`），`sent` 后同 TaskID 可再入队 | 设计取舍（JR-2 D17） | wiki 语义上**正确**（上一轮 sent 后页面再改 = 新任务，TaskID 必须可复用）；datasource 多副本同分钟竞态的窄窗由 cron 触发层消化。旧 Redis SETNX 全局幂等键不恢复；若出现实际重复同步问题，修法在触发层（cron 选主），不在 dedupe 层 |
-| 24 | `Hs256Jws.verify` 对 `exp`/`nbf` 缺失放行（时间校验只在 claims 存在时执行） | 设计取舍 | 契约由调用方决定（类 javadoc 已声明）；当前唯一 verify 消费方 `CustomerIdentityToken` 已自行强制 exp 必填 + `exp−iat≤300s`。新增 verify 消费方时必须自补 exp 语义，或届时把必检内化进 `Hs256Jws` |
-| 25 | runtime 任务操作端点（删除/取消/立即执行/清空死信）恒 503；`allowed_actions` 恒空 | 待实现（响应形状未定） | 前端按 `allowed_actions` 门控按钮 ⇒ 503 用户不可见；运营替代 = 临时开 `JOBRUNR_DASHBOARD_ENABLED=true` 面板排障。重评触发 = 运营需要界面化操作且临时面板不可接受，届时先定 OpenAPI 契约再实现 |
+| 23 | outbox `dedupe_key` 部分唯一索引只覆盖 `pending`/`dispatched`（`uq_job_outbox_pending_dedupe`），`sent` 后同 TaskID 可再入队 | 已结项（P5-5） | 语义保持不变（wiki 复用 TaskID 需要）；补真 PG IT `JobOutboxExecutionIT.dedupeKeyIsScopedToActiveStatuses` 钉住「pending 重复拒绝、sent 后可再入队」。TestSchema 不做 partial index（H2 不支持），dedupe 语义只在真 PG 覆盖 |
+| 24 | `Hs256Jws.verify` 对 `exp`/`nbf` 缺失放行（时间校验只在 claims 存在时执行） | 已关闭（P5-5） | `exp` 已内化为必填：缺失/非数值返回 `malformed`；`nbf` 仍可选。新增 `Hs256JwsTest` 7 条；仓内签发点均带 `exp` |
+| 25 | runtime 任务操作端点（删除/取消/立即执行/清空死信）恒 503；`allowed_actions` 恒空 | 已实现（P5-5） | `run_now`（FAILED/SCHEDULED 重新入队）与 `delete`（FAILED/SUCCEEDED）返回 204；`purge archived` 清 FAILED；`cancel` 对 active 无可靠语义，不下发。`allowed_actions` 按当前状态计算，前端门控生效 |
 
 > **包重命名（2026-11-24）**：`@ragagent/shared-chat`（`frontend/packages/shared-chat`）已更名为 `@ragagent/chat-kit`（`frontend/packages/chat-kit`）。本文中更早的记录保留原名，属历史事实。
 
