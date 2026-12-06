@@ -106,6 +106,21 @@ public final class SystemSettingRegistry {
                 "是否允许非超管用户主动创建空间。关闭后，普通用户只能通过邀请加入已有空间；"
                         + "跨空间超管仍可创建。修改后立即生效。",
                 false, List.of(), Boolean.TRUE);
+        spec("site.title", "string", "", "site",
+                "控制台显示名称：浏览器标签标题与 LOGO 替代文本。留空使用内置名称。修改后刷新页面生效。",
+                false, List.of(), "");
+        spec("site.description", "string", "", "site",
+                "站点描述：写入页面 meta description，用于搜索引擎与链接分享预览。"
+                        + "留空使用内置描述。修改后刷新页面生效。",
+                false, List.of(), "");
+        spec("site.logo", "string", "", "site",
+                "控制台 LOGO（PNG/JPEG/WebP/SVG，上限 128KB），以 data URI 存库，登录页与侧栏共用。"
+                        + "留空使用内置图。修改后刷新页面生效。",
+                false, List.of(), "");
+        spec("site.icon", "string", "", "site",
+                "浏览器标签图标（PNG/ICO/SVG，上限 128KB），以 data URI 存库。留空使用内置 favicon。"
+                        + "修改后刷新页面生效。",
+                false, List.of(), "");
         spec("risk_control.enabled", "bool", "RAGAGENT_RISK_CONTROL_ENABLED", "risk",
                 "全平台风控总开关：关闭后仍记账，但不做预算预检与告警。"
                         + "每次请求实时读取，修改后立即生效。默认 false。",

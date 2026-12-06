@@ -4500,6 +4500,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/site/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["branding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/embed/{channelId}/viewer": {
         parameters: {
             query?: never;
@@ -9738,6 +9754,12 @@ export interface components {
         ResolveRequest: {
             serviceId?: string;
             decision?: string;
+        };
+        SiteBrandingRespVo: {
+            title?: string;
+            description?: string;
+            logo?: string;
+            icon?: string;
         };
         ViewerResponse: {
             customerId?: string;
@@ -20520,6 +20542,26 @@ export interface operations {
                     "*/*": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    branding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SiteBrandingRespVo"];
                 };
             };
         };

@@ -107,7 +107,7 @@ sequenceDiagram
 
 唯一判定式：`TenantRole.hasPermission(required)` ⇔ 当前角色 level ≥ 路由下限 level。
 
-- **规则矩阵**：规则矩阵集中在 `RbacRoutePolicies`。全量路由对照见 `docs/architecture/route-policy-map.md`（`scripts/checks/check-route-policy.py --map` 生成，勿手改）：579 条路由 / 386 条规则；受保护 341，登记公开/自服务 159，open 默认拒绝 79；API-Key 规则 99 条无幽灵。守卫 `scripts/checks/check-route-policy.py` 保证每条控制器路由命中规则或登记基线，并清理"幽灵规则"。
+- **规则矩阵**：规则矩阵集中在 `RbacRoutePolicies`。全量路由对照见 `docs/architecture/route-policy-map.md`（`scripts/checks/check-route-policy.py --map` 生成，勿手改）：580 条路由 / 387 条规则；受保护 341，登记公开/自服务 160，open 默认拒绝 79；API-Key 规则 99 条无幽灵。守卫 `scripts/checks/check-route-policy.py` 保证每条控制器路由命中规则或登记基线，并清理"幽灵规则"。
 - **`RbacInterceptor` 判定顺序**（`preHandle`）：① `/api/admin/v1/tenants/{id}/**` 的 URL 租户必须等于活动租户（空/非正整数 400、上下文无租户 401 fail-closed、不匹配 403；先于 API-Key 短路，防止换 URL id 跨空间读写）；② API-Key 主体短路（角色阶梯不适用于机器主体）；③ 命中规则按 level 判定，`orSystemAdmin` 规则系统管理员可绕过、`sysAdminOnly` 规则只认 `isSystemAdmin`；④ 真实控制器方法未命中任何规则 → 403 `Forbidden: no route policy`（admin / open / visitor 三组路由一律默认拒绝）；⑤ `weknora.tenant.enable-rbac=false`（滚动窗口）只打 `[rbac]` WARN 放行；⑥ HEAD 未命中按 GET 规则兜底，防绕过。拒绝写一条 durable 审计 `rbac.access_denied`（服务内 1 分钟滑动窗口去重，审计失败不把 403 变 500）。
 - **角色只是下限**——路由通过后控制器/服务里还有第二层：
   1. **所有权**：只能改自己创建的 Agent/知识库/会话，同空间 `owner`/`admin` 例外；

@@ -1,7 +1,7 @@
 <!-- 由 scripts/generators/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-428 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+429 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -84,6 +84,7 @@
 | `:app` | `com.ragagent.auth.service.tenant` | 租户服务：成员、邀请、配置与租户管理。 |
 | `:app` | `com.ragagent.auth.system` | 系统设置与管理员面：系统设置读写（/api/admin/v1/system）与管理员操作 （/api/admin/v1/system/admin）。 |
 | `:app` | `com.ragagent.auth.system.controller` | 系统 · HTTP 层：SystemAdminController / SystemController。 |
+| `:app` | `com.ragagent.auth.system.controller.vo` | 平台系统管理的 HTTP 出参：只承载传输形状，不参与业务判断。 |
 | `:app` | `com.ragagent.auth.system.domain` | 系统 · 领域模型：SystemSetting。 |
 | `:app` | `com.ragagent.auth.system.dto` | 系统管理 · 传输形状：系统设置响应视图。 |
 | `:app` | `com.ragagent.auth.system.mapper` | 系统 · 映射：SystemSettingMapper。 |

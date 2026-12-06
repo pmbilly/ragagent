@@ -537,6 +537,8 @@ final class RbacRoutePolicies {
         // 文件由签名、邀请由 token、webhook 由签名、会话/消息由所有权守卫负责。
         // 登记它们是为了关闭“/api/v1/** 未命中规则默认放行”的静默越权面。
         rbac.addPublicRule("GET", "/api/admin/v1/auth/config");
+        // 站点品牌公共读：登录页在认证之前就要拿到标题/LOGO/图标。
+        rbac.addPublicRule("GET", "/api/v1/site/branding");
         rbac.addPublicRule("GET", "/api/admin/v1/auth/me");
         rbac.addPublicRule("GET", "/api/admin/v1/auth/oidc/callback");
         rbac.addPublicRule("GET", "/api/admin/v1/auth/oidc/config");

@@ -217,7 +217,7 @@ public class WebConfig implements WebMvcConfigurer {
                 "/api/v1/user/favorites/**", "/api/v1/chunker/**",
                 "/api/v1/skills/**",
                 "/api/v1/agents/**",
-                "/api/v1/initialization/**",
+                "/api/v1/initialization/**", "/api/v1/site/**",
                 "/api/v1/embed-channels/**", "/api/v1/im-channels/**", "/api/v1/wechat/**",
                 // presigned-preview 的 ADMIN 规则要有 pattern 才能命中；
                 // presigned 与 preview 的 GET/HEAD 也流经本拦截器，但无规则即放行

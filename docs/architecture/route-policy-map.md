@@ -580,6 +580,7 @@
 | HEAD | `/api/v1/files/presigned` | PUBLIC | `FileProxyController` |
 | GET | `/api/v1/files/presigned-preview` | ADMIN | `FileProxyController` |
 | HEAD | `/api/v1/files/presigned-preview` | ADMIN | `FileProxyController` |
+| GET | `/api/v1/site/branding` | PUBLIC | `SiteBrandingController` |
 | GET | `/files` | PUBLIC | `FileProxyController` |
 | HEAD | `/files` | PUBLIC | `FileProxyController` |
 | GET | `/r/{token}` | PUBLIC | `FileProxyController` |

@@ -560,8 +560,12 @@ public class SystemSettingService implements SystemSettingGateway {
         return "[" + String.join(" ", values) + "]";
     }
 
-    /** registry 条目校验：asynq 正整数 + ssrf 白名单结构。 */
+    /** registry 条目校验：asynq 正整数 + ssrf 白名单结构 + 站点品牌图片（data URI）。 */
     private static void validateRegistryEntry(String key, JsonNode rawValue) {
+        if (SiteAssetRules.handles(key)) {
+            SiteAssetRules.validate(key, rawValue);
+            return;
+        }
         if (key.startsWith("asynq.") && key.endsWith("_concurrency")) {
             long n;
             try {

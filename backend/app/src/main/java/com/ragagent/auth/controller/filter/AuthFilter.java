@@ -56,6 +56,7 @@ public class AuthFilter extends OncePerRequestFilter {
             Map.entry("/api/admin/v1/auth/oidc/callback", Set.of("GET")),
             Map.entry("/api/admin/v1/mcp-oauth/callback", Set.of("GET")),
             Map.entry("/api/admin/v1/auth/refresh", Set.of("POST")),
+            Map.entry("/api/v1/site/branding", Set.of("GET")),
             Map.entry("/api/v1/files/presigned", Set.of("GET", "HEAD")));
 
     private final UserService userService;

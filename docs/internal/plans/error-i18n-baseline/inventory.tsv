@@ -206,15 +206,19 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/RuntimeJobVi
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/RuntimeJobViewService.java	266	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/RuntimeJobViewService.java	275	of	SystemCode.TASK_ID_INVALID, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/RuntimeJobViewService.java	286	of	FrameworkCode.CONFLICT, 409
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SiteAssetRules.java	35	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected string, got " + SystemSettingRegistry.jsonTypeLabel(rawValue)
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SiteAssetRules.java	44	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected image data URI (png/jpeg/webp/gif/ico/svg, base64)"
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SiteAssetRules.java	51	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "invalid base64 payload"
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SiteAssetRules.java	54	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "image exceeds " + (MAX_BYTES / 1024) + "KB"
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	247	of	SystemCode.SETTING_UNKNOWN_KEY, 400, key
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	267	of	SystemCode.SETTING_UNKNOWN_KEY, 400, key
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	273	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected " + spec.type() + ": " + e.getMessage()
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	279	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "\"" + (str == null ? "" : str) + "\" not in " + formatBracketedList(spec.enumOptions())
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	336	of	SystemCode.SETTING_UNKNOWN_KEY, 400, key
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	571	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer value"
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	577	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got " + SystemSettingRegistry.jsonTypeLabel(rawValue)
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	581	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got \"" + rawValue.asText() + "\""
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	585	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "concurrency must be at least 1"
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	575	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer value"
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	581	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got " + SystemSettingRegistry.jsonTypeLabel(rawValue)
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	585	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer, got \"" + rawValue.asText() + "\""
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/service/SystemSettingService.java	589	of	SystemCode.SETTING_VALUE_INVALID, 400, key, "concurrency must be at least 1"
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java	244	of	FrameworkCode.JSON_EMPTY_BODY, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	150	expression	code, status, args
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPresentation.java	156	of	ChannelCode.EMBED_CHANNEL_NOT_FOUND, 404

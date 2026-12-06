@@ -9312,6 +9312,27 @@
    "action": "migrate",
    "status": "done",
    "notes": "新增路由（无 legacy）：IM 解绑"
+  },
+  {
+   "legacy": {
+    "method": "GET",
+    "path": "/api/v1/site/branding"
+   },
+   "targets": [
+    {
+     "method": "GET",
+     "path": "/api/v1/site/branding",
+     "group": "visitor"
+    }
+   ],
+   "domain": "auth",
+   "controller": "SiteBrandingController",
+   "consumers": [],
+   "auth": {},
+   "typeRefs": [],
+   "action": "migrate",
+   "status": "done",
+   "notes": "新增路由（无 legacy）：登录前读取站点品牌（标题/描述/LOGO/图标）"
   }
  ]
 }
