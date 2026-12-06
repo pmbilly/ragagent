@@ -185,9 +185,6 @@
                 <t-tag v-if="isHighImpactKey(item.key)" theme="danger" variant="light" size="small"
                   class="setting-badge">{{
                     t('system.globalSettings.badgeHighRisk') }}</t-tag>
-                <t-tag v-if="hasOverride(item) && !hidesOverrideManagement(item.key)" theme="success" variant="light"
-                  size="small" class="setting-badge" :title="t('system.globalSettings.badgeOverrideTooltip')">{{
-                    t('system.globalSettings.badgeOverride') }}</t-tag>
               </div>
               <p v-if="settingDescription(item)" class="desc">{{ settingDescription(item) }}</p>
               <div v-if="modifiedMeta(item) && !hidesOverrideManagement(item.key)" class="setting-meta">
@@ -267,16 +264,7 @@
                 </div>
               </div>
 
-              <!--
-            Reset-to-default lives on the row below the input, right-
-            aligned under it. Hidden entirely for virtual (ENV / default)
-            rows so the layout collapses to a single row in the common
-            case — the "已覆盖" badge is already the cue that an
-            override exists, so the button only appears where it can do
-            something.
-          -->
-              <div v-if="(hasOverride(item) && !hidesOverrideManagement(item.key)) || hasBulkAction(item)"
-                class="setting-control-actions">
+              <div v-if="hasBulkAction(item)" class="setting-control-actions">
                 <!--
               Per-key bulk action. Currently only one key
               (tenant.default_storage_quotaGb) carries one — clicking
@@ -298,18 +286,6 @@
                     {{ t('system.globalSettings.bulkApply.label') }}
                   </t-button>
                 </t-popconfirm>
-
-                <t-popconfirm v-if="hasOverride(item) && !hidesOverrideManagement(item.key)"
-                  :content="t('system.globalSettings.reset.confirmBody', { label: keyLabel(item.key) })"
-                  :confirm-btn="{ content: t('system.globalSettings.reset.confirmBtn'), theme: 'warning' }"
-                  :cancel-btn="{ content: t('system.globalSettings.confirm.cancelBtn') }" placement="left"
-                  @confirm="resetSetting(item)">
-                  <t-button variant="text" size="small" :disabled="savingKey === item.key"
-                    :title="t('system.globalSettings.reset.tooltip')" class="setting-reset-btn">
-                    <template #icon><t-icon name="refresh" /></template>
-                    {{ t('system.globalSettings.reset.label') }}
-                  </t-button>
-                </t-popconfirm>
               </div>
             </div>
           </div>
@@ -327,7 +303,6 @@ import { MessagePlugin } from 'tdesign-vue-next'
 import {
   listSystemSettings,
   updateSystemSetting,
-  resetSystemSetting,
   applyDefaultStorageQuotaToAllTenants,
   listSystemAdmins,
   promoteUserToSystemAdmin,
@@ -598,13 +573,12 @@ function enumOptions(item: SystemSettingItem): { label: string; value: string }[
 // hasOverride reports whether the row carries a real DB override (vs a
 // virtual row backed by ENV/default). Distinguishing these is what
 // `lastModifiedBy` was made for: empty string means the value came
-// from registry/ENV. Drives the "已覆盖" badge.
+// from registry/ENV. Drives the "上次修改" meta line.
 function hasOverride(item: SystemSettingItem): boolean {
   return Boolean(item.lastModifiedBy && item.lastModifiedBy.trim() !== '')
 }
 
-// 告警邮箱与告警开关是普通平台配置：保存即覆盖，不展示「已覆盖」徽章、
-// 修改元信息与重置按钮，交互与上方系统管理员一致。
+// 告警邮箱与告警开关是普通平台配置：保存即覆盖，不展示修改元信息。
 function hidesOverrideManagement(key: string): boolean {
   return PLAIN_OVERRIDE_KEYS.has(key)
 }
@@ -915,29 +889,6 @@ async function runBulkAction(item: SystemSettingItem) {
     markSettingSaved(item)
   } catch (err: any) {
     const msg = err?.message || t('system.globalSettings.bulkApply.failed')
-    saveAnnouncement.value = msg
-    MessagePlugin.error(msg)
-  } finally {
-    savingKey.value = null
-  }
-}
-
-// resetSetting drops the DB override and reloads the row so the UI
-// reflects the resolved fallback (ENV value if set, otherwise the
-// in-code default). We refetch the whole list rather than the single
-// row because the list endpoint is what populates the canonical
-// settings array and re-running it keeps the modified-by enrichment
-// consistent for every row in the table.
-async function resetSetting(item: SystemSettingItem) {
-  savedKey.value = null
-  savingKey.value = item.key
-  try {
-    await resetSystemSetting(item.key)
-    await loadSettings()
-    markSettingSaved(item)
-    MessagePlugin.success(t('system.globalSettings.reset.success'))
-  } catch (err: any) {
-    const msg = err?.message || t('system.globalSettings.reset.failed')
     saveAnnouncement.value = msg
     MessagePlugin.error(msg)
   } finally {
@@ -1298,13 +1249,6 @@ onUnmounted(() => {
 
 .setting-save-state--success {
   color: var(--td-success-color);
-}
-
-.setting-reset-btn {
-  // Sit flush with the input on the right; size="small" gives it the
-  // right footprint to read as secondary action next to the primary
-  // edit control.
-  flex-shrink: 0;
 }
 
 // Anchor wrapper for inline t-popconfirm on inputs (SSRF / admins /

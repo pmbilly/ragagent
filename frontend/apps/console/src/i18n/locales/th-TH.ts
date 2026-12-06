@@ -3540,12 +3540,12 @@ export default {
       keyLabels: {
         risk_control: {
           enabled: 'เปิดควบคุมความเสี่ยง',
-          tenant_hourly_tokens: 'งบโทเคนต่อชั่วโมงของพื้นที่ทำงาน',
-          tenant_daily_tokens: 'งบโทเคนต่อวันของพื้นที่ทำงาน',
-          user_hourly_tokens: 'งบโทเคนต่อชั่วโมงของผู้ใช้',
-          user_daily_tokens: 'งบโทเคนต่อวันของผู้ใช้',
-          user_hourly_requests: 'จำกัดคำขอต่อชั่วโมงของผู้ใช้',
-          user_daily_requests: 'จำกัดคำขอต่อวันของผู้ใช้',
+          tenant_hourly_tokens: 'งบโทเคนของพื้นที่ทำงาน (ต่อชั่วโมง)',
+          tenant_daily_tokens: 'งบโทเคนของพื้นที่ทำงาน (ต่อวัน)',
+          user_hourly_tokens: 'งบโทเคนของผู้ใช้ (ต่อชั่วโมง)',
+          user_daily_tokens: 'งบโทเคนของผู้ใช้ (ต่อวัน)',
+          user_hourly_requests: 'จำกัดคำขอของผู้ใช้ (ต่อชั่วโมง)',
+          user_daily_requests: 'จำกัดคำขอของผู้ใช้ (ต่อวัน)',
           alert_email: 'อีเมลแจ้งเตือน',
           alert_email_enabled: 'เปิดการแจ้งเตือนทางอีเมล',
         },

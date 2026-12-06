@@ -2627,12 +2627,12 @@ export default {
       keyLabels: {
         risk_control: {
           enabled: '启用风控',
-          tenant_hourly_tokens: '空间每小时 token 预算',
-          tenant_daily_tokens: '空间每日 token 预算',
-          user_hourly_tokens: '用户每小时 token 预算',
-          user_daily_tokens: '用户每日 token 预算',
-          user_hourly_requests: '用户每小时请求上限',
-          user_daily_requests: '用户每日请求上限',
+          tenant_hourly_tokens: '空间token预算（每小时）',
+          tenant_daily_tokens: '空间token预算（每日）',
+          user_hourly_tokens: '用户token预算（每小时）',
+          user_daily_tokens: '用户token预算（每日）',
+          user_hourly_requests: '用户请求上限（每小时）',
+          user_daily_requests: '用户请求上限（每日）',
           alert_email: '告警邮箱',
           alert_email_enabled: '告警邮件开关',
         },

@@ -2625,12 +2625,12 @@ export default {
       keyLabels: {
         risk_control: {
           enabled: 'Включить контроль рисков',
-          tenant_hourly_tokens: 'Часовой бюджет пространства',
-          tenant_daily_tokens: 'Дневной бюджет пространства',
-          user_hourly_tokens: 'Часовой бюджет пользователя',
-          user_daily_tokens: 'Дневной бюджет пользователя',
-          user_hourly_requests: 'Часовой лимит запросов пользователя',
-          user_daily_requests: 'Дневной лимит запросов пользователя',
+          tenant_hourly_tokens: 'Бюджет токенов пространства (в час)',
+          tenant_daily_tokens: 'Бюджет токенов пространства (в день)',
+          user_hourly_tokens: 'Бюджет токенов пользователя (в час)',
+          user_daily_tokens: 'Бюджет токенов пользователя (в день)',
+          user_hourly_requests: 'Лимит запросов пользователя (в час)',
+          user_daily_requests: 'Лимит запросов пользователя (в день)',
           alert_email: 'Почта оповещений',
           alert_email_enabled: 'Оповещения по почте',
         },

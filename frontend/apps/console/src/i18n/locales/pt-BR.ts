@@ -3540,12 +3540,12 @@ export default {
       keyLabels: {
         risk_control: {
           enabled: 'Ativar controle de risco',
-          tenant_hourly_tokens: 'Orçamento horário do espaço',
-          tenant_daily_tokens: 'Orçamento diário do espaço',
-          user_hourly_tokens: 'Orçamento horário por usuário',
-          user_daily_tokens: 'Orçamento diário por usuário',
-          user_hourly_requests: 'Limite horário de requisições por usuário',
-          user_daily_requests: 'Limite diário de requisições por usuário',
+          tenant_hourly_tokens: 'Orçamento de tokens do espaço (por hora)',
+          tenant_daily_tokens: 'Orçamento de tokens do espaço (por dia)',
+          user_hourly_tokens: 'Orçamento de tokens por usuário (por hora)',
+          user_daily_tokens: 'Orçamento de tokens por usuário (por dia)',
+          user_hourly_requests: 'Limite de requisições por usuário (por hora)',
+          user_daily_requests: 'Limite de requisições por usuário (por dia)',
           alert_email: 'E-mail de alerta',
           alert_email_enabled: 'Alertas por e-mail',
         },

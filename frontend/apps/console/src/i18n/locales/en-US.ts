@@ -3540,12 +3540,12 @@ export default {
       keyLabels: {
         risk_control: {
           enabled: 'Enable risk control',
-          tenant_hourly_tokens: 'Workspace hourly token budget',
-          tenant_daily_tokens: 'Workspace daily token budget',
-          user_hourly_tokens: 'User hourly token budget',
-          user_daily_tokens: 'User daily token budget',
-          user_hourly_requests: 'User hourly request limit',
-          user_daily_requests: 'User daily request limit',
+          tenant_hourly_tokens: 'Workspace token budget (hourly)',
+          tenant_daily_tokens: 'Workspace token budget (daily)',
+          user_hourly_tokens: 'User token budget (hourly)',
+          user_daily_tokens: 'User token budget (daily)',
+          user_hourly_requests: 'User request limit (hourly)',
+          user_daily_requests: 'User request limit (daily)',
           alert_email: 'Alert email',
           alert_email_enabled: 'Alert email enabled',
         },
